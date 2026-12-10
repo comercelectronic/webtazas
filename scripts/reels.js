@@ -153,6 +153,39 @@ function render(t) {
   return { name: slug, duration: tEnd + 2.6, html, cover: tType + 2.2 };
 }
 
+// ---------- Reels a partir d'una foto de producte (instagram/fotos/<nom>.jpg, 4:5) ----------
+// Fons amb la mateixa foto difuminada, la foto a sobre amb un zoom lent cap a la tassa,
+// el text a dalt i la targeta final. focus = punt de la tassa dins la foto (0–1).
+function reelPhoto({ name, photo, hook, cta, focus = [0.5, 0.62] }) {
+  const src = asset(photo);
+  const tZoom = 3.2;
+  const tCta = 5.6;
+  const tEnd = 7.6;
+  const html = `
+<div class="layer" style="background:url('${src}') center/cover;filter:blur(40px) brightness(.55);transform:scale(1.15)"></div>
+<div class="abs" style="left:0;right:0;top:285px;height:1350px;overflow:hidden">
+  <img id="ph" src="${src}" style="width:1080px;height:1350px;object-fit:cover;transform-origin:${focus[0] * 100}% ${focus[1] * 100}%">
+</div>
+<div class="abs center" id="hook" style="top:70px;padding:0 70px;color:#fff"><p class="serif" style="font-size:62px;line-height:1.12;text-shadow:0 2px 18px rgba(0,0,0,.35)">${hook}</p></div>
+<div class="abs center" id="cta" style="top:1660px;opacity:0"><span class="pill" style="background:#fff;color:${C.terraDark};text-transform:none;letter-spacing:0;font-size:42px">${cta}</span></div>
+${END_CARD}
+<script>${HELPERS}
+function render(t) {
+  const z = 1 + 0.05 * ease(prog(t, 0, ${tZoom})) + 0.55 * ease(prog(t, ${tZoom}, ${tCta + 0.6}));
+  $('#ph').style.transform = 'scale(' + z + ')';
+  show($('#hook'), fade(t, 0.2, 0.7), (1 - ease(prog(t, 0.2, 0.7))) * 30);
+  show($('#cta'), fade(t, ${tCta}, ${tCta + 0.4}), (1 - ease(prog(t, ${tCta}, ${tCta + 0.4}))) * 30);
+  ${END_JS(tEnd)}
+}
+</script>`;
+  return { name, duration: tEnd + 2.6, html, cover: 2.0 };
+}
+
+// Reels de foto: afegeix-ne un per cada foto nova.
+const PHOTO_REELS = [
+  { name: 'foto-baliga-balaga', photo: 'instagram/fotos/baliga-balaga.jpg', hook: 'Tots tenim un amic que diu «arribo en cinc minuts»…', cta: 'Etiqueta el teu baliga-balaga 👇', focus: [0.5, 0.64] },
+];
+
 // ---------- Reel 3: crea la teva (grava el configurador real) ----------
 async function configuratorStates(browser, dir) {
   const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, deviceScaleFactor: 2.4 });
@@ -250,6 +283,7 @@ async function render(browser, reel) {
   const browser = await chromium.launch();
   if (want('colors')) await render(browser, reelColors());
   if (want('bocamoll')) await render(browser, reelWord('bocamoll', 'Tots tenim un amic…', 'que no sap guardar un secret 🤫', 'Etiqueta el teu 👇'));
+  for (const r of PHOTO_REELS) if (want(r.name) || want('fotos')) await render(browser, reelPhoto(r));
   if (want('crea-la-teva')) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-states-'));
     const states = await configuratorStates(browser, dir);
