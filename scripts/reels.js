@@ -181,9 +181,18 @@ function render(t) {
   return { name, duration: tEnd + 2.6, html, cover: 2.0 };
 }
 
+// Reels de paraula (definició que s'escriu + tassa davant i darrere): [slug, ganxo 1, ganxo 2, crida].
+const WORD_REELS = [
+  ['bocamoll', 'Tots tenim un amic…', 'que no sap guardar un secret 🤫', 'Etiqueta el teu 👇'],
+  ['llepafils', 'A tots els sopars de Nadal hi ha algú…', 'que troba un però a tot 🍽️', 'Etiqueta el teu 👇'],
+  ['deler', 'Hi ha una paraula catalana…', 'per a qui trobes a faltar ❤️', 'Envia-li-ho 💌'],
+  ['cap-de-trons', 'Tots tenim un amic…', 'amb idees brillants a les tres de la matinada 🎉', 'Etiqueta el teu 👇'],
+  ['esma', 'Per tornar a la rutina…', 'necessites la teva esma 🧭', 'Envia-li-ho 💌'],
+];
+
 // Reels de foto: afegeix-ne un per cada foto nova.
 const PHOTO_REELS = [
-  { name: 'foto-baliga-balaga', photo: 'instagram/fotos/baliga-balaga.jpg', hook: 'Tots tenim un amic que diu «arribo en cinc minuts»…', cta: 'Etiqueta el teu baliga-balaga 👇', focus: [0.5, 0.64] },
+  // { name: 'foto-<paraula>', photo: 'instagram/fotos/<paraula>.jpg', hook: '…', cta: '…', focus: [0.5, 0.62] },
 ];
 
 // ---------- Reel 3: crea la teva (grava el configurador real) ----------
@@ -282,7 +291,7 @@ async function render(browser, reel) {
   const want = (n) => !only.length || only.includes(n);
   const browser = await chromium.launch();
   if (want('colors')) await render(browser, reelColors());
-  if (want('bocamoll')) await render(browser, reelWord('bocamoll', 'Tots tenim un amic…', 'que no sap guardar un secret 🤫', 'Etiqueta el teu 👇'));
+  for (const [slug, h1, h2, cta] of WORD_REELS) if (want(slug)) await render(browser, reelWord(slug, h1, h2, cta));
   for (const r of PHOTO_REELS) if (want(r.name) || want('fotos')) await render(browser, reelPhoto(r));
   if (want('crea-la-teva')) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-states-'));

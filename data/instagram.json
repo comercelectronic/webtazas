@@ -118,193 +118,103 @@
       "note": "Reprogramada el 10/12 a les 18:00 (el 9/12 no va sortir: imatge massa ampla, ara 1080×1350)."
     },
     {
-      "id": "foto-caliu",
-      "title": "Caliu (foto)",
+      "id": "paraula-caliu",
+      "title": "Paraula de la setmana: caliu",
       "publishAt": "2026-12-12T19:00:00+01:00",
       "approved": false,
       "images": [
-        "/instagram/posts/14-caliu.jpg"
+        "/instagram/posts/30-caliu.jpg"
       ],
-      "caption": "caliu: escalfor afectuosa d'algú que, passi el que passi, no s'apaga 🔥\n\nEl regal de Nadal per a la teva persona 🎄\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #caliu #regalsdenadal #paraulescatalanes #encatalà #regalsencatalà #nadal",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
+      "caption": "Paraula de la setmana: caliu 🔥\n\nBrasa colgada sota la cendra que conserva l'escalfor. I també aquella persona que, passi el que passi, no s'apaga.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #caliu #paraulescatalanes #parauladelasetmana #encatalà #regalsdenadal",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
     },
     {
-      "id": "foto-baliga-carrusel",
-      "title": "Baliga-balaga (carrusel)",
-      "publishAt": "2026-12-15T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/19-baliga-balaga-cafeteria.jpg",
-        "/instagram/posts/19-baliga-balaga-caixa-regal.jpg",
-        "/instagram/posts/19-baliga-balaga-colors.jpg"
-      ],
-      "caption": "«Arribo en cinc minuts»… i arriba en mitja hora ⏰\n\nLa tassa del baliga-balaga, a punt per regalar. En 9 colors: quin li queda millor? 👉\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #baligabalaga #amicinvisible #regalsdenadal #humorencatalà #encatalà",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-aixopluc",
-      "title": "Aixopluc (foto)",
-      "publishAt": "2026-12-17T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/11-aixopluc.jpg"
-      ],
-      "caption": "aixopluc: lloc on trobar recer de la pluja i del mal temps. I aquella persona amb qui et sents a recer, passi el que passi 🌂❤️\n\nEtiqueta-la 👇\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #aixopluc #paraulescatalanes #encatalà #regalsencatalà #regalsdenadal",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-gamarus",
-      "title": "Gamarús (foto)",
-      "publishAt": "2026-12-22T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/17-gamarus.jpg"
-      ],
-      "caption": "«Sembles un mussol savi, però ets un gamarús» 🦉\n\nPer a qui fa cara de saber-ho tot… i no n'encerta ni una. Etiqueta'l (amb afecte) 👇\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #gamarus #insultscatalans #humorencatalà #encatalà #amicinvisible",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-cuca-de-llum",
-      "title": "Cuca de llum (foto)",
-      "publishAt": "2026-12-31T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/15-cuca-de-llum.jpg"
-      ],
-      "caption": "Tu ets la meva cuca de llum ✨\n\nPer a la persona que t'il·lumina les nits més fosques.\n\nAra a 8,95 € (abans 11,95 €), amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #cucadellum #paraulescatalanes #encatalà #regalsencatalà",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-corco",
-      "title": "Corcó (foto)",
-      "publishAt": "2027-01-02T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/16-corco.jpg"
-      ],
-      "caption": "«Només una preguntetaaa…» 🐛\n\ncorcó: persona que insisteix i insisteix fins que aconsegueix el que vol. Tots en coneixem un. Etiqueta'l 👇\n\nAra a 10,50 € (abans 11,95 €), amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #corco #humorencatalà #paraulescatalanes #encatalà #amicinvisible",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-arrel",
-      "title": "Arrel (foto)",
-      "publishAt": "2027-01-09T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/12-arrel.jpg"
-      ],
-      "caption": "Tu ets la meva arrel 🌳\n\nPer a la persona d'on véns, que et sosté sense fer soroll i et fa créixer. Per a la mare, el pare, els avis…\n\nAra a 10,50 € (abans 11,95 €), amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #arrel #paraulescatalanes #encatalà #família",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-sense-cafe",
-      "title": "Sense cafè no sóc persona (foto)",
-      "publishAt": "2027-01-14T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/18-sense-cafe-no-soc-persona.jpg"
-      ],
-      "caption": "Sense cafè no sóc persona. Amb cafè, tampoc gaire ☕\n\nEtiqueta qui no t'ha de parlar abans del primer cafè 👇\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #cafè #humorencatalà #encatalà #regalsencatalà #amicinvisible",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-bonanca",
-      "title": "Bonança (foto)",
-      "publishAt": "2027-01-16T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/13-bonanca.jpg"
-      ],
-      "caption": "Tu ets la meva bonança ⛵\n\nbonança: la calma del mar després de la tempesta. Per a la persona que et porta pau quan tot trontolla.\n\nAra a 8,95 € (abans 11,95 €), amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #bonanca #paraulescatalanes #encatalà #regalsencatalà #mar",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-llostre",
-      "title": "Llostre (foto)",
-      "publishAt": "2027-01-05T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/20-llostre.jpg"
-      ],
-      "caption": "Tu ets el meu llostre 🌅\n\nllostre: la claror tènue de l'alba. Per a la persona que fa que valgui la pena llevar-se.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #llostre #paraulescatalanes #encatalà #regalsencatalà #bondia",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-niu",
-      "title": "Niu (foto)",
-      "publishAt": "2026-12-19T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/25-niu.jpg"
-      ],
-      "caption": "Tu ets el meu niu 🪺\n\nniu: la casa càlida on tota la família torna i on sempre hi ha lloc per a tu. Ara que ve Nadal i tothom torna a casa.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #niu #família #paraulescatalanes #encatalà #regalsdenadal",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-redos",
-      "title": "Redós (foto)",
-      "publishAt": "2026-12-24T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/26-redos.jpg"
-      ],
-      "caption": "Tu ets el meu redós 🧣\n\nredós: lloc arrecerat del vent i del fred. Per a la persona a qui t'arrimes quan la vida bufa fort.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #redos #hivern #paraulescatalanes #encatalà #regalsencatalà",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-moixaina",
-      "title": "Moixaina (foto)",
-      "publishAt": "2027-01-07T19:00:00+01:00",
-      "approved": false,
-      "images": [
-        "/instagram/posts/23-moixaina.jpg"
-      ],
-      "caption": "Tu ets la meva moixaina 🐈\n\nmoixaina: carícia tendra, amanyac. Per a la persona que fa més suau qualsevol dia.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #moixaina #paraulescatalanes #encatalà #regalsencatalà #tendresa",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
-    },
-    {
-      "id": "foto-deler",
-      "title": "Deler (foto)",
+      "id": "etiqueta-cagadubtes",
+      "title": "Etiqueta el cagadubtes",
       "publishAt": "2026-12-26T19:00:00+01:00",
       "approved": false,
       "images": [
-        "/instagram/posts/24-deler.jpg"
+        "/instagram/posts/31-cagadubtes.jpg"
       ],
-      "caption": "Tu ets el meu deler ❤️\n\ndeler: ganes immenses de tornar-te a veure, encara que fa una estona que ens hem dit adeu.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #deler #regalsencatalà #paraulescatalanes #encatalà #parella",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
+      "caption": "Etiqueta el cagadubtes del teu grup 👇\n\nAquell que triga vint minuts a triar l'entrepà i al final demana el de sempre.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #cagadubtes #humorencatalà #encatalà #amicinvisible #regalsdenadal",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
     },
     {
-      "id": "foto-encis",
-      "title": "Encís (foto)",
+      "id": "endevina-manefla",
+      "title": "Endevina-la: manefla",
+      "publishAt": "2026-12-19T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/32-endevina-manefla.jpg"
+      ],
+      "caption": "Què vol dir «manefla»? 🤔 A, B o C? Respon als comentaris!\n\nAra a 8,95 € (abans 11,95 €), amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #manefla #endevinala #paraulescatalanes #encatalà",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
+    },
+    {
+      "id": "paraula-niu",
+      "title": "Paraula per Nadal: niu",
+      "publishAt": "2026-12-22T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/33-niu.jpg"
+      ],
+      "caption": "Paraula per Nadal: niu 🪺\n\nLa casa càlida on tota la família torna i on sempre hi ha lloc per a tu.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #niu #nadal #família #paraulescatalanes #encatalà",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
+    },
+    {
+      "id": "amic-invisible-escalfacadires",
+      "title": "Amic invisible: escalfacadires",
+      "publishAt": "2026-12-15T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/34-escalfacadires.jpg"
+      ],
+      "caption": "L'amic invisible de la feina, resolt 🪑☕\n\nPer al col·lega amb un talent especial per semblar molt ocupat davant la pantalla.\n\nAra a 10,50 € (abans 11,95 €), amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #escalfacadires #amicinvisible #humorencatalà #encatalà #feina",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
+    },
+    {
+      "id": "endevina-corco",
+      "title": "Endevina-la: corcó",
       "publishAt": "2026-12-29T19:00:00+01:00",
       "approved": false,
       "images": [
-        "/instagram/posts/22-encis.jpg"
+        "/instagram/posts/35-endevina-corco.jpg"
       ],
-      "caption": "Tu ets el meu encís ✨\n\nencís: la persona que fa màgia de les coses petites.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #encis #paraulescatalanes #encatalà #regalsencatalà",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
+      "caption": "Què vol dir «corcó»? 🐛 A, B o C? Respon als comentaris!\n\nAra a 10,50 € (abans 11,95 €), amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #corco #endevinala #paraulescatalanes #encatalà",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
     },
     {
-      "id": "foto-esma",
-      "title": "Esma (foto)",
-      "publishAt": "2027-01-12T19:00:00+01:00",
+      "id": "paraula-llostre",
+      "title": "Paraula per a l'any nou: llostre",
+      "publishAt": "2027-01-02T19:00:00+01:00",
       "approved": false,
       "images": [
-        "/instagram/posts/21-esma.jpg"
+        "/instagram/posts/36-llostre.jpg"
       ],
-      "caption": "Tu ets la meva esma 🧭\n\nesma: allò que et guia i et dona forces per seguir endavant. Per al teu company de rutina, de gimnàs o de vida.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #esma #bonsprops #paraulescatalanes #encatalà #regalsencatalà",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
+      "caption": "Paraula per començar l'any: llostre 🌅\n\nLa claror tènue de l'alba. I la primera llum que fa que valgui la pena llevar-se.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #llostre #anynou #paraulescatalanes #encatalà",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
     },
     {
-      "id": "foto-rosada",
-      "title": "Rosada (foto)",
-      "publishAt": "2027-01-19T19:00:00+01:00",
+      "id": "etiqueta-bufanuvols",
+      "title": "Etiqueta el bufanúvols",
+      "publishAt": "2027-01-05T19:00:00+01:00",
       "approved": false,
       "images": [
-        "/instagram/posts/27-rosada.jpg"
+        "/instagram/posts/37-bufanuvols.jpg"
       ],
-      "caption": "Tu ets la meva rosada 🌿\n\nrosada: les gotetes que la matinada deixa sobre l'herba. Per a la persona que fa que cada matí sembli nou.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #rosada #natura #paraulescatalanes #encatalà #regalsencatalà",
-      "note": "Foto generada (desembre). Pendent d'aprovar."
+      "caption": "Tots en tenim un. Etiqueta'l (amb afecte) 👇\n\nbufanúvols: qui comença totes les frases amb «doncs jo…».\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #bufanuvols #humorencatalà #encatalà #paraulescatalanes",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
+    },
+    {
+      "id": "endevina-pocatraca",
+      "title": "Endevina-la: pocatraça",
+      "publishAt": "2027-01-09T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/38-endevina-pocatraca.jpg"
+      ],
+      "caption": "Què vol dir «pocatraça»? 🔧 A, B o C? Respon als comentaris!\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #pocatraca #endevinala #paraulescatalanes #encatalà",
+      "note": "Disseny generat (sense fotos). Pendent d'aprovar."
     }
   ],
   "extras": [
@@ -365,14 +275,44 @@
       "note": "Es publica sol, sense música. Si vols música, puja'l a mà i posa approved a false."
     },
     {
-      "id": "reel-foto-baliga-balaga",
-      "title": "Reel · Baliga-balaga (foto)",
-      "publishAt": "2026-12-11T12:30:00+01:00",
+      "id": "reel-llepafils",
+      "title": "Reel · Llepafils de Nadal",
+      "publishAt": "2026-12-17T19:00:00+01:00",
       "approved": false,
-      "video": "/instagram/reels/foto-baliga-balaga.mp4",
-      "cover": "/instagram/reels/foto-baliga-balaga-portada.jpg",
-      "caption": "Tots tenim un amic que diu «arribo en cinc minuts»… ⏰\n\nEtiqueta el baliga-balaga del teu grup 👇\n\nTassa «Sóc un baliga-balaga», 11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #baligabalaga #humorencatalà #encatalà #paraulescatalanes #regalsdenadal #amicinvisible",
-      "note": "Pendent d'aprovar. Millor pujar-lo a mà amb un àudio en tendència."
+      "video": "/instagram/reels/llepafils.mp4",
+      "cover": "/instagram/reels/llepafils-portada.jpg",
+      "caption": "A tots els sopars de Nadal hi ha algú que troba un però a tot 🍽️ Etiqueta'l!\n\nllepafils: persona molt primmirada amb el menjar.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #llepafils #sopardenadal #humorencatalà #encatalà #paraulescatalanes",
+      "note": "Es publica sol, sense música. Pendent d'aprovar."
+    },
+    {
+      "id": "reel-deler",
+      "title": "Reel · Deler",
+      "publishAt": "2026-12-24T19:00:00+01:00",
+      "approved": false,
+      "video": "/instagram/reels/deler.mp4",
+      "cover": "/instagram/reels/deler-portada.jpg",
+      "caption": "Hi ha una paraula catalana per a qui trobes a faltar ❤️\n\ndeler: ganes immenses de tornar-te a veure, encara que fa una estona que ens hem dit adeu.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #deler #paraulescatalanes #encatalà #parella #nadal",
+      "note": "Es publica sol, sense música. Pendent d'aprovar."
+    },
+    {
+      "id": "reel-cap-de-trons",
+      "title": "Reel · Cap de trons",
+      "publishAt": "2026-12-31T19:00:00+01:00",
+      "approved": false,
+      "video": "/instagram/reels/cap-de-trons.mp4",
+      "cover": "/instagram/reels/cap-de-trons-portada.jpg",
+      "caption": "Tots tenim un amic amb idees brillants a les tres de la matinada 🎉 Etiqueta'l per Cap d'Any!\n\ncap de trons: persona esbojarrada, que fa les coses sense pensar.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #capdetrons #capdany #humorencatalà #encatalà #paraulescatalanes",
+      "note": "Es publica sol, sense música. Pendent d'aprovar."
+    },
+    {
+      "id": "reel-esma",
+      "title": "Reel · Esma",
+      "publishAt": "2027-01-07T19:00:00+01:00",
+      "approved": false,
+      "video": "/instagram/reels/esma.mp4",
+      "cover": "/instagram/reels/esma-portada.jpg",
+      "caption": "Per tornar a la rutina, necessites la teva esma 🧭\n\nesma: allò que et guia i et dona forces per seguir endavant.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #esma #rutina #paraulescatalanes #encatalà",
+      "note": "Es publica sol, sense música. Pendent d'aprovar."
     }
   ]
 }
