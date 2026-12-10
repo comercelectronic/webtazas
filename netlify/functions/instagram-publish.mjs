@@ -29,11 +29,11 @@ const items = () => [
   ...(queue.reels || []).map((r) => ({ ...r, kind: 'reel' })),
 ];
 
-export async function run(db) {
+async function runInner(db, say) {
   const ITEMS = items();
   const published = (await db.get('published', { type: 'json' })) || {};
   const { due, late } = ig.pickDue(ITEMS, published);
-  if (late.length) console.warn(`Instagram: publicacions aprovades massa endarrerides (canvia'ls la data): ${late.join(', ')}`);
+  if (late.length) say('warn', `Instagram: publicacions aprovades massa endarrerides (canvia'ls la data): ${late.join(', ')}`);
 
   try {
     const token = await ig.currentToken(db);
@@ -41,29 +41,33 @@ export async function run(db) {
     const account = await ig.whoAmI(token, configuredId);
     const userId = configuredId || account.user_id;
     const pending = ITEMS.filter((p) => p.approved === true && !published[p.id]).length;
-    console.log(`Instagram: connectat com @${account.username}. Aprovades pendents: ${pending}.`);
+    say('log', `Instagram: connectat com @${account.username}. Aprovades pendents: ${pending}.`);
 
     // Un reel a mig processar té prioritat: es publica quan Instagram l'ha acabat.
+    // Si la consulta falla o triga massa, el reel es dona per fallit i la cua continua:
+    // un reel encallat no pot aturar mai les altres publicacions.
     const waiting = Object.keys(published).find((k) => published[k] && published[k].status === 'container');
     if (waiting) {
       const rec = published[waiting];
-      const st = await ig.containerStatus(rec.creationId, token);
+      let st = null;
+      let checkError = null;
+      try { st = await ig.containerStatus(rec.creationId, token); } catch (e) { checkError = e.message; }
       if (st === 'FINISHED') {
         const mediaId = await ig.publishContainer(userId, token, rec.creationId);
         published[waiting] = { mediaId, at: new Date().toISOString(), kind: 'reel' };
         await db.setJSON('published', published);
-        console.log(`Instagram: publicat el reel «${waiting}» (${mediaId}).`);
+        say('log', `Instagram: publicat el reel «${waiting}» (${mediaId}).`);
         return new Response(`published ${waiting}`);
       }
-      const old = Date.now() - Date.parse(rec.at) > ig.REEL_EXPIRE_MS;
-      if (st === 'ERROR' || st === 'EXPIRED' || old) {
-        published[waiting] = { status: 'failed', at: rec.at, reason: st || 'temps esgotat' };
+      const old = Date.now() - Date.parse(rec.at) > ig.REEL_WAIT_MS;
+      if (checkError || st === 'ERROR' || st === 'EXPIRED' || old) {
+        published[waiting] = { status: 'failed', at: rec.at, reason: checkError || st || 'temps esgotat' };
         await db.setJSON('published', published);
-        console.error(`Instagram: el reel «${waiting}» no s'ha pogut processar (${st}). No es tornarà a intentar sol.`);
-        return new Response(`failed ${waiting}`, { status: 500 });
+        say('error', `Instagram: el reel «${waiting}» no s'ha pogut publicar (${checkError || st || 'temps esgotat'}). Es deixa estar i la cua continua.`);
+      } else {
+        say('log', `Instagram: el reel «${waiting}» encara s'està processant (${st}).`);
+        return new Response(`processing ${waiting}`);
       }
-      console.log(`Instagram: el reel «${waiting}» encara s'està processant (${st}).`);
-      return new Response(`processing ${waiting}`);
     }
 
     if (!due) return new Response('nothing due');
@@ -76,7 +80,7 @@ export async function run(db) {
     if (already) {
       published[due.id] = { mediaId: already, at: new Date().toISOString(), found: true };
       await db.setJSON('published', published);
-      console.log(`Instagram: «${due.id}» ja era al compte (${already}); no es torna a publicar.`);
+      say('log', `Instagram: «${due.id}» ja era al compte (${already}); no es torna a publicar.`);
       return new Response(`already ${due.id}`);
     }
     // Mai dues publicacions seguides: si se n'han acumulat (p. ex. després d'una pausa),
@@ -84,7 +88,7 @@ export async function run(db) {
     // Només compten les publicacions fetes (o un reel pujant), no els intents fallits.
     const last = Math.max(0, ...Object.values(published).filter((v) => v && (v.mediaId || v.status === 'container')).map((v) => Date.parse(v.at) || 0));
     if (Date.now() - last < ig.MIN_GAP_MS) {
-      console.log(`Instagram: «${due.id}» espera; l'última publicació és de fa menys de 5 hores.`);
+      say('log', `Instagram: «${due.id}» espera; l'última publicació és de fa menys de 5 hores.`);
       return new Response('waiting gap');
     }
     if (due.kind !== 'reel') {
@@ -101,7 +105,7 @@ export async function run(db) {
       });
       published[due.id] = { status: 'container', creationId, at: new Date().toISOString() };
       await db.setJSON('published', published);
-      console.log(`Instagram: reel «${due.id}» pujat; es publicarà quan Instagram l'hagi processat.`);
+      say('log', `Instagram: reel «${due.id}» pujat; es publicarà quan Instagram l'hagi processat.`);
       return new Response(`container ${due.id}`);
     }
     const mediaId = await ig.publish({
@@ -112,10 +116,10 @@ export async function run(db) {
     });
     published[due.id] = { mediaId, at: new Date().toISOString() };
     await db.setJSON('published', published);
-    console.log(`Instagram: publicada «${due.id}» (${mediaId}).`);
+    say('log', `Instagram: publicada «${due.id}» (${mediaId}).`);
     return new Response(`published ${due.id}`);
   } catch (err) {
-    console.error(`Instagram: error${due ? ` publicant «${due.id}»` : ''}:`, err.message);
+    say('error', `Instagram: error${due ? ` publicant «${due.id}»` : ''}:`, err.message);
     const rec = due && published[due.id];
     if (rec && rec.status === 'publishing') {
       // Si ha fallat abans del pas final (media_publish), a Instagram no s'ha publicat res:
@@ -127,13 +131,36 @@ export async function run(db) {
         ? { status: 'failed', at: rec.at, tries, error: err.message.slice(0, 300) }
         : { status: 'retry', at: rec.at, tries, error: err.message.slice(0, 300) };
       try { await db.setJSON('published', published); } catch (e) { /* si no es pot desar, queda «publicant» */ }
-      console.error(published[due.id].status === 'retry'
+      say('error', published[due.id].status === 'retry'
         ? `Instagram: «${due.id}» es tornarà a provar a la propera execució (intent ${tries} de ${ig.MAX_TRIES}).`
         : `Instagram: «${due.id}» no es tornarà a intentar sola. Comprova el compte.`);
     }
-    if (/access token/i.test(err.message)) console.error(`Instagram: revisa IG_ACCESS_TOKEN a Netlify (${ig.describeToken(ig.envToken())}).`);
+    if (/access token/i.test(err.message)) say('error', `Instagram: revisa IG_ACCESS_TOKEN a Netlify (${ig.describeToken(ig.envToken())}).`);
     return new Response('error', { status: 500 });
   }
+}
+
+/**
+ * Feina de cada execució; `db` és el magatzem de Blobs (substituïble a les proves).
+ * Desa un resum de les darreres execucions a Blobs ('runs') per poder-les consultar
+ * des de /.netlify/functions/instagram-status sense entrar a Netlify.
+ */
+export async function run(db) {
+  const notes = [];
+  const say = (level, ...args) => { const m = args.join(' '); notes.push(m); console[level](m); };
+  let res;
+  try {
+    res = await runInner(db, say);
+  } catch (err) {
+    say('error', `Instagram: error inesperat: ${err.message}`);
+    res = new Response('error', { status: 500 });
+  }
+  try {
+    const runs = (await db.get('runs', { type: 'json' })) || [];
+    runs.unshift({ at: new Date().toISOString(), status: res.status, result: await res.clone().text(), notes: notes.slice(0, 8).map((n) => n.slice(0, 400)) });
+    await db.setJSON('runs', runs.slice(0, 40));
+  } catch (e) { /* el registre és opcional */ }
+  return res;
 }
 
 // Cada 15 minuts, perquè les publicacions surtin a l'hora prevista (p. ex. 08:30).

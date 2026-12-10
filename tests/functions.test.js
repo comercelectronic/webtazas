@@ -582,7 +582,8 @@ test('instagram: els reels es pugen, s\'esperen fins que Instagram els ha proces
     const db2 = fakeStore('instagram');
     status = 'ERROR';
     assert.strictEqual(await body(await mod.run(db2)), `container ${reel.id}`);
-    assert.strictEqual((await mod.run(db2)).status, 500);
+    // Es marca com a fallit i, a la mateixa execució, la cua continua (aquí no hi ha res més).
+    assert.strictEqual(await body(await mod.run(db2)), 'nothing due');
     assert.strictEqual((await db2.get('published', { type: 'json' }))[reel.id].status, 'failed');
     assert.strictEqual(await body(await mod.run(db2)), 'nothing due');
   } finally {
@@ -685,6 +686,52 @@ test('instagram: si falla abans de publicar, es torna a provar (fins a 3 vegades
     mode = 'fail-publish';
     assert.strictEqual((await mod.run(db3)).status, 500);
     assert.strictEqual((await db3.get('published', { type: 'json' }))[post.id].status, 'failed');
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.IG_ACCESS_TOKEN;
+    queue.posts.forEach((p, i) => Object.assign(p, saved.posts[i]));
+    queue.reels.forEach((r, i) => { r.approved = saved.reels[i]; });
+  }
+});
+
+test('instagram: un reel encallat no bloqueja la cua, i cada execució queda registrada', async () => {
+  const queue = require('../data/instagram.json');
+  const mod = await import('../netlify/functions/instagram-publish.mjs');
+  const st = await import('../netlify/functions/instagram-status.mjs');
+  const saved = { posts: queue.posts.map((p) => ({ approved: p.approved, publishAt: p.publishAt })), reels: queue.reels.map((r) => r.approved) };
+  queue.posts.forEach((p) => { p.approved = false; });
+  queue.reels.forEach((r) => { r.approved = false; });
+  const post = queue.posts.find((p) => p.images.length === 1);
+  post.approved = true;
+  post.publishAt = new Date(Date.now() - 600 * 1000).toISOString();
+  stores.delete('instagram');
+  const db = fakeStore('instagram');
+  // Un reel antic encallat: la consulta del seu estat falla.
+  await db.setJSON('published', { 'reel-vell': { status: 'container', creationId: 'cx', at: new Date(Date.now() - 86400000 * 10).toISOString() } });
+  const realFetch = global.fetch;
+  global.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    if (u.includes('fields=id%2Cusername')) return { ok: true, json: async () => ({ id: queue.igUserId, username: 'elglopet' }) };
+    if (u.includes('/cx?')) return { ok: false, status: 400, json: async () => ({ error: { message: 'Unsupported get request' } }) };
+    if (u.includes('/media?')) return { ok: true, json: async () => ({ data: [] }) };
+    if (u.includes('status_code')) return { ok: true, json: async () => ({ status_code: 'FINISHED' }) };
+    if (u.endsWith('/media_publish')) return { ok: true, json: async () => ({ id: 'm9' }) };
+    if (u.endsWith('/media')) return { ok: true, json: async () => ({ id: 'c9' }) };
+    return { ok: true, json: async () => ({}) };
+  };
+  process.env.IG_ACCESS_TOKEN = 'EAGtest';
+  try {
+    // La mateixa execució dona el reel per fallit i publica la següent.
+    assert.strictEqual(await (await mod.run(db)).text(), `published ${post.id}`);
+    const pub = await db.get('published', { type: 'json' });
+    assert.strictEqual(pub['reel-vell'].status, 'failed');
+    assert.strictEqual(pub[post.id].mediaId, 'm9');
+    // El registre d'execucions i la pàgina d'estat.
+    const s = await st.status(db);
+    assert.strictEqual(s.darreresExecucions[0].result, `published ${post.id}`);
+    assert.ok(s.darreresExecucions[0].notes.some((n) => n.includes('reel-vell')));
+    assert.ok(!JSON.stringify(s).includes('EAGtest'), 'mai mostra el token');
+    assert.match(s.token, /unificat/);
   } finally {
     global.fetch = realFetch;
     delete process.env.IG_ACCESS_TOKEN;
