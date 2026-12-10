@@ -156,8 +156,9 @@ function render(t) {
 // ---------- Reels a partir d'una foto de producte (instagram/fotos/<nom>.jpg, 4:5) ----------
 // Fons amb la mateixa foto difuminada, la foto a sobre amb un zoom lent cap a la tassa,
 // el text a dalt i la targeta final. focus = punt de la tassa dins la foto (0–1).
-function reelPhoto({ name, photo, hook, cta, focus = [0.5, 0.62] }) {
+function reelPhoto({ name, photo, hook, cta, focus = [0.5, 0.62], price }) {
   const src = asset(photo);
+  const endCard = price ? END_CARD.replace(`${PRICE} · enviament gratuït`, price) : END_CARD;
   const tZoom = 3.2;
   const tCta = 5.6;
   const tEnd = 7.6;
@@ -168,7 +169,7 @@ function reelPhoto({ name, photo, hook, cta, focus = [0.5, 0.62] }) {
 </div>
 <div class="abs center" id="hook" style="top:70px;padding:0 70px;color:#fff"><p class="serif" style="font-size:62px;line-height:1.12;text-shadow:0 2px 18px rgba(0,0,0,.35)">${hook}</p></div>
 <div class="abs center" id="cta" style="top:1660px;opacity:0"><span class="pill" style="background:#fff;color:${C.terraDark};text-transform:none;letter-spacing:0;font-size:42px">${cta}</span></div>
-${END_CARD}
+${endCard}
 <script>${HELPERS}
 function render(t) {
   const z = 1 + 0.05 * ease(prog(t, 0, ${tZoom})) + 0.55 * ease(prog(t, ${tZoom}, ${tCta + 0.6}));
@@ -192,7 +193,7 @@ const WORD_REELS = [
 
 // Reels de foto: afegeix-ne un per cada foto nova.
 const PHOTO_REELS = [
-  // { name: 'foto-<paraula>', photo: 'instagram/fotos/<paraula>.jpg', hook: '…', cta: '…', focus: [0.5, 0.62] },
+  // { name: 'foto-<paraula>', photo: 'instagram/fotos/<paraula>.jpg', hook: '…', cta: '…', focus: [0.5, 0.62], price: '8,95 € · enviament gratuït' (opcional, per a ofertes) },
 ];
 
 // ---------- Reel 3: crea la teva (grava el configurador real) ----------
