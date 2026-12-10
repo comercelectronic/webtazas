@@ -638,3 +638,57 @@ test('joc: el professor dona diners i posa dates d\'entrega; l\'alumne ho rep am
   assert.strictEqual((await call({ action: 'sync', classe: '4eso b', id: A })).status, 400);
   delete process.env.TEACHER_PASSWORD;
 });
+
+test('instagram: si falla abans de publicar, es torna a provar (fins a 3 vegades); si falla al pas final, no', async () => {
+  const queue = require('../data/instagram.json');
+  const mod = await import('../netlify/functions/instagram-publish.mjs');
+  const saved = { posts: queue.posts.map((p) => ({ approved: p.approved, publishAt: p.publishAt })), reels: queue.reels.map((r) => r.approved) };
+  queue.posts.forEach((p) => { p.approved = false; });
+  queue.reels.forEach((r) => { r.approved = false; });
+  const post = queue.posts.find((p) => p.images.length === 1);
+  post.approved = true;
+  post.publishAt = new Date(Date.now() - 600 * 1000).toISOString();
+  stores.delete('instagram');
+  const db = fakeStore('instagram');
+  let mode = 'fail-create';
+  const realFetch = global.fetch;
+  global.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    const err = (m) => ({ ok: false, status: 400, json: async () => ({ error: { message: m } }) });
+    if (u.includes('fields=id%2Cusername')) return { ok: true, json: async () => ({ id: queue.igUserId, username: 'elglopet' }) };
+    if (u.includes('/media?')) return { ok: true, json: async () => ({ data: [] }) };
+    if (u.endsWith('/media') && opts.method === 'POST') return mode === 'fail-create' ? err('Image width too large') : { ok: true, json: async () => ({ id: 'c1' }) };
+    if (u.includes('status_code')) return { ok: true, json: async () => ({ status_code: 'FINISHED' }) };
+    if (u.endsWith('/media_publish')) return mode === 'fail-publish' ? err('Unknown error') : { ok: true, json: async () => ({ id: 'm1' }) };
+    return { ok: true, json: async () => ({}) };
+  };
+  process.env.IG_ACCESS_TOKEN = 'EAGtest';
+  const body = async (r) => r.text();
+  try {
+    assert.strictEqual((await mod.run(db)).status, 500);
+    let rec = (await db.get('published', { type: 'json' }))[post.id];
+    assert.deepStrictEqual([rec.status, rec.tries], ['retry', 1]);
+    // La següent execució ho torna a provar (l'intent fallit no compta per a les 5 hores) i ara surt.
+    mode = 'ok';
+    assert.strictEqual(await body(await mod.run(db)), `published ${post.id}`);
+    // Tres errors seguits abans de publicar: es deixa de provar.
+    stores.delete('instagram');
+    const db2 = fakeStore('instagram');
+    mode = 'fail-create';
+    for (let i = 0; i < 3; i += 1) await mod.run(db2);
+    rec = (await db2.get('published', { type: 'json' }))[post.id];
+    assert.deepStrictEqual([rec.status, rec.tries], ['failed', 3]);
+    assert.strictEqual(await body(await mod.run(db2)), 'nothing due');
+    // Error al pas final (media_publish): podria haver sortit, no es repeteix.
+    stores.delete('instagram');
+    const db3 = fakeStore('instagram');
+    mode = 'fail-publish';
+    assert.strictEqual((await mod.run(db3)).status, 500);
+    assert.strictEqual((await db3.get('published', { type: 'json' }))[post.id].status, 'failed');
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.IG_ACCESS_TOKEN;
+    queue.posts.forEach((p, i) => Object.assign(p, saved.posts[i]));
+    queue.reels.forEach((r, i) => { r.approved = saved.reels[i]; });
+  }
+});
