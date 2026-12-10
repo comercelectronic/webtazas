@@ -15,6 +15,7 @@ const HOST = (token) => process.env.IG_API_HOST || (isFacebookToken(token) ? 'gr
 const VERSION = () => process.env.IG_API_VERSION || 'v23.0';
 
 const LATE_LIMIT_MS = 48 * 3600 * 1000;    // més tard que això, no es publica
+const MAX_TRIES = 3;                     // intents si falla abans de publicar
 const MIN_GAP_MS = 5 * 3600 * 1000;      // mínim entre dues publicacions
 const REEL_EXPIRE_MS = 23 * 3600 * 1000; // un contenidor de vídeo caduca a les 24 h
 const REFRESH_AFTER_MS = 20 * 86400 * 1000; // renova el token cada 20 dies
@@ -149,7 +150,7 @@ async function currentToken(store) {
 function pickDue(posts, published, now = Date.now()) {
   const late = [];
   const due = posts
-    .filter((p) => p.approved === true && !published[p.id])
+    .filter((p) => p.approved === true && (!published[p.id] || published[p.id].status === 'retry'))
     .filter((p) => {
       const at = new Date(p.publishAt).getTime();
       if (!Number.isFinite(at) || at > now) return false;
@@ -160,4 +161,4 @@ function pickDue(posts, published, now = Date.now()) {
   return { due: due[0] || null, late };
 }
 
-module.exports = { MIN_GAP_MS, REEL_EXPIRE_MS, createReel, containerStatus, publishContainer, publish, findPublished, currentToken, pickDue, whoAmI, envToken, describeToken, LATE_LIMIT_MS };
+module.exports = { MAX_TRIES, MIN_GAP_MS, REEL_EXPIRE_MS, createReel, containerStatus, publishContainer, publish, findPublished, currentToken, pickDue, whoAmI, envToken, describeToken, LATE_LIMIT_MS };

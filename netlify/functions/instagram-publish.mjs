@@ -81,19 +81,20 @@ export async function run(db) {
     }
     // Mai dues publicacions seguides: si se n'han acumulat (p. ex. després d'una pausa),
     // surten d'una en una amb almenys 5 hores entre elles.
-    const last = Math.max(0, ...Object.values(published).map((v) => Date.parse(v && v.at) || 0));
+    // Només compten les publicacions fetes (o un reel pujant), no els intents fallits.
+    const last = Math.max(0, ...Object.values(published).filter((v) => v && (v.mediaId || v.status === 'container')).map((v) => Date.parse(v.at) || 0));
     if (Date.now() - last < ig.MIN_GAP_MS) {
       console.log(`Instagram: «${due.id}» espera; l'última publicació és de fa menys de 5 hores.`);
       return new Response('waiting gap');
     }
     if (due.kind !== 'reel') {
-      published[due.id] = { status: 'publishing', at: new Date().toISOString() };
+      published[due.id] = { status: 'publishing', at: new Date().toISOString(), tries: (published[due.id] && published[due.id].tries) || 0 };
       await db.setJSON('published', published);
     }
 
     const origin = (process.env.SITE_URL || site.siteUrl).replace(/\/$/, '');
     if (due.kind === 'reel') {
-      published[due.id] = { status: 'publishing', at: new Date().toISOString() };
+      published[due.id] = { status: 'publishing', at: new Date().toISOString(), tries: (published[due.id] && published[due.id].tries) || 0 };
       await db.setJSON('published', published);
       const creationId = await ig.createReel({
         userId, token, video: origin + due.video, cover: due.cover ? origin + due.cover : '', caption: due.caption,
@@ -115,7 +116,21 @@ export async function run(db) {
     return new Response(`published ${due.id}`);
   } catch (err) {
     console.error(`Instagram: error${due ? ` publicant «${due.id}»` : ''}:`, err.message);
-    if (due) console.error(`Instagram: «${due.id}» queda marcada i no es tornarà a intentar sola. Comprova el compte.`);
+    const rec = due && published[due.id];
+    if (rec && rec.status === 'publishing') {
+      // Si ha fallat abans del pas final (media_publish), a Instagram no s'ha publicat res:
+      // es pot tornar a provar (fins a 3 vegades). Si ha fallat al pas final, no es repeteix
+      // sola, perquè podria haver-se publicat igualment.
+      const tries = (rec.tries || 0) + 1;
+      const ambiguous = /media_publish/.test(err.message);
+      published[due.id] = ambiguous || tries >= ig.MAX_TRIES
+        ? { status: 'failed', at: rec.at, tries, error: err.message.slice(0, 300) }
+        : { status: 'retry', at: rec.at, tries, error: err.message.slice(0, 300) };
+      try { await db.setJSON('published', published); } catch (e) { /* si no es pot desar, queda «publicant» */ }
+      console.error(published[due.id].status === 'retry'
+        ? `Instagram: «${due.id}» es tornarà a provar a la propera execució (intent ${tries} de ${ig.MAX_TRIES}).`
+        : `Instagram: «${due.id}» no es tornarà a intentar sola. Comprova el compte.`);
+    }
     if (/access token/i.test(err.message)) console.error(`Instagram: revisa IG_ACCESS_TOKEN a Netlify (${ig.describeToken(ig.envToken())}).`);
     return new Response('error', { status: 500 });
   }
