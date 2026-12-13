@@ -118,7 +118,7 @@ p { margin: 0 0 1em; }
 .cart-btn.is-bump { animation: bump .4s ease; }
 @keyframes bump { 40% { transform: scale(1.12); } }
 
-@media (max-width: 1180px) {
+@media (max-width: 1340px) {
   .site-header__inner { gap: 12px; }
   .nav-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; cursor: pointer; }
   .logo { margin-right: auto; }
@@ -256,18 +256,20 @@ p { margin: 0 0 1em; }
 .flip__label { font-family: var(--serif); font-size: 1.05rem; }
 
 /* ---------- Categories tipogràfiques ---------- */
-.wordtiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.wordtiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+@media (max-width: 1200px) and (min-width: 1001px) { .wordtile { padding: 22px 18px 20px; } }
 .wordtile { display: flex; flex-direction: column; gap: 6px; min-height: 260px; padding: 26px 24px 22px; border-radius: var(--radius-lg); color: var(--white); text-decoration: none; position: relative; overflow: hidden; transition: transform .25s, box-shadow .25s; }
 .wordtile:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
 .wordtile--amor { background: var(--terra-deep); }
 .wordtile--caracter { background: var(--sage-dark); }
 .wordtile--insults { background: #6E5427; }
 .wordtile--humor { background: var(--ink); }
-.wordtile__word { font-family: var(--serif); font-style: italic; font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1; margin-bottom: auto; padding-bottom: 28px; opacity: .95; overflow-wrap: anywhere; }
+.wordtile--frases { background: #2F6B72; }
+.wordtile__word { font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 2.1vw, 1.95rem); line-height: 1; margin-bottom: auto; padding-bottom: 28px; opacity: .95; overflow-wrap: anywhere; }
 .wordtile__name { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
 .wordtile__text { font-size: .92rem; color: rgba(255, 254, 252, .88); }
 .wordtile__count { margin-top: 10px; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; }
-@media (max-width: 1000px) { .wordtiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1000px) { .wordtiles { grid-template-columns: repeat(2, 1fr); } .wordtile__word { font-size: 2.2rem; } }
 @media (max-width: 520px) { .wordtiles { grid-template-columns: 1fr; } .wordtile { min-height: 0; } .wordtile__word { padding-bottom: 16px; } }
 
 /* ---------- Fila lliscable de productes ---------- */
@@ -343,6 +345,7 @@ p { margin: 0 0 1em; }
 .chip--caracter { background: var(--sage-soft); color: var(--sage-dark); }
 .chip--insults { background: var(--mustard-soft); color: #6E5427; }
 .chip--humor { background: var(--sky-soft); color: #45505C; }
+.chip--frases { background: #DCEBEC; color: #2F5F65; }
 
 .stars { display: inline-flex; gap: 1px; color: var(--star); }
 .stars .icon { width: 16px; height: 16px; }

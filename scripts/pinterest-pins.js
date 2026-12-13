@@ -30,6 +30,7 @@ const BOARDS = {
   caracter: 'Paraules catalanes de caràcter',
   insults: 'Insults catalans d\'autor',
   humor: 'Frases en català amb humor',
+  frases: 'Frases fetes en català',
 };
 
 const title = (p) => (p.intro ? `${p.intro} ${p.name.toLowerCase()}` : p.name);
@@ -111,7 +112,7 @@ function pinDescription(p) {
 
 function keywords(p) {
   const base = ['tassa catalana', 'regal en català', 'paraules catalanes', 'tassa personalitzada', 'regal original'];
-  const byCat = { amor: ['regal per a la parella', 'paraules boniques en català'], caracter: ['humor en català', 'regal per a amics'], insults: ['insults catalans', 'humor en català'], humor: ['frases divertides', 'humor en català'] };
+  const byCat = { amor: ['regal per a la parella', 'paraules boniques en català'], caracter: ['humor en català', 'regal per a amics'], insults: ['insults catalans', 'humor en català'], humor: ['frases divertides', 'humor en català'], frases: ['frases fetes catalanes', 'expressions catalanes'] };
   return [p.name.toLowerCase(), ...(byCat[p.category] || []), ...base].join(', ');
 }
 
