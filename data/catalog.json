@@ -1784,11 +1784,19 @@
     },
     "related": [
       "qui-no-te-feina-el-gat-pentina",
-      "fer-el-ronsa"
+      "ploure-a-bots-i-barrals"
     ],
     "tags": [],
     "colors": [
-      "verd"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "verd"
   },
@@ -1825,7 +1833,15 @@
     ],
     "tags": [],
     "colors": [
-      "groc"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "groc"
   },
@@ -1862,7 +1878,15 @@
     ],
     "tags": [],
     "colors": [
-      "vermell"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "vermell"
   },
@@ -1899,7 +1923,15 @@
     ],
     "tags": [],
     "colors": [
-      "blau-cel"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "blau-cel"
   },
@@ -1936,7 +1968,15 @@
     ],
     "tags": [],
     "colors": [
-      "blau-cel"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "blau-cel"
   },
@@ -1973,7 +2013,15 @@
     ],
     "tags": [],
     "colors": [
-      "taronja"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "taronja"
   },
@@ -2010,7 +2058,15 @@
     ],
     "tags": [],
     "colors": [
-      "verd"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "verd"
   },
@@ -2022,7 +2078,7 @@
     "sides": 1,
     "phonetic": null,
     "intro": null,
-    "tagline": "I que no falte de res!",
+    "tagline": "I que no falti de res!",
     "def1": null,
     "def2": null,
     "summary": "Desig de bona salut i de diners a la butxaca (el canut era on es guardaven les monedes).",
@@ -2047,7 +2103,15 @@
     ],
     "tags": [],
     "colors": [
-      "groc"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "groc"
   },
@@ -2084,7 +2148,15 @@
     ],
     "tags": [],
     "colors": [
-      "vermell"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "vermell"
   },
@@ -2121,7 +2193,15 @@
     ],
     "tags": [],
     "colors": [
-      "verd"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "verd"
   },
@@ -2158,7 +2238,15 @@
     ],
     "tags": [],
     "colors": [
-      "groc"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "groc"
   },
@@ -2195,7 +2283,15 @@
     ],
     "tags": [],
     "colors": [
-      "blau-cel"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "blau-cel"
   },
@@ -2232,7 +2328,15 @@
     ],
     "tags": [],
     "colors": [
-      "taronja"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "taronja"
   },
@@ -2269,7 +2373,15 @@
     ],
     "tags": [],
     "colors": [
-      "vermell"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "vermell"
   },
@@ -2301,13 +2413,66 @@
       "back": null
     },
     "related": [
-      "sha-acabat-el-broquil",
+      "ploure-a-bots-i-barrals",
       "tenir-mala-pell"
     ],
     "tags": [],
     "colors": [
-      "groc"
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
     ],
     "defaultColor": "groc"
+  },
+  {
+    "slug": "ploure-a-bots-i-barrals",
+    "name": "Ploure a bots i barrals",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Quin temporal de bon matí!",
+    "def1": null,
+    "def2": null,
+    "summary": "Ploure molt i molt fort, com si el cel es buidés a galledes.",
+    "description": [
+      "«Ploure a bots i barrals»: ploure molt i molt fort, com si el cel es buidés a galledes (els bots i els barrals eren recipients grans per al vi).",
+      "Per als matins de temporal. Amb un núvol amb ulleres de sol, paraigua i botes d'aigua que diu «Aigua va!»."
+    ],
+    "metaDescription": "Tassa «Ploure a bots i barrals!», frase feta catalana: ploure molt i molt fort, com si el cel es buidés a galledes.",
+    "images": {
+      "front": "/images/tasses/ploure-a-bots-i-barrals/blau-cel-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Ploure a bots i barrals!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "a-cal-deu",
+      "fer-el-ronsa"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "blau-cel"
   }
 ]
