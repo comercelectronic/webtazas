@@ -1754,5 +1754,725 @@
     "tags": [],
     "colors": [],
     "defaultColor": null
+  },
+  {
+    "slug": "sha-acabat-el-broquil",
+    "name": "S'ha acabat el bròquil",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "I punt!",
+    "def1": null,
+    "def2": null,
+    "summary": "Vol dir que ja n'hi ha prou, que fins aquí hem arribat i que no s'hi ha de donar més voltes.",
+    "description": [
+      "«S'ha acabat el bròquil»: vol dir que ja n'hi ha prou, que fins aquí hem arribat i que no s'hi ha de donar més voltes.",
+      "Per a qui talla les discussions en sec. Amb un bròquil amb ulleres de sol i braços plegats que diu «Prou!»."
+    ],
+    "metaDescription": "Tassa «S'ha acabat el bròquil!», frase feta catalana: vol dir que ja n'hi ha prou, que fins aquí hem arribat i que no s'hi ha de donar més voltes.",
+    "images": {
+      "front": "/images/tasses/sha-acabat-el-broquil/verd-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «S'ha acabat el bròquil!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "qui-no-te-feina-el-gat-pentina",
+      "ploure-a-bots-i-barrals"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "verd"
+  },
+  {
+    "slug": "qui-no-te-feina-el-gat-pentina",
+    "name": "Qui no té feina, el gat pentina",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "La meva filosofia.",
+    "def1": null,
+    "def2": null,
+    "summary": "Es diu de qui, per no tenir res a fer, s'entreté amb coses que no serveixen per a res.",
+    "description": [
+      "«Qui no té feina, el gat pentina»: es diu de qui, per no tenir res a fer, s'entreté amb coses que no serveixen per a res.",
+      "Per als reis i reines de l'art de no fer res. Amb un gat amb ulleres de sol que es pentina ben repanxolat."
+    ],
+    "metaDescription": "Tassa «Qui no té feina, el gat pentina!», frase feta catalana: es diu de qui, per no tenir res a fer, s'entreté amb coses que no serveixen per a res.",
+    "images": {
+      "front": "/images/tasses/qui-no-te-feina-el-gat-pentina/groc-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Qui no té feina, el gat pentina!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "deu-n-hi-do",
+      "sha-acabat-el-broquil"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "groc"
+  },
+  {
+    "slug": "deu-n-hi-do",
+    "name": "Déu n'hi do",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "I encara és d'hora!",
+    "def1": null,
+    "def2": null,
+    "summary": "L'expressió catalana per excel·lència per dir que alguna cosa és molta, grossa o sorprenent.",
+    "description": [
+      "«Déu n'hi do»: l'expressió catalana per excel·lència per dir que alguna cosa és molta, grossa o sorprenent.",
+      "Per als matins que ja comencen intensos. Amb una tassa de cafè amb ulleres de sol que diu «Quin matí!»."
+    ],
+    "metaDescription": "Tassa «Déu n'hi do!», frase feta catalana: l'expressió catalana per excel·lència per dir que alguna cosa és molta, grossa o sorprenent.",
+    "images": {
+      "front": "/images/tasses/deu-n-hi-do/vermell-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Déu n'hi do!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "anar-a-pastar-fang",
+      "qui-no-te-feina-el-gat-pentina"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "vermell"
+  },
+  {
+    "slug": "anar-a-pastar-fang",
+    "name": "Anar a pastar fang",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Ja n'hi ha prou!",
+    "def1": null,
+    "def2": null,
+    "summary": "Engegar algú a passeig, amb gràcia i sense dir cap paraulota.",
+    "description": [
+      "«Anar a pastar fang»: engegar algú a passeig, amb gràcia i sense dir cap paraulota.",
+      "Per a qui necessita que el deixin tranquil. Amb un nen amb impermeable que trepitja el fang amb un cartell de «Fins després!»."
+    ],
+    "metaDescription": "Tassa «Anar a pastar fang!», frase feta catalana: engegar algú a passeig, amb gràcia i sense dir cap paraulota.",
+    "images": {
+      "front": "/images/tasses/anar-a-pastar-fang/blau-cel-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Anar a pastar fang!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "bufar-i-fer-ampolles",
+      "deu-n-hi-do"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "blau-cel"
+  },
+  {
+    "slug": "bufar-i-fer-ampolles",
+    "name": "Bufar i fer ampolles",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Menys de dilluns a divendres.",
+    "def1": null,
+    "def2": null,
+    "summary": "Es diu d'una cosa que és molt fàcil de fer.",
+    "description": [
+      "«Bufar i fer ampolles»: es diu d'una cosa que és molt fàcil de fer.",
+      "Perquè tot és bufar i fer ampolles… menys de dilluns a divendres. Amb un personatge que fa bombolles de sabó."
+    ],
+    "metaDescription": "Tassa «Bufar i fer ampolles!», frase feta catalana: es diu d'una cosa que és molt fàcil de fer.",
+    "images": {
+      "front": "/images/tasses/bufar-i-fer-ampolles/blau-cel-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Bufar i fer ampolles!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "cap-de-suro",
+      "anar-a-pastar-fang"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "blau-cel"
+  },
+  {
+    "slug": "cap-de-suro",
+    "name": "Cap de suro",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Fins al primer cafè.",
+    "def1": null,
+    "def2": null,
+    "summary": "Persona distreta, que té el cap en una altra banda i se li obliden les coses.",
+    "description": [
+      "«Cap de suro»: persona distreta, que té el cap en una altra banda i se li obliden les coses.",
+      "Per a qui no és persona fins al primer cafè. Amb un tap de suro amb ulleres de sol que pregunta «Què?!»."
+    ],
+    "metaDescription": "Tassa «Cap de suro!», frase feta catalana: persona distreta, que té el cap en una altra banda i se li obliden les coses.",
+    "images": {
+      "front": "/images/tasses/cap-de-suro/taronja-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Cap de suro!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "no-fotis",
+      "bufar-i-fer-ampolles"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "taronja"
+  },
+  {
+    "slug": "no-fotis",
+    "name": "No fotis",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Que encara és d'hora!",
+    "def1": null,
+    "def2": null,
+    "summary": "L'exclamació de sorpresa (o d'incredulitat) més catalana que hi ha.",
+    "description": [
+      "«No fotis»: l'exclamació de sorpresa (o d'incredulitat) més catalana que hi ha.",
+      "Per a qui ja s'escandalitza de bon matí. Amb una tassa espantada que diu «En serio?!»."
+    ],
+    "metaDescription": "Tassa «No fotis!», frase feta catalana: l'exclamació de sorpresa (o d'incredulitat) més catalana que hi ha.",
+    "images": {
+      "front": "/images/tasses/no-fotis/verd-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «No fotis!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "salut-i-forca-al-canut",
+      "cap-de-suro"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "verd"
+  },
+  {
+    "slug": "salut-i-forca-al-canut",
+    "name": "Salut i força al canut",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "I que no falti de res!",
+    "def1": null,
+    "def2": null,
+    "summary": "Desig de bona salut i de diners a la butxaca (el canut era on es guardaven les monedes).",
+    "description": [
+      "«Salut i força al canut»: desig de bona salut i de diners a la butxaca (el canut era on es guardaven les monedes).",
+      "Per brindar amb el cafè. Amb dues tasses que fan un cinc i una bosseta de monedes."
+    ],
+    "metaDescription": "Tassa «Salut i força al canut!», frase feta catalana: desig de bona salut i de diners a la butxaca (el canut era on es guardaven les monedes).",
+    "images": {
+      "front": "/images/tasses/salut-i-forca-al-canut/groc-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Salut i força al canut!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "estar-de-mala-llet",
+      "no-fotis"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "groc"
+  },
+  {
+    "slug": "estar-de-mala-llet",
+    "name": "Estar de mala llet",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Fins que em prengui el cafè.",
+    "def1": null,
+    "def2": null,
+    "summary": "Estar de mal humor, enfadat amb el món.",
+    "description": [
+      "«Estar de mala llet»: estar de mal humor, enfadat amb el món.",
+      "Per avisar abans del primer cafè. Amb un tetrabric de llet amb ulleres de sol i braços plegats que diu «No em parlis!»."
+    ],
+    "metaDescription": "Tassa «Estar de mala llet!», frase feta catalana: estar de mal humor, enfadat amb el món.",
+    "images": {
+      "front": "/images/tasses/estar-de-mala-llet/vermell-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Estar de mala llet!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "fer-un-pet-com-un-gla",
+      "salut-i-forca-al-canut"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "vermell"
+  },
+  {
+    "slug": "fer-un-pet-com-un-gla",
+    "name": "Fer un pet com un glà",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Ja no puc més!",
+    "def1": null,
+    "def2": null,
+    "summary": "Rebentar, petar: quedar-se sense forces o anar-se'n en orris.",
+    "description": [
+      "«Fer un pet com un glà»: rebentar, petar: quedar-se sense forces o anar-se'n en orris.",
+      "Per als dies que ho has donat tot i ja no pots més. Amb un glà amb ulleres de sol que esclata amb un «Boom!»."
+    ],
+    "metaDescription": "Tassa «Fer un pet com un glà!», frase feta catalana: rebentar, petar: quedar-se sense forces o anar-se'n en orris.",
+    "images": {
+      "front": "/images/tasses/fer-un-pet-com-un-gla/verd-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Fer un pet com un glà!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "roda-el-mon-i-torna-al-born",
+      "estar-de-mala-llet"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "verd"
+  },
+  {
+    "slug": "roda-el-mon-i-torna-al-born",
+    "name": "Roda el món i torna al Born",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Com a casa, enlloc.",
+    "def1": null,
+    "def2": null,
+    "summary": "Pots viatjar tant com vulguis, que on s'està millor és a casa.",
+    "description": [
+      "«Roda el món i torna al Born»: pots viatjar tant com vulguis, que on s'està millor és a casa.",
+      "Per als viatgers que sempre tornen. Amb un món amb ulleres de sol, en monopatí i amb maleta."
+    ],
+    "metaDescription": "Tassa «Roda el món i torna al Born!», frase feta catalana: pots viatjar tant com vulguis, que on s'està millor és a casa.",
+    "images": {
+      "front": "/images/tasses/roda-el-mon-i-torna-al-born/groc-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Roda el món i torna al Born!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "a-cal-deu",
+      "fer-un-pet-com-un-gla"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "groc"
+  },
+  {
+    "slug": "a-cal-deu",
+    "name": "A cal Déu",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Això queda on cristo va perdre l'espardenya.",
+    "def1": null,
+    "def2": null,
+    "summary": "Es diu d'un lloc que queda molt lluny o molt amagat.",
+    "description": [
+      "«A cal Déu»: es diu d'un lloc que queda molt lluny o molt amagat.",
+      "Per a qui viu als afores de tot. Amb un núvol excursionista amb motxilla camí de la fi del món."
+    ],
+    "metaDescription": "Tassa «A cal Déu!», frase feta catalana: es diu d'un lloc que queda molt lluny o molt amagat.",
+    "images": {
+      "front": "/images/tasses/a-cal-deu/blau-cel-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «A cal Déu!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "pensar-en-les-musaranyes",
+      "roda-el-mon-i-torna-al-born"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "blau-cel"
+  },
+  {
+    "slug": "pensar-en-les-musaranyes",
+    "name": "Pensar en les musaranyes",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Sempre desconnectat.",
+    "def1": null,
+    "def2": null,
+    "summary": "Estar distret, amb el cap als núvols, pensant en tot i en res.",
+    "description": [
+      "«Pensar en les musaranyes»: estar distret, amb el cap als núvols, pensant en tot i en res.",
+      "Per als que desconnecten sovint. Amb una musaranya estirada en un núvol que somia amb cafè."
+    ],
+    "metaDescription": "Tassa «Pensar en les musaranyes!», frase feta catalana: estar distret, amb el cap als núvols, pensant en tot i en res.",
+    "images": {
+      "front": "/images/tasses/pensar-en-les-musaranyes/taronja-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Pensar en les musaranyes!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "tenir-mala-pell",
+      "a-cal-deu"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "taronja"
+  },
+  {
+    "slug": "tenir-mala-pell",
+    "name": "Tenir mala pell",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Però amb molt de caràcter.",
+    "def1": null,
+    "def2": null,
+    "summary": "Tenir mala intenció o fer-se el dolent.",
+    "description": [
+      "«Tenir mala pell»: tenir mala intenció o fer-se el dolent.",
+      "Per al que es fa el perillós però té bon fons. Amb un plàtan amb ulleres de sol que diu «Soc un perill!»."
+    ],
+    "metaDescription": "Tassa «Tenir mala pell!», frase feta catalana: tenir mala intenció o fer-se el dolent.",
+    "images": {
+      "front": "/images/tasses/tenir-mala-pell/vermell-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Tenir mala pell!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "fer-el-ronsa",
+      "pensar-en-les-musaranyes"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "vermell"
+  },
+  {
+    "slug": "fer-el-ronsa",
+    "name": "Fer el ronsa",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Anem sense pressa.",
+    "def1": null,
+    "def2": null,
+    "summary": "Fer-se el gandul, anar a poc a poc i allargar les coses tant com es pugui.",
+    "description": [
+      "«Fer el ronsa»: fer-se el gandul, anar a poc a poc i allargar les coses tant com es pugui.",
+      "Per als que no tenen pressa. Amb un peresós que dorm en una branca amb el cafè a la mà i diu «Ara vaig…»."
+    ],
+    "metaDescription": "Tassa «Fer el ronsa!», frase feta catalana: fer-se el gandul, anar a poc a poc i allargar les coses tant com es pugui.",
+    "images": {
+      "front": "/images/tasses/fer-el-ronsa/groc-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Fer el ronsa!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "ploure-a-bots-i-barrals",
+      "tenir-mala-pell"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "groc"
+  },
+  {
+    "slug": "ploure-a-bots-i-barrals",
+    "name": "Ploure a bots i barrals",
+    "category": "frases",
+    "new": true,
+    "sides": 1,
+    "phonetic": null,
+    "intro": null,
+    "tagline": "Quin temporal de bon matí!",
+    "def1": null,
+    "def2": null,
+    "summary": "Ploure molt i molt fort, com si el cel es buidés a galledes.",
+    "description": [
+      "«Ploure a bots i barrals»: ploure molt i molt fort, com si el cel es buidés a galledes (els bots i els barrals eren recipients grans per al vi).",
+      "Per als matins de temporal. Amb un núvol amb ulleres de sol, paraigua i botes d'aigua que diu «Aigua va!»."
+    ],
+    "metaDescription": "Tassa «Ploure a bots i barrals!», frase feta catalana: ploure molt i molt fort, com si el cel es buidés a galledes.",
+    "images": {
+      "front": "/images/tasses/ploure-a-bots-i-barrals/blau-cel-front.jpg",
+      "back": null,
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb la frase «Ploure a bots i barrals!» i un dibuix",
+      "back": null
+    },
+    "related": [
+      "a-cal-deu",
+      "fer-el-ronsa"
+    ],
+    "tags": [],
+    "colors": [
+      "vermell",
+      "taronja",
+      "groc",
+      "verd-llima",
+      "verd",
+      "blau-cel",
+      "blau",
+      "rosa",
+      "negre"
+    ],
+    "defaultColor": "blau-cel"
   }
 ]

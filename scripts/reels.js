@@ -156,8 +156,9 @@ function render(t) {
 // ---------- Reels a partir d'una foto de producte (instagram/fotos/<nom>.jpg, 4:5) ----------
 // Fons amb la mateixa foto difuminada, la foto a sobre amb un zoom lent cap a la tassa,
 // el text a dalt i la targeta final. focus = punt de la tassa dins la foto (0–1).
-function reelPhoto({ name, photo, hook, cta, focus = [0.5, 0.62] }) {
+function reelPhoto({ name, photo, hook, cta, focus = [0.5, 0.62], price }) {
   const src = asset(photo);
+  const endCard = price ? END_CARD.replace(`${PRICE} · enviament gratuït`, price) : END_CARD;
   const tZoom = 3.2;
   const tCta = 5.6;
   const tEnd = 7.6;
@@ -168,7 +169,7 @@ function reelPhoto({ name, photo, hook, cta, focus = [0.5, 0.62] }) {
 </div>
 <div class="abs center" id="hook" style="top:70px;padding:0 70px;color:#fff"><p class="serif" style="font-size:62px;line-height:1.12;text-shadow:0 2px 18px rgba(0,0,0,.35)">${hook}</p></div>
 <div class="abs center" id="cta" style="top:1660px;opacity:0"><span class="pill" style="background:#fff;color:${C.terraDark};text-transform:none;letter-spacing:0;font-size:42px">${cta}</span></div>
-${END_CARD}
+${endCard}
 <script>${HELPERS}
 function render(t) {
   const z = 1 + 0.05 * ease(prog(t, 0, ${tZoom})) + 0.55 * ease(prog(t, ${tZoom}, ${tCta + 0.6}));
@@ -181,9 +182,18 @@ function render(t) {
   return { name, duration: tEnd + 2.6, html, cover: 2.0 };
 }
 
+// Reels de paraula (definició que s'escriu + tassa davant i darrere): [slug, ganxo 1, ganxo 2, crida].
+const WORD_REELS = [
+  ['bocamoll', 'Tots tenim un amic…', 'que no sap guardar un secret 🤫', 'Etiqueta el teu 👇'],
+  ['llepafils', 'A tots els sopars de Nadal hi ha algú…', 'que troba un però a tot 🍽️', 'Etiqueta el teu 👇'],
+  ['deler', 'Hi ha una paraula catalana…', 'per a qui trobes a faltar ❤️', 'Envia-li-ho 💌'],
+  ['cap-de-trons', 'Tots tenim un amic…', 'amb idees brillants a les tres de la matinada 🎉', 'Etiqueta el teu 👇'],
+  ['esma', 'Per tornar a la rutina…', 'necessites la teva esma 🧭', 'Envia-li-ho 💌'],
+];
+
 // Reels de foto: afegeix-ne un per cada foto nova.
 const PHOTO_REELS = [
-  { name: 'foto-baliga-balaga', photo: 'instagram/fotos/baliga-balaga.jpg', hook: 'Tots tenim un amic que diu «arribo en cinc minuts»…', cta: 'Etiqueta el teu baliga-balaga 👇', focus: [0.5, 0.64] },
+  // { name: 'foto-<paraula>', photo: 'instagram/fotos/<paraula>.jpg', hook: '…', cta: '…', focus: [0.5, 0.62], price: '8,95 € · enviament gratuït' (opcional, per a ofertes) },
 ];
 
 // ---------- Reel 3: crea la teva (grava el configurador real) ----------
@@ -282,7 +292,7 @@ async function render(browser, reel) {
   const want = (n) => !only.length || only.includes(n);
   const browser = await chromium.launch();
   if (want('colors')) await render(browser, reelColors());
-  if (want('bocamoll')) await render(browser, reelWord('bocamoll', 'Tots tenim un amic…', 'que no sap guardar un secret 🤫', 'Etiqueta el teu 👇'));
+  for (const [slug, h1, h2, cta] of WORD_REELS) if (want(slug)) await render(browser, reelWord(slug, h1, h2, cta));
   for (const r of PHOTO_REELS) if (want(r.name) || want('fotos')) await render(browser, reelPhoto(r));
   if (want('crea-la-teva')) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-states-'));

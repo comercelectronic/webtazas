@@ -143,6 +143,15 @@
       "cover": "cafe-sol",
       "word": "tallat",
       "seoText": "<h2>Frases en català amb humor per a cada matí</h2><p>Per als matins en què no vols ni companyia ni llet, <a href=\"/tasses/cafe-sol/\">un cafè sol</a>; per als dies tallats, <a href=\"/tasses/tallat/\">tallat</a>; i per a tothom que no és persona fins al primer cafè, <a href=\"/tasses/sense-cafe-no-soc-persona/\">sense cafè no sóc persona</a>. També hi ha les nostres llistes «Coses que…», amb un final que no t'esperes.</p><p>Són el regal perfecte per a la feina o per a qui comença el dia rondinant. Amb el Pack Cafè, les tres tasses de cafè surten a millor preu.</p>"
+    },
+    {
+      "id": "frases",
+      "name": "Frases fetes",
+      "singular": "Frase feta",
+      "text": "Les expressions catalanes de tota la vida, amb un dibuix que les fa riure.",
+      "cover": "sha-acabat-el-broquil",
+      "word": "bròquil",
+      "seoText": "<h2>Frases fetes en català per regalar</h2><p>Les frases fetes són la sal de la llengua: <a href=\"/tasses/sha-acabat-el-broquil/\">s'ha acabat el bròquil</a> per dir prou, <a href=\"/tasses/deu-n-hi-do/\">Déu n'hi do</a> quan una cosa sorprèn, <a href=\"/tasses/qui-no-te-feina-el-gat-pentina/\">qui no té feina, el gat pentina</a> per als experts a no fer res o <a href=\"/tasses/roda-el-mon-i-torna-al-born/\">roda el món i torna al Born</a> per als qui sempre tornen a casa.</p><p>Cada tassa porta l'expressió amb un dibuix divertit i una frase petita que l'acaba de rematar. A la fitxa de cada tassa t'expliquem què vol dir, per si la vols regalar a algú que l'està aprenent.</p>"
     }
   ],
   "recommender": [
@@ -158,7 +167,8 @@
       "id": "humor",
       "label": "Per a algú amb molt d'humor",
       "categories": [
-        "humor"
+        "humor",
+        "frases"
       ],
       "tags": []
     },
