@@ -182,6 +182,37 @@ function render(t) {
   return { name, duration: tEnd + 2.6, html, cover: 2.0 };
 }
 
+// ---------- Reel de frases fetes: passen unes quantes tasses amb el que vol dir cada frase ----------
+function reelFrases(name, hook1, hook2, slugs, cta) {
+  const tHook = 2.4, per = 1.9;
+  const tCta = tHook + per * slugs.length;
+  const tEnd = tCta + 1.8;
+  const items = slugs.map((s) => { const p = P(s); return { name: p.name, sum: p.summary, img: mugImg(s, p.defaultColor) }; });
+  const html = `
+<div class="abs center" id="h1" style="top:640px;padding:0 90px">
+  <p class="serif" style="font-size:88px;line-height:1.08">${hook1}</p>
+  <p class="serif" id="h2" style="font-size:88px;line-height:1.08;font-style:italic;color:${C.terraDark};margin-top:20px">${hook2}</p>
+</div>
+${items.map((it, i) => `<div class="layer" id="f${i}" style="opacity:0">
+  <div class="abs center" style="top:230px;padding:0 70px"><p class="serif" style="font-size:80px;line-height:1.06">«${it.name}»</p></div>
+  <div class="abs" style="left:90px;right:90px;top:560px;height:860px;background:#fff;border-radius:60px;overflow:hidden">
+    <img src="${it.img}" style="position:absolute;inset:30px;width:calc(100% - 60px);height:calc(100% - 60px);object-fit:contain"></div>
+  <div class="abs center" style="top:1480px;padding:0 100px"><p style="font-size:40px;line-height:1.35">${it.sum}</p></div>
+</div>`).join('')}
+<div class="abs center" id="cta" style="top:760px;opacity:0;padding:0 90px"><p class="serif" style="font-size:84px;line-height:1.1">${cta}</p></div>
+${END_CARD}
+<script>${HELPERS}
+function render(t) {
+  show($('#h1'), fade(t, 0, 0.5, ${tHook - 0.35}, ${tHook - 0.05}));
+  show($('#h2'), fade(t, 0.8, 1.2), (1 - ease(prog(t, 0.8, 1.2))) * 30);
+  ${items.map((_, i) => `{ const a = ${tHook} + ${per} * ${i}; show($('#f${i}'), fade(t, a, a + 0.25, a + ${per} - 0.2, a + ${per}), 0, 0.96 + 0.04 * ease(prog(t, a, a + 0.4))); }`).join('\n  ')}
+  show($('#cta'), fade(t, ${tCta}, ${tCta + 0.4}), (1 - ease(prog(t, ${tCta}, ${tCta + 0.4}))) * 30);
+  ${END_JS(tEnd)}
+}
+</script>`;
+  return { name, duration: tEnd + 2.6, html, cover: tHook + 0.9 };
+}
+
 // Reels de paraula (definició que s'escriu + tassa davant i darrere): [slug, ganxo 1, ganxo 2, crida].
 const WORD_REELS = [
   ['bocamoll', 'Tots tenim un amic…', 'que no sap guardar un secret 🤫', 'Etiqueta el teu 👇'],
@@ -293,6 +324,7 @@ async function render(browser, reel) {
   const browser = await chromium.launch();
   if (want('colors')) await render(browser, reelColors());
   for (const [slug, h1, h2, cta] of WORD_REELS) if (want(slug)) await render(browser, reelWord(slug, h1, h2, cta));
+  if (want('frases-fetes')) await render(browser, reelFrases('frases-fetes', 'Frases fetes que…', 'tots hem dit alguna vegada 😂', ['deu-n-hi-do', 'sha-acabat-el-broquil', 'qui-no-te-feina-el-gat-pentina', 'cap-de-suro', 'ploure-a-bots-i-barrals', 'fer-el-ronsa'], 'Quina dius tu més? 👇'));
   for (const r of PHOTO_REELS) if (want(r.name) || want('fotos')) await render(browser, reelPhoto(r));
   if (want('crea-la-teva')) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-states-'));

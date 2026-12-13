@@ -215,6 +215,44 @@
       ],
       "caption": "Què vol dir «pocatraça»? 🔧 A, B o C? Respon als comentaris!\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #pocatraca #endevinala #paraulescatalanes #encatalà",
       "note": "Disseny generat (sense fotos). Pendent d'aprovar."
+    },
+    {
+      "id": "frases-fetes-carrusel",
+      "title": "Novetat: frases fetes (carrusel)",
+      "publishAt": "2026-12-14T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/40-frases-portada.jpg",
+        "/instagram/posts/41-frase-sha-acabat-el-broquil.jpg",
+        "/instagram/posts/42-frase-deu-n-hi-do.jpg",
+        "/instagram/posts/43-frase-qui-no-te-feina.jpg",
+        "/instagram/posts/44-frase-cap-de-suro.jpg",
+        "/instagram/posts/45-frase-roda-el-mon.jpg"
+      ],
+      "caption": "Novetat a El Glopet: frases fetes en català ✨\n\nS'ha acabat el bròquil, Déu n'hi do, qui no té feina el gat pentina… 16 expressions de tota la vida, ara en tassa i amb un dibuix que les fa riure.\n\nQuina és la que més dius tu? 👇\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #frasesfetes #expressionscatalanes #encatalà #catala #regalsencatalà #regalsdenadal #humorencatalà",
+      "note": "Disseny generat. Publica-la a mà mentre no hi hagi token."
+    },
+    {
+      "id": "endevina-a-cal-deu",
+      "title": "Endevina-la: a cal Déu",
+      "publishAt": "2026-12-18T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/46-endevina-a-cal-deu.jpg"
+      ],
+      "caption": "Què vol dir «a cal Déu»? 🏔️ A, B o C? Respon als comentaris!\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #acaldeu #frasesfetes #endevinala #expressionscatalanes #encatalà",
+      "note": "Disseny generat. Pendent d'aprovar."
+    },
+    {
+      "id": "etiqueta-musaranyes",
+      "title": "Etiqueta: pensar en les musaranyes",
+      "publishAt": "2026-12-20T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/47-etiqueta-pensar-en-les-musaranyes.jpg"
+      ],
+      "caption": "Etiqueta qui sempre està pensant en les musaranyes 👇☁️\n\nEl que desconnecta a mitja conversa (i ho sap).\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #musaranyes #frasesfetes #humorencatalà #encatalà",
+      "note": "Disseny generat. Pendent d'aprovar."
     }
   ],
   "extras": [
@@ -313,6 +351,16 @@
       "cover": "/instagram/reels/esma-portada.jpg",
       "caption": "Per tornar a la rutina, necessites la teva esma 🧭\n\nesma: allò que et guia i et dona forces per seguir endavant.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #esma #rutina #paraulescatalanes #encatalà",
       "note": "Es publica sol, sense música. Pendent d'aprovar."
+    },
+    {
+      "id": "reel-frases-fetes",
+      "title": "Reel · Frases fetes que tots hem dit",
+      "publishAt": "2026-12-16T19:00:00+01:00",
+      "approved": false,
+      "video": "/instagram/reels/frases-fetes.mp4",
+      "cover": "/instagram/reels/frases-fetes-portada.jpg",
+      "caption": "Frases fetes que tots hem dit alguna vegada 😂 Quina dius tu més?\n\nDéu n'hi do · S'ha acabat el bròquil · Qui no té feina, el gat pentina · Cap de suro · Ploure a bots i barrals · Fer el ronsa\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #frasesfetes #expressionscatalanes #humorencatalà #encatalà #catala",
+      "note": "Hi ha una versió amb música feta per nosaltres; també hi pots posar un àudio en tendència."
     }
   ]
 }

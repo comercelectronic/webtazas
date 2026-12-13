@@ -70,7 +70,7 @@ function endevina(slug, options) {
   return `<body style="background:${C.sage}">
 <div class="abs" style="left:72px;top:72px"><span class="pill" style="background:#fff;color:${C.ink}">Endevina-la</span></div>
 <div class="abs" style="left:72px;right:72px;top:170px">
-  <p class="serif" style="font-size:84px;line-height:1.08">Què vol dir<br><em>«${esc(p.name.toLowerCase())}»</em>?</p>
+  <p class="serif" style="font-size:84px;line-height:1.08">Què vol dir<br><em>«${esc(p.category === 'frases' ? p.name : p.name.toLowerCase())}»</em>?</p>
   ${options.map((o, i) => `<div style="background:#fff;border-radius:22px;padding:26px 30px;margin-top:${i ? 20 : 54}px;width:600px;font-size:31px;line-height:1.3;font-weight:500"><b>${'ABC'[i]}.</b> ${esc(o)}</div>`).join('')}
   <p style="font-size:29px;margin-top:40px">Respon als comentaris 👇</p>
 </div>
@@ -91,6 +91,34 @@ function etiqueta(slug, title, sub, label) {
 ${LOGO}</body>`;
 }
 
+// Portada de carrusel per presentar una secció nova: títol i quatre tasses.
+function novetat(label, title, sub, slugs) {
+  return `<body style="background:${C.cream}">
+<div class="abs" style="left:72px;top:72px"><span class="pill" style="background:${C.terraDark};color:#fff">${esc(label)}</span></div>
+<div class="abs" style="left:72px;right:72px;top:160px">
+  <p class="serif" style="font-size:104px;line-height:1.02">${title}</p>
+  <p style="font-size:34px;line-height:1.35;margin-top:22px;opacity:.85">${esc(sub)}</p>
+</div>
+<div class="abs" style="left:56px;right:56px;top:560px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
+  ${slugs.map((sl, i) => `<div class="mugcard" style="position:relative;height:330px;transform:rotate(${[-2, 1.5, 1, -1.5][i % 4]}deg)"><img src="${mugImg(P(sl))}"></div>`).join('')}
+</div>
+<p class="abs" style="right:72px;bottom:74px;font-size:28px;font-weight:600;color:${C.terraDark}">Llisca ➜</p>
+${LOGO}</body>`;
+}
+
+// Diapositiva d'una frase feta: tassa gran, la frase i què vol dir.
+function frase(slug) {
+  const p = P(slug);
+  return `<body style="background:#fff">
+<img src="${mugImg(p)}" class="abs" style="left:60px;top:20px;width:960px;height:830px;object-fit:contain">
+<div class="abs" style="left:72px;right:72px;top:850px">
+  <span class="pill" style="background:#DCEBEC;color:#2F5F65;margin-bottom:22px">Frase feta</span>
+  <p class="serif" style="font-size:66px;line-height:1.06">«${esc(p.name)}»</p>
+  <p style="font-size:30px;line-height:1.4;margin-top:18px;opacity:.85">${esc(p.summary)}</p>
+</div>
+${LOGO}</body>`;
+}
+
 const POSTS = [
   { file: '30-caliu', html: () => paraula('caliu') },
   { file: '31-cagadubtes', html: () => etiqueta('cagadubtes', 'Etiqueta el <em>cagadubtes</em><br>del teu grup.', 'Qui triga vint minuts a triar l\'entrepà i al final demana el de sempre.') },
@@ -100,6 +128,14 @@ const POSTS = [
   { file: '35-endevina-corco', html: () => endevina('corco', ['Persona que insisteix fins que aconsegueix el que vol', 'Persona que ronca molt', 'Persona que no surt mai de casa']) },
   { file: '36-llostre', html: () => paraula('llostre', 'Paraula per a l\'any nou') },
   { file: '37-bufanuvols', html: () => etiqueta('bufanuvols', 'Tots en tenim un.<br><em>Etiqueta\'l (amb afecte).</em>', 'Qui comença totes les frases amb «doncs jo…».', 'Insults d\'autor') },
+  { file: '40-frases-portada', html: () => novetat('Novetat', 'Frases fetes<br><em>en català</em>', '16 expressions de tota la vida, ara en tassa. Quina és la teva?', ['sha-acabat-el-broquil', 'deu-n-hi-do', 'qui-no-te-feina-el-gat-pentina', 'cap-de-suro']) },
+  { file: '41-frase-sha-acabat-el-broquil', html: () => frase('sha-acabat-el-broquil') },
+  { file: '42-frase-deu-n-hi-do', html: () => frase('deu-n-hi-do') },
+  { file: '43-frase-qui-no-te-feina', html: () => frase('qui-no-te-feina-el-gat-pentina') },
+  { file: '44-frase-cap-de-suro', html: () => frase('cap-de-suro') },
+  { file: '45-frase-roda-el-mon', html: () => frase('roda-el-mon-i-torna-al-born') },
+  { file: '46-endevina-a-cal-deu', html: () => endevina('a-cal-deu', ['A casa dels avis', 'Un lloc molt lluny o molt amagat', 'Un lloc on es menja molt bé']) },
+  { file: '47-etiqueta-pensar-en-les-musaranyes', html: () => etiqueta('pensar-en-les-musaranyes', 'Etiqueta qui sempre està<br><em>pensant en les musaranyes</em>.', 'El que desconnecta a mitja conversa (i ho sap).') },
   { file: '38-endevina-pocatraca', html: () => endevina('pocatraca', ['Persona que parla poc', 'Persona que té poca habilitat amb les mans', 'Persona que menja molt a poc a poc']) },
 ];
 
