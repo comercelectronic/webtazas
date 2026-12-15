@@ -52,15 +52,20 @@ function front(frase) {
 }
 
 function back() {
+  const qr = (file, label, sub) => `<div style="text-align:center;width:25mm">
+      <div style="background:#fff;padding:1.5mm;border:.3mm solid ${C.sage};border-radius:2mm"><img src="${asset('assets/brand/' + file)}" style="width:100%;display:block"></div>
+      <p style="font-size:8pt;font-weight:700;margin-top:1.6mm">${label}</p>
+      <p style="font-size:7pt;color:${C.terraDark};font-weight:600">${sub}</p></div>`;
   return `<div class="card" style="background:#fff">
   <div style="position:absolute;left:7mm;right:7mm;top:7mm">
     <p class="serif" style="font-size:15pt;line-height:1.15">Gràcies per triar<br><i style="color:${C.terraDark}">El Glopet</i></p>
-    <p style="font-size:8pt;line-height:1.42;margin-top:3mm">Cada tassa porta una paraula o una frase catalana que ens agrada molt. Esperem que te la facis teva (o que facis feliç qui la rebi).</p>
-    <div style="height:.4mm;background:${C.sage};margin:4mm 0 3mm"></div>
-    <p style="font-size:8.5pt;line-height:1.5"><b>Comparteix-la</b> i etiqueta'ns:<br><span style="font-size:11pt;font-weight:700;color:${C.terraDark}">@elglopet</span></p>
-    <p style="font-size:8.5pt;line-height:1.5;margin-top:3mm">Més paraules i frases a<br><span style="font-size:11pt;font-weight:700;color:${C.terraDark}">elglopet.com</span></p>
+    <p style="font-size:8pt;line-height:1.42;margin-top:2.5mm">Esperem que la paraula d'aquesta tassa te la facis teva (o que facis feliç qui la rebi).</p>
   </div>
-  <p style="position:absolute;left:7mm;right:7mm;bottom:5mm;font-size:6.5pt;line-height:1.4;color:#777">Si t'ha arribat amb algun problema, escriu-nos per Instagram i ho arreglem.</p>
+  <div style="position:absolute;left:7mm;right:7mm;top:42mm;display:flex;justify-content:space-between">
+    ${qr('qr-web.svg', 'Web', 'elglopet.com')}
+    ${qr('qr-instagram.svg', 'Instagram', '@elglopet')}
+  </div>
+  <p style="position:absolute;left:7mm;right:7mm;bottom:4.5mm;font-size:6.5pt;line-height:1.35;color:#777;text-align:center">Comparteix-la i etiqueta'ns · Si hi ha cap problema, escriu-nos</p>
 </div>`;
 }
 
