@@ -20,10 +20,10 @@ const POSTS = {
   'deu-n-hi-do': {
     slug: 'deu-n-hi-do',
     bg: ['#FFD84D', '#FFB23F'], ray: 'rgba(255,255,255,.28)', ink: '#2A1E16', accent: '#C8322B',
-    top: 'Dilluns, 8 del matí.<br>Tu, davant la feina que t\'espera:',
+    top: 'Dilluns a les 8 del matí.<br>Arribes a la feina i veus tot el que t\'espera…',
     big: 'DÉU<br>N\'HI DO!',
     sticker: 'Frase<br>feta',
-    bottom: 'Vol dir que una cosa és molta, grossa o sorprenent.',
+    bottom: 'Serveix per remarcar que una cosa és grossa, important o sorprenent.',
     duration: 6,
   },
 };
