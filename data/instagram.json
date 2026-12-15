@@ -2,7 +2,7 @@
   "_nota": "Cua de publicacions d'Instagram. Només es publiquen les que tenen \"approved\": true, quan arriba \"publishAt\" i si hi ha IG_ACCESS_TOKEN a Netlify. Si una publicació aprovada fa més de 48 hores que havia d'haver sortit, no es publica: canvia-li la data. Els reels (reels[]) també es publiquen sols, sense música: primer es puja el vídeo i es publica quan Instagram l'ha processat. Entre dues publicacions hi ha com a mínim 5 hores.",
   "timezone": "Europe/Madrid",
   "igUserId": "17841452465967162",
-  "paused": false,
+  "paused": true,
   "posts": [
     {
       "id": "presentacio",
