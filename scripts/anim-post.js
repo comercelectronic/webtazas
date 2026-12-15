@@ -23,7 +23,7 @@ const POSTS = {
     top: 'Dilluns a les 8 del matí.<br>Arribes a la feina i veus tot el que t\'espera…',
     big: 'DÉU<br>N\'HI DO!',
     sticker: 'Frase<br>feta',
-    bottom: 'Serveix per remarcar que una cosa és grossa, important o sorprenent.',
+    bottom: 'Per remarcar que una cosa és grossa o sorprenent.',
     duration: 6,
   },
 };
