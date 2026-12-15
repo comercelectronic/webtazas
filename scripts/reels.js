@@ -213,6 +213,73 @@ function render(t) {
   return { name, duration: tEnd + 2.6, html, cover: tHook + 0.9 };
 }
 
+// ---------- Reels divulgatius (sense tasses) ----------
+// Targeta final per seguir el compte (no ven res).
+const FOLLOW_CARD = `
+<div class="layer" id="end" style="background:#2F6B72;color:#fff;opacity:0">
+  <div class="abs center" style="top:620px">
+    <img src="${asset('assets/brand/el-glopet-logo-light.svg')}" style="height:110px">
+    <p class="serif" style="font-size:74px;line-height:1.12;margin-top:80px">Una mica de català<br><em style="color:#DCEBEC">cada setmana</em></p>
+    <p style="font-size:42px;margin-top:70px;font-weight:700">Segueix @elglopet</p>
+    <p style="font-size:34px;margin-top:22px;opacity:.9">Desa't el vídeo i comparteix-lo 📌</p>
+  </div>
+</div>`;
+// mode 'wr': mostra la forma que se'ns cola, compte enrere i la correcta. mode 'w': paraula + definició.
+function reelEdu(name, hook1, hook2, items, mode, cta) {
+  const tHook = 2.6, per = mode === 'wr' ? 3.0 : 3.2;
+  const tCta = tHook + per * items.length, tEnd = tCta + 1.8;
+  const card = (it, i) => mode === 'wr' ? `
+  <div class="abs center" style="top:420px"><span class="pill" style="background:#fff;color:#B03A2E">✗ Se'ns cola</span></div>
+  <div class="abs center" style="top:540px;padding:0 60px"><p class="serif" id="w${i}" style="font-size:150px;line-height:1.05;color:#7d746b">${it[0]}</p></div>
+  <div class="abs center" id="c${i}" style="top:800px"><p style="font-size:120px;font-weight:800;color:#2F6B72"></p></div>
+  <div class="abs center" id="r${i}" style="top:1000px;padding:0 60px;opacity:0">
+    <span class="pill" style="background:#2E7D4F;color:#fff">✓ En català</span>
+    <p class="serif" style="font-size:150px;line-height:1.05;margin-top:40px">${it[1]}</p>
+    <p class="serif" style="font-size:46px;margin-top:50px;font-style:italic;opacity:.8">«${it[2]}»</p>
+  </div>` : `
+  <div class="abs" style="left:90px;right:90px;top:520px;background:#fff;border-radius:48px;padding:80px 70px 90px">
+    <p class="serif" style="font-size:${it[0].length > 14 ? 104 : 130}px;line-height:1;font-weight:500">${it[0]}</p>
+    <div style="height:5px;width:150px;background:${C.terra};margin:50px 0 44px;border-radius:3px"></div>
+    <p style="font-size:50px;line-height:1.35;min-height:200px"><span id="d${i}"></span></p>
+    ${it[2] ? `<p class="serif" id="n${i}" style="font-size:42px;margin-top:30px;font-style:italic;color:${C.terraDark};opacity:0">${it[2]}</p>` : ''}
+  </div>`;
+  const html = `
+<div class="abs center" id="h1" style="top:620px;padding:0 80px">
+  <p class="serif" style="font-size:92px;line-height:1.08">${hook1}</p>
+  <p class="serif" id="h2" style="font-size:92px;line-height:1.08;font-style:italic;color:${C.terraDark};margin-top:24px">${hook2}</p>
+</div>
+<div class="abs center" id="cnt" style="top:200px;opacity:0"><p style="font-size:38px;font-weight:700;color:#2F6B72;letter-spacing:.06em" id="cnttxt"></p></div>
+${items.map((it, i) => `<div class="layer" id="f${i}" style="opacity:0">${card(it, i)}</div>`).join('')}
+<div class="abs center" id="cta" style="top:780px;opacity:0;padding:0 90px"><p class="serif" style="font-size:90px;line-height:1.1">${cta}</p></div>
+${FOLLOW_CARD}
+<script>${HELPERS}
+const IT = ${JSON.stringify(items)};
+function render(t) {
+  show($('#h1'), fade(t, 0, 0.5, ${tHook - 0.35}, ${tHook - 0.05}));
+  show($('#h2'), fade(t, 0.9, 1.3), (1 - ease(prog(t, 0.9, 1.3))) * 30);
+  const k = Math.floor((t - ${tHook}) / ${per});
+  show($('#cnt'), (k >= 0 && k < IT.length) ? 1 : 0);
+  if (k >= 0 && k < IT.length) $('#cnttxt').textContent = (k + 1) + ' / ' + IT.length;
+  IT.forEach((it, i) => {
+    const a = ${tHook} + ${per} * i;
+    show($('#f' + i), fade(t, a, a + 0.25, a + ${per} - 0.2, a + ${per}), (1 - ease(prog(t, a, a + 0.3))) * 30);
+    ${mode === 'wr' ? `
+    const rv = prog(t, a + 1.35, a + 1.6);
+    const cd = t - a; const c = $('#c' + i + ' p');
+    c.textContent = cd > 0.45 && cd < 1.35 ? String(3 - Math.min(2, Math.floor((cd - 0.45) / 0.3))) : '';
+    $('#r' + i).style.opacity = ease(rv);
+    const w = $('#w' + i); w.style.textDecoration = rv > 0 ? 'line-through' : 'none'; w.style.textDecorationColor = '#B03A2E'; w.style.textDecorationThickness = '8px';` : `
+    const d = it[1]; const n = Math.floor(d.length * prog(t, a + 0.4, a + ${per} - 1.0));
+    $('#d' + i).textContent = d.slice(0, n);
+    const ne = document.getElementById('n' + i); if (ne) ne.style.opacity = ease(prog(t, a + ${per} - 0.9, a + ${per} - 0.6));`}
+  });
+  show($('#cta'), fade(t, ${tCta}, ${tCta + 0.4}), (1 - ease(prog(t, ${tCta}, ${tCta + 0.4}))) * 30);
+  ${END_JS(tEnd)}
+}
+</script>`;
+  return { name, duration: tEnd + 2.8, html, cover: mode === 'wr' ? tHook + 2.0 : tHook + per - 0.4 };
+}
+
 // Reels de paraula (definició que s'escriu + tassa davant i darrere): [slug, ganxo 1, ganxo 2, crida].
 const WORD_REELS = [
   ['bocamoll', 'Tots tenim un amic…', 'que no sap guardar un secret 🤫', 'Etiqueta el teu 👇'],
@@ -324,6 +391,8 @@ async function render(browser, reel) {
   const browser = await chromium.launch();
   if (want('colors')) await render(browser, reelColors());
   for (const [slug, h1, h2, cta] of WORD_REELS) if (want(slug)) await render(browser, reelWord(slug, h1, h2, cta));
+  if (want('edu-castellanismes')) await render(browser, reelEdu('edu-castellanismes', '5 castellanismes…', 'que se\'ns colen cada dia 👀', [['Vale', "D'acord", "D'acord, quedem a les vuit."], ['Tenir que', 'Haver de', "He d'anar a comprar pa."], ['Enterar-se', 'Assabentar-se', "M'he assabentat de tot."], ['Despedir-se', 'Acomiadar-se', 'Ens hem acomiadat a la porta.'], ['Lograr', 'Aconseguir', 'Ho hem aconseguit!']], 'wr', 'Quants n\'has encertat? 👇'));
+  if (want('edu-paraules')) await render(browser, reelEdu('edu-paraules', 'Paraules catalanes…', 'que haurien de ser més famoses ✨', [['sobretaula', 'Estona de conversa que es fa a taula, després de dinar o sopar.', 'La millor part dels dinars de Nadal.'], ['xiuxiuejar', 'Parlar en veu molt baixa, gairebé sense fer soroll.', ''], ['endormiscar-se', 'Començar a adormir-se; quedar-se mig adormit.', 'Al sofà, després de dinar.'], ['gatzara', 'Cridòria alegre de gent que es diverteix.', 'Quan arriben els cosins.']], 'w', 'Quina és la teva preferida? 👇'));
   if (want('frases-fetes')) await render(browser, reelFrases('frases-fetes', 'Frases fetes que…', 'tots hem dit alguna vegada 😂', ['deu-n-hi-do', 'sha-acabat-el-broquil', 'qui-no-te-feina-el-gat-pentina', 'cap-de-suro', 'ploure-a-bots-i-barrals', 'fer-el-ronsa'], 'Quina dius tu més? 👇'));
   for (const r of PHOTO_REELS) if (want(r.name) || want('fotos')) await render(browser, reelPhoto(r));
   if (want('crea-la-teva')) {
