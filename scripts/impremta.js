@@ -3,8 +3,10 @@
 //
 //   node scripts/impremta.js <carpeta de sortida>
 //
-// targetes-davant.pdf i targetes-darrere.pdf: 9 targetes per full. Per imprimir a doble cara,
-// el full del darrere ja té les columnes invertides (gira pel costat llarg).
+// targetes.pdf: pàgina 1 = davant, pàgina 2 = darrere (6 targetes per full, una per frase).
+// Imprimeix-lo a doble cara girant pel costat llarg. El fons del davant és continu i sobresurt
+// 3 mm de les línies de tall, i el text queda a 7 mm o més de la vora: si la impressora desquadra
+// el darrere uns mil·límetres, no surten vores blanques ni es talla res. Talla per les marques.
 const fs = require('fs');
 const path = require('path');
 let chromium;
@@ -52,7 +54,7 @@ function front(frase) {
 }
 
 function back() {
-  const qr = (file, label, sub) => `<div style="text-align:center;width:25mm">
+  const qr = (file, label, sub) => `<div style="text-align:center;width:23mm">
       <div style="background:#fff;padding:1.5mm;border:.3mm solid ${C.sage};border-radius:2mm"><img src="${asset('assets/brand/' + file)}" style="width:100%;display:block"></div>
       <p style="font-size:8pt;font-weight:700;margin-top:1.6mm">${label}</p>
       <p style="font-size:7pt;color:${C.terraDark};font-weight:600">${sub}</p></div>`;
@@ -61,11 +63,11 @@ function back() {
     <p class="serif" style="font-size:15pt;line-height:1.15">Gràcies per triar<br><i style="color:${C.terraDark}">El Glopet</i></p>
     <p style="font-size:8pt;line-height:1.42;margin-top:2.5mm">Esperem que la paraula d'aquesta tassa te la facis teva (o que facis feliç qui la rebi).</p>
   </div>
-  <div style="position:absolute;left:7mm;right:7mm;top:42mm;display:flex;justify-content:space-between">
+  <div style="position:absolute;left:8mm;right:8mm;top:40mm;display:flex;justify-content:space-between">
     ${qr('qr-web.svg', 'Web', 'elglopet.com')}
     ${qr('qr-instagram.svg', 'Instagram', '@elglopet')}
   </div>
-  <p style="position:absolute;left:7mm;right:7mm;bottom:4.5mm;font-size:6.5pt;line-height:1.35;color:#777;text-align:center">Comparteix-la i etiqueta'ns · Si hi ha cap problema, escriu-nos</p>
+  <p style="position:absolute;left:7mm;right:7mm;bottom:7mm;font-size:6.5pt;line-height:1.35;color:#777;text-align:center">Comparteix-la i etiqueta'ns · Si hi ha cap problema, escriu-nos</p>
 </div>`;
 }
 
@@ -85,14 +87,39 @@ function sticker(kind) {
 
 const page = (inner, note) => `<div class="sheet">${inner}<p class="note">${note}</p></div>`;
 
+// Full de targetes: 2 columnes × 3 files de 70 × 90 cm, juntes i centrades. El fons (crema al davant)
+// és un sol rectangle que sobresurt 3 mm; les marques de tall van fora, al marge.
+const GX = 35, GY = 13.5, CW = 70, CH = 90, BLEED = 3;
+function cardSheet(cards, bg, note) {
+  const marks = [];
+  const xs = [GX, GX + CW, GX + 2 * CW], ys = [GY, GY + CH, GY + 2 * CH, GY + 3 * CH];
+  const L = 'position:absolute;background:#555';
+  for (const x of xs) {
+    marks.push(`<div style="${L};left:${x - 0.1}mm;top:${GY - BLEED - 7}mm;width:.2mm;height:5mm"></div>`);
+    marks.push(`<div style="${L};left:${x - 0.1}mm;top:${GY + 3 * CH + BLEED + 2}mm;width:.2mm;height:5mm"></div>`);
+  }
+  for (const y of ys) {
+    marks.push(`<div style="${L};top:${y - 0.1}mm;left:${GX - BLEED - 9}mm;height:.2mm;width:6mm"></div>`);
+    marks.push(`<div style="${L};top:${y - 0.1}mm;left:${GX + 2 * CW + BLEED + 3}mm;height:.2mm;width:6mm"></div>`);
+  }
+  const cells = cards.map((c, i) => `<div style="position:absolute;left:${GX + (i % 2) * CW}mm;top:${GY + Math.floor(i / 2) * CH}mm;width:${CW}mm;height:${CH}mm">${c}</div>`).join('');
+  return `<div class="sheet">
+  <div style="position:absolute;left:${GX - BLEED}mm;top:${GY - BLEED}mm;width:${2 * CW + 2 * BLEED}mm;height:${3 * CH + 2 * BLEED}mm;background:${bg}"></div>
+  ${cells}${marks.join('')}
+  <p style="position:absolute;left:0;top:${GY + 3 * CH + BLEED + 1}mm;width:${GX - BLEED - 2}mm;text-align:right;font-size:6pt;color:#999;line-height:1.3">${note}</p>
+</div>`;
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const nine = (fn) => Array.from({ length: 9 }, (_, i) => fn(i));
-  // Davant: cada full porta les 6 frases (i en repeteix 3).
-  const fronts = [0, 1].map((s) => page(`<div class="grid">${nine((i) => front(FRASES[(i + s * 9) % FRASES.length])).join('')}</div>`, 'Targetes 7 × 9 cm · davant · imprimeix al 100 % i retalla per la línia de punts'));
-  const backs = [0, 1].map(() => page(`<div class="grid">${nine(() => back()).join('')}</div>`, 'Targetes 7 × 9 cm · darrere · doble cara girant pel costat llarg'));
+  // El fons el posa el full (cardSheet); la targeta només el contingut.
+  const plain = (html) => html.replace(/class="card" style="background:[^"]*"/, 'class="card" style="background:transparent;outline:none"');
+  const cards = [
+    cardSheet(FRASES.map((f) => plain(front(f))), C.cream, 'Pàgina 1<br>davant'),
+    cardSheet(FRASES.map(() => plain(back())), '#fff', 'Pàgina 2<br>darrere'),
+  ];
   const stickers = ['terra', 'crema'].map((k) => page(`<div style="position:absolute;left:12mm;top:12mm;display:grid;grid-template-columns:repeat(4,45mm);grid-auto-rows:45mm;gap:2.7mm">${Array.from({ length: 24 }, () => sticker(k)).join('')}</div>`, 'Enganxines rodones de 45 mm · paper adhesiu A4 · imprimeix al 100 %'));
-  const docs = { 'targetes-davant.pdf': fronts, 'targetes-darrere.pdf': backs, 'enganxines.pdf': stickers };
+  const docs = { 'targetes.pdf': cards, 'enganxines.pdf': stickers };
   const browser = await chromium.launch();
   const p = await browser.newPage();
   for (const [name, pages] of Object.entries(docs)) {
