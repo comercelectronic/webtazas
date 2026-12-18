@@ -71,19 +71,43 @@ function back() {
 </div>`;
 }
 
-// Enganxines rodones de 45 mm: 4 columnes × 6 files.
-function sticker(kind) {
+// Enganxines: fulls A4 de 12 rodones ja tallades (3 × 4). Si el full real té altres mides,
+// només cal canviar ETIQ (diàmetre, files, columnes, marges i separacions, en mm).
+// El color de fons sobresurt BLEED mm de la rodona i el contingut queda dins un cercle de SAFE mm,
+// perquè si la impressora desquadra uns mil·límetres no es noti.
+const ETIQ = { diam: 60, cols: 3, rows: 4, left: 7.5, top: 11.4, gapX: 7.5, gapY: 11.4 };
+const BLEED_E = 3, SAFE = 46;
+function stickerAt(kind, cx, cy) {
+  const D = ETIQ.diam + 2 * BLEED_E;
+  const box = `position:absolute;left:${cx - D / 2}mm;top:${cy - D / 2}mm;width:${D}mm;height:${D}mm;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center`;
   if (kind === 'terra') {
-    return `<div style="width:45mm;height:45mm;border-radius:50%;background:${C.terra};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;outline:.1mm dashed #bbb">
-      <img src="${asset('assets/brand/el-glopet-logo-light.svg')}" style="height:9.5mm">
-      <p style="font-size:6.5pt;letter-spacing:.14em;text-transform:uppercase;margin-top:2.5mm;font-weight:600">Fet amb estima</p>
-      <p style="font-size:7pt;margin-top:1.2mm;opacity:.9">elglopet.com</p></div>`;
+    return `<div style="${box};background:${C.terra};color:#fff">
+      <img src="${asset('assets/brand/el-glopet-logo-light.svg')}" style="height:12mm">
+      <p style="font-size:8pt;letter-spacing:.14em;text-transform:uppercase;margin-top:3mm;font-weight:600">Fet amb estima</p>
+      <p style="font-size:8.5pt;margin-top:1.5mm;opacity:.9">elglopet.com</p></div>`;
   }
-  return `<div style="width:45mm;height:45mm;border-radius:50%;background:${C.cream};border:1.2mm solid ${C.terra};display:flex;flex-direction:column;align-items:center;justify-content:center">
-      <p class="serif" style="font-size:8.5pt;font-style:italic;color:${C.terraDark}">Paraules catalanes</p>
-      <img src="${asset('assets/brand/el-glopet-logo.svg')}" style="height:8.5mm;margin-top:1.5mm">
-      <p style="font-size:6.5pt;letter-spacing:.12em;text-transform:uppercase;margin-top:2mm;font-weight:600">@elglopet</p></div>`;
+  return `<div style="${box};background:${C.cream}">
+      <div style="position:absolute;left:${(D - SAFE) / 2}mm;top:${(D - SAFE) / 2}mm;width:${SAFE}mm;height:${SAFE}mm;border-radius:50%;border:.6mm solid ${C.terra}"></div>
+      <p class="serif" style="font-size:10pt;font-style:italic;color:${C.terraDark}">Paraules catalanes</p>
+      <img src="${asset('assets/brand/el-glopet-logo.svg')}" style="height:10mm;margin-top:2mm">
+      <p style="font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;margin-top:2.5mm;font-weight:600">@elglopet</p></div>`;
 }
+function etiqCentres() {
+  const out = [];
+  for (let r = 0; r < ETIQ.rows; r += 1) for (let c = 0; c < ETIQ.cols; c += 1) {
+    out.push([ETIQ.left + c * (ETIQ.diam + ETIQ.gapX) + ETIQ.diam / 2, ETIQ.top + r * (ETIQ.diam + ETIQ.gapY) + ETIQ.diam / 2]);
+  }
+  return out;
+}
+const stickerSheet = (kind) => `<div class="sheet">${etiqCentres().map(([x, y]) => stickerAt(kind, x, y)).join('')}</div>`;
+// Full de prova: les rodones on s'imprimirà, per posar-lo a contrallum damunt del full d'enganxines.
+const stickerTest = () => `<div class="sheet">${etiqCentres().map(([x, y]) => `
+  <div style="position:absolute;left:${x - ETIQ.diam / 2}mm;top:${y - ETIQ.diam / 2}mm;width:${ETIQ.diam}mm;height:${ETIQ.diam}mm;border-radius:50%;border:.25mm solid #000"></div>
+  <div style="position:absolute;left:${x - SAFE / 2}mm;top:${y - SAFE / 2}mm;width:${SAFE}mm;height:${SAFE}mm;border-radius:50%;border:.2mm dashed #999"></div>
+  <div style="position:absolute;left:${x - 4}mm;top:${y - 0.1}mm;width:8mm;height:.2mm;background:#000"></div>
+  <div style="position:absolute;left:${x - 0.1}mm;top:${y - 4}mm;width:.2mm;height:8mm;background:#000"></div>`).join('')}
+  <p style="position:absolute;left:0;right:0;top:${ETIQ.top + ETIQ.diam + 1.5}mm;text-align:center;font-size:7pt;color:#555">FULL DE PROVA · imprimeix-lo en paper normal al 100 % i posa'l damunt del full d'enganxines a contrallum. La línia negra ha de coincidir amb la vora de cada rodona.</p>
+</div>`;
 
 const page = (inner, note) => `<div class="sheet">${inner}<p class="note">${note}</p></div>`;
 
@@ -118,8 +142,8 @@ function cardSheet(cards, bg, note) {
     cardSheet(FRASES.map((f) => plain(front(f))), C.cream, 'Pàgina 1<br>davant'),
     cardSheet(FRASES.map(() => plain(back())), '#fff', 'Pàgina 2<br>darrere'),
   ];
-  const stickers = ['terra', 'crema'].map((k) => page(`<div style="position:absolute;left:12mm;top:12mm;display:grid;grid-template-columns:repeat(4,45mm);grid-auto-rows:45mm;gap:2.7mm">${Array.from({ length: 24 }, () => sticker(k)).join('')}</div>`, 'Enganxines rodones de 45 mm · paper adhesiu A4 · imprimeix al 100 %'));
-  const docs = { 'targetes.pdf': cards, 'enganxines.pdf': stickers };
+  const stickers = [stickerSheet('terra'), stickerSheet('crema')];
+  const docs = { 'targetes.pdf': cards, 'enganxines.pdf': stickers, 'enganxines-prova.pdf': [stickerTest()] };
   const browser = await chromium.launch();
   const p = await browser.newPage();
   for (const [name, pages] of Object.entries(docs)) {
