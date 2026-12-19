@@ -66,7 +66,12 @@ test('checkout: cobra el preu de data/site.json, amb enviament gratuït, i agrup
     { type: 'mug', id: 'aixopluc', color: 'groc', qty: 1 },
     { id: 'niu', qty: 1 },
   ];
-  const res = await fn('create-checkout-session')(ev('POST', { items }));
+  // L'estoc real de data/site.json canvia amb les vendes: la prova en fixa un de prou gran.
+  const blau = site.colors.find((c) => c.id === 'blau');
+  const savedStock = blau.stock;
+  blau.stock = 10;
+  let res;
+  try { res = await fn('create-checkout-session')(ev('POST', { items })); } finally { blau.stock = savedStock; }
   assert.strictEqual(res.statusCode, 200);
   const s = stripeSessions[0];
   assert.strictEqual(site.unitPriceCents, 1195);
