@@ -1,5 +1,5 @@
 const { site, catalog, BY_SLUG, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, priceHtml, pricing, offerBadge, SHOP, igOrderButton, colorStock, LOW_STOCK, metaDescription } = require('./lib');
-const { productGrid, sectionHead, trustList, breadcrumb, breadcrumbLd } = require('./components');
+const { productGrid, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
 
 function relatedFor(p) {
   const list = p.related.map((s) => BY_SLUG[s]);
@@ -93,7 +93,7 @@ function product(p) {
   </div>
 
   <div class="buybox" data-product-page="${p.slug}">
-    <a class="chip chip--${p.category}" href="${cat.path}">${esc(cat.singular)}</a>
+    <a class="chip chip--${p.category}" href="${cat.path}">${esc(cat.singular)}</a>${(p.alsoIn || []).map((id) => CATEGORY_BY_ID[id]).filter(Boolean).map((c) => ` <a class="chip chip--${c.id}" href="${c.path}">${esc(c.singular)}</a>`).join('')}
     ${p.intro ? `<p class="buybox__intro">${esc(p.intro)}</p>` : ''}
     <h1 class="buybox__title">${esc(p.name)}</h1>
     ${p.tagline ? `<p class="buybox__tagline">${esc(p.tagline)}</p>` : ''}
@@ -106,6 +106,7 @@ function product(p) {
       ${igOrderButton('La vull: demana-la per Instagram', `Hola! M'agradaria la tassa «${title}»`, { cls: 'btn--primary btn--lg btn--grow', withColor: true, soldOut: p.soldOut })}
     </div>
     <p class="ig-note">S'obrirà un missatge directe a Instagram. Copiem el text de la comanda (tassa i color) perquè només l'hagis d'enganxar.</p>`}
+    ${proposalBox({ variant: 'box', base: title })}
     ${SHOP ? `<div class="buybox__actions" data-main-actions>
       <div class="qty" data-qty>
         <button type="button" class="qty__btn" data-qty-step="-1" aria-label="Una unitat menys">${icon('minus')}</button>

@@ -23,11 +23,14 @@ const COLORS_AVAILABLE = site.colors.filter((c) => inStock(c.id));
 
 const BY_SLUG = Object.fromEntries(catalog.map((p) => [p.slug, p]));
 
-const CATEGORY_PATHS = { amor: 'paraules-d-amor', caracter: 'paraules-de-caracter', insults: 'insults-d-autor', humor: 'frases-amb-humor', frases: 'frases-fetes' };
+const CATEGORY_PATHS = { encarrec: 'fetes-per-encarrec', amor: 'paraules-d-amor', caracter: 'paraules-de-caracter', insults: 'insults-d-autor', humor: 'frases-amb-humor', frases: 'frases-fetes' };
+// Una tassa té una categoria principal (category) i, si cal, d'altres on també surt (alsoIn).
+const inCategory = (p, id) => p.category === id || (p.alsoIn || []).includes(id);
+
 const CATEGORIES = site.categories.map((c) => ({
   ...c,
   path: `/tasses/${CATEGORY_PATHS[c.id]}/`,
-  products: catalog.filter((p) => p.category === c.id),
+  products: catalog.filter((p) => inCategory(p, c.id)),
 }));
 const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
@@ -118,7 +121,7 @@ function metaDescription(main, extra = '', max = 158) {
 
 module.exports = {
   metaDescription,
-  site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, value, pendingFields,
+  site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, value, pendingFields,
   pricing, priceHtml, offerBadge, SHOP, IG_PROFILE, IG_DM, igOrderButton, COLORS_AVAILABLE, colorStock, LOW_STOCK,
   productUrl, productImg, srcsetFor, jsonLd,
 };

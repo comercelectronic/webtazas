@@ -70,7 +70,7 @@ function endevina(slug, options) {
   return `<body style="background:${C.sage}">
 <div class="abs" style="left:72px;top:72px"><span class="pill" style="background:#fff;color:${C.ink}">Endevina-la</span></div>
 <div class="abs" style="left:72px;right:72px;top:170px">
-  <p class="serif" style="font-size:84px;line-height:1.08">Què vol dir<br><em>«${esc(p.name.toLowerCase())}»</em>?</p>
+  <p class="serif" style="font-size:84px;line-height:1.08">Què vol dir<br><em>«${esc(p.category === 'frases' ? p.name : p.name.toLowerCase())}»</em>?</p>
   ${options.map((o, i) => `<div style="background:#fff;border-radius:22px;padding:26px 30px;margin-top:${i ? 20 : 54}px;width:600px;font-size:31px;line-height:1.3;font-weight:500"><b>${'ABC'[i]}.</b> ${esc(o)}</div>`).join('')}
   <p style="font-size:29px;margin-top:40px">Respon als comentaris 👇</p>
 </div>
@@ -91,6 +91,114 @@ function etiqueta(slug, title, sub, label) {
 ${LOGO}</body>`;
 }
 
+// Portada de carrusel per presentar una secció nova: títol i quatre tasses.
+function novetat(label, title, sub, slugs) {
+  return `<body style="background:${C.cream}">
+<div class="abs" style="left:72px;top:72px"><span class="pill" style="background:${C.terraDark};color:#fff">${esc(label)}</span></div>
+<div class="abs" style="left:72px;right:72px;top:160px">
+  <p class="serif" style="font-size:104px;line-height:1.02">${title}</p>
+  <p style="font-size:34px;line-height:1.35;margin-top:22px;opacity:.85">${esc(sub)}</p>
+</div>
+<div class="abs" style="left:56px;right:56px;top:560px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
+  ${slugs.map((sl, i) => `<div class="mugcard" style="position:relative;height:330px;transform:rotate(${[-2, 1.5, 1, -1.5][i % 4]}deg)"><img src="${mugImg(P(sl))}"></div>`).join('')}
+</div>
+<p class="abs" style="right:72px;bottom:74px;font-size:28px;font-weight:600;color:${C.terraDark}">Llisca ➜</p>
+${LOGO}</body>`;
+}
+
+// Diapositiva d'una frase feta: tassa gran, la frase i què vol dir.
+function frase(slug) {
+  const p = P(slug);
+  return `<body style="background:#fff">
+<img src="${mugImg(p)}" class="abs" style="left:60px;top:20px;width:960px;height:830px;object-fit:contain">
+<div class="abs" style="left:72px;right:72px;top:850px">
+  <span class="pill" style="background:#DCEBEC;color:#2F5F65;margin-bottom:22px">Frase feta</span>
+  <p class="serif" style="font-size:66px;line-height:1.06">«${esc(p.name)}»</p>
+  <p style="font-size:30px;line-height:1.4;margin-top:18px;opacity:.85">${esc(p.summary)}</p>
+</div>
+${LOGO}</body>`;
+}
+
+// ---------- Contingut divulgatiu (sense tasses) ----------
+const EDU = { teal: '#2F6B72', tealSoft: '#DCEBEC', red: '#B03A2E', green: '#2E7D4F' };
+const FOLLOW = `<p class="abs" style="right:72px;bottom:70px;font-size:26px;font-weight:600;color:${C.terraDark}">@elglopet</p>`;
+function eduCover(label, title, sub, bg = C.cream) {
+  return `<body style="background:${bg}">
+<div class="abs" style="left:72px;top:72px"><span class="pill" style="background:${EDU.teal};color:#fff">${esc(label)}</span></div>
+<div class="abs" style="left:72px;right:72px;top:300px">
+  <p class="serif" style="font-size:112px;line-height:1.02">${title}</p>
+  <p style="font-size:38px;line-height:1.35;margin-top:44px;opacity:.85">${sub}</p>
+</div>
+<p class="abs" style="right:72px;bottom:150px;font-size:32px;font-weight:600;color:${C.terraDark}">Llisca ➜</p>
+${LOGO}${FOLLOW}</body>`;
+}
+// ❌ forma que se'ns cola → ✅ forma correcta, amb un exemple.
+function eduWrongRight(n, wrong, right, example) {
+  return `<body style="background:#fff">
+<p class="abs serif" style="left:72px;top:60px;font-size:40px;color:${EDU.teal}">${n}</p>
+<div class="abs" style="left:72px;right:72px;top:230px">
+  <p style="font-size:40px;font-weight:700;color:${EDU.red};letter-spacing:.04em">✗ NO</p>
+  <p class="serif" style="font-size:120px;line-height:1.05;color:#9a8f85;text-decoration:line-through;text-decoration-thickness:6px;text-decoration-color:${EDU.red}">${esc(wrong)}</p>
+  <p style="font-size:40px;font-weight:700;color:${EDU.green};letter-spacing:.04em;margin-top:70px">✓ SÍ</p>
+  <p class="serif" style="font-size:130px;line-height:1.05;color:${C.ink}">${esc(right)}</p>
+  <div style="margin-top:70px;background:${C.cream};border-radius:28px;padding:34px 40px;font-size:38px;line-height:1.4"><i class="serif">«${esc(example)}»</i></div>
+</div>
+${LOGO}${FOLLOW}</body>`;
+}
+// Paraula o expressió amb la seva definició.
+function eduWord(n, word, def, note, bg = '#fff') {
+  return `<body style="background:${bg}">
+<p class="abs serif" style="left:72px;top:60px;font-size:40px;color:${EDU.teal}">${n}</p>
+<div class="abs" style="left:72px;right:72px;top:400px">
+  <p class="serif" style="font-size:${word.length > 16 ? 96 : 124}px;line-height:1.02;font-weight:500">${esc(word)}</p>
+  <div style="height:5px;width:140px;background:${C.terra};margin:50px 0 46px;border-radius:3px"></div>
+  <p style="font-size:46px;line-height:1.38">${esc(def)}</p>
+  ${note ? `<p class="serif" style="font-size:38px;line-height:1.4;margin-top:40px;color:${C.terraDark}"><i>${esc(note)}</i></p>` : ''}
+</div>
+${LOGO}${FOLLOW}</body>`;
+}
+// Última diapositiva: pregunta per comentar i crida a seguir.
+function eduEnd(question, sub) {
+  return `<body style="background:${EDU.teal};color:#fff">
+<div class="abs" style="left:72px;right:72px;top:360px">
+  <p class="serif" style="font-size:96px;line-height:1.06">${question}</p>
+  <p style="font-size:38px;line-height:1.4;margin-top:50px;opacity:.9">${sub}</p>
+  <p style="font-size:40px;font-weight:700;margin-top:90px">Desa't el post 📌 i comparteix-lo</p>
+  <p style="font-size:40px;font-weight:700;margin-top:18px">Segueix @elglopet</p>
+</div>
+<img class="logo" src="${asset('assets/brand/el-glopet-logo-light.svg')}"></body>`;
+}
+const EDU_CASTELLANISMES = [
+  ['Vale', "D'acord", "D'acord, quedem a les vuit."],
+  ['Bueno', 'Bé · Doncs', 'Doncs mira, ara no ho sé.'],
+  ['Tenir que', 'Haver de', "He d'anar a comprar pa."],
+  ['Enterar-se', 'Assabentar-se', "M'he assabentat de la notícia."],
+  ['Despedir-se', 'Acomiadar-se', "Ens hem acomiadat a l'estació."],
+  ['Lograr', 'Aconseguir', 'Ho hem aconseguit!'],
+  ['Apretar', 'Prémer · Estrènyer', 'Prem el botó i espera.'],
+];
+const EDU_PRECIOSES = [
+  ['sobretaula', "Estona de conversa que es fa a taula, després de dinar o sopar.", 'La millor part dels dinars de Nadal.'],
+  ['xiuxiuejar', 'Parlar en veu molt baixa, gairebé sense fer soroll.', 'Com els secrets a cau d\'orella.'],
+  ['endormiscar-se', 'Començar a adormir-se; quedar-se mig adormit.', 'Al sofà, després de dinar.'],
+  ['gatzara', 'Cridòria alegre de gent que es diverteix.', 'Quan arriben els cosins.'],
+  ['enyorança', "Tristesa per l'absència d'algú o d'alguna cosa que estimes.", ''],
+  ['rauxa', 'Impuls sobtat que et fa actuar sense pensar-hi gaire.', 'La germana entremaliada del seny.'],
+];
+const EDU_EXPRESSIONS = [
+  ['Tocar el dos', 'Marxar, sovint de pressa o sense dir res.', ''],
+  ["Fer-se l'orni", 'Fer veure que no te n\'assabentes.', 'Típic quan toca rentar plats.'],
+  ['Anar de bòlit', 'Anar molt atrafegat, sense parar ni un moment.', 'Desembre, bàsicament.'],
+  ['Fer campana', 'No anar a classe sense permís.', ''],
+  ['A la quinta forca', 'Molt i molt lluny.', ''],
+  ['Estar com un llum', 'Estar una mica boig, fer coses estranyes.', ''],
+];
+const eduPosts = (pre, cover, items, kind, end) => [
+  { file: `${pre}-0-portada`, html: cover },
+  ...items.map((it, i) => ({ file: `${pre}-${i + 1}`, html: () => (kind === 'wr' ? eduWrongRight(`${i + 1}/${items.length}`, ...it) : eduWord(`${i + 1}/${items.length}`, ...it)) })),
+  { file: `${pre}-9-final`, html: end },
+];
+
 const POSTS = [
   { file: '30-caliu', html: () => paraula('caliu') },
   { file: '31-cagadubtes', html: () => etiqueta('cagadubtes', 'Etiqueta el <em>cagadubtes</em><br>del teu grup.', 'Qui triga vint minuts a triar l\'entrepà i al final demana el de sempre.') },
@@ -100,7 +208,18 @@ const POSTS = [
   { file: '35-endevina-corco', html: () => endevina('corco', ['Persona que insisteix fins que aconsegueix el que vol', 'Persona que ronca molt', 'Persona que no surt mai de casa']) },
   { file: '36-llostre', html: () => paraula('llostre', 'Paraula per a l\'any nou') },
   { file: '37-bufanuvols', html: () => etiqueta('bufanuvols', 'Tots en tenim un.<br><em>Etiqueta\'l (amb afecte).</em>', 'Qui comença totes les frases amb «doncs jo…».', 'Insults d\'autor') },
+  { file: '40-frases-portada', html: () => novetat('Novetat', 'Frases fetes<br><em>en català</em>', '16 expressions de tota la vida, ara en tassa. Quina és la teva?', ['sha-acabat-el-broquil', 'deu-n-hi-do', 'qui-no-te-feina-el-gat-pentina', 'cap-de-suro']) },
+  { file: '41-frase-sha-acabat-el-broquil', html: () => frase('sha-acabat-el-broquil') },
+  { file: '42-frase-deu-n-hi-do', html: () => frase('deu-n-hi-do') },
+  { file: '43-frase-qui-no-te-feina', html: () => frase('qui-no-te-feina-el-gat-pentina') },
+  { file: '44-frase-cap-de-suro', html: () => frase('cap-de-suro') },
+  { file: '45-frase-roda-el-mon', html: () => frase('roda-el-mon-i-torna-al-born') },
+  { file: '46-endevina-a-cal-deu', html: () => endevina('a-cal-deu', ['A casa dels avis', 'Un lloc molt lluny o molt amagat', 'Un lloc on es menja molt bé']) },
+  { file: '47-etiqueta-pensar-en-les-musaranyes', html: () => etiqueta('pensar-en-les-musaranyes', 'Etiqueta qui sempre està<br><em>pensant en les musaranyes</em>.', 'El que desconnecta a mitja conversa (i ho sap).') },
   { file: '38-endevina-pocatraca', html: () => endevina('pocatraca', ['Persona que parla poc', 'Persona que té poca habilitat amb les mans', 'Persona que menja molt a poc a poc']) },
+  ...eduPosts('50-castellanismes', () => eduCover('Parlem bé', '7 castellanismes<br><em>que se\'ns colen</em>', 'I com dir-ho en català de debò. Tots els fem servir: l\'important és saber-ho!'), EDU_CASTELLANISMES, 'wr', () => eduEnd('Quin se\'t cola<br>més sovint? 👇', 'Sense vergonya: tots en diem algun.')),
+  ...eduPosts('51-paraules-precioses', () => eduCover('Paraules boniques', '6 paraules catalanes<br><em>que haurien de ser més famoses</em>', 'Desa-te-les i fes-les servir aquest Nadal ✨'), EDU_PRECIOSES, 'w', () => eduEnd('Quina és la teva<br>paraula preferida? 👇', 'Digues-nos-la i la fem sortir en un pròxim post.')),
+  ...eduPosts('52-expressions', () => eduCover('Expressions', '6 expressions catalanes<br><em>que hauries de fer servir més</em>', 'Les de tota la vida, explicades en una línia.', C.sage), EDU_EXPRESSIONS, 'w', () => eduEnd('Quina expressió<br>dius tu més? 👇', 'I si en saps alguna de bona del teu poble, deixa-la als comentaris.')),
 ];
 
 (async () => {

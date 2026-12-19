@@ -92,6 +92,12 @@ Instagram és un servei de Meta Platforms Ireland Limited, que tracta les conver
 <strong>Base legal:</strong> el teu consentiment en enviar el formulari (art. 6.1.a RGPD).<br>
 <strong>Conservació:</strong> mentre duri la consulta i, com a màxim, 1 any després.</p>
 
+<h3>Proposta de tassa per encàrrec</h3>
+<p><strong>Dades:</strong> nom, correu electrònic i el que ens expliquis per preparar la proposta (la paraula o com és la persona que rebrà la tassa, per a qui és, el color i quantes tasses). Et demanem que no hi posis dades delicades de ningú ni més informació de la necessària. També ens pots escriure per correu electrònic o per Instagram; en aquest cas, Instagram tracta les dades segons la seva pròpia política.<br>
+<strong>Finalitat:</strong> preparar-te la proposta i, si l'acceptes, fer la comanda.<br>
+<strong>Base legal:</strong> el teu consentiment en enviar el formulari (art. 6.1.a RGPD) i, si fas la comanda, l'execució del contracte (art. 6.1.b RGPD).<br>
+<strong>Conservació:</strong> si no fas la comanda, com a màxim 1 any després de la proposta.</p>
+
 <h3>Newsletter</h3>
 <p><strong>Dades:</strong> correu electrònic i el registre del consentiment (data i hora, formulari d'origen, text acceptat i un identificador xifrat de la connexió).<br>
 <strong>Finalitat:</strong> enviar-te novetats, nous dissenys, ofertes i descomptes de la botiga.<br>
@@ -119,7 +125,7 @@ Pots donar-te de baixa des de l'enllaç que hi ha a cada correu. Cal tenir almen
 <p>No venem ni cedim les teves dades. Les comuniquem només als proveïdors necessaris, que actuen com a encarregats del tractament:</p>
 <ul>
   ${SHOP ? '<li><strong>Stripe</strong> — pagaments. <a href="https://stripe.com/es/privacy" rel="noopener" target="_blank">Política de privacitat de Stripe</a>.</li>' : ''}
-  <li><strong>Netlify</strong> — allotjament del web, formulari de contacte i emmagatzematge de dades de la botiga.</li>
+  <li><strong>Netlify</strong> — allotjament del web, formularis de contacte i de proposta i emmagatzematge de dades de la botiga.</li>
   <li><strong>Resend</strong> — enviament dels correus de la newsletter.</li>
   <li><strong>Google Ireland Limited</strong> — correu electrònic (Gmail), si ens escrius, i estadístiques del web amb Google Analytics, només si ho acceptes. <a href="https://policies.google.com/privacy?hl=ca" rel="noopener" target="_blank">Política de privacitat de Google</a>.</li>
   <li><strong>Empresa de transport:</strong> ${value(site.shipping.carrier, 'empresa de transport')} — nom, adreça i telèfon per lliurar la comanda.</li>

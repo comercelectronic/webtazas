@@ -2,7 +2,7 @@
   "_nota": "Cua de publicacions d'Instagram. Només es publiquen les que tenen \"approved\": true, quan arriba \"publishAt\" i si hi ha IG_ACCESS_TOKEN a Netlify. Si una publicació aprovada fa més de 48 hores que havia d'haver sortit, no es publica: canvia-li la data. Els reels (reels[]) també es publiquen sols, sense música: primer es puja el vídeo i es publica quan Instagram l'ha processat. Entre dues publicacions hi ha com a mínim 5 hores.",
   "timezone": "Europe/Madrid",
   "igUserId": "17841452465967162",
-  "paused": false,
+  "paused": true,
   "posts": [
     {
       "id": "presentacio",
@@ -215,6 +215,99 @@
       ],
       "caption": "Què vol dir «pocatraça»? 🔧 A, B o C? Respon als comentaris!\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #pocatraca #endevinala #paraulescatalanes #encatalà",
       "note": "Disseny generat (sense fotos). Pendent d'aprovar."
+    },
+    {
+      "id": "frases-fetes-carrusel",
+      "title": "Novetat: frases fetes (carrusel)",
+      "publishAt": "2026-12-14T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/40-frases-portada.jpg",
+        "/instagram/posts/41-frase-sha-acabat-el-broquil.jpg",
+        "/instagram/posts/42-frase-deu-n-hi-do.jpg",
+        "/instagram/posts/43-frase-qui-no-te-feina.jpg",
+        "/instagram/posts/44-frase-cap-de-suro.jpg",
+        "/instagram/posts/45-frase-roda-el-mon.jpg"
+      ],
+      "caption": "Novetat a El Glopet: frases fetes en català ✨\n\nS'ha acabat el bròquil, Déu n'hi do, qui no té feina el gat pentina… 16 expressions de tota la vida, ara en tassa i amb un dibuix que les fa riure.\n\nQuina és la que més dius tu? 👇\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #frasesfetes #expressionscatalanes #encatalà #catala #regalsencatalà #regalsdenadal #humorencatalà",
+      "note": "Disseny generat. Publica-la a mà mentre no hi hagi token."
+    },
+    {
+      "id": "endevina-a-cal-deu",
+      "title": "Endevina-la: a cal Déu",
+      "publishAt": "2026-12-18T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/46-endevina-a-cal-deu.jpg"
+      ],
+      "caption": "Què vol dir «a cal Déu»? 🏔️ A, B o C? Respon als comentaris!\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #acaldeu #frasesfetes #endevinala #expressionscatalanes #encatalà",
+      "note": "Disseny generat. Pendent d'aprovar."
+    },
+    {
+      "id": "etiqueta-musaranyes",
+      "title": "Etiqueta: pensar en les musaranyes",
+      "publishAt": "2026-12-20T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/47-etiqueta-pensar-en-les-musaranyes.jpg"
+      ],
+      "caption": "Etiqueta qui sempre està pensant en les musaranyes 👇☁️\n\nEl que desconnecta a mitja conversa (i ho sap).\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #musaranyes #frasesfetes #humorencatalà #encatalà",
+      "note": "Disseny generat. Pendent d'aprovar."
+    },
+    {
+      "id": "edu-castellanismes",
+      "title": "Divulgació: 7 castellanismes",
+      "publishAt": "2026-12-21T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/50-castellanismes-0-portada.jpg",
+        "/instagram/posts/50-castellanismes-1.jpg",
+        "/instagram/posts/50-castellanismes-2.jpg",
+        "/instagram/posts/50-castellanismes-3.jpg",
+        "/instagram/posts/50-castellanismes-4.jpg",
+        "/instagram/posts/50-castellanismes-5.jpg",
+        "/instagram/posts/50-castellanismes-6.jpg",
+        "/instagram/posts/50-castellanismes-7.jpg",
+        "/instagram/posts/50-castellanismes-9-final.jpg"
+      ],
+      "caption": "7 castellanismes que se'ns colen (i com dir-ho en català) 🗣️\n\nVale → d'acord · Bueno → bé, doncs · Tenir que → haver de · Enterar-se → assabentar-se · Despedir-se → acomiadar-se · Lograr → aconseguir · Apretar → prémer, estrènyer\n\nTots en diem algun: l'important és saber-ho. Quin se't cola més? 👇\n\nDesa't el post 📌 i segueix @elglopet per a més català cada setmana.\n\n#català #aprendrecatalà #llenguacatalana #castellanismes #parlembé #catalanet #encatalà #elglopet",
+      "note": "Contingut divulgatiu (sense tasses). Pendent d'aprovar."
+    },
+    {
+      "id": "edu-paraules-precioses",
+      "title": "Divulgació: 6 paraules precioses",
+      "publishAt": "2026-12-26T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/51-paraules-precioses-0-portada.jpg",
+        "/instagram/posts/51-paraules-precioses-1.jpg",
+        "/instagram/posts/51-paraules-precioses-2.jpg",
+        "/instagram/posts/51-paraules-precioses-3.jpg",
+        "/instagram/posts/51-paraules-precioses-4.jpg",
+        "/instagram/posts/51-paraules-precioses-5.jpg",
+        "/instagram/posts/51-paraules-precioses-6.jpg",
+        "/instagram/posts/51-paraules-precioses-9-final.jpg"
+      ],
+      "caption": "6 paraules catalanes que haurien de ser més famoses ✨\n\nSobretaula, xiuxiuejar, endormiscar-se, gatzara, enyorança i rauxa. Llisca per saber què volen dir 👉\n\nQuina és la teva preferida? Digues-la als comentaris 👇\n\nDesa't el post 📌 i segueix @elglopet per a més català cada setmana.\n\n#català #paraulescatalanes #llenguacatalana #aprendrecatalà #sobretaula #encatalà #elglopet",
+      "note": "Contingut divulgatiu (sense tasses). Pendent d'aprovar."
+    },
+    {
+      "id": "edu-expressions",
+      "title": "Divulgació: 6 expressions",
+      "publishAt": "2026-12-30T19:00:00+01:00",
+      "approved": false,
+      "images": [
+        "/instagram/posts/52-expressions-0-portada.jpg",
+        "/instagram/posts/52-expressions-1.jpg",
+        "/instagram/posts/52-expressions-2.jpg",
+        "/instagram/posts/52-expressions-3.jpg",
+        "/instagram/posts/52-expressions-4.jpg",
+        "/instagram/posts/52-expressions-5.jpg",
+        "/instagram/posts/52-expressions-6.jpg",
+        "/instagram/posts/52-expressions-9-final.jpg"
+      ],
+      "caption": "6 expressions catalanes que hauries de fer servir més 💬\n\nTocar el dos, fer-se l'orni, anar de bòlit, fer campana, a la quinta forca i estar com un llum.\n\nI tu, quina dius més? Si en saps alguna de bona del teu poble, deixa-la als comentaris 👇\n\nDesa't el post 📌 i segueix @elglopet per a més català cada setmana.\n\n#català #expressionscatalanes #frasesfetes #llenguacatalana #aprendrecatalà #encatalà #elglopet",
+      "note": "Contingut divulgatiu (sense tasses). Pendent d'aprovar."
     }
   ],
   "extras": [
@@ -313,6 +406,36 @@
       "cover": "/instagram/reels/esma-portada.jpg",
       "caption": "Per tornar a la rutina, necessites la teva esma 🧭\n\nesma: allò que et guia i et dona forces per seguir endavant.\n\n11,95 € amb enviament gratuït. Demana-la per DM 📩\n\n#elglopet #esma #rutina #paraulescatalanes #encatalà",
       "note": "Es publica sol, sense música. Pendent d'aprovar."
+    },
+    {
+      "id": "reel-frases-fetes",
+      "title": "Reel · Frases fetes que tots hem dit",
+      "publishAt": "2026-12-16T19:00:00+01:00",
+      "approved": false,
+      "video": "/instagram/reels/frases-fetes.mp4",
+      "cover": "/instagram/reels/frases-fetes-portada.jpg",
+      "caption": "Frases fetes que tots hem dit alguna vegada 😂 Quina dius tu més?\n\nDéu n'hi do · S'ha acabat el bròquil · Qui no té feina, el gat pentina · Cap de suro · Ploure a bots i barrals · Fer el ronsa\n\n11,95 € amb enviament gratuït, en 9 colors. Demana-la per DM 📩\n\n#elglopet #frasesfetes #expressionscatalanes #humorencatalà #encatalà #catala",
+      "note": "Hi ha una versió amb música feta per nosaltres; també hi pots posar un àudio en tendència."
+    },
+    {
+      "id": "reel-edu-castellanismes",
+      "title": "Reel · 5 castellanismes que se'ns colen",
+      "publishAt": "2026-12-23T19:00:00+01:00",
+      "approved": false,
+      "video": "/instagram/reels/edu-castellanismes.mp4",
+      "cover": "/instagram/reels/edu-castellanismes-portada.jpg",
+      "caption": "5 castellanismes que se'ns colen cada dia 👀 Quants n'has encertat?\n\nVale → d'acord · Tenir que → haver de · Enterar-se → assabentar-se · Despedir-se → acomiadar-se · Lograr → aconseguir\n\nSegueix @elglopet per a més català cada setmana 📌\n\n#català #aprendrecatalà #castellanismes #llenguacatalana #parlembé #encatalà",
+      "note": "Contingut divulgatiu. Hi ha versió amb música per pujar a mà."
+    },
+    {
+      "id": "reel-edu-paraules",
+      "title": "Reel · Paraules que haurien de ser més famoses",
+      "publishAt": "2026-12-28T19:00:00+01:00",
+      "approved": false,
+      "video": "/instagram/reels/edu-paraules.mp4",
+      "cover": "/instagram/reels/edu-paraules-portada.jpg",
+      "caption": "Paraules catalanes que haurien de ser més famoses ✨ Quina és la teva preferida?\n\nSobretaula · xiuxiuejar · endormiscar-se · gatzara\n\nSegueix @elglopet per a més català cada setmana 📌\n\n#català #paraulescatalanes #llenguacatalana #aprendrecatalà #encatalà",
+      "note": "Contingut divulgatiu. Hi ha versió amb música per pujar a mà."
     }
   ]
 }

@@ -1,10 +1,13 @@
 const { site, catalog, CATEGORIES, CATEGORY_BY_ID, esc, PRICE, SHIPPING_LINE, DELIVERY, icon, productUrl, productImg, jsonLd, priceHtml, pricing, offerBadge, SHOP, IG_PROFILE, igOrderButton } = require('./lib');
 
+// Menú curt: el centre de la venda és l'encàrrec («La teva paraula»). Totes les categories
+// són a /tasses/ (filtres) i al peu de pàgina.
 const NAV = [
   { href: '/tasses/', label: 'Totes les tasses' },
-  ...CATEGORIES.map((c) => ({ href: c.path, label: c.name })),
+  ...['amor', 'caracter', 'frases'].map((id) => CATEGORY_BY_ID[id]).filter(Boolean).map((c) => ({ href: c.path, label: c.name })),
   { href: '/#packs', label: 'Packs' },
-  { href: '/crea-la-teva-tassa/', label: 'Crea la teva', highlight: true },
+  { href: '/crea-la-teva-tassa/', label: 'Dissenya-la tu' },
+  { href: '/la-teva-paraula/', label: 'La teva paraula', highlight: true },
 ];
 
 function head({ title, description, path, ogImage, jsonld = [], noindex = false, assetVersion, adminScript = false, pageScript = null }) {
@@ -80,6 +83,7 @@ function footer() {
         ${CATEGORIES.map((c) => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join('')}
         <li><a href="/tasses/ofertes/">Ofertes</a></li>
         <li><a href="/#packs">Packs per regalar</a></li>
+        <li><a href="/la-teva-paraula/">La teva paraula (per encàrrec)</a></li>
         <li><a href="/crea-la-teva-tassa/">Crea la teva tassa</a></li>
         <li><a href="/idees-de-regal/">Idees de regal</a></li>
       </ul>
@@ -219,4 +223,39 @@ const breadcrumbLd = (items) => ({
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: site.siteUrl + it.path })),
 });
 
-module.exports = { page, productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, NAV, catalog };
+// Missatge per demanar una proposta per encàrrec (es copia en obrir el DM d'Instagram).
+const PROPOSAL_DM = (base) => `Hola! M'agradaria una proposta de tassa, sense compromís.${base ? ` Com la tassa «${base}», però amb una altra paraula.` : ''}
+La paraula (o com és la persona):
+És per a:
+Color que li agrada:`;
+
+// Caixa «Envia'ns la paraula i et fem una proposta sense compromís». variant: 'band' (ampla) o 'box' (dins la fitxa).
+// Enllaç de correu amb el mateix missatge ja escrit.
+function proposalMailto(base = '') {
+  const q = `subject=${encodeURIComponent('Proposta de tassa' + (base ? ` (com «${base}»)` : ''))}&body=${encodeURIComponent(PROPOSAL_DM(base))}`;
+  return `mailto:${site.contactEmail}?${q}`;
+}
+function mailButton(base, cls) {
+  return `<a class="btn ${cls}" href="${esc(proposalMailto(base))}">${icon('mail')}<span>Per correu</span></a>`;
+}
+
+function proposalBox({ variant = 'band', base = '' } = {}) {
+  const btn = igOrderButton('Envia\'ns la paraula per Instagram', PROPOSAL_DM(base), { cls: variant === 'band' ? 'btn--primary btn--lg' : 'btn--ghost btn--grow' })
+    + mailButton(base, variant === 'band' ? 'btn--ghost btn--lg' : 'btn--ghost');
+  if (variant === 'box') {
+    return `<div class="proposal-box">
+  <p class="proposal-box__title">Vols una altra paraula?</p>
+  <p class="proposal-box__text">Envia'ns per Instagram o per correu la paraula que vols, o com és la persona, i et fem una <strong>proposta gratuïta i sense compromís</strong>: frase, dibuix i definició.</p>
+  <div class="proposal-box__actions">${btn}</div>
+</div>`;
+  }
+  return `<div class="proposal-band">
+  <div>
+    <p class="proposal-band__title">No hi trobes la paraula?</p>
+    <p class="proposal-band__text">Envia'ns-la per Instagram o per correu (o explica'ns com és la persona) i et fem una <strong>proposta gratuïta i sense compromís</strong>. Només la fem si t'agrada.</p>
+  </div>
+  <div class="proposal-band__actions">${btn}<a class="btn btn--link" href="/la-teva-paraula/">Com funciona</a></div>
+</div>`;
+}
+
+module.exports = { proposalBox, PROPOSAL_DM, proposalMailto, page, productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, NAV, catalog };

@@ -118,7 +118,7 @@ p { margin: 0 0 1em; }
 .cart-btn.is-bump { animation: bump .4s ease; }
 @keyframes bump { 40% { transform: scale(1.12); } }
 
-@media (max-width: 1340px) {
+@media (max-width: 1180px) {
   .site-header__inner { gap: 12px; }
   .nav-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; cursor: pointer; }
   .logo { margin-right: auto; }
@@ -257,6 +257,7 @@ p { margin: 0 0 1em; }
 
 /* ---------- Categories tipogràfiques ---------- */
 .wordtiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.wordtiles .wordtile--encarrec { grid-column: 1 / -1; min-height: 200px; }
 @media (max-width: 1200px) and (min-width: 1001px) { .wordtile { padding: 22px 18px 20px; } }
 .wordtile { display: flex; flex-direction: column; gap: 6px; min-height: 260px; padding: 26px 24px 22px; border-radius: var(--radius-lg); color: var(--white); text-decoration: none; position: relative; overflow: hidden; transition: transform .25s, box-shadow .25s; }
 .wordtile:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
@@ -269,7 +270,7 @@ p { margin: 0 0 1em; }
 .wordtile__name { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
 .wordtile__text { font-size: .92rem; color: rgba(255, 254, 252, .88); }
 .wordtile__count { margin-top: 10px; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; }
-@media (max-width: 1000px) { .wordtiles { grid-template-columns: repeat(2, 1fr); } .wordtile__word { font-size: 2.2rem; } }
+@media (max-width: 1000px) { .wordtiles { grid-template-columns: repeat(2, 1fr); } .wordtiles .wordtile:last-child { grid-column: 1 / -1; } .wordtile__word { font-size: 2.2rem; } }
 @media (max-width: 520px) { .wordtiles { grid-template-columns: 1fr; } .wordtile { min-height: 0; } .wordtile__word { padding-bottom: 16px; } }
 
 /* ---------- Fila lliscable de productes ---------- */
@@ -746,3 +747,39 @@ th { font-weight: 600; background: var(--paper-2); }
 .article-card strong { display: block; font-family: var(--serif); font-size: 1.2rem; margin-bottom: 4px; }
 .article-card span span { color: var(--ink-2); font-size: .95rem; }
 @media (max-width: 480px) { .article-card a { grid-template-columns: 84px 1fr; } .article-card img { width: 84px; height: 84px; } }
+
+/* ---------- Encàrrecs: «La teva paraula» ---------- */
+.encarrec-hero__grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.encarrec-hero__mug { margin: 0; background: var(--white); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); }
+.encarrec-hero__mug img { width: 100%; height: auto; display: block; }
+.encarrec-hero__mug figcaption { font-size: .95rem; color: var(--ink-2); padding: 6px 8px 4px; }
+.encarrec-hero__price { margin-top: 18px; color: var(--ink-2); }
+.encarrec-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.encarrec-ex { display: flex; flex-direction: column; background: var(--white); border-radius: var(--radius-lg); padding: 14px 14px 18px; text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s; }
+.encarrec-ex:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.encarrec-ex img { width: 100%; height: auto; }
+.encarrec-ex__word { font-family: var(--serif); font-size: 1.2rem; margin-top: 6px; }
+.encarrec-ex__trait { font-size: .92rem; color: var(--terra-dark); font-style: italic; margin-top: 4px; }
+.encarrec-grup p { font-size: 1.05rem; }
+.wordtile--encarrec { background: var(--terra); }
+.chip--encarrec { background: var(--soft, #F3E2D9); color: var(--terra-dark); }
+@media (max-width: 900px) { .encarrec-hero__grid { grid-template-columns: 1fr; } .encarrec-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .encarrec-grid { gap: 10px; } .encarrec-ex { padding: 8px 8px 12px; } }
+
+/* ---------- Proposta per encàrrec (DM d'Instagram) ---------- */
+.proposal-band { margin: 40px 0 8px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--terra-deep); color: var(--white); border-radius: var(--radius-lg); padding: 28px 32px; }
+.proposal-band__title { font-family: var(--serif); font-size: 1.6rem; margin: 0 0 6px; }
+.proposal-band__text { margin: 0; max-width: 60ch; opacity: .95; }
+.proposal-band__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.proposal-band .btn--primary { background: var(--white); color: var(--ink); }
+.proposal-band .btn--ghost { color: var(--white); border-color: rgba(255,255,255,.6); }
+.proposal-box { margin-top: 18px; border: 1px dashed var(--terra); border-radius: var(--radius); padding: 16px 18px; background: var(--white); }
+.proposal-box__title { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 4px; }
+.proposal-box__text { margin: 0 0 12px; font-size: .95rem; color: var(--ink-2); }
+.proposal-box__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.proposal-ways { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.proposal-ways__or { margin: 22px 0 10px; color: var(--ink-2); }
+.proposal-form__row { display: grid; grid-template-columns: 1.4fr 1fr .7fr; gap: 14px; }
+.proposal-form__row--2 { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .proposal-form__row, .proposal-form__row--2 { grid-template-columns: 1fr; } }
+.btn--link { background: none; border: 0; color: inherit; text-decoration: underline; padding-left: 8px; padding-right: 8px; }

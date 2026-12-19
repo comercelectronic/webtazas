@@ -647,9 +647,8 @@
     });
   }
 
-  // ---------- Contacte (Netlify Forms) ----------
-  var contact = $('[data-contact-form]');
-  if (contact) {
+  // ---------- Contacte i proposta per encàrrec (Netlify Forms) ----------
+  $$('[data-contact-form]').forEach(function (contact) {
     contact.addEventListener('submit', function (e) {
       e.preventDefault();
       var status = $('[data-form-status]', contact);
@@ -659,13 +658,14 @@
       fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(contact)).toString() })
         .then(function (res) {
           if (!res.ok) throw new Error(res.status);
-          setStatus(status, 'Gràcies! Hem rebut el teu missatge i et respondrem per correu.', true);
+          setStatus(status, contact.getAttribute('data-success') || 'Gràcies! Hem rebut el teu missatge i et respondrem per correu.', true);
           contact.reset();
+          if (contact.name === 'proposta') gaEvent('generate_lead', { method: 'formulari' });
         })
         .catch(function () { setStatus(status, 'No s\'ha pogut enviar el missatge. Torna-ho a provar d\'aquí a una estona.', false); })
         .then(function () { btn.disabled = false; });
     });
-  }
+  });
 
   // ---------- Consentiment de cookies ----------
   // Les eines opcionals (Google Analytics) només es carreguen dins de
