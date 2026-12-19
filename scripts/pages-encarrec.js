@@ -2,16 +2,13 @@
 // És el centre de la venda: la persona ens diu com és qui rebrà la tassa (una paraula o dos o tres
 // trets) i nosaltres proposem la paraula, la frase, el dibuix i la definició.
 const { site, catalog, esc, PRICE, SHIPPING_LINE, icon, igOrderButton, productImg, productUrl } = require('./lib');
-const { sectionHead, breadcrumb } = require('./components');
+const { sectionHead, breadcrumb, PROPOSAL_DM } = require('./components');
 
 const PATH = '/la-teva-paraula/';
 const EXAMPLES = () => catalog.filter((p) => p.category === 'encarrec');
 
 // Missatge que es copia en obrir el DM d'Instagram.
-const DM = `Hola! Vull una tassa amb la paraula que defineix una persona.
-Per a qui és:
-Com és (2 o 3 trets, o la paraula si ja la tens):
-Color que li agrada:
+const DM = `${PROPOSAL_DM('')}
 Quantes tasses:`;
 
 function exampleCard(p) {
@@ -38,7 +35,7 @@ function encarrec() {
         ${igOrderButton('Demana la teva paraula', DM, { cls: 'btn--primary btn--lg' })}
         <a class="btn btn--ghost btn--lg" href="#exemples">Mira exemples ${icon('arrow')}</a>
       </div>
-      <p class="encarrec-hero__price"><strong>${PRICE}</strong> per tassa · ${esc(SHIPPING_LINE)} · Proposta sense compromís</p>
+      <p class="encarrec-hero__price"><strong>Envia'ns la paraula per Instagram i et fem una proposta gratuïta i sense compromís.</strong><br>${PRICE} per tassa · ${esc(SHIPPING_LINE)}</p>
     </div>
     <figure class="encarrec-hero__mug">
       ${productImg(hero, 'front', { sizes: 'medium', eager: true, alt: `Tassa «${hero.intro} ${hero.name.toLowerCase()}»` })}

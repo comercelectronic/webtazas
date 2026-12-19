@@ -223,4 +223,29 @@ const breadcrumbLd = (items) => ({
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: site.siteUrl + it.path })),
 });
 
-module.exports = { page, productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, NAV, catalog };
+// Missatge per demanar una proposta per encàrrec (es copia en obrir el DM d'Instagram).
+const PROPOSAL_DM = (base) => `Hola! M'agradaria una proposta de tassa, sense compromís.${base ? ` Com la tassa «${base}», però amb una altra paraula.` : ''}
+La paraula (o com és la persona):
+És per a:
+Color que li agrada:`;
+
+// Caixa «Envia'ns la paraula i et fem una proposta sense compromís». variant: 'band' (ampla) o 'box' (dins la fitxa).
+function proposalBox({ variant = 'band', base = '' } = {}) {
+  const btn = igOrderButton('Envia\'ns la paraula per Instagram', PROPOSAL_DM(base), { cls: variant === 'band' ? 'btn--primary btn--lg' : 'btn--ghost btn--grow' });
+  if (variant === 'box') {
+    return `<div class="proposal-box">
+  <p class="proposal-box__title">Vols una altra paraula?</p>
+  <p class="proposal-box__text">Envia'ns per Instagram la paraula que vols, o com és la persona, i et fem una <strong>proposta gratuïta i sense compromís</strong>: frase, dibuix i definició.</p>
+  ${btn}
+</div>`;
+  }
+  return `<div class="proposal-band">
+  <div>
+    <p class="proposal-band__title">No hi trobes la paraula?</p>
+    <p class="proposal-band__text">Envia'ns-la per Instagram (o explica'ns com és la persona) i et fem una <strong>proposta gratuïta i sense compromís</strong>. Només la fem si t'agrada.</p>
+  </div>
+  <div class="proposal-band__actions">${btn}<a class="btn btn--ghost" href="/la-teva-paraula/">Com funciona</a></div>
+</div>`;
+}
+
+module.exports = { proposalBox, PROPOSAL_DM, page, productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, NAV, catalog };

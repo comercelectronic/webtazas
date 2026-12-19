@@ -765,3 +765,14 @@ th { font-weight: 600; background: var(--paper-2); }
 .chip--encarrec { background: var(--soft, #F3E2D9); color: var(--terra-dark); }
 @media (max-width: 900px) { .encarrec-hero__grid { grid-template-columns: 1fr; } .encarrec-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 420px) { .encarrec-grid { gap: 10px; } .encarrec-ex { padding: 8px 8px 12px; } }
+
+/* ---------- Proposta per encàrrec (DM d'Instagram) ---------- */
+.proposal-band { margin: 40px 0 8px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--terra-deep); color: var(--white); border-radius: var(--radius-lg); padding: 28px 32px; }
+.proposal-band__title { font-family: var(--serif); font-size: 1.6rem; margin: 0 0 6px; }
+.proposal-band__text { margin: 0; max-width: 60ch; opacity: .95; }
+.proposal-band__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.proposal-band .btn--primary { background: var(--white); color: var(--ink); }
+.proposal-band .btn--ghost { color: var(--white); border-color: rgba(255,255,255,.6); }
+.proposal-box { margin-top: 18px; border: 1px dashed var(--terra); border-radius: var(--radius); padding: 16px 18px; background: var(--white); }
+.proposal-box__title { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 4px; }
+.proposal-box__text { margin: 0 0 12px; font-size: .95rem; color: var(--ink-2); }

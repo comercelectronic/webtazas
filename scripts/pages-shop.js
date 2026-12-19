@@ -1,6 +1,6 @@
 const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, metaDescription } = require('./lib');
 const articles = require('./articles');
-const { productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd } = require('./components');
+const { productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
 
 const newProducts = catalog.filter((p) => p.new);
 const offerProducts = catalog.filter((p) => pricing.hasOffer(p.slug));
@@ -101,7 +101,7 @@ function encarrecBand() {
   <div class="container">
     ${sectionHead('Per encàrrec', 'Ens dius com és. Nosaltres hi posem la paraula.', '«Llegeix fins i tot les etiquetes del xampú» → lletraferit. «Corregeix fins i tot el corrector» → setciències. Explica\'ns com és la teva persona i te\'n proposem una.', { id: 'encarrec-title' })}
     <div class="rail" tabindex="0" role="region" aria-label="Exemples de tasses per encàrrec (llisca per veure\'n més)">${ex.map((p) => productCard(p)).join('')}</div>
-    <p class="section-cta"><a class="btn btn--primary btn--lg" href="/la-teva-paraula/">Com funciona l'encàrrec ${icon('arrow')}</a></p>
+    ${proposalBox()}
   </div>
 </section>`;
 }
@@ -125,6 +125,7 @@ function home() {
         <li>${SHOP ? `${icon('lock')} Pagament segur amb Stripe` : `${icon('instagram')} Comandes per Instagram`}</li>
         <li>${icon('truck')} ${SHIPPING_LINE}</li>
         <li>${icon('return')} 14 dies per desistir</li>
+        <li>${icon('instagram')} Proposta gratuïta i sense compromís</li>
       </ul>
     </div>
     <div class="hero__stage" data-hero-words>
@@ -295,6 +296,7 @@ function listing({ path, title, h1, intro, products, crumbs, seoText, descriptio
   <div class="container">
     <p class="result-count">${products.length} ${products.length === 1 ? 'tassa' : 'tasses'} · ${PRICE} amb enviament gratuït</p>
     ${productGrid(products, { eagerFirst: true, headingLevel: 2 })}
+    ${proposalBox()}
     ${seoText ? `<div class="seo-text">${seoText}</div>` : ''}
   </div>
 </section>`;
