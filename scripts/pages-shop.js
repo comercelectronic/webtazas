@@ -1,4 +1,4 @@
-const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, metaDescription } = require('./lib');
+const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, metaDescription } = require('./lib');
 const articles = require('./articles');
 const { productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd } = require('./components');
 
@@ -37,7 +37,7 @@ function packCard(pack) {
 }
 
 function recommenderSlugs(r) {
-  return catalog.filter((p) => r.categories.includes(p.category) || (p.tags || []).some((t) => r.tags.includes(t))).map((p) => p.slug);
+  return catalog.filter((p) => r.categories.some((id) => inCategory(p, id)) || (p.tags || []).some((t) => r.tags.includes(t))).map((p) => p.slug);
 }
 
 function recommender() {

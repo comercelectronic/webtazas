@@ -2509,7 +2509,10 @@
     "colors": [
       "groc"
     ],
-    "defaultColor": "groc"
+    "defaultColor": "groc",
+    "alsoIn": [
+      "caracter"
+    ]
   },
   {
     "slug": "apalancat",
@@ -2545,7 +2548,10 @@
     "colors": [
       "blau-cel"
     ],
-    "defaultColor": "blau-cel"
+    "defaultColor": "blau-cel",
+    "alsoIn": [
+      "humor"
+    ]
   },
   {
     "slug": "dr-lactasa",
@@ -2581,7 +2587,10 @@
     "colors": [
       "verd"
     ],
-    "defaultColor": "verd"
+    "defaultColor": "verd",
+    "alsoIn": [
+      "humor"
+    ]
   },
   {
     "slug": "incompres",
@@ -2617,7 +2626,10 @@
     "colors": [
       "blau-cel"
     ],
-    "defaultColor": "blau-cel"
+    "defaultColor": "blau-cel",
+    "alsoIn": [
+      "caracter"
+    ]
   },
   {
     "slug": "soc-un-tros-de-pa",
@@ -2653,7 +2665,10 @@
     "colors": [
       "groc"
     ],
-    "defaultColor": "groc"
+    "defaultColor": "groc",
+    "alsoIn": [
+      "caracter"
+    ]
   },
   {
     "slug": "gran-partit",
@@ -2689,7 +2704,10 @@
     "colors": [
       "verd-llima"
     ],
-    "defaultColor": "verd-llima"
+    "defaultColor": "verd-llima",
+    "alsoIn": [
+      "humor"
+    ]
   },
   {
     "slug": "somiador",
@@ -2725,7 +2743,10 @@
     "colors": [
       "blau"
     ],
-    "defaultColor": "blau"
+    "defaultColor": "blau",
+    "alsoIn": [
+      "caracter"
+    ]
   },
   {
     "slug": "pinxo",
@@ -2761,7 +2782,10 @@
     "colors": [
       "negre"
     ],
-    "defaultColor": "negre"
+    "defaultColor": "negre",
+    "alsoIn": [
+      "caracter"
+    ]
   },
   {
     "slug": "planeta-piruleta",
@@ -2797,7 +2821,10 @@
     "colors": [
       "rosa"
     ],
-    "defaultColor": "rosa"
+    "defaultColor": "rosa",
+    "alsoIn": [
+      "humor"
+    ]
   },
   {
     "slug": "setciencies",
@@ -2833,7 +2860,10 @@
     "colors": [
       "taronja"
     ],
-    "defaultColor": "taronja"
+    "defaultColor": "taronja",
+    "alsoIn": [
+      "caracter"
+    ]
   },
   {
     "slug": "xerraire",
@@ -2869,7 +2899,10 @@
     "colors": [
       "vermell"
     ],
-    "defaultColor": "vermell"
+    "defaultColor": "vermell",
+    "alsoIn": [
+      "caracter"
+    ]
   },
   {
     "slug": "picaflor-desorientat",
@@ -2905,6 +2938,9 @@
     "colors": [
       "verd-llima"
     ],
-    "defaultColor": "verd-llima"
+    "defaultColor": "verd-llima",
+    "alsoIn": [
+      "humor"
+    ]
   }
 ]

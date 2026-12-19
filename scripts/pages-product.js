@@ -93,7 +93,7 @@ function product(p) {
   </div>
 
   <div class="buybox" data-product-page="${p.slug}">
-    <a class="chip chip--${p.category}" href="${cat.path}">${esc(cat.singular)}</a>
+    <a class="chip chip--${p.category}" href="${cat.path}">${esc(cat.singular)}</a>${(p.alsoIn || []).map((id) => CATEGORY_BY_ID[id]).filter(Boolean).map((c) => ` <a class="chip chip--${c.id}" href="${c.path}">${esc(c.singular)}</a>`).join('')}
     ${p.intro ? `<p class="buybox__intro">${esc(p.intro)}</p>` : ''}
     <h1 class="buybox__title">${esc(p.name)}</h1>
     ${p.tagline ? `<p class="buybox__tagline">${esc(p.tagline)}</p>` : ''}
