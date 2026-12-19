@@ -93,6 +93,19 @@ function heroWord(p, i) {
 </div>`;
 }
 
+// Franja de la portada: el servei per encàrrec, amb exemples reals.
+function encarrecBand() {
+  const ex = catalog.filter((p) => p.category === 'encarrec').slice(0, 8);
+  if (!ex.length) return '';
+  return `<section class="section section--white" aria-labelledby="encarrec-title">
+  <div class="container">
+    ${sectionHead('Per encàrrec', 'Ens dius com és. Nosaltres hi posem la paraula.', '«Llegeix fins i tot les etiquetes del xampú» → lletraferit. «Corregeix fins i tot el corrector» → setciències. Explica\'ns com és la teva persona i te\'n proposem una.', { id: 'encarrec-title' })}
+    <div class="rail" tabindex="0" role="region" aria-label="Exemples de tasses per encàrrec (llisca per veure\'n més)">${ex.map((p) => productCard(p)).join('')}</div>
+    <p class="section-cta"><a class="btn btn--primary btn--lg" href="/la-teva-paraula/">Com funciona l'encàrrec ${icon('arrow')}</a></p>
+  </div>
+</section>`;
+}
+
 function home() {
   const words = site.heroWords.map((x) => BY_SLUG[x]);
   const flip = BY_SLUG.caliu;
@@ -102,11 +115,11 @@ function home() {
 <section class="hero hero--bold" aria-labelledby="hero-title">
   <div class="container hero__grid">
     <div class="hero__copy">
-      <h1 class="hero__title" id="hero-title">Hi ha coses que costen de dir. <em>Per això hi ha tasses.</em></h1>
-      <p class="hero__lead">Paraules i expressions catalanes per regalar: per dir t'estimo, per riure o per començar el dia amb un somriure.</p>
+      <h1 class="hero__title" id="hero-title">Cada persona té una paraula. <em>Nosaltres la posem en una tassa.</em></h1>
+      <p class="hero__lead">Digues-nos com és qui la rebrà i en triem la paraula catalana, la frase, el dibuix i la definició. O tria'n una de les que ja tenim.</p>
       <div class="hero__ctas">
-        <a class="btn btn--light btn--lg" href="/tasses/">Regala una paraula ${icon('arrow')}</a>
-        <a class="btn btn--outline-light btn--lg" href="#recomanador">Troba la tassa per a qui vulguis</a>
+        <a class="btn btn--light btn--lg" href="/la-teva-paraula/">Demana la teva paraula ${icon('arrow')}</a>
+        <a class="btn btn--outline-light btn--lg" href="/tasses/">Mira totes les tasses</a>
       </div>
       <ul class="hero__trust">
         <li>${SHOP ? `${icon('lock')} Pagament segur amb Stripe` : `${icon('instagram')} Comandes per Instagram`}</li>
@@ -121,6 +134,8 @@ function home() {
     </div>
   </div>
 </section>
+
+${encarrecBand()}
 
 <section class="promo" aria-labelledby="promo-title">
   <div class="container promo__inner">

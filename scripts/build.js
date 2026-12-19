@@ -16,6 +16,7 @@ const other = require('./pages-other');
 const { configurator } = require('./pages-configurator');
 const { instagramReview } = require('./pages-instagram');
 const { ideasPages } = require('./pages-ideas');
+const { encarrec } = require('./pages-encarrec');
 
 const ROOT = path.join(__dirname, '..');
 const out = (rel, content) => {
@@ -60,6 +61,7 @@ const pages = [
   ...shop.catalogPages(),
   ...catalog.map(product),
   configurator(),
+  encarrec(),
   ...ideasPages(),
   other.newsletter(),
   other.nlAction('confirm'),

@@ -2474,5 +2474,437 @@
       "negre"
     ],
     "defaultColor": "blau-cel"
+  },
+  {
+    "slug": "lletraferit",
+    "name": "Lletraferit",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[ʎɛ·trə·fə·ˈrit] adj. i m. i f.",
+    "intro": "Soc un",
+    "tagline": "Llegeixo fins i tot les etiquetes del xampú.",
+    "def1": "Persona molt aficionada a la lectura, als llibres i a la literatura.",
+    "def2": "Sempre amb un llibre a la mà i una història al cap.",
+    "summary": "Sempre amb un llibre a la mà i una història al cap.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un lletraferit»: persona molt aficionada a la lectura, als llibres i a la literatura. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/lletraferit/groc-front.jpg",
+      "back": "/images/tasses/lletraferit/groc-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un lletraferit» i un dibuix",
+      "back": "Darrere de la tassa: definició de «lletraferit»"
+    },
+    "related": [
+      "apalancat",
+      "dr-lactasa"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "groc"
+    ],
+    "defaultColor": "groc"
+  },
+  {
+    "slug": "apalancat",
+    "name": "Apalancat",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[ə·pə·ləŋ·ˈkat] adj. col·loq.",
+    "intro": "Soc un",
+    "tagline": "No és mandra, és eficiència energètica.",
+    "def1": "Que s'ha instal·lat còmodament en un lloc i no hi ha qui el mogui.",
+    "def2": "Expert a estalviar energia, sobretot la seva.",
+    "summary": "Expert a estalviar energia, sobretot la seva.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un apalancat»: que s'ha instal·lat còmodament en un lloc i no hi ha qui el mogui. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/apalancat/blau-cel-front.jpg",
+      "back": "/images/tasses/apalancat/blau-cel-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un apalancat» i un dibuix",
+      "back": "Darrere de la tassa: definició de «apalancat»"
+    },
+    "related": [
+      "dr-lactasa",
+      "incompres"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "blau-cel"
+    ],
+    "defaultColor": "blau-cel"
+  },
+  {
+    "slug": "dr-lactasa",
+    "name": "Dr. Lactasa",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "m. col·loq.",
+    "intro": "Soc el",
+    "tagline": "Poso pau allà on la llet declara la guerra.",
+    "def1": "Enemic declarat de la intolerància a la lactosa.",
+    "def2": "Capaç de plantar cara a qualsevol got de llet sense perdre els papers.",
+    "summary": "Capaç de plantar cara a qualsevol got de llet sense perdre els papers.",
+    "description": null,
+    "metaDescription": "Tassa «Soc el Dr. Lactasa»: enemic declarat de la intolerància a la lactosa. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/dr-lactasa/verd-front.jpg",
+      "back": "/images/tasses/dr-lactasa/verd-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc el Dr. Lactasa» i un dibuix",
+      "back": "Darrere de la tassa: definició de «dr. lactasa»"
+    },
+    "related": [
+      "incompres",
+      "soc-un-tros-de-pa"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "verd"
+    ],
+    "defaultColor": "verd"
+  },
+  {
+    "slug": "incompres",
+    "name": "Incomprès",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[iŋ·kum·ˈprɛs] adj. i m. i f.",
+    "intro": "Soc un",
+    "tagline": "Massa profund per a converses superficials.",
+    "def1": "Persona avançada al seu temps que encara ningú ha sabut desxifrar.",
+    "def2": "Ningú ha estudiat prou per entendre'l.",
+    "summary": "Ningú ha estudiat prou per entendre'l.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un incomprès»: persona avançada al seu temps que encara ningú ha sabut desxifrar. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/incompres/blau-cel-front.jpg",
+      "back": "/images/tasses/incompres/blau-cel-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un incomprès» i un dibuix",
+      "back": "Darrere de la tassa: definició de «incomprès»"
+    },
+    "related": [
+      "soc-un-tros-de-pa",
+      "gran-partit"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "blau-cel"
+    ],
+    "defaultColor": "blau-cel"
+  },
+  {
+    "slug": "soc-un-tros-de-pa",
+    "name": "Tros de pa",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[ˈtrɔz ðə ˈpa] loc. n. m.",
+    "intro": "Soc un",
+    "tagline": "No tinc malícia ni quan em prenen la pilota.",
+    "def1": "Persona tan bona que no trencaria ni un plat.",
+    "def2": "Qui, quan li prenen la pilota, encara diu: «Tranquil, juga tu».",
+    "summary": "Qui, quan li prenen la pilota, encara diu: «Tranquil, juga tu».",
+    "description": null,
+    "metaDescription": "Tassa «Soc un tros de pa»: persona tan bona que no trencaria ni un plat. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/soc-un-tros-de-pa/groc-front.jpg",
+      "back": "/images/tasses/soc-un-tros-de-pa/groc-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un tros de pa» i un dibuix",
+      "back": "Darrere de la tassa: definició de «tros de pa»"
+    },
+    "related": [
+      "gran-partit",
+      "somiador"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "groc"
+    ],
+    "defaultColor": "groc"
+  },
+  {
+    "slug": "gran-partit",
+    "name": "Gran partit",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[ˈgram pər·ˈtit] loc. n. m.",
+    "intro": "Soc un",
+    "tagline": "El problema és que cotitzo massa alt.",
+    "def1": "Persona que es considera una gran oportunitat sentimental.",
+    "def2": "Encara no ha trobat qui li compri el producte.",
+    "summary": "Encara no ha trobat qui li compri el producte.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un gran partit»: persona que es considera una gran oportunitat sentimental. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/gran-partit/verd-llima-front.jpg",
+      "back": "/images/tasses/gran-partit/verd-llima-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un gran partit» i un dibuix",
+      "back": "Darrere de la tassa: definició de «gran partit»"
+    },
+    "related": [
+      "somiador",
+      "pinxo"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "verd-llima"
+    ],
+    "defaultColor": "verd-llima"
+  },
+  {
+    "slug": "somiador",
+    "name": "Somiador",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[su·mi·ə·ˈðo] adj. i m. i f.",
+    "intro": "Soc un",
+    "tagline": "La realitat em queda una mica petita.",
+    "def1": "Persona que viu amb el cap ple d'idees, il·lusions i fantasies.",
+    "def2": "Qui toca de peus a terra només per agafar impuls.",
+    "summary": "Qui toca de peus a terra només per agafar impuls.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un somiador»: persona que viu amb el cap ple d'idees, il·lusions i fantasies. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/somiador/blau-front.jpg",
+      "back": "/images/tasses/somiador/blau-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un somiador» i un dibuix",
+      "back": "Darrere de la tassa: definició de «somiador»"
+    },
+    "related": [
+      "pinxo",
+      "planeta-piruleta"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "blau"
+    ],
+    "defaultColor": "blau"
+  },
+  {
+    "slug": "pinxo",
+    "name": "Pinxo",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[ˈpin·ʃu] adj. i m. i f. col·loq.",
+    "intro": "Soc un",
+    "tagline": "Exclusiu i d'edició limitada.",
+    "def1": "Persona que va per la vida com si fos el rei del mambo, encara que ningú li hagi donat la corona.",
+    "def2": "Més xulo que un vuit.",
+    "summary": "Més xulo que un vuit.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un pinxo»: persona que va per la vida com si fos el rei del mambo, encara que ningú li hagi donat la corona. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/pinxo/negre-front.jpg",
+      "back": "/images/tasses/pinxo/negre-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un pinxo» i un dibuix",
+      "back": "Darrere de la tassa: definició de «pinxo»"
+    },
+    "related": [
+      "planeta-piruleta",
+      "setciencies"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "negre"
+    ],
+    "defaultColor": "negre"
+  },
+  {
+    "slug": "planeta-piruleta",
+    "name": "Planeta piruleta",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "loc. col·loq.",
+    "intro": "Soc del",
+    "tagline": "No és que no t'escolti; és que aquí no hi ha cobertura.",
+    "def1": "Viure als núvols, ben lluny de la realitat.",
+    "def2": "Allò que fa qui diu «sí, sí» mentre li expliques una cosa important.",
+    "summary": "Allò que fa qui diu «sí, sí» mentre li expliques una cosa important.",
+    "description": null,
+    "metaDescription": "Tassa «Soc del planeta piruleta»: viure als núvols, ben lluny de la realitat. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/planeta-piruleta/rosa-front.jpg",
+      "back": "/images/tasses/planeta-piruleta/rosa-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc del planeta piruleta» i un dibuix",
+      "back": "Darrere de la tassa: definició de «planeta piruleta»"
+    },
+    "related": [
+      "setciencies",
+      "xerraire"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "rosa"
+    ],
+    "defaultColor": "rosa"
+  },
+  {
+    "slug": "setciencies",
+    "name": "Setciències",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[sɛt·si·ˈɛn·si·əs] m. i f. col·loq.",
+    "intro": "Soc un",
+    "tagline": "M'encanta corregir fins i tot el corrector.",
+    "def1": "Persona que creu saber-ho tot i ho demostra a la mínima.",
+    "def2": "Qui té resposta per a tot, fins i tot per a les preguntes que ningú no ha fet.",
+    "summary": "Qui té resposta per a tot, fins i tot per a les preguntes que ningú no ha fet.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un setciències»: persona que creu saber-ho tot i ho demostra a la mínima. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/setciencies/taronja-front.jpg",
+      "back": "/images/tasses/setciencies/taronja-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un setciències» i un dibuix",
+      "back": "Darrere de la tassa: definició de «setciències»"
+    },
+    "related": [
+      "xerraire",
+      "picaflor-desorientat"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "taronja"
+    ],
+    "defaultColor": "taronja"
+  },
+  {
+    "slug": "xerraire",
+    "name": "Xerraire",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[ʃə·ˈraj·rə] adj. i m. i f.",
+    "intro": "Soc un",
+    "tagline": "No callo, optimitzo converses.",
+    "def1": "Que parla molt, sovint sense aturador.",
+    "def2": "Qui converteix qualsevol silenci en una oportunitat.",
+    "summary": "Qui converteix qualsevol silenci en una oportunitat.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un xerraire»: que parla molt, sovint sense aturador. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/xerraire/vermell-front.jpg",
+      "back": "/images/tasses/xerraire/vermell-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un xerraire» i un dibuix",
+      "back": "Darrere de la tassa: definició de «xerraire»"
+    },
+    "related": [
+      "picaflor-desorientat",
+      "lletraferit"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "vermell"
+    ],
+    "defaultColor": "vermell"
+  },
+  {
+    "slug": "picaflor-desorientat",
+    "name": "Picaflor desorientat",
+    "category": "encarrec",
+    "new": true,
+    "sides": 2,
+    "phonetic": "[pi·kə·ˈflɔ] m. i f. col·loq.",
+    "intro": "Soc un",
+    "tagline": "Tinc el GPS sense cobertura.",
+    "def1": "Persona que va de flor en flor sense acabar de decidir-se.",
+    "def2": "Enamoradís amb un sentit de l'orientació sentimental força millorable.",
+    "summary": "Enamoradís amb un sentit de l'orientació sentimental força millorable.",
+    "description": null,
+    "metaDescription": "Tassa «Soc un picaflor desorientat»: persona que va de flor en flor sense acabar de decidir-se. Feta per encàrrec: demana la paraula que defineix la teva persona.",
+    "images": {
+      "front": "/images/tasses/picaflor-desorientat/verd-llima-front.jpg",
+      "back": "/images/tasses/picaflor-desorientat/verd-llima-back.jpg",
+      "width": 600,
+      "height": 600
+    },
+    "alt": {
+      "front": "Tassa blanca amb l'interior i la nansa de color, amb el missatge «Soc un picaflor desorientat» i un dibuix",
+      "back": "Darrere de la tassa: definició de «picaflor desorientat»"
+    },
+    "related": [
+      "lletraferit",
+      "apalancat"
+    ],
+    "tags": [
+      "encarrec"
+    ],
+    "colors": [
+      "verd-llima"
+    ],
+    "defaultColor": "verd-llima"
   }
 ]

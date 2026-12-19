@@ -23,7 +23,7 @@ const COLORS_AVAILABLE = site.colors.filter((c) => inStock(c.id));
 
 const BY_SLUG = Object.fromEntries(catalog.map((p) => [p.slug, p]));
 
-const CATEGORY_PATHS = { amor: 'paraules-d-amor', caracter: 'paraules-de-caracter', insults: 'insults-d-autor', humor: 'frases-amb-humor', frases: 'frases-fetes' };
+const CATEGORY_PATHS = { encarrec: 'fetes-per-encarrec', amor: 'paraules-d-amor', caracter: 'paraules-de-caracter', insults: 'insults-d-autor', humor: 'frases-amb-humor', frases: 'frases-fetes' };
 const CATEGORIES = site.categories.map((c) => ({
   ...c,
   path: `/tasses/${CATEGORY_PATHS[c.id]}/`,

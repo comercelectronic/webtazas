@@ -1,10 +1,13 @@
 const { site, catalog, CATEGORIES, CATEGORY_BY_ID, esc, PRICE, SHIPPING_LINE, DELIVERY, icon, productUrl, productImg, jsonLd, priceHtml, pricing, offerBadge, SHOP, IG_PROFILE, igOrderButton } = require('./lib');
 
+// Menú curt: el centre de la venda és l'encàrrec («La teva paraula»). Totes les categories
+// són a /tasses/ (filtres) i al peu de pàgina.
 const NAV = [
   { href: '/tasses/', label: 'Totes les tasses' },
-  ...CATEGORIES.map((c) => ({ href: c.path, label: c.name })),
+  ...['amor', 'caracter', 'frases'].map((id) => CATEGORY_BY_ID[id]).filter(Boolean).map((c) => ({ href: c.path, label: c.name })),
   { href: '/#packs', label: 'Packs' },
-  { href: '/crea-la-teva-tassa/', label: 'Crea la teva', highlight: true },
+  { href: '/crea-la-teva-tassa/', label: 'Dissenya-la tu' },
+  { href: '/la-teva-paraula/', label: 'La teva paraula', highlight: true },
 ];
 
 function head({ title, description, path, ogImage, jsonld = [], noindex = false, assetVersion, adminScript = false, pageScript = null }) {
@@ -80,6 +83,7 @@ function footer() {
         ${CATEGORIES.map((c) => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join('')}
         <li><a href="/tasses/ofertes/">Ofertes</a></li>
         <li><a href="/#packs">Packs per regalar</a></li>
+        <li><a href="/la-teva-paraula/">La teva paraula (per encàrrec)</a></li>
         <li><a href="/crea-la-teva-tassa/">Crea la teva tassa</a></li>
         <li><a href="/idees-de-regal/">Idees de regal</a></li>
       </ul>

@@ -109,6 +109,15 @@
   ],
   "categories": [
     {
+      "id": "encarrec",
+      "name": "Fetes per encàrrec",
+      "singular": "Feta per encàrrec",
+      "text": "Paraules que hem creat per a persones de veritat. Tria'n una o demana la teva.",
+      "cover": "lletraferit",
+      "word": "lletraferit",
+      "seoText": "<h2>Tasses personalitzades amb la paraula que defineix cada persona</h2><p>Aquestes tasses van començar com un encàrrec: algú ens va dir com era cada persona de la família i nosaltres hi vam posar la paraula, el dibuix i la definició. Un <a href=\"/tasses/lletraferit/\">lletraferit</a> que llegeix fins i tot les etiquetes del xampú, un <a href=\"/tasses/somiador/\">somiador</a> a qui la realitat li queda petita o un <a href=\"/tasses/setciencies/\">setciències</a> que corregeix el corrector.</p><p>Les pots demanar tal com són o <a href=\"/la-teva-paraula/\">demanar la teva</a>: ens expliques com és la persona i et proposem la paraula.</p>"
+    },
+    {
       "id": "amor",
       "name": "Paraules d'amor",
       "singular": "Paraula d'amor",
@@ -199,10 +208,10 @@
     }
   ],
   "heroWords": [
-    "aixopluc",
-    "cagadubtes",
-    "caliu",
-    "garrepa"
+    "lletraferit",
+    "somiador",
+    "setciencies",
+    "xerraire"
   ],
   "brandOf": "d'El Glopet",
   "customPriceCents": 1195,
