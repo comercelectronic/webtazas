@@ -227,7 +227,7 @@
       "id": "vermell",
       "name": "Vermell",
       "hex": "#C41E3A",
-      "stock": 5
+      "stock": 4
     },
     {
       "id": "taronja",
@@ -245,7 +245,7 @@
       "id": "verd-llima",
       "name": "Verd llima",
       "hex": "#A4C449",
-      "stock": 5
+      "stock": 4
     },
     {
       "id": "verd",
@@ -257,13 +257,13 @@
       "id": "blau-cel",
       "name": "Blau cel",
       "hex": "#3FA7E0",
-      "stock": 5
+      "stock": 4
     },
     {
       "id": "blau",
       "name": "Blau",
       "hex": "#2B3A7A",
-      "stock": 5
+      "stock": 3
     },
     {
       "id": "rosa",
@@ -275,7 +275,7 @@
       "id": "negre",
       "name": "Negre",
       "hex": "#1F1F20",
-      "stock": 5
+      "stock": 4
     }
   ],
   "cookies": {
