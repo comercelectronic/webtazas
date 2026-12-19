@@ -776,3 +776,10 @@ th { font-weight: 600; background: var(--paper-2); }
 .proposal-box { margin-top: 18px; border: 1px dashed var(--terra); border-radius: var(--radius); padding: 16px 18px; background: var(--white); }
 .proposal-box__title { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 4px; }
 .proposal-box__text { margin: 0 0 12px; font-size: .95rem; color: var(--ink-2); }
+.proposal-box__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.proposal-ways { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.proposal-ways__or { margin: 22px 0 10px; color: var(--ink-2); }
+.proposal-form__row { display: grid; grid-template-columns: 1.4fr 1fr .7fr; gap: 14px; }
+.proposal-form__row--2 { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .proposal-form__row, .proposal-form__row--2 { grid-template-columns: 1fr; } }
+.btn--link { background: none; border: 0; color: inherit; text-decoration: underline; padding-left: 8px; padding-right: 8px; }
