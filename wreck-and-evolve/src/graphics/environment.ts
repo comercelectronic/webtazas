@@ -10,7 +10,7 @@ import { geoFrom, meshFrom, setDetail } from './geo';
 import { canvasTex, groundMat, loadSurfaces, loadTexture, pbr, real, shared, SKY_GLSL, texture } from './materials';
 import { layersOf, ownMat, scansFor, unitOf } from './models';
 import { PLACES, type Place } from './places';
-import { assetUrl, loadScan } from './scans';
+import { assetBytes, loadScan } from './scans';
 import { motes, Scatter } from './scatter';
 import { tintOf } from './tints';
 
@@ -24,7 +24,7 @@ export const sunDir = (id: string, el?: number): THREE.Vector3 => { const q = SU
 export const horizonColor = (id: string): string => SUN[id].hz;
 
 const hdrs = new Map<string, Float32Array>();
-const loadHdr = async (id: string): Promise<void> => { if (hdrs.has(id)) return; const d = new Uint8Array(await (await fetch(assetUrl(`s/${id}.bin`))).arrayBuffer()), o = new Float32Array((d.length / 4) * 4); for (let i = 0; i < d.length; i += 4) { const k = Math.pow(2, d[i + 3] - 128) / 255; o[i] = d[i] * k; o[i + 1] = d[i + 1] * k; o[i + 2] = d[i + 2] * k; o[i + 3] = 1; } hdrs.set(id, o); };
+const loadHdr = async (id: string): Promise<void> => { if (hdrs.has(id)) return; const d = new Uint8Array(await assetBytes(`s/${id}.bin`)), o = new Float32Array((d.length / 4) * 4); for (let i = 0; i < d.length; i += 4) { const k = Math.pow(2, d[i + 3] - 128) / 255; o[i] = d[i] * k; o[i + 1] = d[i + 1] * k; o[i + 2] = d[i + 2] * k; o[i + 3] = 1; } hdrs.set(id, o); };
 /** Everything shiny reflects the photographed sky, in its real range. Normalised so every place has the same mean. */
 export const envFrom = (r: THREE.WebGLRenderer, id: string): THREE.WebGLRenderTarget => { const src = hdrs.get(id)!, k = 0.5 / SUN[id].mean, data = new Uint16Array(src.length), T = new THREE.DataTexture(data, 256, 128, THREE.RGBAFormat, THREE.HalfFloatType); for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++) for (let q = 0; q < 4; q++) data[((127 - y) * 256 + x) * 4 + q] = THREE.DataUtils.toHalfFloat(Math.min(60000, src[(y * 256 + x) * 4 + q] * (q < 3 ? k : 1))); T.mapping = THREE.EquirectangularReflectionMapping; T.minFilter = T.magFilter = THREE.LinearFilter; T.wrapS = THREE.RepeatWrapping; T.needsUpdate = true; const pm = new THREE.PMREMGenerator(r), rt = pm.fromEquirectangular(T); pm.dispose(); T.dispose(); return rt; };
 
