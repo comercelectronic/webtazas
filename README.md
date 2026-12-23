@@ -19,6 +19,7 @@ la newsletter.
 | `tests/` | Proves de les funcions (`npm test`). |
 | `index.html`, `tasses/`, `newsletter/`, etc. | **Generats.** No els editis a mà: es tornen a crear a cada build. |
 | `joc/` | Projecte independent (joc «Agència Digital»). |
+| `inversor/` | Projecte independent (inversor automàtic per anàlisi fonamental). No es publica al web. |
 
 El preu que es mostra a la web, el de la cistella i el que es cobra a Stripe
 surten del mateix càlcul (`netlify/functions/lib/pricing.js`, a partir de

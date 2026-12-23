@@ -28,3 +28,10 @@
   for = "/assets/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Projecte independent: no forma part del web.
+[[redirects]]
+  from = "/inversor/*"
+  to = "/404.html"
+  status = 404
+  force = true

@@ -1,0 +1,26 @@
+# Execució automàtica setmanal al compte de PROVES.
+# Copia'l a .github/workflows/inversor.yml d'un repositori PRIVAT: en un de
+# públic, tothom podria veure la teva cartera als registres d'execució.
+name: Inversor
+on:
+  schedule:
+    - cron: "37 15 * * 1"   # Dilluns 15:37 UTC: borsa de Nova York oberta tot l'any.
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: inversor
+jobs:
+  inverteix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r inversor/requirements.txt
+      - run: python inversor/inversor.py --executa
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}

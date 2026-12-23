@@ -1,0 +1,23 @@
+{
+  "capital_maxim": 1000,
+  "nombre_empreses": 10,
+  "marge_permanencia": 5,
+  "reserva_efectiu": 0.05,
+  "desviacio_minima": 0.25,
+  "ordre_minima": 5,
+  "pesos": {
+    "rendiment_beneficis": 0.20,
+    "rendiment_caixa": 0.25,
+    "roa": 0.20,
+    "marge_caixa": 0.10,
+    "creixement": 0.15,
+    "deute": 0.10
+  },
+  "univers": [
+    "AAPL", "MSFT", "GOOGL", "META", "NVDA", "AVGO", "ORCL", "CRM", "ADBE", "CSCO",
+    "QCOM", "TXN", "INTC", "IBM", "AMZN", "HD", "LOW", "MCD", "NKE", "SBUX",
+    "WMT", "COST", "TGT", "PG", "KO", "PEP", "CL", "JNJ", "MRK", "PFE",
+    "ABBV", "LLY", "ABT", "TMO", "CAT", "HON", "UNP", "UPS", "LMT", "DE",
+    "XOM", "CVX", "COP", "VZ", "T", "CMCSA", "DIS", "NFLX"
+  ]
+}
