@@ -7,11 +7,8 @@ import info from '../assets/scans.json';
 export interface ScanInfo { src: string; w: number; d: number; tris: number; pal: number[] }
 export const SCANS = info as Record<string, ScanInfo>;
 export interface ScanPart { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial; low: THREE.MeshLambertMaterial }
-/** A single-page build (scripts/onepage.mjs) hands every asset over as a blob; everywhere else this is a plain path. */
-const packed = (globalThis as { __pack?: Map<string, { url: string; blob: Blob }> }).__pack;
-export const assetUrl = (p: string): string => packed?.get(p)?.url ?? `${import.meta.env.BASE_URL}a/${p}`;
-/** Raw bytes, without fetching a blob: address, which strict pages forbid. */
-export const assetBytes = async (p: string): Promise<ArrayBuffer> => { const b = packed?.get(p)?.blob; if (b) return b.arrayBuffer(); const r = await fetch(assetUrl(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.arrayBuffer(); };
+export const assetUrl = (p: string): string => `${import.meta.env.BASE_URL}a/${p}`;
+export const assetBytes = async (p: string): Promise<ArrayBuffer> => { const r = await fetch(assetUrl(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.arrayBuffer(); };
 
 const cache = new Map<string, ScanPart[]>(), going = new Map<string, Promise<void>>();
 let loader: GLTFLoader | null = null; let maxAniso = 4;
@@ -19,7 +16,7 @@ export const setAniso = (n: number): void => { maxAniso = Math.min(8, n); };
 
 const floats = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, n: number): THREE.BufferAttribute => { const o = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) o[i * n + k] = a.getComponent(i, k); return new THREE.BufferAttribute(o, n); };
 const fetchScan = async (id: string): Promise<void> => {
-  if (!loader) { loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); if (packed) loader.register((p) => { (p as unknown as { textureLoader: THREE.TextureLoader }).textureLoader = new THREE.TextureLoader(); return { name: 'img' }; }); }
+  if (!loader) { loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); /* portals may forbid fetching blob: addresses, images are fine */ loader.register((p) => { (p as unknown as { textureLoader: THREE.TextureLoader }).textureLoader = new THREE.TextureLoader(); return { name: 'img' }; }); }
   const g = await loader.parseAsync(await assetBytes(`m/${id}.glb`), ''), out: ScanPart[] = []; g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; const q = new THREE.BufferGeometry(), src = m.geometry;

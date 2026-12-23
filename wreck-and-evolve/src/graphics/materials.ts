@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Surf } from '../config/objects';
-import { assetUrl } from './scans';
+import { assetBytes } from './scans';
 
 /**
  * Photographed surfaces for everything that is not itself a photographed object. One physically based
@@ -52,17 +52,18 @@ export const finish = (m: Surf | undefined): Finish => {
 };
 
 let atlas: Promise<void> | null = null;
-const loadImage = async (url: string): Promise<HTMLImageElement> => { const i = new Image(); i.decoding = 'async'; i.src = url; await i.decode(); return i; };
+/** Through a blob, so the pixels stay readable even when the page sits in a sandboxed frame. */
+const loadImage = async (p: string): Promise<HTMLImageElement> => { const i = new Image(), u = URL.createObjectURL(new Blob([await assetBytes(p)], { type: 'image/webp' })); i.decoding = 'async'; i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; };
 export const loadSurfaces = (aniso: number): Promise<void> => (atlas ??= (async () => {
   for (const [k, f, srgb] of [['uSurfC', 'surf_c.webp', true], ['uSurfN', 'surf_n.webp', false]] as const) {
-    const img = await loadImage(assetUrl(f)), P = img.width, n = LAYERS.length, c = document.createElement('canvas'); c.width = P; c.height = P; const g = c.getContext('2d', { willReadFrequently: true })!, data = new Uint8Array(P * P * 4 * n);
+    const img = await loadImage(f), P = img.width, n = LAYERS.length, c = document.createElement('canvas'); c.width = P; c.height = P; const g = c.getContext('2d', { willReadFrequently: true })!, data = new Uint8Array(P * P * 4 * n);
     for (let i = 0; i < n; i++) { g.drawImage(img, 0, i * P, P, P, 0, 0, P, P); data.set(g.getImageData(0, 0, P, P).data, i * P * P * 4); }
     const t = new THREE.DataArrayTexture(data, P, P, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; shared[k].value = t;
   }
 })());
 const texCache = new Map<string, THREE.Texture>();
 /** Photographs used by one world; released with `dropTextures`. */
-export const loadTexture = async (path: string, srgb: boolean, aniso = 8): Promise<THREE.Texture> => { const hit = texCache.get(path); if (hit) return hit; const t = new THREE.Texture(await loadImage(assetUrl(path))); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texCache.set(path, t); return t; };
+export const loadTexture = async (path: string, srgb: boolean, aniso = 8): Promise<THREE.Texture> => { const hit = texCache.get(path); if (hit) return hit; const t = new THREE.Texture(await loadImage(path)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texCache.set(path, t); return t; };
 export const texture = (path: string): THREE.Texture | null => texCache.get(path) ?? null;
 export const dropTextures = (keep: Set<string>): void => { for (const [k, t] of texCache) if (!keep.has(k) && k !== 'leaves.webp') { t.dispose(); texCache.delete(k); } };
 
