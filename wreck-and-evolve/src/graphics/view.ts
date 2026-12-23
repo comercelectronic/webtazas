@@ -355,6 +355,12 @@ export class View {
     this.draw();
   }
   /** Beauty shot from any angle, for covers and screenshots. */
+  /** Three-quarter hero shot of whatever the player has become. `take` copies the canvas before the real view is put back. */
+  photo(take: () => void): void {
+    const c = this.camera, p = this.sim!.p, pos = c.position.clone(), q = c.quaternion.clone(), f = c.fov, a = c.aspect, k = p.r / BAL.player.baseRadius, y = p.heading + 0.62, h = 1.5 * k; const tags: THREE.Object3D[] = [this.arrow]; this.foes.forEach((e) => tags.push(e.tag)); const was = tags.map((t) => t.visible); tags.forEach((t) => { t.visible = false; });
+    c.position.set(p.x + Math.sin(y) * 8.4 * k, p.y + 2.7 * k, p.z + Math.cos(y) * 8.4 * k); c.lookAt(p.x, p.y + h, p.z); c.fov = 38 / Math.min(1.2, Math.max(0.7, a / 1.78)); c.updateProjectionMatrix(); c.updateMatrixWorld(); this.draw(); take();
+    tags.forEach((t, i) => { t.visible = was[i]; }); c.position.copy(pos); c.quaternion.copy(q); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.draw();
+  }
   beauty(pos: [number, number, number], look: [number, number, number], fov: number): void { const c = this.camera; c.position.set(...pos); c.lookAt(...look); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.fr.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); if (this.sim) this.drawObjects(this.sim, this.time, this.sim.p.x, this.sim.p.z); this.arrow.visible = false; this.post.final.uniforms.uBoost.value = 0; this.draw(); }
   private draw(): void { if (this.usePost) this.post.render(this.scene, this.camera, this.time); else this.renderer.render(this.scene, this.camera); }
   private light(sun: number, k: number, hz: string, env: number, map: THREE.Texture | null): void {

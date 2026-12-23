@@ -286,9 +286,8 @@ export class Game {
   /** Keeps a picture of the most ridiculous thing you have been this run. */
   private snapshot(sim: Sim): void {
     const n = sim.pile.length; if (n >= 3) this.monster = monsterName(sim.pile.map((q) => OBJECTS[q.def].id));
-    if (n < 6 || n < (this.photo?.n ?? 0) + 4 || this.cine > 0 || sim.pile[n - 1].t < 0.3) return;
-    const c = this.view.canvas, p = this.view.project(sim.p.x, sim.p.y + sim.p.r, sim.p.z), k = c.width / innerWidth, w = Math.min(c.width, c.height * 1.1), h = (w * 9) / 16, o = document.createElement('canvas'); o.width = 512; o.height = 288;
-    o.getContext('2d')!.drawImage(c, clamp(p.x * k - w / 2, 0, c.width - w), clamp(p.y * k - h * 0.52, 0, Math.max(0, c.height - h)), w, h, 0, 0, 512, 288); this.photo = { src: o.toDataURL('image/jpeg', 0.82), name: this.monster, n };
+    if (n < 5 || n < (this.photo?.n ?? 0) + 6 || this.cine > 0 || sim.pile[n - 1].t < 0.4 || sim.p.dead > 0) return;
+    this.view.photo(() => { const c = this.view.canvas, w = Math.min(c.width, (c.height * 16) / 9), h = (w * 9) / 16, o = document.createElement('canvas'); o.width = 720; o.height = 405; o.getContext('2d')!.drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, 0, 0, 720, 405); this.photo = { src: o.toDataURL('image/jpeg', 0.84), name: this.monster, n }; });
   }
   private afford = false; private dir = new Vector3();
 }

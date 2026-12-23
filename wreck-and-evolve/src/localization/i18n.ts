@@ -20,7 +20,7 @@ const T: Record<string, [string, string]> = {
   v_kart: ['Turbo Kart', 'Turbo Carrito'], vd_kart: ['It is a shopping cart. The turbo is a fire extinguisher.', 'Es un carro de la compra. El turbo es un extintor.'],
   v_buggy: ['Bath Buggy', 'Buggy Bañera'], vd_buggy: ['Street-legal bathtub. Someone was still using it.', 'Bañera homologada. Alguien la estaba usando.'],
   v_muscle: ['Muscle Car', 'Coche Musculoso'], vd_muscle: ['A car. With muscles. We read the brief.', 'Un coche. Con músculos. Leímos el encargo.'],
-  v_sofa: ['Offroad Sofa', 'Sofá Todoterreno'], vd_sofa: ['Four wheels. Seats three. Refuses to get up.', 'Cuatro ruedas. Tres plazas. Cero ganas.'],
+  v_sofa: ['Offroad Sofa', 'Sofá Todoterreno'], vd_sofa: ['All-wheel drive. Seats three. Refuses to get up.', 'Tracción a todo. Tres plazas. Cero ganas.'],
   v_monster: ['Monster Under The Sheet', 'Monstruo Tapado'], vd_monster: ['Nobody has dared to take the cover off.', 'Nadie se ha atrevido a quitarle la funda.'],
   v_dozer: ['Bull Dozer', 'Toro Dormilón'], vd_dozer: ['A bull. Dozing. Do not press the horn.', 'Un toro. Echando la siesta. No pite.'],
   v_toaster: ['Armored Cooker', 'Cocina Blindada'], vd_toaster: ['Four burners, one oven and a stew with a grudge.', 'Cuatro fuegos, un horno y un cocido con rencor.'],

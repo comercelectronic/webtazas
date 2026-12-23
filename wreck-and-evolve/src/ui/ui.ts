@@ -165,7 +165,7 @@ export class UI {
   }
   modes(s: SaveData, unlocked: number): void {
     const d = dailyConfig(unlocked), x = d.keys.map((k) => tr('mod_' + k)).join(', ');
-    const M: [Mode, string, number][] = [['battle', 'fist', 1], ['campaign', 'globe', 1], ['timetrial', 'clock', 2], ['daily', 'cal', 5], ['survival', 'skull', 6], ['endless', 'inf', 10], ['free', 'fist', 3]];
+    const M: [Mode, string, number][] = [['battle', 'trophy', 1], ['campaign', 'globe', 1], ['timetrial', 'clock', 2], ['daily', 'cal', 5], ['survival', 'skull', 6], ['endless', 'inf', 10], ['free', 'fist', 3]];
     this.open('modes', `${this.head(tr('modes'), s)}<div class="scroll"><div class="grid mo">${M.map(([m, i, l]) => { const ok = s.prof.level >= l, best = m === 'daily' ? s.dailyRun.score : m === 'battle' ? 0 : s.best[m]; return `<button class="card" data-a="mode" data-v="${m}" ${ok ? '' : 'disabled'}>${icon(ok ? i : 'lock')}<b>${tr('mode_' + m)}</b><span>${ok ? tr('md_' + m, { x }) : tr('unlockAt', { n: l })}</span>${best ? `<em>${tr('best')}: ${fmt(best)}${m === 'daily' && s.dailyRun.done ? icon('check') : ''}</em>` : ''}</button>`; }).join('')}</div></div>`);
   }
   missions(s: SaveData): void {
