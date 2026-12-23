@@ -1,0 +1,32 @@
+{
+  "name": "wreck-and-evolve",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Absurd low-poly destruction driving game for the browser.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "build:crazygames": "tsc --noEmit && vite build --mode crazygames",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "balance": "vite-node scripts/balance.ts",
+    "test:e2e": "node tests/e2e.mjs",
+    "marketing": "node scripts/marketing.mjs",
+    "zip": "npm run build:crazygames && node scripts/zip.mjs"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/titan-one": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-node": "^6.0.0",
+    "vitest": "^5.1.2"
+  }
+}
