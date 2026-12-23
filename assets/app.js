@@ -444,6 +444,21 @@
     gaEvent('generate_lead', { method: 'instagram', item: msg });
   });
 
+  // ---------- Promoció de temporada (data/site.json → promos) ----------
+  var seasonsData = $('[data-promo-seasons]');
+  if (seasonsData) {
+    var now = new Date();
+    var today = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+    var season = JSON.parse(seasonsData.textContent).filter(function (s) {
+      // Una temporada pot passar d'un any a l'altre (de Nadal a Reis).
+      return s.from <= s.to ? today >= s.from && today <= s.to : today >= s.from || today <= s.to;
+    })[0];
+    if (season) {
+      ['tag', 'title', 'text', 'cta'].forEach(function (k) { $('[data-promo="' + k + '"]').textContent = season[k]; });
+      $('[data-promo="href"]').setAttribute('href', season.href);
+    }
+  }
+
   // ---------- Recomanador de regals ----------
   var finder = $('#recomanador');
   if (finder) {

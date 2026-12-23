@@ -3,6 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const Module = require('module');
+const fs = require('fs');
+const path = require('path');
 
 // ---------- Dobles ----------
 const stores = new Map();
@@ -742,5 +744,29 @@ test('instagram: un reel encallat no bloqueja la cua, i cada execució queda reg
     delete process.env.IG_ACCESS_TOKEN;
     queue.posts.forEach((p, i) => Object.assign(p, saved.posts[i]));
     queue.reels.forEach((r, i) => { r.approved = saved.reels[i]; });
+  }
+});
+
+test('test de paraules: tots els resultats tenen tassa, són coherents i surten de manera equilibrada', () => {
+  const { questions, results } = require('../data/test.json');
+  const { winner } = require('../assets/test.js');
+  const slugs = new Set(require('../data/catalog.json').map((p) => p.slug));
+  for (const [slug, r] of Object.entries(results)) {
+    assert.ok(slugs.has(slug), slug);
+    assert.ok(results[r.good] && results[r.bad] && r.good !== slug && r.bad !== slug, slug);
+    for (const kind of ['og', 'story']) assert.ok(fs.existsSync(path.join(__dirname, `../images/test/${slug}-${kind}.jpg`)), `${slug}-${kind}`);
+  }
+  // Totes les combinacions de respostes possibles.
+  const count = {};
+  const total = questions.reduce((t, q) => t * q.answers.length, 1);
+  for (let n = 0; n < total; n += 1) {
+    let rest = n;
+    const picks = questions.map((q) => { const i = rest % q.answers.length; rest = Math.floor(rest / q.answers.length); return i; });
+    const w = winner(questions, picks);
+    count[w] = (count[w] || 0) + 1;
+  }
+  for (const slug of Object.keys(results)) {
+    const share = (count[slug] || 0) / total;
+    assert.ok(share > 0.03 && share < 0.16, `${slug} surt el ${(share * 100).toFixed(1)} % de les vegades`);
   }
 });

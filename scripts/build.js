@@ -17,6 +17,8 @@ const { configurator } = require('./pages-configurator');
 const { instagramReview } = require('./pages-instagram');
 const { ideasPages } = require('./pages-ideas');
 const { encarrec } = require('./pages-encarrec');
+const { testPages } = require('./pages-test');
+const { targeta } = require('./pages-targeta');
 
 const ROOT = path.join(__dirname, '..');
 const out = (rel, content) => {
@@ -51,7 +53,7 @@ out('assets/catalog.js', `// Generat per scripts/build.js a partir de data/. No 
 
 // 2. Versió dels recursos per invalidar la memòria cau del navegador.
 const assetVersion = crypto.createHash('sha1')
-  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/drawings.svg']
+  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/test.js', 'assets/targeta.js', 'assets/drawings.svg']
     .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join(''))
   .digest('hex').slice(0, 10);
 
@@ -63,6 +65,8 @@ const pages = [
   configurator(),
   encarrec(),
   ...ideasPages(),
+  ...testPages(),
+  targeta(),
   other.newsletter(),
   other.nlAction('confirm'),
   other.nlAction('unsubscribe'),
@@ -74,7 +78,7 @@ const pages = [
   instagramReview(),
 ];
 
-fs.rmSync(path.join(ROOT, 'tasses'), { recursive: true, force: true });
+for (const dir of ['tasses', 'quina-paraula-ets']) fs.rmSync(path.join(ROOT, dir), { recursive: true, force: true });
 for (const pg of pages) {
   const file = pg.path === '/' ? 'index.html' : pg.path.endsWith('/') ? `${pg.path.slice(1)}index.html` : pg.path.slice(1);
   out(file, page({ ...pg, assetVersion }, pg.main));

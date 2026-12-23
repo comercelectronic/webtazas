@@ -86,6 +86,8 @@ function footer() {
         <li><a href="/la-teva-paraula/">La teva paraula (per encàrrec)</a></li>
         <li><a href="/crea-la-teva-tassa/">Crea la teva tassa</a></li>
         <li><a href="/idees-de-regal/">Idees de regal</a></li>
+        <li><a href="/quina-paraula-ets/">Test: quina paraula ets?</a></li>
+        <li><a href="/targeta-de-regal/">Targeta de regal per imprimir</a></li>
       </ul>
     </nav>
     <nav aria-label="Ajuda">

@@ -303,5 +303,80 @@
     "ga4Id": "G-Z1ZN8L32BE"
   },
   "customReturns": true,
-  "_notaEstoc": "colors[].stock: tasses en blanc que queden de cada color (totes les paraules en comparteixen l'estoc). 0 = exhaurit; sense valor = sense límit."
+  "_notaEstoc": "colors[].stock: tasses en blanc que queden de cada color (totes les paraules en comparteixen l'estoc). 0 = exhaurit; sense valor = sense límit.",
+  "promos": {
+    "_nota": "Franja de la portada. Cada temporada surt sola entre «from» i «to» (mes-dia, tots dos inclosos), cada any. Fora de temporada surt «default».",
+    "default": {
+      "tag": "Per regalar",
+      "title": "Regals amb paraula, enviament gratuït",
+      "text": "Packs a millor preu i, si no trobes la paraula, te'n fem una proposta gratuïta.",
+      "href": "/#packs",
+      "cta": "Veure els packs"
+    },
+    "seasons": [
+      {
+        "from": "11-15",
+        "to": "12-24",
+        "tag": "Aquest Nadal",
+        "title": "Regals de Nadal en català",
+        "text": "Per al tió, per a l'amic invisible i per a tota la família, amb l'enviament gratuït.",
+        "href": "/idees-de-regal/regals-de-nadal-en-catala/",
+        "cta": "Veure les idees"
+      },
+      {
+        "from": "12-25",
+        "to": "01-05",
+        "tag": "Per Reis",
+        "title": "I si els Reis porten una paraula?",
+        "text": "Digues-nos que és per Reis i et confirmem si hi arriba. Si fa tard, tens una targeta per imprimir.",
+        "href": "/targeta-de-regal/",
+        "cta": "Fes la targeta"
+      },
+      {
+        "from": "01-20",
+        "to": "02-13",
+        "tag": "Sant Valentí",
+        "title": "Digues-li caliu, deler o aixopluc",
+        "text": "Paraules d'amor en català, amb l'enviament gratuït.",
+        "href": "/idees-de-regal/regals-de-sant-valenti-en-catala/",
+        "cta": "Veure les idees"
+      },
+      {
+        "from": "03-01",
+        "to": "03-18",
+        "tag": "Dia del Pare",
+        "title": "Quina paraula és el teu pare?",
+        "text": "Arrel, tros de pa o cap de trons: tu el coneixes millor que ningú.",
+        "href": "/tasses/",
+        "cta": "Tria'n la paraula"
+      },
+      {
+        "from": "04-01",
+        "to": "04-22",
+        "tag": "Sant Jordi",
+        "title": "La rosa, el llibre i la tassa",
+        "text": "Per a lletraferits, somiadors i gent que en llegeix un capítol més.",
+        "href": "/idees-de-regal/regals-de-sant-jordi-en-catala/",
+        "cta": "Veure les idees"
+      },
+      {
+        "from": "04-24",
+        "to": "05-02",
+        "tag": "Dia de la Mare",
+        "title": "Una paraula per a la mare",
+        "text": "Niu, arrel, aixopluc: paraules que volen dir casa.",
+        "href": "/tasses/paraules-d-amor/",
+        "cta": "Tria'n la paraula"
+      },
+      {
+        "from": "05-20",
+        "to": "06-20",
+        "tag": "Final de curs",
+        "title": "Per a la mestra que se'n recordarà",
+        "text": "Idees de regal per a mestres, també entre tota la classe.",
+        "href": "/idees-de-regal/regals-per-a-mestres-en-catala/",
+        "cta": "Veure les idees"
+      }
+    ]
+  }
 }

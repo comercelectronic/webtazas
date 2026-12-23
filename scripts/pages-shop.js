@@ -1,5 +1,6 @@
 const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, metaDescription } = require('./lib');
 const articles = require('./articles');
+const { testBand } = require('./pages-test');
 const { productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
 
 const newProducts = catalog.filter((p) => p.new);
@@ -110,6 +111,8 @@ function home() {
   const words = site.heroWords.map((x) => BY_SLUG[x]);
   const flip = BY_SLUG.caliu;
   const fresh = newProducts.slice(0, 6);
+  // Es genera la promoció de sempre; app.js hi posa la de temporada segons el dia de la visita.
+  const promo = site.promos.default;
 
   const main = `
 <section class="hero hero--bold" aria-labelledby="hero-title">
@@ -136,14 +139,17 @@ function home() {
   </div>
 </section>
 
+${testBand()}
+
 ${encarrecBand()}
 
 <section class="promo" aria-labelledby="promo-title">
   <div class="container promo__inner">
-    <p class="promo__tag">Aquest Nadal</p>
-    <h2 class="promo__title" id="promo-title">Regals amb paraula, <span>enviament gratuït</span></h2>
-    <p class="promo__text">Tasses a ${PRICE} amb l'enviament inclòs, packs amb descompte i la tassa que tu mateix dissenyes.</p>
-    <a class="btn btn--light" href="#packs">Veure els packs ${icon('arrow')}</a>
+    <p class="promo__tag" data-promo="tag">${esc(promo.tag)}</p>
+    <h2 class="promo__title" id="promo-title" data-promo="title">${esc(promo.title)}</h2>
+    <p class="promo__text" data-promo="text">${esc(promo.text)}</p>
+    <a class="btn btn--light" href="${promo.href}" data-promo="href"><span data-promo="cta">${esc(promo.cta)}</span> ${icon('arrow')}</a>
+    <script type="application/json" data-promo-seasons>${JSON.stringify(site.promos.seasons).replace(/</g, '\\u003c')}</script>
   </div>
 </section>
 
@@ -212,10 +218,11 @@ ${offerProducts.length ? `<section class="section offers-band" aria-labelledby="
 
 <section class="section" aria-labelledby="ideas-title">
   <div class="container narrow">
-    ${sectionHead('Idees de regal', 'No saps què regalar?', 'Guies per encertar-la, amb paraules catalanes per a cada persona.', { id: 'ideas-title' })}
+    ${sectionHead('Per llegir', 'Paraules que val la pena saber', 'Insults, paraules boniques i frases fetes, amb el que volen dir.', { id: 'ideas-title' })}
     <ul class="article-list">
-      ${articles.map((a) => `<li class="article-card"><a href="/idees-de-regal/${a.slug}/"><img src="${a.image}" alt="" width="600" height="600" loading="lazy"><span><strong>${esc(a.title)}</strong><span>${esc(a.description)}</span></span></a></li>`).join('')}
+      ${['paraules-boniques-en-catala', 'insults-en-catala', 'frases-fetes-en-catala'].map((x) => articles.find((a) => a.slug === x)).map((a) => `<li class="article-card"><a href="/idees-de-regal/${a.slug}/"><img src="${a.image}" alt="" width="600" height="600" loading="lazy"><span><strong>${esc(a.title)}</strong><span>${esc(a.description)}</span></span></a></li>`).join('')}
     </ul>
+    <p class="section-cta"><a class="btn btn--ghost btn--lg" href="/idees-de-regal/">Totes les guies ${icon('arrow')}</a></p>
   </div>
 </section>
 

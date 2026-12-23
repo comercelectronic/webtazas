@@ -1,0 +1,67 @@
+{
+  "_nota": "Test «Quina paraula catalana ets?» (/quina-paraula-ets/). Cada resposta suma 2 punts a la paraula «main» i 1 a «also» (slugs de catalog.json). Si canvies respostes, executa `npm test`: comprova que cap resultat no surti massa ni massa poc. Si canvies una paraula o un text de resultat, torna a generar les imatges amb `npm run test-imatges`.",
+  "questions": [
+    { "q": "Sopar amb la colla. Què fas?", "answers": [
+      { "text": "Arribo quan els altres ja van per les postres.", "main": "baliga-balaga", "also": "apalancat" },
+      { "text": "Miro la carta vint minuts i acabo demanant el de sempre.", "main": "cagadubtes", "also": "llepafils" },
+      { "text": "El meu, sense ceba, amb la salsa a part i el pa torrat. Però no gaire.", "main": "llepafils", "also": "cagadubtes" },
+      { "text": "Dividir el compte? Si jo només he pres aigua!", "main": "garrepa", "also": "llepafils" }
+    ] },
+    { "q": "Algú t'explica un secret.", "answers": [
+      { "text": "Me l'enduc a la tomba. O fins a l'hora del cafè.", "main": "bocamoll", "also": "xerraire" },
+      { "text": "L'escolto fins al final i li preparo alguna cosa calenta.", "main": "soc-un-tros-de-pa", "also": "lletraferit" },
+      { "text": "Perdona, què deies? Tenia el cap en una altra banda.", "main": "somiador", "also": "baliga-balaga" },
+      { "text": "Ja ho sabia. I, de fet, no va anar ben bé així.", "main": "setciencies", "also": "bocamoll" }
+    ] },
+    { "q": "Dissabte a la tarda, sense cap pla.", "answers": [
+      { "text": "Sofà, manta i mòbil en silenci. I és gratis.", "main": "apalancat", "also": "garrepa" },
+      { "text": "«Un capítol i prou.» Tanco el llibre a les dues de la matinada.", "main": "lletraferit", "also": "somiador" },
+      { "text": "Surto a comprar pa i acabo en un altre poble.", "main": "cap-de-trons", "also": "baliga-balaga" },
+      { "text": "Truco a algú per dir-li una coseta. Dues hores després, encara hi som.", "main": "xerraire", "also": "bocamoll" }
+    ] },
+    { "q": "I al grup de WhatsApp?", "answers": [
+      { "text": "Envio àudios de set minuts en què canvio d'opinió tres vegades.", "main": "xerraire", "also": "cagadubtes" },
+      { "text": "Corregeixo les faltes dels altres. Algú ho ha de fer.", "main": "setciencies", "also": "lletraferit" },
+      { "text": "Proposo un viatge a les tres de la matinada. Per demà.", "main": "cap-de-trons", "also": "somiador" },
+      { "text": "Escric «ja vinc!» des de la dutxa.", "main": "baliga-balaga", "also": "cap-de-trons" }
+    ] },
+    { "q": "Preparem una festa sorpresa. Quin paper hi fas?", "answers": [
+      { "text": "Soc qui pregunta a l'homenatjat si ja sap què es posarà.", "main": "bocamoll", "also": "cap-de-trons" },
+      { "text": "Truco a tothom, porto el pastís i em quedo a recollir.", "main": "soc-un-tros-de-pa", "also": "xerraire" },
+      { "text": "Dos euros per cap ja està bé, no?", "main": "garrepa", "also": "llepafils" },
+      { "text": "Encara comparo regals. Tinc onze pestanyes obertes, i la festa és demà.", "main": "cagadubtes", "also": "garrepa" }
+    ] },
+    { "q": "Per fi, vacances!", "answers": [
+      { "text": "Una hamaca, a l'ombra però no gaire, i que no em mogui ningú.", "main": "apalancat", "also": "llepafils" },
+      { "text": "A la maleta hi ha més llibres que roba.", "main": "lletraferit", "also": "setciencies" },
+      { "text": "Compro el bitllet més barat i després miro on és.", "main": "cap-de-trons", "also": "garrepa" },
+      { "text": "Miro el mar i m'invento la vida de la gent que passa.", "main": "somiador", "also": "lletraferit" }
+    ] },
+    { "q": "S'ha armat una discussió.", "answers": [
+      { "text": "Tinc raó, i un article que ho demostra.", "main": "setciencies", "also": "lletraferit" },
+      { "text": "Parlo fins que l'altre es rendeix.", "main": "xerraire", "also": "setciencies" },
+      { "text": "Demano perdó jo. Encara no sé per què, però el demano.", "main": "soc-un-tros-de-pa", "also": "cagadubtes" },
+      { "text": "Aviseu-me quan hàgiu acabat, que aquí s'hi està molt bé.", "main": "apalancat", "also": "soc-un-tros-de-pa" }
+    ] },
+    { "q": "Quina frase et diuen més sovint?", "answers": [
+      { "text": "«On ets? Fa mitja hora que t'esperem!»", "main": "baliga-balaga", "also": "cagadubtes" },
+      { "text": "«A tu no se't pot explicar res!»", "main": "bocamoll", "also": "soc-un-tros-de-pa" },
+      { "text": "«Ei, torna a la Terra!»", "main": "somiador", "also": "apalancat" },
+      { "text": "«I ara què li passa, al cafè?»", "main": "llepafils", "also": "garrepa" }
+    ] }
+  ],
+  "results": {
+    "cagadubtes": { "text": "Tens criteri. De fet, en tens tants que no saps quin fer servir. Has dubtat en totes les preguntes d'aquest test i ara mateix et preguntes si l'hauries de repetir.", "good": "cap-de-trons", "bad": "llepafils" },
+    "lletraferit": { "text": "Llegeixes l'etiqueta del xampú, les instruccions i la lletra petita. Dius «només un capítol» i no t'ho creus ni tu. Si algú perd un punt de llibre, segur que el tens tu.", "good": "somiador", "bad": "xerraire" },
+    "somiador": { "text": "El teu cos és aquí, però el cap ja fa estona que ha marxat. Tens idees meravelloses i les claus a la nevera. No canviïs mai: algú ha de mirar els núvols.", "good": "lletraferit", "bad": "setciencies" },
+    "setciencies": { "text": "Tens resposta per a tot, fins i tot per al que ningú no ha preguntat. El pitjor és que gairebé sempre tens raó. Segur que ja has trobat alguna cosa per corregir en aquest text.", "good": "soc-un-tros-de-pa", "bad": "somiador" },
+    "xerraire": { "text": "Per a tu, el silenci és una feina a mig fer. Fas amics a la cua del forn i t'acomiades quatre vegades abans de marxar. Sense tu, els sopars s'acabarien a les deu.", "good": "apalancat", "bad": "lletraferit" },
+    "cap-de-trons": { "text": "Primer ho fas i després ho penses, si et queda temps. Les teves millors històries comencen amb un «i si…» i s'acaben lluny de casa. Avorrir-se amb tu és impossible.", "good": "cagadubtes", "bad": "apalancat" },
+    "baliga-balaga": { "text": "La puntualitat et sembla una idea interessant, per a altres persones. Dius «cinc minuts» i ningú no s'ho creu. Però quan arribes, comença la festa.", "good": "soc-un-tros-de-pa", "bad": "setciencies" },
+    "llepafils": { "text": "No ets difícil: tens els estàndards on toca. El cafè, ni massa curt ni massa llarg; la finestra, oberta però no tant. Quan a tu t'agrada una cosa, és que és bona de veritat.", "good": "setciencies", "bad": "baliga-balaga" },
+    "garrepa": { "text": "No ets de puny estret: fas gestió responsable de recursos. Saps on és el menú més barat de cada barri i la cartera sempre se t'oblida al mateix lloc. Avui conviden ells, oi?", "good": "apalancat", "bad": "cap-de-trons" },
+    "apalancat": { "text": "Has trobat la postura perfecta i no penses renunciar-hi. No és mandra: és coherència. El sofà ja té la teva forma, i tu, una mica la del sofà.", "good": "garrepa", "bad": "cap-de-trons" },
+    "soc-un-tros-de-pa": { "text": "Ets qui porta el pastís, qui es queda a recollir i qui demana perdó quan el trepitgen. Tothom hauria de tenir algú com tu a prop. I algú t'hauria de dir que avui no cal que freguis els plats.", "good": "baliga-balaga", "bad": "garrepa" },
+    "bocamoll": { "text": "No reveles secrets: comparteixes informació d'interès general. Amb tu no hi ha festa sorpresa que aguanti. A favor teu: ningú no explica les coses amb tanta gràcia.", "good": "xerraire", "bad": "soc-un-tros-de-pa" }
+  }
+}

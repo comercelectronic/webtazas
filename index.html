@@ -17,14 +17,14 @@
 <meta name="theme-color" content="#F4EFE6">
 <link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/styles.css?v=ece151eac9">
+<link rel="stylesheet" href="/assets/styles.css?v=6119be85e1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"El Glopet","url":"https://elglopet.com/","logo":"https://elglopet.com/assets/brand/el-glopet-mark-512.png"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"El Glopet","url":"https://elglopet.com/","inLanguage":"ca"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quant costa cada tassa?","acceptedAnswer":{"@type":"Answer","text":"11,95 €, amb l'enviament inclòs. Algunes tasses tenen preu d'oferta, i els packs surten més barats que comprar les tasses per separat. La tassa personalitzada també costa 11,95 €."}},{"@type":"Question","name":"Quant costa l'enviament?","acceptedAnswer":{"@type":"Answer","text":"Res: l'enviament és gratuït, tant si compres una tassa com si en compres deu."}},{"@type":"Question","name":"Quant triga a arribar?","acceptedAnswer":{"@type":"Answer","text":"El termini estimat és de 3–7 dies feiners des del pagament. Enviem a Espanya, Andorra, França, Portugal, Itàlia i Alemanya."}},{"@type":"Question","name":"Puc tornar una tassa?","acceptedAnswer":{"@type":"Answer","text":"Sí. Tens 14 dies naturals des que la reps per desistir de la compra, sense haver de donar explicacions. També les tasses personalitzades. Escriu-nos per Instagram i t'expliquem com fer-ho."}},{"@type":"Question","name":"Quina garantia tenen?","acceptedAnswer":{"@type":"Answer","text":"La garantia legal de 3 anys. Si una tassa arriba trencada o té un defecte, te la canviem o et retornem l'import, sense cap cost. Si el defecte apareix durant els 2 primers anys, no has de demostrar res."}},{"@type":"Question","name":"Com puc comprar una tassa?","acceptedAnswer":{"@type":"Answer","text":"Prem «La vull» a la tassa que t'agradi: s'obrirà un missatge directe a Instagram (@elglopet) amb la tassa i el color ja escrits. T'hi responem amb el resum de la comanda i com pagar-la."}},{"@type":"Question","name":"Les opinions que publiqueu són reals?","acceptedAnswer":{"@type":"Answer","text":"Sí. Només publiquem valoracions que ens envien persones a través de la web, i les revisem una a una abans de publicar-les. No n'inventem ni en paguem."}}]}</script>
-<script defer src="/assets/catalog.js?v=ece151eac9"></script>
-<script defer src="/assets/app.js?v=ece151eac9"></script>
+<script defer src="/assets/catalog.js?v=6119be85e1"></script>
+<script defer src="/assets/app.js?v=6119be85e1"></script>
 
 
 </head>
@@ -97,6 +97,18 @@
   <p class="hero-word__link"><a href="/tasses/xerraire/">Veure la tassa «Soc un xerraire» <svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"></use></svg></a></p>
 </div>
       <button type="button" class="hero__pause" data-hero-pause aria-pressed="false" hidden><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#pause"></use></svg><span class="sr-only">Atura el canvi de paraules</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="test-title">
+  <div class="container">
+    <div class="quiz-band">
+      <div>
+        <h2 class="quiz-band__title" id="test-title">I tu, quina paraula ets?</h2>
+        <p class="quiz-band__text">8 preguntes per saber si ets lletraferit, cagadubtes o cap de trons.</p>
+      </div>
+      <a class="btn btn--light btn--lg" href="/quina-paraula-ets/">Fes el test <svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"></use></svg></a>
     </div>
   </div>
 </section>
@@ -268,10 +280,11 @@ Color que li agrada:"><svg class="icon " aria-hidden="true" focusable="false"><u
 
 <section class="promo" aria-labelledby="promo-title">
   <div class="container promo__inner">
-    <p class="promo__tag">Aquest Nadal</p>
-    <h2 class="promo__title" id="promo-title">Regals amb paraula, <span>enviament gratuït</span></h2>
-    <p class="promo__text">Tasses a 11,95 € amb l'enviament inclòs, packs amb descompte i la tassa que tu mateix dissenyes.</p>
-    <a class="btn btn--light" href="#packs">Veure els packs <svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"></use></svg></a>
+    <p class="promo__tag" data-promo="tag">Per regalar</p>
+    <h2 class="promo__title" id="promo-title" data-promo="title">Regals amb paraula, enviament gratuït</h2>
+    <p class="promo__text" data-promo="text">Packs a millor preu i, si no trobes la paraula, te&#39;n fem una proposta gratuïta.</p>
+    <a class="btn btn--light" href="/#packs" data-promo="href"><span data-promo="cta">Veure els packs</span> <svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"></use></svg></a>
+    <script type="application/json" data-promo-seasons>[{"from":"11-15","to":"12-24","tag":"Aquest Nadal","title":"Regals de Nadal en català","text":"Per al tió, per a l'amic invisible i per a tota la família, amb l'enviament gratuït.","href":"/idees-de-regal/regals-de-nadal-en-catala/","cta":"Veure les idees"},{"from":"12-25","to":"01-05","tag":"Per Reis","title":"I si els Reis porten una paraula?","text":"Digues-nos que és per Reis i et confirmem si hi arriba. Si fa tard, tens una targeta per imprimir.","href":"/targeta-de-regal/","cta":"Fes la targeta"},{"from":"01-20","to":"02-13","tag":"Sant Valentí","title":"Digues-li caliu, deler o aixopluc","text":"Paraules d'amor en català, amb l'enviament gratuït.","href":"/idees-de-regal/regals-de-sant-valenti-en-catala/","cta":"Veure les idees"},{"from":"03-01","to":"03-18","tag":"Dia del Pare","title":"Quina paraula és el teu pare?","text":"Arrel, tros de pa o cap de trons: tu el coneixes millor que ningú.","href":"/tasses/","cta":"Tria'n la paraula"},{"from":"04-01","to":"04-22","tag":"Sant Jordi","title":"La rosa, el llibre i la tassa","text":"Per a lletraferits, somiadors i gent que en llegeix un capítol més.","href":"/idees-de-regal/regals-de-sant-jordi-en-catala/","cta":"Veure les idees"},{"from":"04-24","to":"05-02","tag":"Dia de la Mare","title":"Una paraula per a la mare","text":"Niu, arrel, aixopluc: paraules que volen dir casa.","href":"/tasses/paraules-d-amor/","cta":"Tria'n la paraula"},{"from":"05-20","to":"06-20","tag":"Final de curs","title":"Per a la mestra que se'n recordarà","text":"Idees de regal per a mestres, també entre tota la classe.","href":"/idees-de-regal/regals-per-a-mestres-en-catala/","cta":"Veure les idees"}]</script>
   </div>
 </section>
 
@@ -808,13 +821,14 @@ Color que li agrada:"><svg class="icon " aria-hidden="true" focusable="false"><u
 <section class="section" aria-labelledby="ideas-title">
   <div class="container narrow">
     <div class="section-head">
-  <p class="eyebrow">Idees de regal</p>
-  <h2 class="section-title" id="ideas-title">No saps què regalar?</h2>
-  <p class="section-text">Guies per encertar-la, amb paraules catalanes per a cada persona.</p>
+  <p class="eyebrow">Per llegir</p>
+  <h2 class="section-title" id="ideas-title">Paraules que val la pena saber</h2>
+  <p class="section-text">Insults, paraules boniques i frases fetes, amb el que volen dir.</p>
 </div>
     <ul class="article-list">
-      <li class="article-card"><a href="/idees-de-regal/amic-invisible-en-catala/"><img src="/images/tasses/cagadubtes/verd-front.jpg" alt="" width="600" height="600" loading="lazy"><span><strong>Idees per a l&#39;amic invisible en català (per menys de 12 €)</strong><span>Regals per a l&#39;amic invisible de la feina, dels amics o de la família: tasses amb paraules catalanes per a cada manera de ser, per menys de 12 €.</span></span></a></li><li class="article-card"><a href="/idees-de-regal/regals-de-nadal-en-catala/"><img src="/images/tasses/caliu/taronja-front.jpg" alt="" width="600" height="600" loading="lazy"><span><strong>Regals de Nadal en català: idees per a tothom</strong><span>Idees de regal de Nadal en català per a la parella, la família, els amics i la feina: tasses amb paraules catalanes per al tió, el dia de Nadal o Reis.</span></span></a></li>
+      <li class="article-card"><a href="/idees-de-regal/paraules-boniques-en-catala/"><img src="/images/tasses/moixaina/taronja-front.jpg" alt="" width="600" height="600" loading="lazy"><span><strong>Paraules boniques en català i el que volen dir</strong><span>Paraules boniques en català amb el significat: caliu, aixopluc, moixaina, llostre, xiuxiueig, enyorança… Per escriure en una targeta o dir-les a algú.</span></span></a></li><li class="article-card"><a href="/idees-de-regal/insults-en-catala/"><img src="/images/tasses/gamarus/verd-front.jpg" alt="" width="600" height="600" loading="lazy"><span><strong>Insults en català: 30 paraules amb molta gràcia i què volen dir</strong><span>Llista d&#39;insults en català amb el significat: capsigrany, gamarús, tabalot, somiatruites, sapastre… Paraules de tota la vida per renyar algú amb gràcia.</span></span></a></li><li class="article-card"><a href="/idees-de-regal/frases-fetes-en-catala/"><img src="/images/tasses/sha-acabat-el-broquil/verd-front.jpg" alt="" width="600" height="600" loading="lazy"><span><strong>Frases fetes en català: 24 expressions i què volen dir</strong><span>Frases fetes en català amb el significat: s&#39;ha acabat el bròquil, bufar i fer ampolles, pensar en les musaranyes, tocar el dos… Explicades amb poques paraules.</span></span></a></li>
     </ul>
+    <p class="section-cta"><a class="btn btn--ghost btn--lg" href="/idees-de-regal/">Totes les guies <svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"></use></svg></a></p>
   </div>
 </section>
 
@@ -2163,6 +2177,8 @@ Color que li agrada:"><svg class="icon " aria-hidden="true" focusable="false"><u
         <li><a href="/la-teva-paraula/">La teva paraula (per encàrrec)</a></li>
         <li><a href="/crea-la-teva-tassa/">Crea la teva tassa</a></li>
         <li><a href="/idees-de-regal/">Idees de regal</a></li>
+        <li><a href="/quina-paraula-ets/">Test: quina paraula ets?</a></li>
+        <li><a href="/targeta-de-regal/">Targeta de regal per imprimir</a></li>
       </ul>
     </nav>
     <nav aria-label="Ajuda">

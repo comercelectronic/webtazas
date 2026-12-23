@@ -32,6 +32,17 @@ preu habitual s'hagi aplicat almenys els 30 dies anteriors.
 **Tasses personalitzades:** el disseny arriba a Stripe dins el nom i la
 descripció de la línia i a les metadades `personalitzada_N` de la sessió.
 
+**Test «Quina paraula catalana ets?»** (`/quina-paraula-ets/`): preguntes i
+resultats a `data/test.json`. Si canvies les paraules, `npm run test-imatges`
+torna a fer les imatges per compartir. Qui demana una tassa des del test
+escriu «He fet el test…» al missatge d'Instagram.
+
+**Promoció de la portada:** `promos` a `data/site.json`. Canvia sola segons
+la data de la visita (Nadal, Reis, Sant Valentí, Sant Jordi…), cada any.
+
+**Guies i llistes de paraules** (`/idees-de-regal/`): `scripts/articles.js`.
+**Targeta de regal per imprimir:** `/targeta-de-regal/`.
+
 ## Ordres
 
 ```bash

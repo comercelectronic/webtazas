@@ -8,7 +8,7 @@ const BASE = '/idees-de-regal/';
 const fmtDate = (d) => new Intl.DateTimeFormat('ca-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date(`${d}T12:00:00Z`));
 
 function readingMinutes(a) {
-  const text = [a.lead, ...a.sections.map((s) => s.html || '')].join(' ').replace(/<[^>]+>/g, ' ');
+  const text = [a.lead, ...a.sections.map((s) => `${s.html || ''} ${(s.words || []).map((w) => `${w[0]} ${w[1]}`).join(' ')}`)].join(' ').replace(/<[^>]+>/g, ' ');
   return Math.max(2, Math.round(text.split(/\s+/).filter(Boolean).length / 200) + 1);
 }
 
@@ -18,6 +18,14 @@ function productsOf(section) {
     if (!p) throw new Error(`Article: tassa desconeguda «${s}»`);
     return p;
   });
+}
+
+function wordList(section) {
+  if (!section.words) return '';
+  return `<dl class="word-list">${section.words.map(([word, meaning, slug]) => {
+    if (slug && !BY_SLUG[slug]) throw new Error(`Article: tassa desconeguda «${slug}»`);
+    return `<div><dt>${esc(word)}</dt><dd>${esc(meaning)}${slug ? ` <a href="${productUrl(BY_SLUG[slug])}">Té tassa<span class="sr-only">: ${esc(word)}</span></a>` : ''}</dd></div>`;
+  }).join('')}</dl>`;
 }
 
 function article(a) {
@@ -40,13 +48,14 @@ function article(a) {
     <div class="container narrow prose">
       <h2>${esc(s.h2)}</h2>
       ${s.html || ''}
+      ${wordList(s)}
     </div>
     ${prods.length ? `<div class="container">${productGrid(prods, { headingLevel: 3 })}</div>` : ''}
   </section>`;
   }).join('\n')}
   <section class="section">
     <div class="container narrow prose">
-      <p>Totes les tasses: <a href="/tasses/">tasses amb paraules catalanes</a> · <a href="/crea-la-teva-tassa/">crea la teva</a> · <a href="${BASE}">més idees de regal</a></p>
+      <p>Totes les tasses: <a href="/tasses/">tasses amb paraules catalanes</a> · <a href="/crea-la-teva-tassa/">crea la teva</a> · <a href="/quina-paraula-ets/">quina paraula ets?</a> · <a href="${BASE}">més idees de regal</a></p>
     </div>
   </section>
 </article>`;
@@ -87,7 +96,7 @@ function index() {
   <div class="container narrow">
     ${breadcrumb(crumbs)}
     <h1 class="page-title">Idees de regal en català</h1>
-    <p class="page-lead">Guies per encertar el regal: per a l'amic invisible, per Nadal, per a la parella o per a la feina. Amb paraules catalanes que diuen alguna cosa de qui les rep.</p>
+    <p class="page-lead">Guies per encertar el regal segons la data i la persona, i llistes de paraules, insults i frases fetes en català amb el que volen dir.</p>
   </div>
 </section>
 <section class="section section--flush">
