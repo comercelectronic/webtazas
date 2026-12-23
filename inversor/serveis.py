@@ -31,12 +31,16 @@ class Sec:
     def __init__(self, user_agent):
         self.s = requests.Session()
         self.s.headers["User-Agent"] = user_agent
-        self._cik = None
+        try:
+            dades = _get(self.s, "https://www.sec.gov/files/company_tickers.json")
+        except ErrorServei as e:
+            if "HTTP 403" in str(e):
+                raise ErrorServei("la SEC rebutja l'accés: posa un nom i un correu de contacte "
+                                  "vàlids a SEC_USER_AGENT") from e
+            raise
+        self._cik = {e["ticker"]: e["cik_str"] for e in dades.values()}
 
     def comptes(self, ticker):
-        if self._cik is None:
-            dades = _get(self.s, "https://www.sec.gov/files/company_tickers.json")
-            self._cik = {e["ticker"]: e["cik_str"] for e in dades.values()}
         if ticker not in self._cik:
             raise ErrorServei("la SEC no coneix aquest ticker")
         time.sleep(0.15)  # La SEC permet un màxim de 10 peticions per segon.
