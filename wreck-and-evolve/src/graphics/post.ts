@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-/** Tone mapping, bloom, ambient occlusion, toy-camera focus and grade. Nothing here runs on the low preset. */
+/** Filmic tone curve, bloom, ambient occlusion, lens focus and grade. Nothing here runs on the low preset. */
 const FS = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const DOWN = `varying vec2 u; uniform sampler2D t; uniform vec2 px; uniform float cut; void main(){
   vec3 c = texture2D(t, u).rgb * 4.0; c += texture2D(t, u + px * vec2(-1.0,-1.0)).rgb + texture2D(t, u + px * vec2(1.0,-1.0)).rgb + texture2D(t, u + px * vec2(-1.0,1.0)).rgb + texture2D(t, u + px).rgb; c /= 8.0;
@@ -9,7 +9,7 @@ const UP = `varying vec2 u; uniform sampler2D t; uniform vec2 px; void main(){ v
   c += texture2D(t, u + px * vec2(-2.0,0.0)).rgb + texture2D(t, u + px * vec2(2.0,0.0)).rgb + texture2D(t, u + px * vec2(0.0,-2.0)).rgb + texture2D(t, u + px * vec2(0.0,2.0)).rgb;
   c += 2.0 * (texture2D(t, u + px * vec2(-1.0,1.0)).rgb + texture2D(t, u + px).rgb + texture2D(t, u + px * vec2(1.0,-1.0)).rgb + texture2D(t, u - px).rgb); gl_FragColor = vec4(c / 12.0, 1.0); }`;
 const AO = `varying vec2 u; uniform sampler2D d; uniform mat4 pi; uniform vec2 px; uniform float sc, rad;
-  vec3 vp(vec2 q){ float z = texture2D(d, q).r; vec4 p = pi * vec4(vec3(q, z) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
+  vec3 vp(vec2 q){ q = (floor(q / px + 0.25) + 0.5) * px; float z = texture2D(d, q).r; vec4 p = pi * vec4(vec3(q, z) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
   void main(){ vec3 p = vp(u); if (-p.z > 130.0) { gl_FragColor = vec4(1.0); return; }
     vec3 r = vp(u + vec2(px.x, 0.0)) - p, l = p - vp(u - vec2(px.x, 0.0)), t = vp(u + vec2(0.0, px.y)) - p, b = p - vp(u - vec2(0.0, px.y));
     vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(t.z) < abs(b.z) ? t : b));
@@ -18,24 +18,24 @@ const AO = `varying vec2 u; uniform sampler2D d; uniform mat4 pi; uniform vec2 p
     gl_FragColor = vec4(vec3(clamp(1.0 - o * 0.3 * rad, 0.0, 1.0)), 1.0); }`;
 const BLUR = `varying vec2 u; uniform sampler2D t; uniform vec2 px; void main(){ gl_FragColor = (texture2D(t, u + px * vec2(-0.5)) + texture2D(t, u + px * vec2(1.5, -0.5)) + texture2D(t, u + px * vec2(-0.5, 1.5)) + texture2D(t, u + px * vec2(1.5))) * 0.25; }`;
 const FINAL = `varying vec2 u; uniform sampler2D t, bl, so, d, ao; uniform vec2 px; uniform float uAo, uBloom, uBoost, uTime, uExp, uSat, uNear, uFar, nz, fz, uFade; uniform vec3 uLift, uGain;
-  vec3 neutral(vec3 c){ float x = min(c.r, min(c.g, c.b)), o = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < 0.76) return c; float e = 0.24, q = 1.0 - e * e / (p + e - 0.76); c *= q / p; float g = 1.0 - 1.0 / (0.15 * (p - q) + 1.0); return mix(c, vec3(q), g); }
+  vec3 film(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
   void main(){ vec2 c = u - 0.5; vec3 col = texture2D(t, u).rgb; float r2 = dot(c, c);
-    if (uBoost > 0.01) { vec3 s = col; for (int i = 1; i < 7; i++) s += texture2D(t, 0.5 + c * (1.0 - float(i) * 0.011 * uBoost * smoothstep(0.03, 0.3, r2))).rgb; col = s / 7.0; }
+    if (uBoost > 0.01) { vec3 s = col; for (int i = 1; i < 7; i++) s += texture2D(t, 0.5 + c * (1.0 - float(i) * 0.004 * uBoost * smoothstep(0.03, 0.3, r2))).rgb; col = s / 7.0; }
     float z = texture2D(d, u).r, vz = nz * fz / (fz - z * (fz - nz));
-    if (uAo > 0.0) { float a = texture2D(ao, u - px).r; a = mix(1.0, a, uAo * smoothstep(120.0, 40.0, vz)); col *= mix(vec3(0.34, 0.24, 0.46), vec3(1.0), a); }
-    float dof = smoothstep(uNear, uFar, vz) * 0.85; dof = max(dof, smoothstep(0.24, 0.0, u.y) * 0.35); col = mix(col, texture2D(so, u).rgb, dof);
-    col += texture2D(bl, u).rgb * uBloom; col *= uExp * uGain; col = neutral(col);
-    float l = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(vec3(l), col, uSat); col = max(vec3(0.0), col); col = mix(col, col * col * (3.0 - 2.0 * col), 0.16); col += uLift * (1.0 - l) * (1.0 - l);
-    col = mix(col, col * vec3(0.66, 0.56, 0.8), smoothstep(0.22, 0.62, r2)); col *= uFade;
+    if (uAo > 0.0) { float a = texture2D(ao, u - px).r; a = mix(1.0, a, uAo * smoothstep(120.0, 40.0, vz)); col *= mix(0.3, 1.0, a); }
+    float dof = smoothstep(uNear, uFar, vz) * 0.85; dof = max(dof, smoothstep(0.2, 0.0, u.y) * 0.25); col = mix(col, texture2D(so, u).rgb, dof);
+    col += texture2D(bl, u).rgb * uBloom; col *= uExp * uGain; col = film(col); col = mix(col, col * col * (3.0 - 2.0 * col), 0.22);
+    float l = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(vec3(l), col, uSat); col = max(vec3(0.0), col); col += uLift * (1.0 - l) * (1.0 - l);
+    col *= 1.0 - 0.34 * smoothstep(0.12, 0.6, r2); col *= uFade;
     col = mix(col * 12.92, 1.055 * pow(max(col, vec3(0.0031)), vec3(0.41667)) - 0.055, step(0.0031308, col));
-    gl_FragColor = vec4(col + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - 0.5) / 255.0, 1.0); }`;
+    gl_FragColor = vec4(col + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - 0.5) * 0.014 * (1.0 - l * 0.6), 1.0); }`;
 
 export class Post {
   private hdr!: THREE.WebGLRenderTarget; private mips: THREE.WebGLRenderTarget[] = []; private soft!: THREE.WebGLRenderTarget; private aoRt!: THREE.WebGLRenderTarget; private aoB!: THREE.WebGLRenderTarget;
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private sc = new THREE.Scene();
   private down = this.mat(DOWN, { t: null, px: new THREE.Vector2(), cut: 0 }); private up = this.mat(UP, { t: null, px: new THREE.Vector2() }, true); private ssao = this.mat(AO, { d: null, pi: new THREE.Matrix4(), px: new THREE.Vector2(), sc: 1, rad: 1.4 });
   private blur = this.mat(BLUR, { t: null, px: new THREE.Vector2() });
-  readonly final = this.mat(FINAL, { t: null, bl: null, so: null, d: null, ao: null, px: new THREE.Vector2(), uAo: 0, uBloom: 0.24, uBoost: 0, uTime: 0, uExp: 1, uSat: 1.06, uNear: 55, uFar: 170, nz: 0.3, fz: 700, uFade: 1, uLift: new THREE.Color(0.015, 0.005, 0.03), uGain: new THREE.Color(1, 1, 1) });
+  readonly final = this.mat(FINAL, { t: null, bl: null, so: null, d: null, ao: null, px: new THREE.Vector2(), uAo: 0, uBloom: 0.14, uBoost: 0, uTime: 0, uExp: 1, uSat: 1.24, uNear: 55, uFar: 170, nz: 0.3, fz: 700, uFade: 1, uLift: new THREE.Color(0, 0, 0), uGain: new THREE.Color(1, 1, 1) });
   useAo = true;
 
   constructor(private r: THREE.WebGLRenderer) { this.quad.frustumCulled = false; this.sc.add(this.quad); }

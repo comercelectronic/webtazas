@@ -54,6 +54,8 @@ export const BAL = {
     invulnerable: 2.5,
   },
 
+  /** the heap you wear: each piece adds power and costs speed; `min` pieces make a volley */
+  pile: { max: 40, min: 4, power: 0.035, slow: 0.006, turn: 0.007, reach: 0.012 },
   cargo: { base: 60, sellBonus: 0.8 },
   magnetBase: 4.2,
 

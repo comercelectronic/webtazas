@@ -2,11 +2,11 @@ import type { UpgradeId } from '../config/balance';
 import type { AbilityId } from '../config/vehicles';
 import type { BossAttack, BossDef, EnemyDef } from '../config/worlds';
 
-export type Mode = 'campaign' | 'free' | 'timetrial' | 'survival' | 'daily' | 'endless';
+export type Mode = 'campaign' | 'free' | 'timetrial' | 'survival' | 'daily' | 'endless' | 'battle';
 
 export interface Mods { giant?: boolean; lowgrav?: boolean; ice?: boolean; fast?: boolean; boomy?: boolean; coins?: boolean }
 
-export interface RunConfig { mode: Mode; world: number; seed: number; time?: number; mods?: Mods; scoreGoal?: number; cleared?: boolean; objective?: number }
+export interface RunConfig { mode: Mode; world: number; seed: number; time?: number; mods?: Mods; scoreGoal?: number; cleared?: boolean; objective?: number; skill?: number }
 
 /** The part of the save the simulation reads and writes. */
 export interface Profile {
@@ -44,6 +44,11 @@ export interface Boss {
   st: 'intro' | 'chase' | 'tell' | 'act' | 'dizzy' | 'dying'; t: number; atk: BossAttack; n: number; hitCd: number; phase: number; r: number; dirX: number; dirZ: number;
 }
 
+/** Something you broke that is now part of you. Direction on the shell, layer, spin and size, all in hero radii. */
+export interface Stuck { def: number; dx: number; dy: number; dz: number; shell: number; rx: number; ry: number; rz: number; s: number; t: number }
+/** ...and is now somebody else's problem. */
+export interface Junk { def: number; sx: number; sy: number; sz: number; x: number; z: number; t: number; T: number; s: number; dmg: number; spin: number; by: number }
+
 export interface Shot { x: number; z: number; sx: number; sz: number; t: number; T: number; r: number; dmg: number; kind: 'boss' | 'meteor' }
 
 /** One flat event shape: cheap to emit, easy to consume from view, audio, UI and tests. */
@@ -51,11 +56,11 @@ export interface Ev {
   t:
     | 'smash' | 'clank' | 'coin' | 'secret' | 'heart' | 'combo' | 'comboEnd' | 'level' | 'evolve' | 'ability' | 'land' | 'stomp' | 'boom' | 'topple'
     | 'spring' | 'geyser' | 'warp' | 'boost' | 'tornado' | 'hurt' | 'wreck' | 'respawn' | 'sell' | 'cargoFull' | 'objective' | 'bossIn' | 'bossTell' | 'bossAct'
-    | 'bossDizzy' | 'bossPhase' | 'bossHit' | 'bossDown' | 'enemyIn' | 'enemyDown' | 'enemyHit' | 'shot' | 'wave' | 'end' | 'wall' | 'afford' | 'erupt' | 'quack' | 'abilityEnd';
+    | 'bossDizzy' | 'bossPhase' | 'bossHit' | 'bossDown' | 'enemyIn' | 'enemyDown' | 'enemyHit' | 'shot' | 'wave' | 'end' | 'wall' | 'afford' | 'erupt' | 'quack' | 'abilityEnd' | 'stick' | 'launch' | 'fire' | 'junk' | 'drop' | 'storm' | 'elim' | 'dmg' | 'clash' | 'crown';
   x?: number; y?: number; z?: number; n?: number; v?: number; r?: number; k?: string; o?: Obj; ab?: AbilityId; big?: boolean;
 }
 
 export interface RunStats {
   time: number; score: number; smashed: number; coins: number; bestCombo: number; enemies: number; bosses: number; sells: number; secrets: number;
-  byObj: Record<string, number>; mech: number; airtime: number; deaths: number; levels: number; topSpeed: number; tier4: number;
+  byObj: Record<string, number>; mech: number; airtime: number; deaths: number; levels: number; topSpeed: number; tier4: number; bestPile: number;
 }

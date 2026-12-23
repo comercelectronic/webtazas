@@ -1,3 +1,4 @@
+import { NICKS } from '../config/nicks';
 import { objDef } from '../config/objects';
 
 /** key: [English, Spanish]. To add a language, append a column and register it in LANGS. */
@@ -11,7 +12,7 @@ const T: Record<string, [string, string]> = {
   paused: ['Paused', 'Pausa'], pausedSub: ['The planet appreciates the break.', 'El planeta agradece el descanso.'], resume: ['Resume', 'Seguir'], quit: ['Main menu', 'Menú principal'], retry: ['Again!', '¡Otra vez!'], next: ['Next world', 'Siguiente mundo'], stay: ['Keep smashing', 'Seguir rompiendo'],
   level: ['LV', 'NV'], max: ['MAX', 'MÁX'], new: ['NEW', 'NUEVO'], locked: ['Level {n}', 'Nivel {n}'], unlockWorld: ['Beat the previous boss', 'Derrota al jefe anterior'], coins: ['Coins', 'Monedas'], buy: ['Buy', 'Comprar'], equip: ['Use', 'Usar'], equipped: ['In use', 'En uso'],
   // controls
-  hintMove: ['Drive', 'Conduce'], hintTouch: ['Drag anywhere to drive', 'Arrastra para conducir'], hintTurbo: ['Turbo', 'Turbo'], hintAbility: ['Ability', 'Habilidad'], hintUpgrade: ['Buy upgrades while driving', 'Compra mejoras sin parar'], hintEyes: ['Scared eyes? Smash it. Bored eyes? Not yet.', '¿Ojos asustados? Rómpelo. ¿Aburridos? Aún no.'], hintGoat: ['Cargo full! Feed the goat', '¡Carga llena! Dale de comer a la cabra'], hintBoss: ['Dizzy boss = triple damage', 'Jefe mareado = daño triple'], skip: ['Skip hints', 'Saltar consejos'],
+  hintMove: ['Drive', 'Conduce'], hintTouch: ['Drag anywhere to drive', 'Arrastra para conducir'], hintTurbo: ['Turbo', 'Turbo'], hintAbility: ['Ability', 'Habilidad'], hintUpgrade: ['Buy upgrades while driving', 'Compra mejoras sin parar'], hintEyes: ['Green ring: smash it. Red ring: not yet.', 'Aro verde: rómpelo. Aro rojo: todavía no.'], hintGoat: ['Cargo full! Feed the goat', '¡Carga llena! Dale de comer a la cabra'], hintBoss: ['Dizzy boss = triple damage', 'Jefe mareado = daño triple'], skip: ['Skip hints', 'Saltar consejos'],
   // combos
   combo1: ['NICE!', '¡BIEN!'], combo2: ['AMAZING!', '¡INCREÍBLE!'], combo3: ['UNSTOPPABLE!', '¡IMPARABLE!'], combo4: ['MEGA CRUSH!', '¡MEGAGOLPE!'], combo5: ['TOTAL CHAOS!', '¡CAOS TOTAL!'], combo6: ['WORLD BREAKER!', '¡ROMPEMUNDOS!'], combo: ['COMBO', 'COMBO'],
   // vehicles: name and a completely accurate description
@@ -19,10 +20,10 @@ const T: Record<string, [string, string]> = {
   v_kart: ['Turbo Kart', 'Turbo Carrito'], vd_kart: ['It is a shopping cart. The turbo is a fire extinguisher.', 'Es un carro de la compra. El turbo es un extintor.'],
   v_buggy: ['Bath Buggy', 'Buggy Bañera'], vd_buggy: ['Street-legal bathtub. Someone was still using it.', 'Bañera homologada. Alguien la estaba usando.'],
   v_muscle: ['Muscle Car', 'Coche Musculoso'], vd_muscle: ['A car. With muscles. We read the brief.', 'Un coche. Con músculos. Leímos el encargo.'],
-  v_sofa: ['Offroad Sofa', 'Sofá Todoterreno'], vd_sofa: ['Six-wheel drive. Seats three. Refuses to get up.', 'Tracción a seis ruedas. Tres plazas. Cero ganas.'],
-  v_monster: ['Monster Truck', 'Camión Monstruo'], vd_monster: ['The truck is the monster. Please keep hands inside.', 'El camión es el monstruo. No saque las manos.'],
+  v_sofa: ['Offroad Sofa', 'Sofá Todoterreno'], vd_sofa: ['Four wheels. Seats three. Refuses to get up.', 'Cuatro ruedas. Tres plazas. Cero ganas.'],
+  v_monster: ['Monster Under The Sheet', 'Monstruo Tapado'], vd_monster: ['Nobody has dared to take the cover off.', 'Nadie se ha atrevido a quitarle la funda.'],
   v_dozer: ['Bull Dozer', 'Toro Dormilón'], vd_dozer: ['A bull. Dozing. Do not press the horn.', 'Un toro. Echando la siesta. No pite.'],
-  v_toaster: ['Armored Toaster', 'Tostadora Blindada'], vd_toaster: ['Two slices of bread and one of vengeance.', 'Dos rebanadas de pan y una de venganza.'],
+  v_toaster: ['Armored Cooker', 'Cocina Blindada'], vd_toaster: ['Four burners, one oven and a stew with a grudge.', 'Cuatro fuegos, un horno y un cocido con rencor.'],
   v_tank: ['Mega Tank', 'Mega Pecera'], vd_tank: ['You said “tank”. The fish is driving.', 'Un «tank» es una pecera. Conduce el pez.'],
   v_duck: ['Cyber Duck', 'Ciberpato'], vd_duck: ['From a future where ducks won.', 'De un futuro en el que ganaron los patos.'],
   v_titan: ['Laundry Titan', 'Titán Lavadora'], vd_titan: ['1,400 rpm of justice. Eats left socks only.', '1400 rpm de justicia. Solo come calcetines izquierdos.'],
@@ -42,9 +43,10 @@ const T: Record<string, [string, string]> = {
   o_mech_geysers: ['Ride the geysers', 'Vuela con los géiseres'], o_mech_domino: ['Let towers do the work', 'Que las torres trabajen por ti'], o_mech_conveyor: ['Smash with explosions', 'Rompe con explosiones'], o_mech_tornado: ['Fly in a tornado', 'Vuela en un tornado'], o_mech_boost: ['Use boost lanes', 'Usa los aceleradores'], o_mech_ice: ['Drift on ice (seconds)', 'Derrapa en hielo (segundos)'], o_mech_lava: ['Survive eruptions', 'Sobrevive a erupciones'], o_mech_lowgrav: ['Big jumps', 'Saltos largos'],
   o_boss: ['Defeat {x}', 'Derrota a {x}'], o_free: ['World wrecked. Smash freely!', 'Mundo destrozado. ¡Rompe a gusto!'], objectiveDone: ['Done! +{n}', '¡Hecho! +{n}'],
   // enemies and bosses
-  b_vacuum: ['Sir Sucks-a-Lot', 'Don Aspirón'], bd_vacuum: ['Head of Carpets', 'Jefe de Alfombras'], b_digger: ['Digby, Who Lost His Keys', 'Cavador, el de las llaves perdidas'], bd_digger: ['Has dug up three countries', 'Ha levantado tres países'], b_shredder: ['The Confidential Truck', 'El Camión Confidencial'], bd_shredder: ['Shreds first, reads later', 'Primero tritura, luego lee'], b_fortress: ['Fort Wheelie', 'Fuerte Caballito'], bd_fortress: ['Castle. Rented by the hour.', 'Castillo. Alquilado por horas.'], b_hrbot: ['H.R. Robot', 'Robot de RR. HH.'], bd_hrbot: ['“We need to talk.”', '«Tenemos que hablar».'], b_cactusking: ['El Pinchón', 'El Pinchón'], bd_cactusking: ['Wanted for hugging', 'Buscado por dar abrazos'], b_djball: ['DJ Mandatory Fun', 'DJ Diversión Obligatoria'], bd_djball: ['Plays only the first ten seconds', 'Solo pone los primeros diez segundos'], b_penguin: ['Snowplow Penguin', 'Pingüino Quitanieves'], bd_penguin: ['He is late for a meeting', 'Llega tarde a una reunión'], b_volcanolegs: ['Volcano With Legs', 'Volcán con Patas'], bd_volcanolegs: ['Nobody asked for the legs', 'Nadie pidió las patas'], b_machine: ['The Minister of Order', 'El Ministro del Orden'], bd_machine: ['Alphabetised himself', 'Se ordenó a sí mismo alfabéticamente'],
-  boss: ['BOSS', 'JEFE'], phase: ['PHASE {n}', 'FASE {n}'], dizzy: ['DIZZY! HIT IT!', '¡MAREADO! ¡DALE!'], wave: ['WAVE {n}', 'OLEADA {n}'], erupt: ['ERUPTION!', '¡ERUPCIÓN!'], recovered: ['Recovered', 'Recuperado'], wrecked: ['WRECKED', 'DESTROZADO'], cargoFull: ['CARGO FULL', 'CARGA LLENA'], goatPaid: ['Gary ate it! +{n}', '¡Se lo ha comido! +{n}'], secret: ['Golden gnome! +5 ducks', '¡Gnomo de oro! +5 patos'], secretOld: ['Golden gnome!', '¡Gnomo de oro!'],
+  b_vacuum: ['Sir Sucks-a-Lot', 'Don Aspirón'], bd_vacuum: ['Head of Carpets', 'Jefe de Alfombras'], b_digger: ['Digby, Who Lost His Keys', 'Cavador, el de las llaves perdidas'], bd_digger: ['Has dug up three countries', 'Ha levantado tres países'], b_shredder: ['The Red-Tape Reaper', 'La Segadora de Papeleo'], bd_shredder: ['Shreds first, reads later', 'Primero tritura, luego lee'], b_fortress: ['The Chairman', 'El Sillón Presidencial'], bd_fortress: ['Castle. Rented by the hour.', 'Castillo. Alquilado por horas.'], b_hrbot: ['Overtime', 'Don Horas Extra'], bd_hrbot: ['“We need to talk.”', '«Tenemos que hablar».'], b_cactusking: ['King Palm', 'El Rey Palmera'], bd_cactusking: ['Wanted for hugging', 'Buscado por dar abrazos'], b_djball: ['DJ Mandatory Fun', 'DJ Diversión Obligatoria'], bd_djball: ['Plays only the first ten seconds', 'Solo pone los primeros diez segundos'], b_penguin: ['The Founder', 'El Fundador'], bd_penguin: ['He is late for a meeting', 'Llega tarde a una reunión'], b_volcanolegs: ['Hot Desk', 'Bidón Calentito'], bd_volcanolegs: ['Nobody asked for the legs', 'Nadie pidió las patas'], b_machine: ['The Minister of Order', 'El Ministro del Orden'], bd_machine: ['Alphabetised himself', 'Se ordenó a sí mismo alfabéticamente'],
+  boss: ['BOSS', 'JEFE'], phase: ['PHASE {n}', 'FASE {n}'], dizzy: ['DIZZY! HIT IT!', '¡MAREADO! ¡DALE!'], wave: ['WAVE {n}', 'OLEADA {n}'], erupt: ['ERUPTION!', '¡ERUPCIÓN!'], recovered: ['Recovered', 'Recuperado'], wrecked: ['WRECKED', 'DESTROZADO'], cargoFull: ['Nothing else fits! Fire it or sell it', '¡No cabe más! Dispáralo o véndelo'], bought: ['Gary bought your {x}! +{n}', '¡Te ha comprado el {x}! +{n}'], monster: ['YOU BECAME A', 'TE CONVERTISTE EN'], pieces: ['{n} pieces of evidence', '{n} pruebas del delito'], fireAll: ['FIRE EVERYTHING!', '¡FUEGO A TODO!'], hintStick: ['You wear what you wreck. More junk, more power', 'Llevas puesto lo que rompes. Más trastos, más fuerza'], hintFire: ['Fire everything you are wearing', 'Dispara todo lo que llevas encima'], goatPaid: ['Gary ate it! +{n}', '¡Se lo ha comido! +{n}'], secret: ['Golden gnome! +5 ducks', '¡Gnomo de oro! +5 patos'], secretOld: ['Golden gnome!', '¡Gnomo de oro!'],
   // modes
+  mode_battle: ['Battle', 'Batalla'], md_battle: ['10 junk monsters. One leaves.', '10 monstruos de chatarra. Sale uno.'], stormMoves: ['The storm is closing!', '¡La tormenta se cierra!'], elim: ['WRECKED!', '¡DESTROZADO!'], leftN: ['{n} left', 'Quedan {n}'], crown: ['LAST JUNK STANDING', 'EL ÚLTIMO TRASTO EN PIE'], you: ['YOU', 'TÚ'], theStorm: ['The storm', 'La tormenta'], ofTen: ['of 10', 'de 10'], kills: ['{n} wrecked', '{n} destrozados'],
   mode_campaign: ['Campaign', 'Campaña'], md_campaign: ['Ten worlds, ten bosses', 'Diez mundos, diez jefes'], mode_timetrial: ['Time Attack', 'Contrarreloj'], md_timetrial: ['90 seconds of nonsense', '90 segundos de disparate'], mode_survival: ['Survival', 'Supervivencia'], md_survival: ['Waves of furious appliances', 'Oleadas de electrodomésticos furiosos'], mode_endless: ['Endless', 'Infinito'], md_endless: ['It only gets worse', 'Solo puede ir a peor'], mode_free: ['Free Smash', 'Destrucción libre'], md_free: ['No timer, no enemies, no regrets', 'Sin reloj, sin enemigos, sin remordimientos'], mode_daily: ['Daily Nonsense', 'Disparate diario'], md_daily: ['Different every day: {x}', 'Distinto cada día: {x}'], best: ['Best', 'Récord'], goal: ['Goal', 'Meta'], unlockAt: ['Level {n}', 'Nivel {n}'],
   mod_giant: ['you are huge', 'eres enorme'], mod_lowgrav: ['low gravity', 'baja gravedad'], mod_ice: ['ice everywhere', 'hielo por todas partes'], mod_fast: ['too fast', 'demasiado rápido'], mod_boomy: ['things explode', 'las cosas explotan'], mod_coins: ['double coins', 'monedas dobles'],
   // results
@@ -59,6 +61,7 @@ const T: Record<string, [string, string]> = {
   // settings
   music: ['Music', 'Música'], sfx: ['Effects', 'Efectos'], graphics: ['Graphics', 'Gráficos'], q_auto: ['Auto', 'Auto'], q_low: ['Low', 'Baja'], q_medium: ['Medium', 'Media'], q_high: ['High', 'Alta'], motion: ['Reduce camera motion', 'Reducir movimiento de cámara'], assist: ['Driving assist', 'Asistencia de conducción'], autoGas: ['Auto-accelerate (touch)', 'Acelerar solo (táctil)'], sens: ['Steering sensitivity', 'Sensibilidad de giro'], language: ['Language', 'Idioma'], fullscreen: ['Fullscreen', 'Pantalla completa'], reset: ['Erase progress', 'Borrar progreso'], resetSure: ['Erase everything? This cannot be undone.', '¿Borrarlo todo? No se puede deshacer.'], yes: ['Yes, erase it', 'Sí, borrar'], no: ['No!', '¡No!'],
   prestige: ['Start over, richer', 'Empezar de nuevo, con más dinero'], prestigeInfo: ['Back to level 1 with +25% coins forever. You keep your style and trophies.', 'Vuelves al nivel 1 con +25 % de monedas para siempre. Conservas estilo y trofeos.'], prestigeGo: ['Do it', 'Hazlo'],
+  loadFail: ['Could not load that place. Check your connection.', 'No se ha podido cargar ese lugar. Revisa tu conexión.'],
   noWebgl: ['This game needs WebGL. Try another browser.', 'Este juego necesita WebGL. Prueba otro navegador.'],
 };
 
@@ -71,7 +74,7 @@ const NEWS: [string, string][] = [
   ['Weather: cloudy with a chance of furniture.', 'El tiempo: nuboso con posibilidad de muebles.'],
   ['Insurance company changes name, moves to the sea.', 'Aseguradora cambia de nombre y se muda al mar.'],
   ['Gnome union calls emergency meeting. Nobody can reach the table.', 'El sindicato de gnomos convoca reunión urgente. Nadie llega a la mesa.'],
-  ['Scientists baffled as everything turns out to have eyes.', 'Científicos perplejos: resulta que todo tiene ojos.'],
+  ['Scientists baffled: sofa overtakes ambulance.', 'Científicos perplejos: un sofá adelanta a una ambulancia.'],
   ['Lost sock found. It asks for privacy.', 'Aparece el calcetín perdido. Pide intimidad.'],
   ['Ministry deploys 400 vacuum cleaners. 399 are stuck under a sofa.', 'El Ministerio despliega 400 aspiradoras. 399, atascadas bajo un sofá.'],
   ['Cow denies everything.', 'Una vaca lo niega todo.'],
@@ -91,6 +94,12 @@ export const tr = (key: string, v?: Record<string, string | number>): string => 
   return s;
 };
 export const objName = (id: string): string => objDef(id)[lang];
+/** Names whatever the player has turned into: the three most impressive things they are wearing. */
+export const monsterName = (ids: string[]): string => {
+  const n = new Map<string, number>(); for (const i of ids) n.set(i, (n.get(i) ?? 0) + 1);
+  const seen = new Set<string>(), top: string[] = []; for (const [i] of [...n].sort((a, b) => objDef(b[0]).tier - objDef(a[0]).tier || b[1] - a[1])) { const w = NICKS[i]?.[col()] ?? i; if (!seen.has(w)) { seen.add(w); top.push(w); } if (top.length === 3) break; }
+  return top.join('-');
+};
 export const news = (i: number): string => NEWS[i % NEWS.length][col()];
 export const NEWS_COUNT = NEWS.length;
 export const allKeys = T;

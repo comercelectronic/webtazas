@@ -1,0 +1,15 @@
+// Renders every menu picture from the game's own models. `npm run build && node scripts/portraits.mjs [v|o|b|s|w]`
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import sharp from 'sharp';
+import { serve } from './serve.mjs';
+let pw; try { pw = await import('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
+const only = process.argv[2], out = 'public/a/p'; mkdirSync(out, { recursive: true });
+const { url, close } = await serve('dist'), b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const open = async (w, h) => { const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', (e) => console.log(e.message)); await p.goto(url + '?debug'); await p.waitForFunction(() => window.game); await p.evaluate(async () => { const g = window.game; g.save.isNew = false; while (g.state === 'load') await new Promise((r) => setTimeout(r, 50)); g.stats.track = () => {}; g.menu(); g.act('quality', 'high'); g.view.autoRes = false; g.manual = true; }); return p; };
+const cut = (buf, n, w, h, q = 80) => sharp(buf).resize(w, h, { fit: 'cover' }).webp({ quality: q }).toFile(`${out}/${n}.webp`);
+const jobs = await (async () => { const p = await open(320, 320), r = await p.evaluate(() => window.game.catalogue()); await p.close(); return r; })();
+const list = jobs.filter((j) => !only || j[0] === only), T = performance.now();
+await Promise.all([0, 1, 2].map(async (k) => { let p = null; for (let i = k; i < list.length; i += 3) { const [kind, id, slot] = list[i]; if (kind === 'w') continue; p ??= await open(320, 320); const png = await p.evaluate(async ([kind, id, slot]) => { const g = window.game, cos = { paint: 'stock', wheels: 'stock', topper: 'none', spoiler: 'none', sticker: 'none', trail: 'none', fx: 'none', ...(slot ? { [slot]: id } : {}) }; await g.view.portrait(kind, slot ? 'racer' : id, cos); return g.view.canvas.toDataURL('image/png'); }, [kind, id, slot]); await cut(Buffer.from(png.split(',')[1], 'base64'), slot ? `s_${slot}_${id}` : `${kind}_${id}`, 192, 192); } await p?.close(); }));
+if (!only || only === 'w') { const w = list.filter((j) => j[0] === 'w'); await Promise.all([0, 1].map(async (k) => { const p = await open(960, 540); for (let i = k; i < w.length; i += 2) { const png = await p.evaluate(async ([n, lv, v]) => { const g = window.game; g.save.data.prof.level = +lv; g.save.data.prof.vehicle = v; await g.play('free', n); const s = g.sim; g.autoplay(true, 0.6, false); for (let i = 0; i < 480; i++) { s.step(1 / 60, g.bot.act(s, 1 / 60)); s.drain(); } g.view.snap(); g.view.frame(0.016, 1, null, 0); const u = g.view.canvas.toDataURL('image/png'); g.menu(); return u; }, [i, w[i][2], w[i][3]]); await cut(Buffer.from(png.split(',')[1], 'base64'), `w_${w[i][1]}`, 960, 540, 72); } await p.close(); })); }
+await b.close(); close(); console.log(list.length, 'pictures', Math.round((performance.now() - T) / 1000) + ' s');

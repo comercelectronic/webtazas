@@ -1,9 +1,10 @@
+import { Battle, type Rival } from './battle';
 import { BAL, powerAt, sizeAt, UPGRADES, worldEnd, xpNeed, MAX_LEVEL, type UpgradeId } from '../config/balance';
 import { OBJECTS } from '../config/objects';
 import { ABILITIES, bestVehicleAt, vehicleById, type VehicleDef } from '../config/vehicles';
 import { BOSSES, ENEMIES, enemyDef, WORLDS, type EnemyId, type Objective } from '../config/worlds';
 import { angDiff, clamp, damp, lerp, Rng } from '../core/rng';
-import type { Boss, Enemy, Ev, Input, Mods, Obj, Pickup, Profile, RunConfig, RunStats, Shot, Zone } from './types';
+import type { Boss, Enemy, Ev, Input, Mods, Obj, Pickup, Profile, RunConfig, RunStats, Shot, Zone, Junk, Stuck } from './types';
 import { generate, ROAD_HALF, ROADS } from './worldgen';
 
 const CELL = 12;
@@ -27,12 +28,14 @@ export class Sim {
   };
   ab = { on: false, left: 0, cd: 0, tick: 0 };
   cargo = 0;
+  /** Everything you broke and are now wearing. */
+  pile: Stuck[] = []; junk: Junk[] = []; private firing = 0; private fireT = 0; private fireMul = 1;
   combo = 0; comboT = 0; mult = 1;
   events: Ev[] = [];
   time = 0; over = false; won = false;
   objective = 0; objCount = 0; bossDone = false;
   wave = 0; waveT = 0;
-  stats: RunStats = { time: 0, score: 0, smashed: 0, coins: 0, bestCombo: 0, enemies: 0, bosses: 0, sells: 0, secrets: 0, byObj: {}, mech: 0, airtime: 0, deaths: 0, levels: 0, topSpeed: 0, tier4: 0 };
+  stats: RunStats = { time: 0, score: 0, smashed: 0, coins: 0, bestCombo: 0, enemies: 0, bosses: 0, sells: 0, secrets: 0, byObj: {}, mech: 0, airtime: 0, deaths: 0, levels: 0, topSpeed: 0, tier4: 0, bestPile: 0 };
   revived = false;
   /** Driving assist, from the settings menu. */
   assist = true;
@@ -57,6 +60,7 @@ export class Sim {
     this.refresh();
     this.p.hp = this.st.maxHp;
     if (cfg.mode === 'survival') this.waveT = 2.5;
+    if (cfg.mode === 'battle') { this.battle = new Battle(this, cfg.skill ?? 0.3); this.p.heading = this.rng.range(0, 6.28); }
   }
 
   // ───────────────────────────── stats
@@ -64,8 +68,10 @@ export class Sim {
   get objectives(): Objective[] { return this.world.objectives; }
   get basePower(): number { return powerAt(BAL.worldStart[this.cfg.world]); }
   get size(): number { return this.p.r / BAL.player.baseRadius; }
+  /** Bulk is power, and bulk is slow. */
+  get pileMul(): number { return 1 + this.pile.length * BAL.pile.power; }
   get giant(): boolean { return this.ab.on && (this.veh.ability === 'giant' || this.veh.ability === 'worldbreak'); }
-  get maxSpeed(): number { return this.st.speed * (this.ab.on && this.veh.ability === 'caffeine' ? 1.6 : 1) * (this.mods.fast ? 1.35 : 1); }
+  get maxSpeed(): number { return this.st.speed * (this.ab.on && this.veh.ability === 'caffeine' ? 1.6 : 1) * (this.mods.fast ? 1.35 : 1) * (1 - this.pile.length * BAL.pile.slow); }
 
   refresh(): void {
     const v = (this.veh = vehicleById(this.prof.vehicle));
@@ -146,7 +152,7 @@ export class Sim {
   hitDamage(ratio?: number): number {
     const p = this.p, a = this.ab.on ? this.veh.ability : '';
     const s = ratio ?? Math.hypot(p.vx, p.vz) / this.st.speed;
-    let d = this.st.power * (0.35 + 0.8 * Math.min(1.4, s));
+    let d = this.st.power * this.pileMul * (0.35 + 0.8 * Math.min(1.4, s));
     if (p.turbo) d *= BAL.player.turboPower;
     if (a === 'dash') d *= 2.2;
     if (a === 'giant') d *= 2.6;
@@ -163,6 +169,7 @@ export class Sim {
     this.cause = opts.cause ?? 'hit'; this.chainDepth = opts.depth ?? 0;
     for (const o of list) if (o !== opts.skip && o.state === 'up') if (this.damage(o, dmg, o.x - x, o.z - z)) n++;
     for (const e of [...this.enemies]) if (Math.hypot(e.x - x, e.z - z) < R + e.def.r && (!opts.ground || e.y < 3)) this.hitEnemy(e, dmg, e.x - x, e.z - z);
+    this.battle?.hit(x, z, R, dmg);
     if (this.boss && Math.hypot(this.boss.x - x, this.boss.z - z) < R + this.boss.r) this.hitBoss(dmg * 0.6);
     this.cause = prevCause; this.chainDepth = prevDepth;
     return n;
@@ -185,6 +192,7 @@ export class Sim {
     o.t = 0; o.dx = dx / l; o.dz = dz / l;
     const sp = Math.min(38, Math.hypot(p.vx, p.vz));
     if (o.state === 'punt') { o.vy = 9 + sp * 0.22 + this.rng.next() * 5; o.dx *= sp * 0.9 + 6; o.dz *= sp * 0.9 + 6; o.spin = this.rng.range(6, 16) * (this.rng.next() < 0.5 ? -1 : 1); }
+    const stuck = this.stick(o, kind); if (stuck) o.state = 'shatter';
     const depth = this.chainDepth;
     if (kind === 'boom') this.delayed.push({ t: 0.09, x: o.x, z: o.z, R: 5 + d.h * 0.45, dmg: Math.max(this.st.power * 1.3, o.maxHp * 0.7), big: d.tier >= 3, depth: depth + 1 });
     if (kind === 'topple' && depth < 6) {
@@ -210,10 +218,70 @@ export class Sim {
     this.cargo = Math.min(this.st.cargo, this.cargo + BAL.tierReward[d.tier]);
     if (before < this.st.cargo && this.cargo >= this.st.cargo) this.emit({ t: 'cargoFull' });
     p.energy = Math.min(BAL.player.energyMax, p.energy + BAL.player.energyPerSmash + d.tier);
-    this.emit({ t: 'smash', x: o.x, y: d.h * 0.5, z: o.z, o, v: base * this.mult, k: d.id, big: d.tier >= 3 });
+    this.emit({ t: 'smash', x: o.x, y: d.h * 0.5, z: o.z, o, v: base * this.mult, k: d.id, big: d.tier >= 3, n: stuck ? 1 : 0 });
     this.progress('smash', d.id, d.tier);
     this.addXp(base * this.mult * rm);
   }
+
+  /** The whole joke: what you break, you become. */
+  private stick(o: Obj, kind: string): boolean {
+    const d = OBJECTS[o.def], p = this.p, i = this.pile.length;
+    if (kind === 'boom' || this.firing || p.dead > 0 || i >= BAL.pile.max || this.cargo >= this.st.cargo || d.tier > ((kind === 'topple' || kind === 'collapse') ? 2 : 4)) return false;
+    if (Math.hypot(o.x - p.x, o.z - p.z) > p.r * 3.4 + Math.max(d.hx, d.hz) * o.sc) return false;
+    this.pile.push(this.piece(o, i, p.r));
+    this.stats.bestPile = Math.max(this.stats.bestPile, this.pile.length); this.emit({ t: 'stick', n: this.pile.length, k: d.id });
+    return true;
+  }
+  piece(o: { def: number; sc: number }, i: number, r: number): Stuck {
+    const d = OBJECTS[o.def], a = i * 2.39996, y = 0.12 + 0.88 * ((i * 0.618) % 1), q = Math.sqrt(1 - y * y), ext = Math.max(d.hx, d.hz, d.h / 2) * o.sc, k = Math.min(1.25, (0.8 + d.tier * 0.14) * r / ext);
+    return { def: o.def, dx: Math.sin(a) * q, dy: y, dz: Math.cos(a) * q, shell: 0.1 + 0.26 * Math.cbrt(i), rx: this.rng.range(-1.2, 1.2), ry: this.rng.range(0, 6.28), rz: this.rng.range(-1.2, 1.2), s: (o.sc * k) / r, t: 0 };
+  }
+  // ───────────────────────────── battle royale, but with furniture
+  battle: Battle | null = null;
+  get normal(): [number, number] { return [this.nx, this.nz]; }
+  /** A rival drove through this one. */
+  take(o: Obj, quiet: boolean): void { this.unplace(o); o.state = quiet ? 'shatter' : 'punt'; o.t = 0; o.vy = 9; o.dx = this.rng.range(-8, 8); o.dz = this.rng.range(-8, 8); o.spin = 9; }
+  toss(s: Stuck, from: { x: number; z: number; r: number }, to: { x: number; z: number }, by: number): void { const x = from.x + s.dx * from.r, z = from.z + s.dz * from.r; this.junk.push({ def: s.def, sx: x, sy: from.r * (1 + s.dy), sz: z, x: to.x, z: to.z, t: 0, T: clamp(Math.hypot(to.x - x, to.z - z) / 38, 0.3, 1.1), s: s.s * from.r, dmg: this.st.power * 0.8, spin: 12, by }); this.emit({ t: 'fire', x, z, n: 20, k: '' }); }
+  /** Takes a share of maximum health, knocks a piece off. */
+  sting(f: number, x: number, z: number): void { const p = this.p; if (p.dead > 0 || p.invuln > 0) return; p.hp -= this.st.maxHp * f * (this.giant ? 0.4 : 1); p.noHurt = 0; p.invuln = 0.07; this.shed(1); this.emit({ t: 'hurt', x, z, v: f * 100 }); }
+  loot(pile: Stuck[], x: number, z: number): void {
+    const p = this.p; for (const s of pile) if (this.pile.length < BAL.pile.max) this.pile.push(this.piece({ def: s.def, sc: 1 }, this.pile.length, p.r)); this.stats.bestPile = Math.max(this.stats.bestPile, this.pile.length); this.stats.enemies++;
+    p.hp = Math.min(this.st.maxHp, p.hp + this.st.maxHp * 0.3); p.energy = 100; this.addCombo(); this.stats.score += 500; this.spill(x, z, this.value * 60 * this.st.coinMul, 12, 2); this.addXp(this.value * 30); this.progress('enemy');
+  }
+  fall(by: string): void { this.wreck(); this.emit({ t: 'crown', n: this.battle!.place, k: by }); this.prize(); this.finish(false); }
+  crown(): void { this.p.invuln = 99; this.emit({ t: 'crown', n: 1 }); this.prize(); this.finish(true); }
+  private prize(): void { const b = this.battle!, f = 1 - (b.place - 1) / (b.total - 1); this.stats.score += Math.round(2000 * f * f + (b.place === 1 ? 1500 : 0)); this.gain(this.value * (40 + 220 * f * f + (b.place === 1 ? 200 : 0)) * this.st.coinMul); }
+
+  /** Everything, at once, in one direction. */
+  private launch(): void { this.firing = this.pile.length; this.fireT = 0; this.fireMul = this.pileMul; this.p.invuln = Math.max(this.p.invuln, 0.5); this.emit({ t: 'launch', x: this.p.x, z: this.p.z, n: this.pile.length }); }
+  private junkTick(dt: number): void {
+    const p = this.p; for (const s of this.pile) s.t += dt;
+    if (this.firing > 0 && (this.fireT -= dt) <= 0) {
+      const s = this.pile.pop(); this.firing--; this.fireT = Math.max(0.03, 1.1 / (this.firing + 14));
+      if (!s) this.firing = 0; else {
+        this.cargo *= this.pile.length / (this.pile.length + 1);
+        const aim = this.mark(), R = p.r, x = p.x + s.dx * R, z = p.z + s.dz * R, T = clamp(Math.hypot(aim.x - x, aim.z - z) / 52, 0.18, 0.9);
+        this.junk.push({ def: s.def, sx: x, sy: p.y + R * (1 + s.dy), sz: z, x: aim.x, z: aim.z, t: 0, T, s: s.s * R, dmg: this.st.power * 1.5 * this.fireMul, spin: this.rng.range(8, 18), by: 0 });
+        p.vx -= Math.sin(p.heading) * 0.5; p.vz -= Math.cos(p.heading) * 0.5; this.emit({ t: 'fire', x, z, n: this.firing, k: OBJECTS[s.def].id });
+      }
+    }
+    for (let i = this.junk.length - 1; i >= 0; i--) {
+      const j = this.junk[i]; if ((j.t += dt) < j.T) continue;
+      this.junk.splice(i, 1); const d = OBJECTS[j.def], R = 1.8 + d.tier * 0.5 + this.p.r * 0.45;
+      this.emit({ t: 'junk', x: j.x, z: j.z, n: j.def, r: R }); if (j.by) this.battle?.blast(j.x, j.z, R, j.by, d.tier); else this.radial(j.x, j.z, R, j.dmg, { cause: 'chain', depth: 1 });
+    }
+  }
+  private aimed: Obj[] = [];
+  private mark(): { x: number; z: number } {
+    const p = this.p, reach = 34 + p.r * 3, ahead = (x: number, z: number): number => { const dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz) || 1; return l > reach ? -1 : (dx * Math.sin(p.heading) + dz * Math.cos(p.heading)) / l; };
+    if (this.battle) { let b: Rival | null = null, bd = 1e9; for (const r of this.battle.rivals) if (r.alive && ahead(r.x, r.z) > 0.15) { const q = Math.hypot(r.x - p.x, r.z - p.z); if (q < bd) { bd = q; b = r; } } if (b && this.rng.next() < 0.75) return { x: b.x + b.vx * 0.3 + this.rng.range(-2.5, 2.5), z: b.z + b.vz * 0.3 + this.rng.range(-2.5, 2.5) }; }
+    if (this.boss && ahead(this.boss.x, this.boss.z) > -0.2 && this.rng.next() < 0.7) return { x: this.boss.x, z: this.boss.z };
+    for (const e of this.enemies) if (ahead(e.x, e.z) > 0.2 && this.rng.next() < 0.5) return { x: e.x + e.vx * 0.3, z: e.z + e.vz * 0.3 };
+    const fx = p.x + Math.sin(p.heading) * reach * 0.55, fz = p.z + Math.cos(p.heading) * reach * 0.55, l = this.near(fx, fz, reach * 0.55, this.aimed).filter((o) => ahead(o.x, o.z) > 0.45);
+    if (l.length) { const o = l[Math.floor(this.rng.next() * l.length)]; return { x: o.x, z: o.z }; }
+    const a = p.heading + this.rng.range(-0.6, 0.6), q = this.rng.range(10, reach); return { x: p.x + Math.sin(a) * q, z: p.z + Math.cos(a) * q };
+  }
+  private shed(n: number): void { n = Math.min(n, this.pile.length); if (!n) return; this.cargo *= 1 - n / this.pile.length; this.pile.length -= n; this.firing = Math.min(this.firing, this.pile.length); this.emit({ t: 'drop', n, x: this.p.x, z: this.p.z }); }
 
   private addCombo(): void {
     this.combo++; this.comboT = BAL.combo.window;
@@ -307,7 +375,7 @@ export class Sim {
       if ((p.dead -= dt) <= 0) this.respawn();
     } else {
       this.drive(dt, inp);
-      if (inp.ability && !this.last.ability) this.activate();
+      if (inp.ability && !this.last.ability) { if (this.pile.length >= BAL.pile.min && !this.firing) this.launch(); this.activate(); }
       this.abilityTick(dt);
       this.collide(dt);
       this.zonesTick(dt);
@@ -319,6 +387,8 @@ export class Sim {
     this.enemyTick(dt);
     if (this.boss) this.bossTick(dt);
     this.shotTick(dt);
+    this.junkTick(dt);
+    if (this.battle && !this.over) this.battle.step(dt);
     for (let i = this.delayed.length - 1; i >= 0; i--) {
       const d = this.delayed[i];
       if ((d.t -= dt) > 0) continue;
@@ -348,7 +418,7 @@ export class Sim {
 
   private drive(dt: number, inp: Input): void {
     const p = this.p, st = this.st, a = this.ab.on ? this.veh.ability : '';
-    p.r = damp(p.r, st.r * (this.giant ? 1.75 : 1) * (this.mods.giant ? 1.7 : 1), 7, dt);
+    p.r = damp(p.r, st.r * (1 + this.pile.length * BAL.pile.reach) * (this.giant ? 1.75 : 1) * (this.mods.giant ? 1.7 : 1), 7, dt);
     p.steer = damp(p.steer, clamp(inp.steer, -1, 1), 11, dt);
     const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
     let f = p.vx * fx + p.vz * fz, lat = p.vx * fz - p.vz * fx;
@@ -374,7 +444,7 @@ export class Sim {
     lat *= Math.exp(-grip * dt);
     const walker = this.veh.trait === 'walker';
     const authority = walker ? 1 : clamp(Math.abs(f) / 7, 0, 1);
-    p.heading += p.steer * st.turn * authority * (f < -0.5 ? -1 : 1) * (p.ground ? 1 : 0.6) * (p.turbo ? 0.82 : 1) * dt;
+    p.heading += p.steer * st.turn * (1 - this.pile.length * BAL.pile.turn) * authority * (f < -0.5 ? -1 : 1) * (p.ground ? 1 : 0.6) * (p.turbo ? 0.82 : 1) * dt;
     const nx = Math.sin(p.heading), nz = Math.cos(p.heading);
     // velocity keeps part of its old direction: that part is the drift
     const ox = p.vx, oz = p.vz; void ox; void oz;
@@ -537,11 +607,11 @@ export class Sim {
     if (p.invuln > 0 || p.dead > 0 || this.over) return;
     if (this.giant) dmg *= 0.3;
     // each of the ten worlds hits harder, so armour stays worth buying
-    p.hp -= dmg * (1 + this.cfg.world * 0.22); p.noHurt = 0; p.invuln = 0.35;
+    p.hp -= dmg * (1 + this.cfg.world * 0.22) * (1 - Math.min(0.4, this.pile.length * 0.02)); this.shed(1 + Math.floor(this.pile.length * 0.2)); p.noHurt = 0; p.invuln = 0.35;
     const dx = p.x - x, dz = p.z - z, l = Math.hypot(dx, dz) || 1;
     p.vx += (dx / l) * 9; p.vz += (dz / l) * 9;
     this.emit({ t: 'hurt', x: p.x, z: p.z, v: dmg });
-    if (p.hp <= 0) this.wreck();
+    if (p.hp <= 0) { if (this.battle) this.battle.lose('storm'); else this.wreck(); }
   }
 
   private wreck(): void {
@@ -613,8 +683,8 @@ export class Sim {
     const g = this.goat;
     if (this.cargo >= this.st.cargo * 0.25 && Math.hypot(p.x - g.x, p.z - g.z) < 5 + p.r) {
       const v = this.cargo * this.value * BAL.cargo.sellBonus * this.st.coinMul * (this.cargo >= this.st.cargo ? 1.5 : 1);
-      this.gain(v); this.stats.sells++; this.cargo = 0; g.happy = 2.5;
-      this.emit({ t: 'sell', x: g.x, z: g.z, v }); this.progress('sell');
+      this.gain(v); this.stats.sells++; this.cargo = 0; const sold = this.pile.length; g.happy = 2.5;
+      this.emit({ t: 'sell', x: g.x, z: g.z, v, n: sold }); this.pile = []; this.firing = 0; this.progress('sell');
     }
   }
 
@@ -805,7 +875,7 @@ export class Sim {
       if (!this.boss && this.time > 90 && Math.floor(this.time / 90) > this.stats.bosses) this.spawnBoss();
       return;
     }
-    if (m === 'free' || m === 'timetrial') return;
+    if (m === 'free' || m === 'timetrial' || m === 'battle') return;
     if (m === 'campaign' && !this.bossDone && this.time > 1 && !this.booted) {
       // resuming a world: the pending objective may already be met, or the boss may be waiting
       this.booted = true;

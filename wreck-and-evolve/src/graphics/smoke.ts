@@ -11,14 +11,14 @@ export class Smoke {
     g.setAttribute('iPos', this.pos); g.setAttribute('iCol', this.col); g.setAttribute('iSeed', new THREE.InstancedBufferAttribute(seed, 2)); g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: shared,
-      vertexShader: 'attribute vec4 iPos; attribute vec4 iCol; attribute vec2 iSeed; varying vec2 q; varying vec4 vc; varying vec2 sd; varying vec3 ld; uniform vec3 uSun; void main(){ q = position.xy; vc = iCol; sd = iSeed; ld = (viewMatrix * vec4(uSun, 0.0)).xyz; vec4 p = viewMatrix * vec4(iPos.xyz, 1.0); float a = iSeed.x * 6.28 + (1.0 - iCol.a) * (iSeed.y - 0.5) * 2.5, s = sin(a), c = cos(a); q = position.xy; p.xy += q * iPos.w * 1.25; q = mat2(c, s, -s, c) * q; ld.xy = mat2(c, s, -s, c) * ld.xy; gl_Position = projectionMatrix * p; }',
-      fragmentShader: `uniform sampler2D uNoise; uniform vec3 uSunCol, uAmb; varying vec2 q; varying vec4 vc; varying vec2 sd; varying vec3 ld;
-        void main(){ vec2 uvn = q * 0.12 + sd; float n = texture2D(uNoise, uvn).r, e = 0.02; float r = length(q) + (n - 0.5) * 0.9; float life = vc.a;
-          float a = smoothstep(1.0 , 0.62, r / (0.35 + 0.65 * smoothstep(0.0, 0.55, life))); if (a < 0.01) discard;
-          vec2 g = vec2(texture2D(uNoise, uvn + vec2(e, 0.0)).r - n, texture2D(uNoise, uvn + vec2(0.0, e)).r - n) * 5.0;
-          vec3 nn = normalize(vec3(q * 0.95 - g, sqrt(max(0.05, 1.0 - dot(q, q))))); float l = clamp(dot(nn, normalize(ld)) * 0.6 + 0.4, 0.0, 1.0);
-          bool hot = max(vc.r, max(vc.g, vc.b)) > 1.05; vec3 col = hot ? vc.rgb * (0.55 + n * 0.9) : vc.rgb * (uAmb + uSunCol * l);
-          gl_FragColor = vec4(col, a * 0.92);
+      vertexShader: 'attribute vec4 iPos; attribute vec4 iCol; attribute vec2 iSeed; varying vec2 q; varying vec4 vc; varying vec2 sd; varying vec3 ld; varying float wy; uniform vec3 uSun; void main(){ q = position.xy; vc = iCol; sd = iSeed; ld = (viewMatrix * vec4(uSun, 0.0)).xyz; vec4 p = viewMatrix * vec4(iPos.xyz, 1.0); float a = iSeed.x * 6.28 + (1.0 - iCol.a) * (iSeed.y - 0.5) * 2.5, s = sin(a), c = cos(a); q = position.xy; wy = iPos.y + (q.x * viewMatrix[1][0] + q.y * viewMatrix[1][1]) * iPos.w * 1.5; p.xy += q * iPos.w * 1.5; q = mat2(c, s, -s, c) * q; ld.xy = mat2(c, s, -s, c) * ld.xy; gl_Position = projectionMatrix * p; }',
+      fragmentShader: `uniform sampler2D uNoise; uniform vec3 uSunCol, uAmb; varying vec2 q; varying vec4 vc; varying vec2 sd; varying vec3 ld; varying float wy;
+        float f(vec2 p){ return texture2D(uNoise, p).r * 0.55 + texture2D(uNoise, p * 2.7 + 0.3).g * 0.3 + texture2D(uNoise, p * 6.1).a * 0.15; }
+        void main(){ vec2 uvn = q * 0.17 + sd; float life = vc.a, n = f(uvn), r = length(q), dens = (1.0 - smoothstep(0.1, 1.0, r)) * 1.5 + (n - 0.5) * 1.7 - 0.25 - (1.0 - life) * 0.75;
+          float a = clamp(dens, 0.0, 1.0) * smoothstep(0.0, 0.25, life) * smoothstep(0.0, 0.9, wy) * (1.0 - smoothstep(0.85, 1.0, r)); if (a < 0.008) discard;
+          vec2 ls = normalize(ld.xy + 1e-4) * 0.05; float l = clamp(0.5 + (n - f(uvn + ls)) * 2.4 + dot(q, normalize(ld).xy) * 0.35, 0.0, 1.0);
+          float hot = max(vc.r, max(vc.g, vc.b)); vec3 col = hot > 1.05 ? vc.rgb * (0.12 + pow(clamp(dens, 0.0, 1.0), 2.0) * 1.5) : vc.rgb * (uAmb * 0.9 + uSunCol * l * 0.95);
+          gl_FragColor = vec4(col, a * (hot > 1.05 ? 0.95 : 0.62));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -41,4 +41,4 @@ export class Smoke {
   }
   get active(): number { return this.alive; }
 }
-const SOOT = new THREE.Color(0x4a3a58);
+const SOOT = new THREE.Color(0x2c2a28);

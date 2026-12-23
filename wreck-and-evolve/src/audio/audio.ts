@@ -63,6 +63,9 @@ export class AudioEngine {
     if (combo > 1) { const sc = WORLDS[this.world].music.scale, n = Math.min(combo - 2, 19); this.tone('triangle', hz(WORLDS[this.world].music.root + 24 + sc[n % sc.length] + 12 * Math.floor(n / sc.length)), hz(WORLDS[this.world].music.root + 24 + sc[n % sc.length] + 12 * Math.floor(n / sc.length)), 0.13, 0.1); }
     if (voice) this.voice(voice);
   }
+  /** A piece joins the band: one step up the scale each time. */
+  stick(n: number): void { if (this.ok('stick', 0.05)) this.tone('triangle', 190 * Math.pow(2, [0, 2, 4, 7, 9][n % 5] / 12 + Math.floor(n / 5) / 4), 90, 0.09, 0.2); }
+  fire(left: number): void { if (this.ok('fire', 0.03)) { this.hiss('bandpass', 900 - left * 8, 260, 0.13, 0.4); this.tone('square', 130 + left * 4, 45, 0.1, 0.22); } }
   voice(k: string): void {
     if (!this.ok('voice', 0.16)) return; const p = 0.85 + Math.random() * 0.4;
     if (k === 'moo') { this.tone('sawtooth', 150 * p, 205 * p, 0.2, 0.13); this.tone('sawtooth', 205 * p, 105 * p, 0.5, 0.13, 0.18); }

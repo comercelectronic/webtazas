@@ -1,14 +1,7 @@
-import { objDef } from '../config/objects';
-
-/** Nobody builds a town of forty identical red houses. The listed colour of each model is swapped per copy. */
-const HOMES = [0xf2525e, 0x3f9cf0, 0xf5a13a, 0x5cc46a, 0xa06af0, 0xf07ab8, 0x2fb8b0], CARS = [0xf23b4b, 0x2f8dff, 0xffc21f, 0x3cc48a, 0xff7a2a, 0xf4f0ff, 0x8a5cf0], TOWERS = [0x5a8cf0, 0xf08a6a, 0x4cb8c8, 0xc88af0, 0xf0c05a, 0xe8788a, 0x7aa0b8], BOLD = [0xf2525e, 0x2f8dff, 0xffc21f, 0x4cc46a, 0xff8a1f, 0xa06af0];
-export const TINTS: Record<string, { pal: number[]; on?: number }> = {
-  house: { pal: HOMES, on: 0xf23b4b }, dollhouse: { pal: HOMES }, doghouse: { pal: HOMES }, birdhouse: { pal: BOLD }, car: { pal: CARS }, hovercar: { pal: CARS }, rv: { pal: [0xfff0d0, 0xbfe8ff, 0xffd0c0, 0xd8f0c0] }, office: { pal: TOWERS }, skyscraper: { pal: TOWERS }, container: { pal: BOLD }, crayon: { pal: BOLD }, sock: { pal: BOLD }, gnome: { pal: [0x2f8dff, 0x4cc46a, 0xa06af0, 0xffa01f], on: 0x2f8dff }, mailbox: { pal: BOLD }, mug: { pal: [0xffffff, 0xffe08a, 0xa8e8ff, 0xffb8d0], on: 0xffffff }, robot: { pal: [0x1fc7b6, 0xf2525e, 0xffc21f, 0xa06af0] }, arcade: { pal: BOLD }, vending: { pal: BOLD }, hut: { pal: [0xe0b060, 0xd09050, 0xe8c878] }, sled: { pal: BOLD }, tiki: { pal: [0xa8683a, 0x8a5030, 0xc08048] }, rover: { pal: CARS }, dome: { pal: [0x9fe8ff, 0xffc0e8, 0xc8ffb8] },
+/** Nothing in a real street is exactly the same colour twice. Multiplied over the photograph, so mostly close to white. */
+const WEAR = [0xffffff, 0xe8e4dc, 0xd8d4cc, 0xfff8ec, 0xe0e4e8], CARS = [0x8a1a14, 0x16304e, 0xb8bcc0, 0x1a1c1f, 0xd8d6cf, 0x1e3a2a, 0x6a6e74];
+const T: Record<string, number[]> = {
+  house: [0xffffff, 0xe8d8c8, 0xd8c8b8, 0xffe8d8, 0xc8b8a8], container: [0x7a2a1c, 0x1e4a6a, 0x8a8e90, 0x2c5a3c, 0xb8782a, 0x3a3e44], taxi: [0xd89a14, 0xd29010, 0xdca01c], hovercar: CARS, icecream: [0xe0dccf], bus: [0x9a1c14, 0x1c4a34, 0x9a1c14], vending: [0x8a1a14, 0x1c3c6a, 0xd8d6cf], car: [0xffffff, 0xd8b0a0, 0xa0b0c8, 0xc8c8c8, 0xb0c0a0],
+  tree: [0xffffff, 0xe0e8c0, 0xc8d8b0, 0xf0f0c8], pine: [0xffffff, 0xd8e8e0, 0xc0d8c8], palm: [0xffffff, 0xe8f0c0], hedge: [0xd0e0b8, 0xe8f0d0], block: [0xffffff], discoball: [0xffffff], office: [0xffffff, 0xe0d4c8, 0xc8c0b8, 0xf0e0d0], skyscraper: [0xffffff, 0xb8c4cc, 0xd8d0c4], neontower: [0xffffff, 0xc0c0cc],
 };
-const cache = new Map<string, number | undefined>();
-export const tintBase = (id: string): number | undefined => {
-  if (!TINTS[id]) return undefined; if (cache.has(id)) return cache.get(id);
-  let v = TINTS[id].on; if (v === undefined || !objDef(id).parts.some((p) => p.c === v)) { const vol = new Map<number, number>(); for (const p of objDef(id).parts) vol.set(p.c, (vol.get(p.c) ?? 0) + (p.k === 'b' ? p.s[0] * p.s[1] * p.s[2] : p.k === 'c' ? 3 * Math.max(p.s[0], p.s[1]) ** 2 * p.s[2] : p.k === 's' ? 4 * p.s[0] * p.s[1] * p.s[2] : 0)); v = [...vol].sort((a, e) => e[1] - a[1])[0][0]; }
-  cache.set(id, v); return v;
-};
-export const tintOf = (id: string, i: number): number => { const p = TINTS[id].pal; return p[(i * 7 + (i >> 2) * 3) % p.length]; };
+export const tintOf = (id: string, i: number): number => { const p = T[id] ?? WEAR; return p[(i * 7 + (i >> 2) * 3) % p.length]; };

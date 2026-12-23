@@ -14,7 +14,7 @@ export interface SaveData {
   totals: Totals; trophies: string[];
   daily: { key: string; list: Mission[] }; weekly: { key: string; list: Mission[] };
   best: Record<string, number>; dailyRun: { key: string; score: number; done: boolean };
-  hints: string[]; lastSeen: number;
+  battles: number; wins: number; hints: string[]; lastSeen: number;
   settings: { music: number; sfx: number; quality: 'auto' | 'low' | 'medium' | 'high'; motion: boolean; assist: boolean; autoGas: boolean; sens: number; lang: string };
 }
 const KEY = 'wreck-evolve', BACKUP = KEY + '-backup', VERSION = 1;
@@ -25,7 +25,7 @@ export const fresh = (): SaveData => ({
   objective: WORLDS.map(() => 0), cleared: WORLDS.map(() => false), secrets: WORLDS.map(() => 0),
   ducks: 0, owned: [], cos: { paint: 'stock', wheels: 'stock', topper: 'none', spoiler: 'none', sticker: 'none', trail: 'none', fx: 'none' },
   totals: { smashed: 0, enemies: 0, bosses: 0, sells: 0, secrets: 0, bestCombo: 0, airtime: 0, deaths: 0, tier4: 0, time: 0, runs: 0, coins: 0, levels: 0, score: 0 }, trophies: [],
-  daily: { key: '', list: [] }, weekly: { key: '', list: [] }, best: {}, dailyRun: { key: '', score: 0, done: false }, hints: [], lastSeen: 0,
+  daily: { key: '', list: [] }, weekly: { key: '', list: [] }, best: {}, dailyRun: { key: '', score: 0, done: false }, battles: 0, wins: 0, hints: [], lastSeen: 0,
   settings: { music: 0.6, sfx: 0.9, quality: 'auto', motion: false, assist: true, autoGas: true, sens: 1, lang: '' },
 });
 
@@ -48,7 +48,7 @@ export const sanitize = (raw: unknown): SaveData | null => {
   for (const k of ['daily', 'weekly'] as const) { const q = r[k]; if (q && typeof q.key === 'string' && Array.isArray(q.list)) f[k] = { key: q.key, list: q.list.filter((m) => m && typeof m.k === 'string').map((m) => ({ k: m.k, n: num(m.n, 1, 1), v: num(m.v, 0), got: m.got === true, d: num(m.d, 1, 0, 50) })) }; }
   if (r.best && typeof r.best === 'object') for (const [k, b] of Object.entries(r.best)) f.best[k] = num(b, 0);
   if (r.dailyRun && typeof r.dailyRun.key === 'string') f.dailyRun = { key: r.dailyRun.key, score: num(r.dailyRun.score, 0), done: r.dailyRun.done === true };
-  f.lastSeen = num(r.lastSeen, 0);
+  f.lastSeen = num(r.lastSeen, 0); f.battles = Math.floor(num(r.battles, 0)); f.wins = Math.floor(num(r.wins, 0, 0, f.battles));
   const s = r.settings; if (s) { f.settings = { music: num(s.music, 0.6, 0, 1), sfx: num(s.sfx, 0.9, 0, 1), quality: ['auto', 'low', 'medium', 'high'].includes(s.quality) ? s.quality : 'auto', motion: s.motion === true, assist: s.assist !== false, autoGas: s.autoGas !== false, sens: num(s.sens, 1, 0.5, 1.6), lang: typeof s.lang === 'string' ? s.lang : '' }; }
   return f;
 };
