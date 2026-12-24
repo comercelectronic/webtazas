@@ -50,10 +50,11 @@ function guio(p) {
       await Promise.all(['500 20px Lora', 'italic 500 20px Lora', '400 20px Inter', '500 20px Inter'].map((f) => document.fonts.load(f, 'aàçl·ə')));
       const car = async (u) => { if (!u) return null; const i = new Image(); i.src = u; await i.decode(); return i; }, E = {}; for (const s in est) E[s] = await Promise.all(est[s].map(car)); await document.querySelector('.peu img').decode();
       const T = [...document.querySelectorAll('.x')]; T.forEach((e, i) => { const G = [...e.querySelectorAll('.g')]; for (let f = 1; f > .35; f -= .02) { G.forEach((g) => { g.style.fontSize = `${X[i].max * f * (g.dataset.r || 1)}px`; }); if (e.scrollHeight <= X[i].alt && G.every((g) => g.scrollWidth <= g.clientWidth + 1)) break; } });
-      const llarg = p.mode === 'endevina', t3 = Tassa3D(document.querySelector('canvas'), { color: hex[slug0()], lloc: () => ({ x: .5, y: llarg ? .7 : .605, alt: llarg ? .3 : .4, ample: .86 }) }); function slug0() { return M[0][2]; }
+      let petita = p.mode === 'endevina'; const t3 = Tassa3D(document.querySelector('canvas'), { color: hex[slug0()], lloc: () => ({ x: .5, y: petita ? .7 : .605, alt: petita ? .3 : .4, ample: .86 }) }); function slug0() { return M[0][2]; }
       const suau = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, fets = new Set(), ops = [...document.querySelectorAll('[data-op]')], bar = document.querySelector('.bar'), peu = document.querySelector('.peu');
       const ini = M[0][1] === 'blanc' ? [null, null] : E[slug0()]; t3.canvia(ini[0], ini[1], hex[slug0()]); fets.add(0); t3.avanca(1.2);
       window.quadre = (t) => {
+        if (petita && t >= 8.5) petita = false;   // un cop resolt, la tassa creix i deixa lloc al logotip
         M.forEach((m, i) => { if (t >= m[0] && !fets.has(i)) { fets.add(i); if (m[1] === 'mira') t3.mira(m[2]); else t3.canvia(E[m[2]][0], E[m[2]][1], hex[m[2]]); } });
         T.forEach((e, i) => { const x = X[i], en = x.a === 0 ? 1 : suau((t - x.a - .12) / .3), su = x.b >= dur ? 0 : suau((t - x.b + .14) / .24); e.style.opacity = t < x.a || t > x.b + .1 ? 0 : en * (1 - su); e.style.transform = `translateY(${(1 - en) * 34 - su * 20}px)`; });
         if (bar) { bar.style.transform = `scaleX(${Math.max(0, 1 - t / 5.6)})`; ops.forEach((o, i) => { const r = suau((t - 5.8) / .3); o.style.opacity = i === p.bona ? 1 : 1 - r * .6; o.style.outline = i === p.bona ? `${6 * r}px solid ${col}` : ''; }); }

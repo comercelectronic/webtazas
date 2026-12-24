@@ -15,7 +15,7 @@ window.Taza3D = function (lienzo, { sitio }) {
   const s = new T.Scene(); s.environment = new T.PMREMGenerator(rn).fromScene(env, .02).texture;
   const mat = (o) => new T.MeshPhysicalMaterial({ roughness: .3, clearcoat: .85, clearcoatRoughness: .05, envMapIntensity: .92, specularIntensity: .5, ...o });
   const G = new T.Group(), M = new T.Group(), blanco = mat({ color: '#f7f6f3', side: T.DoubleSide }); // G: todo; M: lo que gira
-  const luz = new T.DirectionalLight('#fff', 1.05); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); Object.assign(luz.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 90 }); luz.shadow.radius = 7; luz.shadow.bias = -.0008; luz.shadow.normalBias = .05; s.add(luz, luz.target);
+  const luz = new T.DirectionalLight('#fff', 1.25); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); Object.assign(luz.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 90 }); luz.shadow.radius = 7; luz.shadow.bias = -.0008; luz.shadow.normalBias = .05; s.add(luz, luz.target);
   const pared = [v(0, .12), v(3.2, .12), v(3.35, 0), v(3.75, 0), v(3.95, .08), v(4.05, .22), v(R, .45), v(R, H - .12)], labio = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI; labio.push(v(3.92 + Math.cos(a) * .18, H - .12 + Math.sin(a) * .18)); }
   M.add(new T.Mesh(new T.LatheGeometry(pared, 96), blanco), new T.Mesh(new T.LatheGeometry([...labio, v(3.72, 1.1), v(3.3, .55), v(0, .5)], 96), blanco));
   const cur = new T.CatmullRomCurve3([[3.7, 8], [5, 8.15], [6.35, 7.7], [7, 6.3], [6.95, 4.5], [6.2, 2.9], [5, 2.1], [3.7, 1.75]].map(([x, y]) => new T.Vector3(x, y, 0))), pts = cur.getSpacedPoints(70), n = 24, pos = [], idx = [];
