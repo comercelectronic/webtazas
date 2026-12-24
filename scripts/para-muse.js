@@ -1,0 +1,49 @@
+// Acaba el paquet d'Instagram: posa a cada carpeta de para-muse/ el text i el text alternatiu, i en fa la taula (CSV i JSON) i el calendari visual (HTML).
+// Execució: node scripts/para-muse.js  (després de scripts/calendari.js, calendari-reels.js i els dos de sellamapaco/taller)
+const fs = require('fs'), path = require('path');
+const G = require('./calendari'), K = require('../sellamapaco/taller/calendario'), { creditos, razas, pelajes } = require('../sellamapaco/taller/datos'), { sexo } = require('../sellamapaco/web/assets/pinta.js');
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'para-muse'), COL = Object.fromEntries(require('../data/site.json').colors.map((c) => [c.id, c.name.toLowerCase()]));
+const DIES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], dia = (d) => DIES[new Date(`${d}T12:00:00Z`).getUTCDay()];
+
+// ---- El Glopet
+const nomTassa = (s) => { const c = G.CAT[s]; return c.intro ? `${c.intro} ${c.name.toLowerCase()}` : c.name; };
+const altTassa = (s) => `Tassa blanca amb l'interior i la nansa de color ${COL[G.CAT[s].defaultColor]} i el text «${nomTassa(s)}»`;
+function altG(p) {
+  const c = G.CAT[p.tassa];
+  if (p.tipus === 'paraula') return [p.ganxo, `Definició de «${c.name.toLowerCase()}»: 1. ${c.def1} 2. ${c.def2}`, `${altTassa(p.tassa)}.`, `«${p.final}» i la mateixa tassa vista per darrere.`];
+  if (p.tipus === 'frase') return [`«${p.frase} ${p.cop}», amb una tassa a sota.`, `${altTassa(p.tassa)}.`];
+  if (p.tipus === 'llista') return [`${p.titol}. Portada amb una tassa.`, ...p.elements.map(([a, b]) => (p.compara ? `En lloc de «${a}», digues «${b}».` : `${a.replace(/\.$/, '')}: ${b}`)), `«${p.final}» i una tassa.`];
+  if (p.tipus === 'endevina') return [`Què vol dir «${p.paraula}»? ${p.opcions.map((o, i) => `${'ABC'[i]}. ${o}.`).join(' ')}`, `Resposta: ${'ABC'[p.bona]}. ${p.explica}`, p.final];
+  return [p.mode === 'rafega' ? `Vídeo: una tassa gira i canvia de paraula: ${p.paraules.map(([s, d]) => `${G.CAT[s].name.toLowerCase()} (${d})`).join(', ')}.` : p.mode === 'endevina' ? `Vídeo: endevinalla. Què vol dir «${G.CAT[p.tassa].name.toLowerCase()}»? ${p.opcions.map((o, i) => `${'ABC'[i]}. ${o}.`).join(' ')} La tassa gira i surt la resposta.` : `Vídeo: ${altTassa(p.tassa).toLowerCase()} gira i ensenya la definició.`];
+}
+const HIST_G = { paraula: 'Comparteix la publicació a la història i afegeix-hi l\'adhesiu de menció: «Etiqueta\'l».', frase: 'Comparteix la publicació a la història, sense afegir-hi res.', llista: 'Comparteix-la a la història amb una enquesta: «En sabies totes?» Sí / No.', endevina: 'Puja la primera imatge a la història amb l\'adhesiu de qüestionari (A, B, C).', reel: 'Comparteix el reel a la història l\'endemà al matí.' };
+const glopet = G.CAL.map((p) => ({ cuenta: '@elglopet', web: 'El Glopet', idioma: 'catalán', fecha: p.data, hora: p.hora, formato: p.tipus === 'reel' ? 'Reel' : 'Carrusel', tema: p.portada || p.titol || p.ganxo || (p.frase && `${p.frase} ${p.cop}`) || `Què vol dir «${p.paraula}»?`, texto: `${p.text}\n\n${p.tags.join(' ')}`, alt: altG(p), historia: HIST_G[p.tipus], dir: G.carpeta(p) }));
+
+// ---- Se llama Paco
+const HIST_K = { raza: 'Compártela en la historia con la pegatina de pregunta: «¿Cómo se llama el tuyo?».', frase: 'Compártela en la historia tal cual.', nombres: 'Sube la portada a la historia con la pegatina de pregunta: «¿Cómo se llama el tuyo?».', reel: 'Comparte el reel en la historia al día siguiente por la mañana.' };
+const autores = (L) => [...new Set(L.map((s) => creditos[s].autor))].join(', ');
+function paco(p) {
+  const t = K.por(p.perro), s = (x) => sexo(x, t.sexo), fr = `${s(t.inicio)} ${s(t.remate.join(' '))}`, P = p.tipo === 'raza' ? pelajes(t) : [t];
+  const texto = `${p.texto}\n\nIlustración a partir de ${P.length > 1 ? 'fotos' : 'una foto'} de ${autores(P.map((x) => x.slug))} (CC BY 2.0).\n\n${p.tags.join(' ')}`, dibujo = `dibujo de un perro (${t.raza.toLowerCase()})`;
+  const lista = (q, g) => K.NOM[q].grupos[g][2];
+  const alt = p.tipo === 'raza' ? [`Cartel: «${fr}», con el ${dibujo}.`, `Ficha: Se llama ${t.nombre}. Trabajo: ${s(t.trabajo)} Le gusta: ${s(t.gusta)} No soporta: ${s(t.odia)}`, `Taza blanca con el cartel impreso. Texto: ${t.sexo === 'h' ? 'la tuya' : 'el tuyo'} sale de su foto.`, ...(P.length > 1 ? [`Tazas con otros ejemplos de ${t.raza.toLowerCase()}.`] : [])]
+    : p.tipo === 'frase' ? [`Cartel: «${p.a} ${p.b.join(' ')}», con el ${dibujo}.`, `¿Y ${t.sexo === 'h' ? 'la tuya' : 'el tuyo'}, cómo se llama? Taza blanca con el ${dibujo}.`]
+      : p.tipo === 'nombres' ? [`${p.titulo}. Portada con el ${dibujo}.`, `Nombres para perro: ${lista(...p.grupo)}.`, `Nombres para perra: ${lista(...p.grupo2)}.`, '¿Cuál le pega? Taza blanca con la ficha «Se llama…».'].map((x, i) => (i === 1 && p.grupo[0] === 'h' ? `Nombres para perra: ${lista(...p.grupo)}.` : i === 2 && p.grupo2[0] === 'm' ? `Nombres para perro: ${lista(...p.grupo2)}.` : x))
+        : [`Vídeo: un ${dibujo} sale de su taza con la frase «${fr}». La taza gira y enseña su ficha: se llama ${t.nombre}.`];
+  return { cuenta: 'Se llama Paco', web: 'Se llama Paco', idioma: 'castellano', fecha: p.fecha, hora: p.hora, formato: p.tipo === 'reel' ? 'Reel' : 'Carrusel', tema: p.titulo || (p.a ? `${p.a} ${p.b.join(' ')}` : fr), texto, alt, historia: HIST_K[p.tipo], dir: K.carpeta(p) };
+}
+const totes = [...glopet, ...K.CAL.map(paco)].sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), avisos = [];
+for (const p of totes) {
+  const F = fs.existsSync(p.dir) ? fs.readdirSync(p.dir) : []; p.archivos = p.formato === 'Reel' ? ['reel.mp4', 'portada.jpg'] : F.filter((f) => /^\d+\.jpg$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
+  const falta = p.formato === 'Reel' ? p.archivos.filter((f) => !F.includes(f)) : p.archivos.length === p.alt.length ? [] : [`${p.archivos.length} imágenes y ${p.alt.length} textos alternativos`];
+  if (falta.length) avisos.push(`${path.basename(p.dir)}: falta ${falta.join(', ')}`); if (p.texto.length > 2200) avisos.push(`${p.fecha}: texto de ${p.texto.length} caracteres`); if (!fs.existsSync(p.dir)) continue;
+  p.carpeta = path.relative(OUT, p.dir); fs.writeFileSync(path.join(p.dir, 'texto.txt'), p.texto + '\n'); fs.writeFileSync(path.join(p.dir, 'alt.txt'), p.alt.map((a, i) => (p.formato === 'Reel' ? a : `${i + 1}.jpg: ${a}`)).join('\n') + '\n');
+}
+const Q = (s) => `"${String(s).replace(/"/g, '""')}"`, cap = ['fecha', 'dia', 'hora', 'cuenta', 'formato', 'carpeta', 'archivos', 'texto', 'texto_alternativo', 'historia'];
+fs.writeFileSync(path.join(OUT, 'calendario.csv'), '\ufeff' + [cap.join(','), ...totes.map((p) => [p.fecha, dia(p.fecha), p.hora, p.cuenta, p.formato, p.carpeta, p.archivos.join(' '), p.texto, p.alt.join(' | '), p.historia].map(Q).join(','))].join('\r\n') + '\r\n');
+const dades = totes.map(({ dir, web, ...p }) => ({ ...p, dia: dia(p.fecha) })); fs.writeFileSync(path.join(OUT, 'calendario.json'), JSON.stringify({ zona_horaria: 'Europe/Madrid', publicaciones: dades }, null, 1) + '\n');
+
+// ---- Calendari visual
+const plantilla = fs.readFileSync(path.join(__dirname, 'para-muse.html'), 'utf8');
+fs.writeFileSync(path.join(OUT, 'calendario.html'), plantilla.replace('/*DATOS*/', `const DATOS=${JSON.stringify(dades).replace(/</g, '\\u003c')};`));
+console.log(`${totes.length} publicaciones, del ${totes[0].fecha} al ${totes[totes.length - 1].fecha}.${avisos.length ? `\nAvisos:\n- ${avisos.join('\n- ')}` : ' Sin avisos.'}`);

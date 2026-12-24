@@ -30,6 +30,12 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# Calendari d'Instagram per a qui el publica: no ha de sortir als cercadors.
+[[headers]]
+  for = "/para-muse/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/assets/fonts/*"
   [headers.values]

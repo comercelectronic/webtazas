@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Calendario de Instagram · El Glopet y Se llama Paco</title>
+<style>
+:root{--fondo:#f4f1ec;--papel:#fff;--tinta:#25231f;--gris:#6d675e;--raya:#ddd6cb;--glopet:#9c5640;--paco:#2f6f9f;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.barra{position:sticky;top:0;z-index:3;background:var(--fondo);border-bottom:1px solid var(--raya)}
+.barra>div,main{max-width:1180px;margin:auto;padding:12px 20px}
+.barra>div{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+h1{font-size:19px;margin:0;margin-right:auto;letter-spacing:-.01em}
+.filtros{display:flex;gap:6px;flex-wrap:wrap}.filtros button{min-height:40px;padding:6px 14px;border:1px solid var(--raya);background:var(--papel);border-radius:10px}.filtros [aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.cuenta-atras{color:var(--gris);font-size:14px;font-variant-numeric:tabular-nums}
+h2{font-size:15px;font-weight:600;color:var(--gris);margin:36px 0 12px}
+article{background:var(--papel);border:1px solid var(--raya);border-radius:14px;margin:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);overflow:hidden}
+article.toca{outline:3px solid var(--tinta)}article.hecha{opacity:.5}
+.tira{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;background:#e9e3d9;padding:10px;align-items:center}
+.tira img,.tira video{flex:none;height:360px;width:auto;border-radius:6px;scroll-snap-align:center;display:block;background:#ddd}
+.dcha{padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cab{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.cab b{font-size:19px;letter-spacing:-.01em}.cab span{color:var(--gris)}.cab .c{font-weight:600}.g .c{color:var(--glopet)}.p .c{color:var(--paco)}
+.texto{white-space:pre-wrap;max-height:230px;overflow:auto;margin:0;border-top:1px solid var(--raya);border-bottom:1px solid var(--raya);padding:12px 0;overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--gris)}details ol{margin:8px 0 0;padding-left:22px}
+.hist{margin:0;color:var(--gris);font-size:15px}.hist b{color:var(--tinta);font-weight:600}
+.acc{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:auto}.acc button{min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:var(--tinta);color:#fff;font-weight:600}
+.acc label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.acc input{width:20px;height:20px;accent-color:var(--tinta)}
+code{font-size:13px;color:var(--gris);overflow-wrap:anywhere}
+@media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}.tira img,.tira video{height:300px}.barra>div,main{padding-left:14px;padding-right:14px}}
+</style></head><body>
+<header class="barra"><div><h1>Calendario de Instagram</h1><div class="filtros" role="group" aria-label="Cuenta"><button type="button" data-f="" aria-pressed="true">Las dos</button><button type="button" data-f="@elglopet" aria-pressed="false">El Glopet</button><button type="button" data-f="Se llama Paco" aria-pressed="false">Se llama Paco</button></div><span class="cuenta-atras" role="status"></span></div></header>
+<main></main>
+<script>
+/*DATOS*/
+(() => {
+  const P = DATOS, main = document.querySelector('main'), LL = 'calendario-hechas'; let hechas = {}; try { hechas = JSON.parse(localStorage.getItem(LL)) || {}; } catch { /* sin memoria */ }
+  const el = (t, o = {}, ...h) => { const e = Object.assign(document.createElement(t), o); e.append(...h); return e; }, f = (d, o) => new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', ...o }).format(new Date(d + 'T12:00:00Z'));
+  const lunes = (d) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.toISOString().slice(0, 10); }; let sem = '', n = 0;
+  const estado = () => { const v = P.filter((p) => !p.e.hidden), q = v.filter((p) => !hechas[p.carpeta]); document.querySelector('.cuenta-atras').textContent = `${v.length - q.length} de ${v.length} publicadas`; P.forEach((p) => { p.e.classList.toggle('hecha', !!hechas[p.carpeta]); p.e.classList.toggle('toca', p === q[0]); }); };
+  for (const p of P) {
+    const s = lunes(p.fecha); if (s !== sem) { sem = s; n++; main.append(el('h2', { textContent: `Semana ${n} · desde el ${f(s, { day: 'numeric', month: 'long' })}` })); }
+    const tira = el('div', { className: 'tira', tabIndex: 0 }); tira.setAttribute('aria-label', 'Imágenes, en orden');
+    if (p.formato === 'Reel') tira.append(el('video', { src: `${p.carpeta}/reel.mp4`, poster: `${p.carpeta}/portada.jpg`, controls: true, preload: 'none', playsInline: true, width: 1080, height: 1920 }));
+    else p.archivos.forEach((a, i) => tira.append(el('img', { loading: 'lazy', src: `${p.carpeta}/${a}`, alt: p.alt[i] || '', width: 1080, height: 1350 })));
+    const copia = el('button', { type: 'button', textContent: 'Copiar texto' }); const caja = el('p', { className: 'texto', textContent: p.texto, tabIndex: 0 });
+    copia.onclick = async () => { try { await navigator.clipboard.writeText(p.texto); copia.textContent = 'Copiado'; } catch { const r = document.createRange(); r.selectNodeContents(caja); const g = getSelection(); g.removeAllRanges(); g.addRange(r); copia.textContent = 'Seleccionado: cópialo'; } setTimeout(() => { copia.textContent = 'Copiar texto'; }, 1800); };
+    const chk = el('input', { type: 'checkbox', checked: !!hechas[p.carpeta] }); chk.onchange = () => { if (chk.checked) hechas[p.carpeta] = 1; else delete hechas[p.carpeta]; try { localStorage.setItem(LL, JSON.stringify(hechas)); } catch { /* sin memoria */ } estado(); };
+    p.e = el('article', { className: p.cuenta === '@elglopet' ? 'g' : 'p' }, tira, el('div', { className: 'dcha' }, el('div', { className: 'cab' }, el('b', { textContent: `${f(p.fecha, { weekday: 'long', day: 'numeric', month: 'long' })}, ${p.hora}` }), el('span', { className: 'c', textContent: p.cuenta }), el('span', { textContent: p.formato })), caja,
+      el('details', {}, el('summary', { textContent: 'Texto alternativo' }), el('ol', {}, ...p.alt.map((a) => el('li', { textContent: a })))), el('p', { className: 'hist' }, el('b', { textContent: 'Historia: ' }), p.historia), el('code', { textContent: p.carpeta }), el('div', { className: 'acc' }, copia, el('label', {}, chk, 'Publicada'))));
+    main.append(p.e);
+  }
+  document.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', x === b)); P.forEach((p) => { p.e.hidden = !!b.dataset.f && p.cuenta !== b.dataset.f; }); estado(); }; }); estado();
+})();
+</script></body></html>

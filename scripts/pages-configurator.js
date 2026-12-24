@@ -46,25 +46,25 @@ function configurator() {
               <path id="arc-sub" data-arc="sub" d=""/>
               <path id="arc-bword" data-arc="bword" d=""/>
               <!-- La tassa és un cilindre: el que queda cap als costats es veu més apagat. -->
-              <linearGradient id="wrap-front" gradientUnits="userSpaceOnUse" x1="79" x2="479" y1="0" y2="0">
+              <linearGradient id="wrap-front" gradientUnits="userSpaceOnUse" x1="75" x2="533" y1="0" y2="0">
                 <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".22" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/>
               </linearGradient>
-              <linearGradient id="wrap-back" gradientUnits="userSpaceOnUse" x1="281" x2="681" y1="0" y2="0">
+              <linearGradient id="wrap-back" gradientUnits="userSpaceOnUse" x1="227" x2="685" y1="0" y2="0">
                 <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".22" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/>
               </linearGradient>
-              <mask id="mask-front" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="760"><rect x="79" y="0" width="400" height="760" fill="url(#wrap-front)"/></mask>
-              <mask id="mask-back" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="760"><rect x="281" y="0" width="400" height="760" fill="url(#wrap-back)"/></mask>
+              <mask id="mask-front" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="760"><rect x="75" y="0" width="458" height="760" fill="url(#wrap-front)"/></mask>
+              <mask id="mask-back" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="760"><rect x="227" y="0" width="458" height="760" fill="url(#wrap-back)"/></mask>
             </defs>
             <g data-mug-front mask="url(#mask-front)">
-              <use data-mug-drawing href="/assets/drawings.svg#d-paraigua" x="229" y="250" width="100" height="100"/>
-              <text data-mug-emoji class="mug-svg__emoji" x="279" y="330" text-anchor="middle" style="display:none"></text>
+              <use data-mug-drawing href="/assets/drawings.svg#d-paraigua" x="254" y="250" width="100" height="100"/>
+              <text data-mug-emoji class="mug-svg__emoji" x="304" y="330" text-anchor="middle" style="display:none"></text>
               <text data-mug-intro text-anchor="middle" class="mug-svg__intro"><textPath href="#arc-intro" startOffset="50%">Tu ets el meu</textPath></text>
               <text data-mug-word text-anchor="middle" class="mug-svg__word"><textPath href="#arc-word" startOffset="50%">aixopluc</textPath></text>
               <text data-mug-sub text-anchor="middle" class="mug-svg__sub"><textPath href="#arc-sub" startOffset="50%"></textPath></text>
             </g>
             <g data-mug-back mask="url(#mask-back)" style="display:none">
-              <use data-mug-bdrawing href="/assets/drawings.svg#d-paraigua" x="456" y="262" width="50" height="50"/>
-              <text data-mug-bemoji class="mug-svg__emoji" x="481" y="306" text-anchor="middle" font-size="40" style="display:none"></text>
+              <use data-mug-bdrawing href="/assets/drawings.svg#d-paraigua" x="431" y="262" width="50" height="50"/>
+              <text data-mug-bemoji class="mug-svg__emoji" x="456" y="306" text-anchor="middle" font-size="40" style="display:none"></text>
               <text data-mug-back-word class="mug-svg__bword"><textPath href="#arc-bword" startOffset="3%">aixopluc</textPath></text>
               <path data-mug-back-rule d="" fill="none" stroke="#B66F54" stroke-width="1.5"/>
               <g data-mug-back-lines></g>

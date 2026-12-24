@@ -93,21 +93,21 @@
   }
 
   // ---------- Vista prèvia ----------
-  // Zona d'impressió (unitats de la foto de 760 px). Davant: cos de la tassa de x=40 a x=518.
-  // Darrere: la foto és la mateixa girada, així que el cos va de x=242 a x=720.
-  var BODY_CX = 279;
-  var BACK_CX = 481;
+  // Zona d'impressió (unitats de la foto de 760 px). Davant: cos de la tassa de x=71 a x=537.
+  // Darrere: la foto és la mateixa girada, així que el cos va de x=223 a x=689.
+  var BODY_CX = 304;
+  var BACK_CX = 456;
   var HALF = 190;
   var PRINT_W = 310;
   // La tassa és un cilindre vist una mica des de dalt: les línies fan un somriure
   // i com més avall són, més es corben.
   // Cada línia és un tros d'el·lipse: la secció d'un cilindre de radi R vista en perspectiva
   // (plana al mig i més corbada cap als costats).
-  var R = 239;
-  function sag(y) { return Math.max(5, Math.min(18, 7 + (y - 300) * 0.04)); }
+  var R = 229;
+  function sag(y) { return 18 + (y - 237) * 0.043; }
   function arcD(cx, y, half) {
     half = half || HALF;
-    var k = Math.sqrt(1 - Math.pow(half / R, 2));
+    var k = Math.sqrt(1 - Math.pow(HALF / R, 2));
     var ry = sag(y) / (1 - k);
     return 'M' + (cx - half) + ' ' + y + ' A' + R + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (cx + half) + ' ' + y;
   }
@@ -165,9 +165,9 @@
     var top = drawing ? 0 : -80;
     mug.emoji.setAttribute('y', '338');
     // La tassa és un cilindre: el text segueix una corba suau i es queda dins la zona d'impressió.
-    setArc(mug.arcs.intro, 432 + top);
-    setArc(mug.arcs.word, 498 + top);
-    setArc(mug.arcs.sub, 540 + top);
+    setArc(mug.arcs.intro, 416 + top);
+    setArc(mug.arcs.word, 480 + top);
+    setArc(mug.arcs.sub, 524 + top);
     mug.intro.textContent = intro;
     mug.word.textContent = word;
     mug.sub.textContent = sub;
