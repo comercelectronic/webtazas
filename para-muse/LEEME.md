@@ -28,7 +28,7 @@ Cada carpeta se llama `fecha_hora_tema`, por ejemplo `2026-12-28_1900_paraula-ga
 
 ## Cómo publicar
 
-**Desde el móvil, lo más rápido:** abre el calendario en una dirección web (no como archivo descargado) y toca «Enviar a Instagram» en la publicación de hoy. Se abre el menú de compartir con las imágenes en orden y el texto queda copiado: solo hay que elegir Instagram y pegarlo. Si ese botón no aparece o no funciona en tu móvil, sigue los pasos de abajo.
+**Desde el móvil, lo más rápido:** abre `https://elglopet.com/para-muse/calendario.html` (funciona cuando la web nueva esté publicada; no sale en Google) y toca «Enviar a Instagram» en la publicación de hoy. Se abre el menú de compartir con las imágenes en orden y el texto queda copiado: solo hay que elegir Instagram y pegarlo. Si ese botón no aparece o no funciona en tu móvil, sigue los pasos de abajo.
 
 Paso a paso:
 
