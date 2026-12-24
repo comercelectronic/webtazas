@@ -5,6 +5,8 @@ Tazas blancas personalizadas: cada una se hace con la foto del perro del cliente
 - `datos/razas.json`: frase, ficha, color y nombre de cada ejemplo. El cliente parte de uno y cambia lo que quiera. `{él|ella}` cambia según sea macho o hembra. `corte` es la parte del dibujo que queda por debajo del cartel.
 - `datos/pelajes.json`: otros colores de una raza (labrador negro, rubio…). Usan la frase y la ficha de su raza.
 - `datos/sitio.json`: marca, precio, correo, Instagram, datos legales y colores. `carteles` son las razas a pantalla completa de la portada y `desfile`, las que se turnan al llegar.
+- `datos/nombres.json`, `textos.json` y `frases.json`: las listas de nombres, el texto propio de cada raza y las frases que valen para cualquier perro. `taller/guias.js` hace con ellas las páginas de nombres, regalos y recuerdo.
+- `datos/calendario.js`: las publicaciones de Instagram día a día. `taller/calendario.js` y `taller/calendario-reels.js` hacen las imágenes y los vídeos en `../para-muse/sellamapaco`, que tiene sus propias instrucciones.
 - `web/`: la web, lista para publicar. En `web/assets`: `pinta.js` dibuja la taza en todas partes, `taza.js` es la taza 3D (su código está en `taller/src`) y `recorte.js` convierte la foto del cliente en dibujo dentro de su navegador.
 - `instagram/`: 57 carruseles y `calendario.md` con los textos.
 

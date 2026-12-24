@@ -95,6 +95,7 @@ out('robots.txt', `User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /instagram/
+Disallow: /para-muse/
 Disallow: /newsletter/confirmar/
 Disallow: /newsletter/baixa/
 

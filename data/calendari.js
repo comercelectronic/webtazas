@@ -373,3 +373,7 @@ module.exports = [
     tags: ['#poesia', '#llibres'],
   },
 ].map((p) => ({ ...p, tags: [...TAGS, ...(p.tags || [])].slice(0, 5) }));
+
+// Les tasses en oferta no diuen el preu: pot canviar abans que surti la publicació.
+const { offers } = require('./site.json');
+for (const p of module.exports) if (offers.items[p.tassa]) p.text = p.text.replace(VENDA, 'La tassa és a elglopet.com (enllaç a la bio), amb l\'enviament gratuït.');

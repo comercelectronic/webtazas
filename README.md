@@ -11,7 +11,7 @@ la newsletter.
 | `data/catalog.json` | Les tasses: nom, categoria, definicions, imatges i relacionades. |
 | `data/site.json` | **Preus** (`unitPriceCents`, `offers`, preu de cada pack, `customPriceCents`), enviament, colors, categories, dades legals i fitxa tècnica. |
 | `data/configurator.json` | Configurador «Crea la teva tassa»: estructures, paraules amb definició i dibuixos. |
-| `images/tasses/<tassa>/<color>-front\|back.jpg` | Fotos de cada tassa en els 6 colors. `images/tassa-en-blanc/` són les bases del configurador. |
+| `images/tasses/<tassa>/<color>-front\|back.jpg` | Fotos de cada tassa en cada color. `images/tassa-en-blanc/` són les bases del configurador. |
 | `assets/drawings.svg` | Dibuixos del configurador. |
 | `scripts/` | Generador de pàgines (`npm run build`). |
 | `assets/` | Estils, JavaScript, icones i tipografies (allotjades al propi web, sense Google Fonts). |
@@ -52,7 +52,25 @@ el 3D, es veuen les fotos.
 fer-ho una vegada) i `scripts/3d/fotos.py` hi posa cada estampat. Els detalls
 són a la capçalera de cada fitxer.
 
-**Guies i llistes de paraules** (`/idees-de-regal/`): `scripts/articles.js`.
+**Guies i llistes de paraules** (`/idees-de-regal/`): `scripts/articles.js` i
+`scripts/articles-nous.js`. **«Què vol dir…?»** a cada fitxa:
+`data/paraules.json` (exemple, sinònims i equivalent en castellà).
+
+**Calendari d'Instagram** (`para-muse/`): 12 setmanes de publicacions de les
+dues botigues, una carpeta per dia amb imatges, text i text alternatiu.
+Comença pel seu `LEEME.md`. Els textos són a `data/calendari.js` i, els de
+Se llama Paco, a `sellamapaco/datos/calendario.js`. Per refer-lo:
+
+```bash
+RETALL=1 python scripts/3d/fotos.py <estudi> para-muse/.tasses  # tasses sense fons
+node scripts/calendari.js && node scripts/calendari-reels.js
+(cd sellamapaco && node taller/calendario.js && node taller/calendario-reels.js)
+node scripts/para-muse.js                                       # textos, taula i calendari visual
+```
+
+La cua automàtica (`data/instagram.json`) és una altra cosa i està en pausa:
+no facis servir les dues alhora.
+
 **Targeta de regal per imprimir:** `/targeta-de-regal/`.
 
 ## Ordres

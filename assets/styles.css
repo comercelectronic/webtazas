@@ -879,3 +879,23 @@ th { font-weight: 600; background: var(--paper-2); }
 .article-group:first-child { margin-top: 0; }
 .significat { padding-bottom: clamp(48px, 7vw, 88px); }
 .significat .word-list { margin: 24px 0; }
+
+/* Mòbil: el títol i, tot seguit, la tassa; els botons i la resta, després */
+@media (max-width: 900px) {
+  .hero--bold .hero__copy { display: contents; }
+  .hero--bold { padding-top: 26px; }
+  .hero--bold .hero__grid { gap: 0; }
+  .hero--bold .hero__title { order: 1; margin-bottom: 34px; }
+  .hero--bold .hero__stage { order: 2; margin-bottom: 26px; }
+  .hero--bold .hero__ctas { order: 3; margin-bottom: 24px; }
+  .hero--bold .hero__lead { order: 4; margin-bottom: 22px; }
+  .hero--bold .hero__trust { order: 5; }
+  .hero-word__head { padding-right: 84px; }
+}
+@media (max-width: 560px) {
+  .hero--bold .hero__title { font-size: 2.05rem; margin-bottom: 30px; }
+  .hero-word__defs { gap: 5px; }
+  .hero__stage.te-3d .hero-word__card { padding-bottom: 29vw; }
+  .hero__stage.te-3d .hero-word__link { max-width: 31%; padding: 0 0 48px; font-size: .86rem; line-height: 1.4; }
+  .hero__3d { right: -9%; width: 82%; bottom: -34px; }
+}

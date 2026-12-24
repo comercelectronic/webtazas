@@ -36,10 +36,10 @@ const full = (k, h) => `<div class="s" style="--f:${P[k][0]};--t:${P[k][1]};--a:
 const logo = (k) => `<img class="logo" src="${P[k][3]}">`;
 const img = (src, x, y, w) => `<img class="t" src="${src}" style="left:${x}px;top:${y}px;width:${w}px">`;
 const cos = (s, max, min, w) => `<p class="g" data-cap="${w || 904}" data-max="${max}" data-min="${min}">${s}</p>`; // la mida s'ajusta al navegador
-const preu = 'elglopet.com · 11,95 €';
+const { offers } = require('../data/site.json'); let preu; // les tasses en oferta no diuen el preu
 
 function pagines(p, i) {
-  const k = RONDA[i % RONDA.length], k2 = RONDA[(i + 1) % RONDA.length], c = CAT[p.tassa];
+  const k = RONDA[i % RONDA.length], k2 = RONDA[(i + 1) % RONDA.length], c = CAT[p.tassa]; preu = offers.items[p.tassa] ? 'elglopet.com' : 'elglopet.com · 11,95 €';
   const foto = (kk, titol = '') => full(kk, `${titol ? `<div data-alt="250">${cos(titol, 84, 56)}</div>` : ''}${img(tassa(p.tassa), titol ? 60 : 0, titol ? 250 : 90, titol ? 1000 : 1110)}${logo(kk)}<p class="dir">${preu}</p>`);
   if (p.tipus === 'paraula') {
     const def = c.def1 ? [c.def1, c.def2] : null;
