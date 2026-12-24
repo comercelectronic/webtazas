@@ -2,6 +2,8 @@
    con cinemática inversa según el paso. En el marco del cuerpo: +z delante, +y arriba, -x la derecha. */
 import * as THREE from 'three';
 
+/** Tamaño de los animales en la pista; en los menús van algo más pequeños. */
+export const SCALE = 1.56;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const P = (uR, fR, pd, uL, fL, o = {}) => ({ uR: V(...uR).normalize(), fR: V(...fR).normalize(), pd: V(...pd).normalize(), uL: V(...uL).normalize(), fL: V(...fL).normalize(), tw: 0, ln: 0, rl: 0, hy: 0, hp: 0, nw: 0, ...o });
 const POSE = {
@@ -60,7 +62,7 @@ export class Puppet {
     if (s.mood > 0) { mouth = 'open'; const w = A.kind; p = w === 'gorila' || w === 'panda' ? POSE.pound : POSE.up; k = 14; } else if (s.mood < 0) { p = POSE.sad; k = 5; mouth = 'sad'; }
     if (s.pose) { p = POSE[s.pose] || p; } if (s.mouth) mouth = s.mouth; blend(c, p, 1 - Math.exp(-k * dt)); this.setMouth(mouth);
     // Muelle vertical: aplasta y estira al saltar, frenar y caer
-    this.sqv += (-this.sq * 260 - this.sqv * 15) * dt; this.sq += this.sqv * dt; if (this.air && !air) this.sqv -= 2.6; if (!this.air && air) this.sqv += 2; if (sw && s.hitT < dt * 1.5) this.sqv += 1; this.air = air; const S = clamp(this.sq + (air ? .05 : 0), -.22, .22); A.root.scale.set(1 - S * .5, 1 + S, 1 - S * .5).multiplyScalar(s.scale || 1.34);
+    this.sqv += (-this.sq * 260 - this.sqv * 15) * dt; this.sq += this.sqv * dt; if (this.air && !air) this.sqv -= 2.6; if (!this.air && air) this.sqv += 2; if (sw && s.hitT < dt * 1.5) this.sqv += 1; this.air = air; const S = clamp(this.sq + (air ? .05 : 0), -.22, .22); A.root.scale.set(1 - S * .5, 1 + S, 1 - S * .5).multiplyScalar(s.scale || SCALE);
     const joy = s.mood > 0 ? Math.abs(Math.sin(t * 7.5)) * .32 : 0; let dy = Math.atan2(Math.sin(s.yaw - this.yaw), Math.cos(s.yaw - this.yaw)); this.yaw += dy * Math.min(1, dt * 14); const lie = this.lie = lerp(this.lie || 0, s.dive > 0 || (sw && sw.kind === 'dive' && s.hitT < .38) ? 1 : 0, 1 - Math.exp(-16 * dt));
     A.root.position.set(s.x, s.y + joy + lie * .16, s.z); A.root.rotation.set(0, this.yaw + (s.mood > 0 && (A.kind === 'zorro' || A.kind === 'camaleon') ? Math.sin(t * 3.7) * .9 : 0), 0);
     // Paso

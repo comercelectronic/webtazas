@@ -53,3 +53,8 @@ test('la página carga lo que hay en la carpeta', () => {
   const dir = new URL('../juegos/palazoo/', import.meta.url), html = readFileSync(new URL('index.html', dir), 'utf8'); assert.match(html, /<script src="game\.js">/); for (const f of ['game.js', 'caras.webp', 'animales.json', 'three.LICENSE.txt']) assert.ok(readFileSync(new URL(f, dir)).length > 500, f);
   const { head } = JSON.parse(readFileSync(new URL('animales.json', dir), 'utf8')); assert.deepEqual(Object.keys(head).sort(), S.CAST.map((c) => c.id).sort());
 });
+test('la estrella llena media barra a quien pasa la bola por ella y caduca si nadie la toca', () => {
+  let m = live(FOUR, 0); m.men[0].energy = 20; m.star = { x: 0, y: 2, z: 0, t: 9 }; m.ball.p = [0, 2, .1]; m.ball.v = [0, 0, -6]; let ev = run(m, H);
+  assert.equal(m.star, null); assert.ok(m.men[0].energy >= 70 && m.men[0].energy < 72); assert.equal(ev.filter((e) => e.type === 'star').length, 1);
+  m = live(FOUR, 0); m.star = { x: 4, y: 2, z: 0, t: H / 2 }; m.ball.p = [-4, 3, 6]; m.ball.v = [0, 0, 0]; ev = run(m, H); assert.equal(m.star, null); assert.ok(!ev.some((e) => e.type === 'star'));
+});

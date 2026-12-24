@@ -11,6 +11,8 @@ export function wake() {
   if (ac.state === 'suspended') ac.resume().catch(() => {});
 }
 export function setMute(v) { audio.mute = v; if (ac) n.master.gain.setTargetAtTime(v ? 0 : .9, ac.currentTime, .02); }
+/** Calla todo mientras la página no se ve. */
+export function sleep(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => {}); }
 export function crowd(h, wind) { if (!ac) return; const t = ac.currentTime; n.c1.gain.setTargetAtTime(.012 + h * .14, t, .14); n.c2.gain.setTargetAtTime(.003 + h * .07, t, .1); n.wind.gain.setTargetAtTime(wind ? .3 : 0, t, .1); }
 export function tone(f, d, type = 'square', v = .08, to = 0, at = 0, dst) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = (dst ? 0 : ac.currentTime) + at; o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(dst || out); o.start(t); o.stop(t + d); }
 export function noise(d, v, f = 900, type = 'bandpass', to = 0, at = 0, dst) { if (!ac) return; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), t = (dst ? 0 : ac.currentTime) + at; s.buffer = buf; s.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(dst || out); s.start(t, Math.random()); s.stop(t + d); }

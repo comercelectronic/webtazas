@@ -7,12 +7,12 @@ const hyp = Math.hypot;
 
 /** Personajes. Atributos de 1 a 5: velocidad, fuerza, alcance, control y salto. */
 export const CAST = [
-  { id: 'gorila', st: [2, 5, 3, 2, 2] }, { id: 'rana', st: [4, 3, 3, 3, 5] }, { id: 'zorro', st: [5, 3, 3, 4, 3] }, { id: 'elefante', st: [1, 5, 5, 3, 1] },
-  { id: 'pulpo', st: [2, 2, 5, 4, 2] }, { id: 'pinguino', st: [4, 2, 2, 4, 2] }, { id: 'camaleon', st: [3, 2, 3, 5, 4] }, { id: 'panda', st: [3, 4, 2, 3, 2] },
+  { id: 'gorila', st: [2, 5, 3, 2, 2] }, { id: 'rana', st: [4, 3, 3, 3, 5] }, { id: 'zorro', st: [5, 4, 3, 4, 3] }, { id: 'elefante', st: [1, 5, 5, 3, 1] },
+  { id: 'pulpo', st: [2, 2, 5, 4, 2] }, { id: 'pinguino', st: [4, 2, 2, 4, 2] }, { id: 'camaleon', st: [3, 3, 3, 5, 4] }, { id: 'panda', st: [3, 4, 2, 3, 2] },
 ];
 export const kindOf = (id) => CAST.find((c) => c.id === id) || CAST[0];
 export const NEXT = { gorila: 1, rana: 1, camaleon: 1, panda: 1 }; // poderes que se aplican al siguiente golpe
-export const POWER_T = { zorro: 7, elefante: 3.2, pulpo: 5.5, pinguino: 4.5 };
+export const POWER_T = { zorro: 7, elefante: 4, pulpo: 6.8, pinguino: 3.7 };
 
 // ---------- Bola ----------
 /** Avanza la bola. Devuelve lo que ha tocado: '', floor, wall, net, cord u out. */
@@ -73,7 +73,7 @@ export class Match {
       else { const rec = mates.length === 1 ? mates[0] : mates[(n + (b.team ? 1 : 0)) % 2]; if (b === rec) { x = -sx * 3.5; z = 10.6; this.receiver = b.id; } else { x = sx * 3; z = 7; } }
       Object.assign(b, { x, z: z * sd, y: 0, vx: 0, vz: 0, vy: 0, home: Math.sign(x) || 1, want: '', wantT: 0, charge: 0, hitT: 9, swing: null, stun: 0, slow: 0, dive: 0, diveD: [0, 0], rest: 0, sup: false, fast: 0, prev: {}, mood: 0 });
     }
-    this.fx = []; this.phase = 'serve'; this.phaseT = 0; this.rally = 0; this.last = -1; this.lastId = -1; this.bounces = 0; this.path = null; this.serve = true; this.volleyed = false;
+    this.star = null; this.starT = 2.5 + this.rng() * 5; this.fx = []; this.phase = 'serve'; this.phaseT = 0; this.rally = 0; this.last = -1; this.lastId = -1; this.bounces = 0; this.path = null; this.serve = true; this.volleyed = false;
     this.ball = { p: [s.x + .5 * side(s.team), .95, s.z - .3 * side(s.team)], v: [0, 0, 0], held: 1, big: 0, hid: 0, n: 0, spin: null, out: false, team: -1, pow: '' };
   }
 
@@ -92,7 +92,7 @@ export class Match {
     else if (high) { kind = 'smash'; x = mx * W * .85; z = -s * (net ? 6.2 + ch * 1.4 : 8.3); T = (net ? .5 : .68) - pw * .55; clear = .07; spin = [.86, .95]; if (perfect && Math.abs(b.z) < 3.9 && stretch < .5 && b.power > 2) { spin = [1.32, .72]; z = -s * 5; kind = 'kick'; } }
     else { kind = net && this.bounces === 0 ? 'volley' : 'drive'; x = mx * W * .85; z = -s * (kind === 'volley' ? 8 + ch * 1.6 : 9.2 + ch * 1.6); T = (kind === 'volley' ? .7 : .96) - pw * 1.15; clear = .16; }
     if (lunge) { kind = heavy && !o.dive ? 'heavy' : 'dive'; T = 1.45; z = -s * 7.6; x *= .6; clear = .7; spin = [.74, .8]; }
-    if (b.fast > 0) T *= .76; if (this.serve && this.rally === 0) { kind = 'serve'; }
+    if (b.fast > 0 && /drive|volley|smash/.test(kind)) { T *= .78; spin = [.35, .8]; } if (this.serve && this.rally === 0) { kind = 'serve'; }
     let pow = '';
     if (sup) { pow = b.kind; b.sup = false; if (pow === 'gorila') { T = Math.min(T, .62); z = -s * 7.4; spin = [.7, .9]; kind = 'super'; } if (pow === 'rana') { T = Math.min(T, .8); kind = 'super'; } if (pow === 'panda') { T = Math.max(.9, T); spin = [.62, .75]; kind = 'super'; } if (pow === 'camaleon') kind = 'super'; }
     // Puntería: cuanto peor colocado, más se abre. A quien juega se le perdona más que a los rivales.
@@ -171,7 +171,7 @@ export class Match {
     if (ev === 'out') { this.emit('over', { p: q.p.slice() }); if (this.bounces) this.point(lt, 'over'); else this.point(1 - lt, 'out'); return; }
     if (ev === 'wall') { this.emit('wall', { p: q.p.slice(), v: hyp(...q.v) }); if (sd !== lt && this.bounces === 0) this.point(1 - lt, 'glass'); return; }
     this.bounces++; this.emit('bounce', { p: q.p.slice(), v: Math.abs(q.v[1]), n: this.bounces, side: sd });
-    if (q.pow === 'gorila' && this.bounces === 1) { q.pow = ''; this.emit('quake', { p: q.p.slice() }); for (const k of this.men) if (k.team !== lt && k.y < .3 && hyp(k.x - q.p[0], k.z - q.p[2]) < 4.6) { k.stun = .8; k.want = ''; } }
+    if (q.pow === 'gorila' && this.bounces === 1) { q.pow = ''; this.emit('quake', { p: q.p.slice() }); for (const k of this.men) if (k.team !== lt && k.y < .3 && hyp(k.x - q.p[0], k.z - q.p[2]) < 4.3) { k.stun = .55; k.want = ''; } }
     if (this.phase !== 'play') return;
     if (this.bounces === 1) { if (sd === lt) this.point(1 - lt, 'net'); } else this.point(lt, sd === lt ? 'back' : 'double');
   }
@@ -186,6 +186,10 @@ export class Match {
         const { v } = solve(q.p, X, -s * (5.6 + ch * 1.5), 1.08 - ch * .2 - b.power * .015, .18); this.launch(b, v, [.72, .86], 'serve', '', false); this.serve = true;
       }
       return;
+    }
+    if (this.phase === 'play') { // Estrella: aparece sobre la red y llena media barra a quien haga pasar la bola por ella
+      const e = this.star; if (e) { e.t -= dt; if (this.last >= 0 && hyp(q.p[0] - e.x, q.p[1] - e.y, q.p[2] - e.z) < .82 + (q.big ? .3 : 0)) { this.star = null; this.starT = 7 + this.rng() * 6; this.give(this.men[this.lastId], 50); this.emit('star', { id: this.lastId, team: this.last, p: [e.x, e.y, e.z] }); } else if (e.t <= 0) { this.star = null; this.starT = 5 + this.rng() * 5; } }
+      else if (this.rally > 1 && (this.starT -= dt) <= 0) { this.star = { x: (this.rng() - .5) * 8.4, y: 1.75 + this.rng() * .8, z: 0, t: 9 }; this.emit('starOn', { p: [this.star.x, this.star.y, 0] }); }
     }
     if (this.phase === 'play' || (this.phase === 'point' && !q.held)) { const e = ballStep(q, dt); if (e) this.touch(e); if (this.phase === 'play' && this.t - this.hitAt > 6) this.point(this.last, 'double'); }
     if (this.phase === 'point' && this.phaseT <= 0) { if (this.over) { this.phase = 'end'; this.emit('end', {}); return; } if (this.newGame) this.sv++; this.setup(); this.emit('setup', {}); }
