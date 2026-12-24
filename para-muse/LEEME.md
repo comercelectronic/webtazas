@@ -65,6 +65,8 @@ Es cuando más se nota responder.
   > 👇 Tria la teva o demana'n una
 - **Enlace:** `https://elglopet.com`
 - **Fijadas arriba:** `2026-12-28 garrepa`, `2027-01-03 una per a cada amic` y `2027-01-13 castellanismes`. Son las que mejor explican de qué va la cuenta.
+- **Foto de perfil:** la que ya tenéis.
+- **Historias destacadas** (portadas en `elglopet/perfil/`): *Tasses*, *Paraules*, *A mida*, *Enviaments* y *Quina ets?* (el test de la web).
 
 ## Perfil de Se llama Paco
 
@@ -75,7 +77,8 @@ Es cuando más se nota responder.
   > 11,95 € · envío incluido
   > 👇 Sube su foto y mira cómo queda
 - **Enlace:** la web, cuando tenga dominio.
-- **Foto de perfil:** `sellamapaco/perfil.jpg`
+- **Foto de perfil:** `sellamapaco/perfil/perfil.jpg`
+- **Historias destacadas** (portadas en `sellamapaco/perfil/`): *Cómo va*, *Perros*, *Frases*, *Nombres* y *Envíos*.
 - **Fijadas arriba:** `2026-12-28 frances`, `2027-01-13 «He dicho paseo»` y `2027-01-10 chihuahua`.
 
 ## Qué mirar cada domingo
@@ -87,6 +90,10 @@ Diez minutos, en *Panel para profesionales*. Lo importante, por este orden:
 3. **Visitas al perfil y toques en el enlace.** Dicen qué vende.
 
 Los «me gusta» cuentan poco. Cada cuatro semanas, repite el formato que más se comparte y quita el que menos. Las horas (19:00 y 20:30 entre semana, 11:00 los domingos) son un punto de partida: cámbialas cuando Instagram diga a qué hora se conecta vuestra gente.
+
+## Cuando se acabe
+
+El calendario llega hasta el 21 de marzo. Para seguir, en `sellamapaco/instagram/` hay 45 carruseles más de Se llama Paco, uno por raza, con sus textos en `calendario.md`. Para El Glopet, lo mejor es repetir los formatos que más se hayan compartido con palabras nuevas. La fecha fuerte es Sant Jordi, el 23 de abril: conviene empezar a prepararla la última semana de marzo.
 
 ## Si Muse es un asistente de inteligencia artificial
 

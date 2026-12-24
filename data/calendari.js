@@ -158,7 +158,7 @@ module.exports = [
   },
   {
     data: '2027-01-31', hora: '19:00', tipus: 'reel', mode: 'paraula', tassa: 'cuca-de-llum', portada: 'Tu ets la meva cuca de llum', titol: 'Una paraula, dues definicions',
-    text: `cuca de llum f.\n1. Insecte que fa llum a la foscor de les nits d'estiu.\n2. Persona que t'il·lumina les nits més fosques.\n\nEnvia-la a la teva. ✨`,
+    text: `cuca de llum f.\n1. Insecte que fa llum a la foscor de les nits d'estiu.\n2. Persona que t'il·lumina les nits més fosques.\n\nEnvia-la a la teva. ✨\n\nI si la vols per Sant Valentí, aquesta és la setmana per demanar-la.`,
     tags: ['#paraulesboniques', '#frasesdamor'],
   },
   // ---- Setmana 6
@@ -184,7 +184,7 @@ module.exports = [
   {
     data: '2027-02-07', hora: '19:00', tipus: 'reel', mode: 'rafega', portada: 'I tu, què li ets?', titol: 'Tu ets el meu…',
     paraules: [['caliu', 'l\'escalfor que no s\'apaga'], ['aixopluc', 'on m\'arrecero quan plou'], ['deler', 'les ganes de tornar-te a veure'], ['encis', 'la màgia de les coses petites'], ['niu', 'on sempre es torna'], ['llostre', 'la primera llum del dia']],
-    text: `Sis maneres de dir «t'estimo» sense dir-ho. ❤️\n\nQuina li escau a la teva persona? Envia-l'hi i no li expliquis res.\n\nFalta una setmana per Sant Valentí. L'enviament triga de 3 a 7 dies laborables: si la vols per al 14, avui és un bon dia per demanar-la.`,
+    text: `Sis maneres de dir «t'estimo» sense dir-ho. ❤️\n\nQuina li escau a la teva persona? Envia-l'hi i no li expliquis res.\n\nFalta una setmana per Sant Valentí. L'enviament triga de 3 a 7 dies laborables: si la vols per al 14, escriu-nos avui i et direm si hi arriba.`,
     tags: ['#santvalentí', '#frasesdamor'],
   },
   // ---- Setmana 7

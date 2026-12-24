@@ -15,6 +15,7 @@ W = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 R, H = 4.1, 9.5
 GIR = 5.5 / R
 FONS = np.array([255, 254, 252], np.float32) / 255       # --white de la web
+ESC = .92
 RETALL = os.environ.get('RETALL') == '1'
 EXPO = float(os.environ.get('EXPO', '1.4'))
 CAT = {p['slug']: p for p in json.load(open(W + '/data/catalog.json'))}
@@ -37,6 +38,7 @@ def mapa(est, cara):
     c = np.pi - GIR
     d = (t * s - c + np.pi) % (2 * np.pi) - np.pi
     u = (d * s * R / 10 + .5) * 1400; v = (H - .13 - z) / 9 * 1260
+    u = 700 + (u - 700) / ESC; v = 590 + (v - 590) / ESC               # marge fins a la vora i fins a la corba de la base
     return np.where(cos, u, -99).astype(np.float32), np.where(cos, v, -99).astype(np.float32)
 
 
@@ -53,7 +55,7 @@ def capa(slug, cara, m):
 def acaba(ple, negre, tinta, retall=False):
     rgb = ple[..., :3]
     if tinta is not None:
-        dif = np.maximum(rgb - negre[..., :3], 0); rgb = rgb - dif * (1 - tinta ** 1.2) - .5 * negre[..., :3] * (1 - tinta.mean(axis=2, keepdims=True))   # el reflex tapa menys les lletres
+        dif = np.maximum(rgb - negre[..., :3], 0); rgb = rgb - dif * (1 - tinta ** 1.2) - .88 * negre[..., :3] * (1 - tinta.mean(axis=2, keepdims=True))   # el reflex tapa menys les lletres
     a = np.clip(ple[..., 3:], 0, 1); im = espatlla(rgb * EXPO)
     if retall:   # l'ombra s'esvaeix abans d'arribar a la vora
         n = a.shape[0]; r = np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / (n * .07), 0, 1); r = r * r * (3 - 2 * r); a = a * (r[:, None] * r[None])[..., None]
@@ -106,5 +108,5 @@ if __name__ == '__main__':
             Image.fromarray(acaba(np.load(f'{est}/{c}-a.npy'), None, None)).resize((1200, 1200)).save(f'{out}/{c}.jpg', quality=86, optimize=True, progressive=True)
             Image.fromarray(np.dstack([np.full_like(m, 255)] * 3 + [m])).save(f'{out}/mascares/{c}.png', optimize=True)
         sys.exit()
-    with ProcessPoolExecutor(4) as e: r = list(e.map(fa, [(est, out, s) for s in L]))
+    with ProcessPoolExecutor(int(os.environ.get("PROC", "4"))) as e: r = list(e.map(fa, [(est, out, s) for s in L]))
     print(len(r), 'tasses,', sum(n for _, n in r), 'fotos')

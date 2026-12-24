@@ -46,7 +46,7 @@ window.Tassa3D = function (llenc, { lloc, color = '#B66F54', ombra = true, toc: 
     if (espera && (quiet || volta.x > -Math.PI)) { const f = espera; espera = null; f(); }
   };
   // Canvi de paraula: la tassa fa una volta i, quan és d'esquena, es canvia l'estampat.
-  const pinta = (a, b) => { px.clearRect(0, 0, 2940, 1260); px.imageSmoothingQuality = 'high'; if (b) px.drawImage(b, 0, 0, 1400, 1260); if (a) px.drawImage(a, 1540, 0, 1400, 1260); tx.needsUpdate = true; };
+  const pinta = (a, b) => { px.clearRect(0, 0, 2940, 1260); px.imageSmoothingQuality = 'high'; if (b) px.drawImage(b, 56, 47, 1288, 1159); if (a) px.drawImage(a, 1596, 47, 1288, 1159); /* al 92 %, amb marge fins a la vora i la base */ tx.needsUpdate = true; };
   let plena = false;
   const canvia = (a, b, hex) => { const posa = () => { pinta(a, b); if (hex) to.set(hex); }; if (!plena || quiet) { plena = true; posa(); if (hex) tint.color.copy(to); return; } if (!espera) volta.x -= 2 * Math.PI; extra -= Math.round(extra / (2 * Math.PI)) * 2 * Math.PI; espera = posa; };
   // Arrossegar per girar; un toc ensenya l'altra cara
