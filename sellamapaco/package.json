@@ -1,3 +1,3 @@
 { "name": "se-llama-paco", "private": true, "version": "1.0.0",
-  "scripts": { "build": "node taller/web.js", "tazas": "node taller/imagenes.js", "instagram": "node taller/instagram.js", "imprenta": "node taller/imprenta.js" },
+  "scripts": { "build": "node taller/web.js", "tazas": "node taller/imagenes.js", "instagram": "node taller/instagram.js", "imprenta": "node taller/imprenta.js", "3d": "npx --yes esbuild@0.24.2 taller/src/taza.js --bundle --minify --format=iife --target=es2020 --outfile=web/assets/taza.js" },
   "devDependencies": { "playwright": "*", "three": "0.170.0" } }

@@ -1,0 +1,60 @@
+// «Pon a tu perro» en el navegador: quita el fondo y dibuja al perro con el estilo de las tazas. Se ejecuta en un Worker.
+// Es la versión rápida de taller/dibujo.py: sirve para la vista previa; para imprimir se usa perro.py con la foto original.
+import * as ort from './recorte/ort.wasm.min.mjs';
+ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./recorte/', import.meta.url).href;
+let sesion; const modelo = () => sesion || (sesion = ort.InferenceSession.create(new URL('./recorte/u2netp.onnx', import.meta.url).href, { executionProviders: ['wasm'] }).catch((e) => { sesion = null; throw e; }));
+const lim = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const escala = (src, w, h, W, H, n = 1) => { const o = new Float32Array(W * H * n); for (let y = 0; y < H; y++) { const v = lim((y + .5) * h / H - .5, 0, h - 1), y0 = v | 0, y1 = Math.min(h - 1, y0 + 1), fy = v - y0; for (let x = 0; x < W; x++) { const u = lim((x + .5) * w / W - .5, 0, w - 1), x0 = u | 0, x1 = Math.min(w - 1, x0 + 1), fx = u - x0; for (let k = 0; k < n; k++) o[(y * W + x) * n + k] = (src[(y0 * w + x0) * n + k] * (1 - fx) + src[(y0 * w + x1) * n + k] * fx) * (1 - fy) + (src[(y1 * w + x0) * n + k] * (1 - fx) + src[(y1 * w + x1) * n + k] * fx) * fy; } } return o; };
+// Desenfoque: tres pasadas de caja aproximan una campana de Gauss
+const caja = (a, w, h, r) => { const t = new Float32Array(a.length), o = new Float32Array(a.length), n = 2 * r + 1; for (let y = 0; y < h; y++) { let s = 0; const f = y * w; for (let i = -r; i <= r; i++) s += a[f + lim(i, 0, w - 1)]; for (let x = 0; x < w; x++) { t[f + x] = s / n; s += a[f + Math.min(w - 1, x + r + 1)] - a[f + Math.max(0, x - r)]; } } for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += t[lim(i, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { o[y * w + x] = s / n; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } } return o; };
+const gauss = (a, w, h, s) => { const r = Math.max(1, Math.round((Math.sqrt(4 * s * s + 1) - 1) / 2)); return caja(caja(caja(a, w, h, r), w, h, r), w, h, r); };
+// Ensancha una mancha con un disco de radio r
+const disco = (b, w, h, r) => { const o = new Float32Array(w * h); for (let dy = -r; dy <= r; dy++) { const dx = Math.round(Math.sqrt(r * r - dy * dy)); for (let y = Math.max(0, -dy); y < Math.min(h, h - dy); y++) { let u = -1e9; const f = (y + dy) * w, q = y * w; for (let x = 0; x < w; x++) { if (b[q + x] > .5) u = x; if (x - u <= dx) o[f + x] = 1; } u = 1e9; for (let x = w - 1; x >= 0; x--) { if (b[q + x] > .5) u = x; if (u - x <= dx) o[f + x] = 1; } } } return o; };
+// Redondea las esquinas donde la foto corta al perro por un lado (i, d) o por arriba (t)
+const redondea = (al, W, H, lado) => {
+  const t = lado === 't', w = t ? H : W, h = t ? W : H, id = t ? (x, y) => x * W + y : lado === 'i' ? (x, y) => y * W + x : (x, y) => y * W + W - 1 - x; let l = 0, mx = 0; for (let y = 0; y < h; y++) { l = al[id(3, y)] > .5 ? l + 1 : 0; if (l > mx) mx = l; }
+  const R = Math.floor(Math.min((t ? .2 : .1) * w, .48 * mx)); if (mx < .07 * h || R < 4) return al; const p = 2 * R, C = Math.min(w, Math.floor(1.6 * R)), bw = C + 2 * p, bh = h + p, no = new Float32Array(bw * bh);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) no[y * bw + x] = x >= p && al[id(Math.min(w - 1, x - p), Math.min(h - 1, y))] > .5 ? 0 : 1; const er = disco(no, bw, bh, R).map((v) => 1 - v), ab = gauss(disco(er, bw, bh, R), bw, bh, 2.5), o = al.slice(); for (let y = 0; y < h; y++) for (let x = 0; x < C; x++) o[id(x, y)] *= lim((ab[y * bw + x + p] - .5) * 3 + .5); return o;
+};
+const percentil = (v, p) => v[lim(Math.round(p * (v.length - 1)), 0, v.length - 1)];
+const hsv = (r, g, b) => { const v = Math.max(r, g, b), c = v - Math.min(r, g, b); let h = 0; if (c) h = v === r ? ((g - b) / c + 6) % 6 : v === g ? (b - r) / c + 2 : (r - g) / c + 4; return [h, v ? c / v : 0, v]; };
+const rgb = (h, s, v) => { const f = (n) => { const k = (n + h) % 6; return v - v * s * lim(Math.min(k, 4 - k)); }; return [f(5), f(3), f(1)]; };
+// Contraste local por zonas (CLAHE)
+const clahe = (g, w, h, corte = 2.2, N = 5) => { const T = [], tw = w / N, th = h / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const H = new Float32Array(256), x0 = Math.round(i * tw), x1 = Math.round((i + 1) * tw), y0 = Math.round(j * th), y1 = Math.round((j + 1) * th), n = (x1 - x0) * (y1 - y0); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) H[(g[y * w + x] * 255) | 0]++; const L = Math.max(1, corte * n / 256); let s = 0; for (let k = 0; k < 256; k++) if (H[k] > L) { s += H[k] - L; H[k] = L; } let c = 0; for (let k = 0; k < 256; k++) { c += H[k] + s / 256; H[k] = c / n; } T.push(H); }
+  const o = new Float32Array(g.length); for (let y = 0; y < h; y++) { const v = lim((y + .5) / th - .5, 0, N - 1), a = Math.min(N - 2, v | 0), fy = v - a; for (let x = 0; x < w; x++) { const u = lim((x + .5) / tw - .5, 0, N - 1), b = Math.min(N - 2, u | 0), fx = u - b, k = (g[y * w + x] * 255) | 0; o[y * w + x] = (T[a * N + b][k] * (1 - fx) + T[a * N + b + 1][k] * fx) * (1 - fy) + (T[(a + 1) * N + b][k] * (1 - fx) + T[(a + 1) * N + b + 1][k] * fx) * fy; } } return o; };
+
+async function mascara(d, w, h) {
+  const m = await modelo(), N = 320, f = new Float32Array(3 * N * N), s = w > N * 1.5 ? gauss : null, can = [0, 1, 2].map((k) => { let c = new Float32Array(w * h); for (let i = 0; i < c.length; i++) c[i] = d[i * 4 + k]; if (s) c = caja(c, w, h, Math.round(w / N / 2)); return escala(c, w, h, N, N); }); let mx = 1; for (const c of can) for (const v of c) if (v > mx) mx = v;
+  [[.485, .229], [.456, .224], [.406, .225]].forEach(([a, b], k) => { for (let i = 0; i < N * N; i++) f[k * N * N + i] = (can[k][i] / mx - a) / b; });
+  const r = await m.run({ [m.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, N, N]) }), p = r[m.outputNames[0]].data; let lo = 1, hi = 0; for (const v of p) { if (v < lo) lo = v; if (v > hi) hi = v; } if (hi < .5) throw new Error('sin-perro');
+  const n = Float32Array.from(p, (v) => lim(((v - lo) / (hi - lo) - .42) / .42));
+  // solo la mancha más grande
+  const e = new Int32Array(N * N), cola = new Int32Array(N * N); let mejor = 0, cual = 0, id = 0; for (let i = 0; i < N * N; i++) if (n[i] > .35 && !e[i]) { let a = 0, b = 0; e[i] = ++id; cola[b++] = i; while (a < b) { const q = cola[a++], x = q % N; for (const z of [x ? q - 1 : -1, x < N - 1 ? q + 1 : -1, q - N, q + N]) if (z >= 0 && z < N * N && n[z] > .35 && !e[z]) { e[z] = id; cola[b++] = z; } } if (b > mejor) { mejor = b; cual = id; } }
+  if (mejor < N * N * .05) throw new Error('sin-perro'); let x0 = N, x1 = 0, y0 = N, y1 = 0; for (let i = 0; i < N * N; i++) { if (e[i] && e[i] !== cual) n[i] = 0; if (e[i] === cual) { const x = i % N, y = i / N | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  return { n, N, x0, y0, x1: x1 + 1, y1: y1 + 1 };
+}
+function dibuja(d, w, h, M) {
+  let al; const { N } = M, bx = M.x0 / N * w, by = M.y0 / N * h, bw = (M.x1 - M.x0) / N * w, bh = (M.y1 - M.y0) / N * h, W = 760, H = Math.min(1100, Math.round(W * bh / bw)), n = W * H, E = W / 1200, R = [0, 1, 2].map(() => new Float32Array(n));
+  al = new Float32Array(n); const lee = (a, w, h, u, v, k, p) => { u = lim(u, 0, w - 1); v = lim(v, 0, h - 1); const x = u | 0, y = v | 0, x1 = Math.min(w - 1, x + 1), y1 = Math.min(h - 1, y + 1), fx = u - x, fy = v - y; return (a[(y * w + x) * p + k] * (1 - fx) + a[(y * w + x1) * p + k] * fx) * (1 - fy) + (a[(y1 * w + x) * p + k] * (1 - fx) + a[(y1 * w + x1) * p + k] * fx) * fy; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, X = bx + (x + .5) / W * bw - .5, Y = by + (y + .5) / H * bh - .5; al[i] = lee(M.n, N, N, (X + .5) / w * N - .5, (Y + .5) / h * N - .5, 0, 1); for (let k = 0; k < 3; k++) R[k][i] = lee(d, w, h, X, Y, k, 4) * al[i] + 128 * (1 - al[i]); }
+  const borde = (x) => { let s = 0; for (let y = 0; y < H; y++) s += al[y * W + x] > .5; return s / H > .07; }, lados = (borde(3) ? '' : 'i') + (borde(W - 4) ? '' : 'd'); al = redondea(al, W, H, 't');
+  let g = new Float32Array(n); for (let i = 0; i < n; i++) g[i] = .299 * R[0][i] + .587 * R[1][i] + .114 * R[2][i];
+  const den = []; for (let i = 0; i < n; i += 3) if (al[i] > .9) den.push(i); if (den.length < 500) throw new Error('sin-perro');
+  const ord = () => Float32Array.from(den, (i) => g[i]).sort(); let o = ord(); const med0 = percentil(o, .5) / 255, tt = med0 < .2 ? .29 : lim(.38 + .44 * med0, .42, .76), lo = percentil(o, .01), hi = percentil(o, .98);
+  for (let i = 0; i < n; i++) g[i] = lim((g[i] - lo) / (hi - lo + 1)); o = ord(); const gam = Math.log(tt) / Math.log(lim(percentil(o, .5), .05, .95)); for (let i = 0; i < n; i++) g[i] = g[i] ** gam; g = clahe(g, W, H);
+  // trama diagonal de trazos
+  let se = 4; const az = () => { se = (se * 1664525 + 1013904223) >>> 0; return se / 4294967296; }, ru = new Float32Array(n), tr = new Float32Array(n), L = Math.round(17 * E); for (let i = 0; i < n; i++) ru[i] = az() + az() + az() - 1.5; let v2 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let q = -(L >> 1); q <= L >> 1; q++) s += ru[lim(y - q, 0, H - 1) * W + lim(x + q, 0, W - 1)]; tr[y * W + x] = s; v2 += s * s; } v2 = Math.sqrt(v2 / n);
+  const inv = Float32Array.from(g, (v) => 1 - v), des = gauss(inv, W, H, 10.5 * E), sua = gauss(g, W, H, 1.6 * E), S = R.map((c) => gauss(c, W, H, 2.2 * E));
+  let c0 = [0, 0, 0], nc = 0; for (const i of den) if (g[i] > .3 && g[i] < .75) { for (let k = 0; k < 3; k++) c0[k] += R[k][i]; nc++; } c0 = c0.map((x) => x / Math.max(1, nc)); let m = hsv(...c0); m = rgb(m[0], Math.min(m[1] * 1.35, .69), lim(m[2] * 1.15, 125, 225));
+  const osc = med0 < .2, luz = osc ? [217, 207, 198] : [255, 243, 224], tinta = osc ? [23, 18, 20] : [36, 26, 28], sat = osc ? .55 : 1.5; if (osc) m = [77, 69, 69]; const C = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const t = tr[i] / v2, mm = lim((.8 - sua[i] + t * .07) / .22), z = hsv(S[0][i], S[1][i], S[2][i]), q = rgb(z[0], lim(z[1] * sat), lim(255 * (g[i] * .72 + .3), 0, 255)), li = 1 - lim(g[i] / (1 - des[i] + .001)), k = lim(li * 1.5 + lim((.36 - g[i] + t * .05) / .3)) * .96; for (let j = 0; j < 3; j++) C[i * 3 + j] = (.5 * (luz[j] * (1 - mm) + m[j] * mm) + .5 * q[j]) * (1 - k) + tinta[j] * k; }
+  // contorno de pegatina
+  const pega = (al, lados) => { const p = Math.round(24 * E), X0 = lados.includes('i') ? p : 0, X1 = lados.includes('d') ? p : 0, w = W + X0 + X1, h = H + p, a = new Float32Array(w * h), r = Math.round(17 * E); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) a[(y + p) * w + x + X0] = al[y * W + x]; const b = gauss(Float32Array.from(a, (v) => +(v > .5)), w, h, 4 * E), dil = disco(b, w, h, r);
+    const f = gauss(dil, w, h, 3 * E), out = new Uint8ClampedArray(w * h * 4), cre = [255, 250, 240]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, q = a[i], s = lim(y - p, 0, H - 1) * W + lim(x - X0, 0, W - 1); for (let k = 0; k < 3; k++) out[i * 4 + k] = C[s * 3 + k] * q + cre[k] * (1 - q); out[i * 4 + 3] = 255 * Math.max(q, lim((f[i] - .5) * 4 + .5)); } return { d: out, w, h }; };
+  const im = pega(al, lados); let a2 = al; for (const q of 'id') if (!lados.includes(q)) a2 = redondea(a2, W, H, q);
+  const bu = pega(a2, 'id'); let iz = bu.w, de = 0; for (let y = Math.round(bu.h * .84); y < bu.h; y++) for (let x = 0; x < bu.w; x++) if (bu.d[(y * bu.w + x) * 4 + 3] > 128) { if (x < iz) iz = x; if (x > de) de = x; }
+  return { im, bu, m: { w: im.w, h: im.h, libre: lados, bw: bu.w, bh: bu.h, base: Math.max(Math.abs(iz / bu.w - .5), Math.abs(de / bu.w - .5)) * 2 } };
+}
+self.onmessage = async ({ data: { d, w, h } }) => {
+  try { if (!d) { await modelo(); return; } self.postMessage({ fase: 'recorta' }); const M = await mascara(d, w, h); self.postMessage({ fase: 'dibuja' }); const r = dibuja(d, w, h, M); self.postMessage({ listo: r }, [r.im.d.buffer, r.bu.d.buffer]); } catch (e) { self.postMessage({ error: e.message }); }
+};

@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const W = path.join(__dirname, '../web'), { sitio, creditos, razas, todas, pelajes } = require('./datos');
 const uri = (f, t) => `data:${t};base64,${fs.readFileSync(path.join(W, f)).toString('base64')}`;
+const dibujo = (slug) => `data:image/webp;base64,${fs.readFileSync(path.join(__dirname, `dibujos/${slug}.webp`)).toString('base64')}`;
 async function abrir(viewport = { width: 1080, height: 1350 }) {
   const b = await chromium.launch(), pg = await b.newPage({ viewport }); pg.on('pageerror', (e) => console.log('ERROR', e.message));
   await pg.setContent(`<style>@font-face{font-family:PacoX;font-weight:800;src:url(${uri('assets/fuentes/poppins-extrabold.woff2', 'font/woff2')})}@font-face{font-family:PacoM;font-weight:500;src:url(${uri('assets/fuentes/poppins-medium.woff2', 'font/woff2')})}body{margin:0}</style>`);
@@ -12,4 +13,4 @@ async function abrir(viewport = { width: 1080, height: 1350 }) {
   return { b, pg };
 }
 const guarda = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); };
-module.exports = { abrir, guarda, uri, razas, todas, pelajes, creditos, sitio, W };
+module.exports = { dibujo, abrir, guarda, uri, razas, todas, pelajes, creditos, sitio, W };

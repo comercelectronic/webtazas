@@ -84,5 +84,16 @@
   "odia": "Que salgas sin {él|ella}.",
   "muestra": "mestizo-canela",
   "corte": 0.1
- }
+ },
+ "carteles": [
+  "galgo",
+  "chihuahua",
+  "basset",
+  "ingles"
+ ],
+ "desfile": [
+  "labrador",
+  "teckel",
+  "mestizo"
+ ]
 }

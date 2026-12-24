@@ -112,7 +112,7 @@ Mándaselo a quien tenga un mestizo en casa. Lo va a confirmar.
 
 Hay 5 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
 
-Ilustraciones a partir de fotos de Meberh7100, Mike McCune, Ian Phillips, EA96BC, Jon&#x27;s pics (CC BY 2.0).
+Ilustraciones a partir de fotos de Meberh7100, Mike McCune, Ian Phillips, EA96BC, Jon's pics (CC BY 2.0).
 
 #mestizo #perros #sellamapaco
 ```
@@ -356,7 +356,7 @@ Mándaselo a quien tenga un pomerania en casa. Lo va a confirmar.
 
 Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
 
-Ilustraciones a partir de fotos de Family O&#x27;Abé, gosheshe (CC BY 2.0).
+Ilustraciones a partir de fotos de Family O'Abé, gosheshe (CC BY 2.0).
 
 #pomerania #perros #sellamapaco
 ```
@@ -672,7 +672,7 @@ Mándaselo a quien tenga un pitbull en casa. Lo va a confirmar.
 
 La taza lleva su nombre detrás. Enlace en la biografía.
 
-Ilustración a partir de una foto de Beverly &amp; Pack (CC BY 2.0).
+Ilustración a partir de una foto de Beverly & Pack (CC BY 2.0).
 
 #pitbull #perros #sellamapaco
 ```
@@ -1064,7 +1064,7 @@ Mándanos la foto de tu perro y lo dibujamos a él, con su nombre, su frase y su
 
 Enlace en la biografía.
 
-Foto original de Jon&#x27;s pics (CC BY 2.0).
+Foto original de Jon's pics (CC BY 2.0).
 
 #perros #mestizo #sellamapaco
 ```

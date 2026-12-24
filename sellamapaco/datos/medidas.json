@@ -2,401 +2,641 @@
  "yorkshire": {
   "w": 1248,
   "h": 1233,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1233,
+  "base": 0.978
  },
  "carlino": {
   "w": 1224,
   "h": 1307,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1307,
+  "base": 0.962
  },
  "beagle": {
   "w": 1248,
   "h": 1111,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1111,
+  "base": 0.7
  },
  "pastor": {
   "w": 1224,
   "h": 1365,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1365,
+  "base": 0.987
  },
  "husky": {
   "w": 1200,
   "h": 1651,
-  "libre": ""
+  "libre": "",
+  "bw": 1248,
+  "bh": 1651,
+  "base": 0.989
  },
  "boxer": {
   "w": 1248,
   "h": 1228,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1228,
+  "base": 0.984
  },
  "cocker": {
   "w": 1248,
   "h": 1250,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1250,
+  "base": 0.981
  },
  "maltes": {
   "w": 1224,
   "h": 1132,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1132,
+  "base": 0.962
  },
  "schnauzer": {
   "w": 1248,
   "h": 1113,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1113,
+  "base": 0.651
  },
  "jack": {
   "w": 1224,
   "h": 1508,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1508,
+  "base": 0.989
  },
  "pomerania": {
   "w": 1248,
   "h": 1290,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1290,
+  "base": 0.981
  },
  "dalmata": {
   "w": 1248,
   "h": 1168,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1168,
+  "base": 0.601
  },
  "shiba": {
   "w": 1248,
   "h": 1563,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1563,
+  "base": 0.981
  },
  "rottweiler": {
   "w": 1248,
   "h": 1152,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1152,
+  "base": 0.76
  },
  "westie": {
   "w": 1224,
   "h": 1253,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1253,
+  "base": 0.841
  },
  "corgi": {
   "w": 1224,
   "h": 1146,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1146,
+  "base": 0.987
  },
  "shihtzu": {
   "w": 1224,
   "h": 1287,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1287,
+  "base": 0.987
  },
  "caniche": {
   "w": 1248,
   "h": 894,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 894,
+  "base": 0.989
  },
  "podenco": {
   "w": 1224,
   "h": 1267,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1267,
+  "base": 0.986
  },
  "teckel": {
   "w": 1200,
   "h": 1095,
-  "libre": ""
+  "libre": "",
+  "bw": 1248,
+  "bh": 1095,
+  "base": 0.989
  },
  "galgo": {
   "w": 1248,
-  "h": 1191,
-  "libre": "id"
+  "h": 1184,
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1184,
+  "base": 0.92
  },
  "border": {
   "w": 1248,
   "h": 1259,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1259,
+  "base": 0.881
  },
  "mestizo": {
   "w": 1224,
   "h": 1431,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1431,
+  "base": 0.962
  },
  "chihuahua": {
   "w": 1248,
   "h": 1132,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1132,
+  "base": 0.973
  },
  "frances": {
   "w": 1248,
   "h": 1596,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1596,
+  "base": 0.987
  },
  "golden": {
   "w": 1224,
   "h": 1357,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1357,
+  "base": 0.989
  },
  "labrador": {
   "w": 1248,
   "h": 1054,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1054,
+  "base": 0.986
  },
  "agua": {
   "w": 1224,
   "h": 921,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 921,
+  "base": 0.987
  },
  "bodeguero": {
   "w": 1224,
   "h": 1142,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1142,
+  "base": 0.987
  },
  "malinois": {
   "w": 1248,
   "h": 2009,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 2009,
+  "base": 0.982
  },
  "doberman": {
   "w": 1248,
   "h": 1028,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1028,
+  "base": 0.729
  },
  "samoyedo": {
   "w": 1248,
   "h": 1381,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1381,
+  "base": 0.981
  },
  "berna": {
   "w": 1248,
   "h": 1073,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1073,
+  "base": 0.705
  },
  "akita": {
   "w": 1248,
   "h": 1450,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1450,
+  "base": 0.946
  },
  "cavalier": {
   "w": 1248,
   "h": 983,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 983,
+  "base": 0.984
  },
  "pitbull": {
   "w": 1224,
   "h": 1284,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1284,
+  "base": 0.989
  },
  "stafford": {
   "w": 1248,
   "h": 945,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 945,
+  "base": 0.772
  },
  "danes": {
   "w": 1224,
   "h": 1225,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1225,
+  "base": 0.989
  },
  "bernardo": {
   "w": 1200,
   "h": 1476,
-  "libre": ""
+  "libre": "",
+  "bw": 1248,
+  "bh": 1476,
+  "base": 0.987
  },
  "weimaraner": {
   "w": 1248,
   "h": 1466,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1466,
+  "base": 0.984
  },
  "setter": {
   "w": 1248,
   "h": 1715,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1715,
+  "base": 0.979
  },
  "basset": {
   "w": 1248,
   "h": 1202,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1202,
+  "base": 0.829
  },
  "australiano": {
   "w": 1248,
   "h": 959,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 959,
+  "base": 0.966
  },
  "chow": {
   "w": 1224,
   "h": 1157,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1157,
+  "base": 0.989
  },
  "papillon": {
   "w": 1200,
   "h": 957,
-  "libre": ""
+  "libre": "",
+  "bw": 1248,
+  "bh": 957,
+  "base": 0.989
  },
  "pinscher": {
   "w": 1224,
   "h": 1797,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1797,
+  "base": 0.897
  },
  "boston": {
   "w": 1224,
   "h": 1786,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1786,
+  "base": 0.987
  },
  "malamute": {
   "w": 1248,
   "h": 1421,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1421,
+  "base": 0.947
  },
  "frise": {
   "w": 1224,
   "h": 1617,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1617,
+  "base": 0.989
  },
  "ingles": {
   "w": 1248,
   "h": 1105,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1105,
+  "base": 0.909
  },
  "bullterrier": {
   "w": 1248,
   "h": 1358,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1358,
+  "base": 0.553
  },
  "vizsla": {
   "w": 1248,
   "h": 909,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 909,
+  "base": 0.96
  },
  "terranova": {
   "w": 1224,
   "h": 1345,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1345,
+  "base": 0.989
  },
  "pekines": {
   "w": 1248,
   "h": 1113,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1113,
+  "base": 0.962
  },
  "springer": {
   "w": 1200,
   "h": 1068,
-  "libre": ""
+  "libre": "",
+  "bw": 1248,
+  "bh": 1068,
+  "base": 0.987
  },
  "escoces": {
   "w": 1248,
   "h": 1851,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1851,
+  "base": 0.982
  },
  "labrador-negro": {
   "w": 1248,
   "h": 1068,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1068,
+  "base": 0.979
  },
  "labrador-rubio": {
   "w": 1248,
   "h": 1309,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1309,
+  "base": 0.989
  },
  "chihuahua-negro": {
   "w": 1248,
   "h": 1022,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1022,
+  "base": 0.987
  },
  "chihuahua-blanco": {
   "w": 1224,
   "h": 1312,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1312,
+  "base": 0.79
  },
  "caniche-blanco": {
   "w": 1248,
   "h": 1185,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1185,
+  "base": 0.984
  },
  "caniche-negro": {
   "w": 1248,
   "h": 1144,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1144,
+  "base": 0.835
  },
  "caniche-gris": {
   "w": 1248,
   "h": 1019,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1019,
+  "base": 0.795
  },
  "cocker-dorado": {
   "w": 1248,
   "h": 1200,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1200,
+  "base": 0.984
  },
  "cocker-chocolate": {
   "w": 1224,
   "h": 1138,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1138,
+  "base": 0.933
  },
  "teckel-negro": {
   "w": 1248,
   "h": 1419,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1419,
+  "base": 0.484
  },
  "teckel-largo": {
   "w": 1248,
   "h": 1046,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1046,
+  "base": 0.872
  },
  "frances-crema": {
   "w": 1248,
   "h": 1220,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1220,
+  "base": 0.984
  },
  "frances-pio": {
   "w": 1224,
   "h": 1039,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1039,
+  "base": 0.596
  },
  "carlino-negro": {
   "w": 1248,
   "h": 1146,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1146,
+  "base": 0.936
  },
  "boxer-canela": {
   "w": 1224,
   "h": 1442,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1442,
+  "base": 0.989
  },
  "pomerania-blanco": {
   "w": 1248,
   "h": 1420,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1420,
+  "base": 0.939
  },
  "golden-claro": {
   "w": 1248,
   "h": 1256,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1256,
+  "base": 0.944
  },
  "mestizo-canela": {
   "w": 1200,
   "h": 1398,
-  "libre": ""
+  "libre": "",
+  "bw": 1248,
+  "bh": 1398,
+  "base": 0.987
  },
  "mestizo-negro": {
   "w": 1248,
   "h": 896,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 896,
+  "base": 0.989
  },
  "mestizo-orejon": {
   "w": 1248,
   "h": 1090,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1090,
+  "base": 0.987
  },
  "mestizo-lanudo": {
   "w": 1248,
   "h": 1516,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1516,
+  "base": 0.933
  },
  "galgo-canela": {
   "w": 1224,
   "h": 1480,
-  "libre": "i"
+  "libre": "i",
+  "bw": 1248,
+  "bh": 1480,
+  "base": 0.97
  },
  "husky-rojo": {
   "w": 1224,
   "h": 1693,
-  "libre": "d"
+  "libre": "d",
+  "bw": 1248,
+  "bh": 1693,
+  "base": 0.989
  },
  "schnauzer-negro": {
   "w": 1248,
   "h": 1339,
-  "libre": "id"
+  "libre": "id",
+  "bw": 1248,
+  "bh": 1339,
+  "base": 0.982
  }
 }

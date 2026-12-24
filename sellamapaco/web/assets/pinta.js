@@ -8,14 +8,18 @@
   const txt = (c, s, x, y, z, color, ls = -.045, al = 'i', f = F, reborde) => { const w = ancho(c, s, z, ls, f); if (al === 'c') x -= w / 2; c.fillStyle = color; fuente(c, z, f); c.textAlign = 'left'; const pon = (m) => { for (let i = 0; i < s.length; i++) c[m](s[i], x + (i ? c.measureText(s.slice(0, i + 1)).width - c.measureText(s[i]).width : 0) + i * ls * z, y); }; if (reborde) { c.strokeStyle = reborde; c.lineWidth = 20; c.lineJoin = 'round'; pon('strokeText'); } pon('fillText'); };
   const cabe = (c, s, max, w, ls, f) => Math.min(max, w / ancho(c, s, 1, ls, f));
   const marco = (c, k) => { c.fillStyle = k; c.beginPath(); c.roundRect(X0, Y0, X1 - X0, Y1 - Y0, 34); c.fill(); };
-  const delante = (c, t, k, img, x) => {
-    const a = sexo(t.inicio, x), r = t.remate.map((s) => sexo(s, x)), z1 = cabe(c, a, 90, 618, -.045), z2 = Math.min(...r.map((s) => cabe(c, s, 118, 636, -.05)));
-    marco(c, k[0]); let y = 50 + z1 * .8; txt(c, a, 450, y, z1, k[1], -.045, 'c');
-    r.forEach((s, i) => { y += z2 * (i ? .94 : .98); txt(c, s, 450, y, z2, k[2], -.05, 'c'); });
+  // Medidas del cartel. mide(texto, espaciado) = ancho de la letra a tamaño 1.
+  const plan = (t, x, mide) => {
+    const a = sexo(t.inicio, x), r = t.remate.map((s) => sexo(s, x)), z1 = Math.min(90, 618 / mide(a, -.045)), z2 = Math.min(...r.map((s) => Math.min(118, 636 / mide(s, -.05)))), y1 = 50 + z1 * .8; let y = y1; const ys = r.map((s, i) => (y += z2 * (i ? .94 : .98)));
     const tope = y + z2 * (/[gjpqy,]/.test(r[r.length - 1]) ? .25 : .08) + 8, m = t.m, iz = m.libre.includes('i'), de = m.libre.includes('d');
     const w = Math.min((Y1 - tope) / (1 - (t.corte || 0)) / m.h * m.w, iz && de ? 740 : iz || de ? 720 : 684), h = w * m.h / m.w, px = iz && de ? 450 - w / 2 : iz ? X1 - w : de ? X0 : 450 - w / 2;
+    return { a, r, z1, z2, y1, ys, tope, w, h, px };
+  };
+  const delante = (c, t, k, img, x) => {
+    const { a, r, z1, z2, y1, ys, tope, w, h, px } = plan(t, x, (s, ls) => ancho(c, s, 1, ls)); marco(c, k[0]);
+    txt(c, a, 450, y1, z1, k[1], -.045, 'c'); r.forEach((s, i) => txt(c, s, 450, ys[i], z2, k[2], -.05, 'c'));
     c.save(); c.beginPath(); // el perro asoma por los lados que la foto deja libres
-    const L = iz ? -90 : X0, D = de ? 990 : X1, R = 34; c.moveTo(L, 0); c.lineTo(D, 0); c.lineTo(D, Y1 - R); c.lineTo(X1, Y1 - R); c.arcTo(X1, Y1, X1 - R, Y1, R); c.lineTo(X0 + R, Y1); c.arcTo(X0, Y1, X0, Y1 - R, R); c.lineTo(L, Y1 - R); c.clip();
+    const L = t.m.libre.includes('i') ? -90 : X0, D = t.m.libre.includes('d') ? 990 : X1, R = 34; c.moveTo(L, 0); c.lineTo(D, 0); c.lineTo(D, Y1 - R); c.lineTo(X1, Y1 - R); c.arcTo(X1, Y1, X1 - R, Y1, R); c.lineTo(X0 + R, Y1); c.arcTo(X0, Y1, X0, Y1 - R, R); c.lineTo(L, Y1 - R); c.clip();
     c.drawImage(img, px, Math.max(tope, Y1 - h), w, h); c.restore();
   };
   const detras = (c, t, k, img, x, nombre) => {
@@ -38,5 +42,8 @@
   };
   // Reparte una frase en dos líneas parecidas.
   const parte = (s) => { const p = s.trim().split(/\s+/); let m = [s.trim()], l = p.length > 1 ? Infinity : 0; for (let i = 1; i < p.length; i++) { const a = [p.slice(0, i).join(' '), p.slice(i).join(' ')], n = Math.max(a[0].length, a[1].length); if (n < l) { l = n; m = a; } } return m; };
-  const api = { parte, sexo, cara, taza, delante, detras }; if (typeof module !== 'undefined') module.exports = api; else g.PINTA = api;
+  // Frase del cartel a tamaño libre (carteles para enviar). Devuelve dónde acaba el texto.
+  const rotulo = (c, t, k, x, W) => { const { a, r, z1, z2, y1, ys, tope } = plan(t, x, (s, ls) => ancho(c, s, 1, ls)), f = W / 684, y = (v) => (v - 28) * f + 34; c.fillStyle = k[0]; c.fillRect(0, 0, W, W * 1.25); txt(c, a, W / 2, y(y1), z1 * f, k[1], -.045, 'c'); r.forEach((s, i) => txt(c, s, W / 2, y(ys[i]), z2 * f, k[2], -.05, 'c')); return y(tope); };
+  const texto = (c, s, x, y, z, col, max) => txt(c, s, x, y, cabe(c, s, z, max, -.05), col, -.05, 'c');
+  const api = { rotulo, texto, plan, parte, sexo, cara, taza, delante, detras }; if (typeof module !== 'undefined') module.exports = api; else g.PINTA = api;
 })(typeof window === 'undefined' ? {} : window);
