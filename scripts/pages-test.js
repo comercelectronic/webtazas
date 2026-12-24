@@ -1,6 +1,6 @@
 // Test «Quina paraula catalana ets?» (/quina-paraula-ets/) i una pàgina per
 // resultat, pensada per compartir. El contingut és a data/test.json.
-const { site, BY_SLUG, esc, icon, productUrl, productImg, priceHtml, igOrderButton, SHOP, SHIPPING_LINE, DELIVERY } = require('./lib');
+const { site, BY_SLUG, esc, icon, productUrl, productImg, priceHtml, igOrderButton, SHOP, SHIPPING_LINE, DELIVERY, NINOTS, tema, teTassa, tassaViva } = require('./lib');
 const { breadcrumb, breadcrumbLd, sectionHead, proposalBox } = require('./components');
 const test = require('../data/test.json');
 
@@ -96,7 +96,7 @@ function resultPage(slug) {
     </div>
   </div>
   <aside class="result__mug" aria-label="La tassa">
-    <a href="${productUrl(p)}">${productImg(p, 'front', { eager: true, sizes: 'medium' })}</a>
+    ${teTassa(p) ? `<a class="card__media card__media--viva" style="${tema(p.defaultColor)}" href="${productUrl(p)}">${tassaViva(p, { eager: true, cls: 'surt', alt: `Tassa «${said}»` })}</a>` : `<a href="${productUrl(p)}">${productImg(p, 'front', { eager: true, sizes: 'medium' })}</a>`}
     <div class="result__buy">
       <p class="result__buy-title">Aquesta paraula ja té tassa</p>
       <p class="result__price">${priceHtml(slug, { large: true })} <span>${SHIPPING_LINE} · ${DELIVERY}</span></p>
@@ -131,12 +131,13 @@ function resultPage(slug) {
 function testBand() {
   return `<section class="section" aria-labelledby="test-title">
   <div class="container">
-    <div class="quiz-band">
+    <div class="quiz-band" style="${tema('blau-cel')}">
       <div>
         <h2 class="quiz-band__title" id="test-title">I tu, quina paraula ets?</h2>
         <p class="quiz-band__text">${test.questions.length} preguntes per saber si ets lletraferit, cagadubtes o cap de trons.</p>
       </div>
-      <a class="btn btn--light btn--lg" href="${BASE}">Fes el test ${icon('arrow')}</a>
+      <span class="quiz-band__ninots" aria-hidden="true">${['bufanuvols', 'cagadubtes', 'cap-de-trons'].map((x) => `<img src="/images/ninots/${x}.webp" width="${NINOTS[x][0]}" height="${NINOTS[x][1]}" alt="" loading="lazy" decoding="async">`).join('')}</span>
+      <a class="btn btn--tema btn--lg" href="${BASE}">Fes el test ${icon('arrow')}</a>
     </div>
   </div>
 </section>`;

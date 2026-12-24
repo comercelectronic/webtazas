@@ -51,9 +51,12 @@ const browserCatalog = {
 };
 out('assets/catalog.js', `// Generat per scripts/build.js a partir de data/. No l'editis a mà.\nwindow.TDM_CATALOG = ${JSON.stringify(browserCatalog)};\n`);
 
+// Paraules del configurador amb la seva definició: la portada les suggereix mentre escrius.
+out('assets/paraules.json', JSON.stringify(Object.values(pricing.configurator.lists).flatMap((l) => l.words.map((w) => [w.w, w.g || '', w.d]))));
+
 // 2. Versió dels recursos per invalidar la memòria cau del navegador.
 const assetVersion = crypto.createHash('sha1')
-  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/test.js', 'assets/targeta.js', 'assets/drawings.svg']
+  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/test.js', 'assets/targeta.js', 'assets/drawings.svg', 'assets/estampa.js', 'assets/portada.js', 'assets/fitxa.js', 'assets/tassa3d.js']
     .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join(''))
   .digest('hex').slice(0, 10);
 

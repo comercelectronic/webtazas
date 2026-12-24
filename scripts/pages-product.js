@@ -1,4 +1,4 @@
-const { site, catalog, BY_SLUG, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, priceHtml, pricing, offerBadge, SHOP, igOrderButton, colorStock, LOW_STOCK, metaDescription } = require('./lib');
+const { site, catalog, BY_SLUG, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, priceHtml, pricing, offerBadge, SHOP, igOrderButton, colorStock, LOW_STOCK, metaDescription, NINOTS, teTassa, tema } = require('./lib');
 const { productGrid, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
 
 function relatedFor(p) {
@@ -76,16 +76,18 @@ function product(p) {
   const related = relatedFor(p);
   const views = ['Davant', 'Darrere'];
   const hasBack = !!p.images.back;
+  const viva = teTassa(p);
+  const dades3d = viva && { s: p.slug, m: NINOTS[p.slug], b: hasBack ? 1 : 0, c: p.defaultColor, colors: Object.fromEntries(site.colors.map((c) => [c.id, [c.hex, c.fons]])) };
   const title = p.intro ? `${p.intro} ${p.name.toLowerCase()}` : p.name;
 
   const main = `
 <div class="container">${breadcrumb(crumbs)}</div>
 <section class="product container">
-  <div class="gallery" data-gallery>
-    <div class="gallery__track" data-gallery-track tabindex="0" role="region" aria-label="Fotos de la tassa (llisca per veure-les totes)">
+  <div class="gallery${viva ? ' gallery--viva' : ''}" data-gallery${viva ? ` data-viva="${esc(JSON.stringify(dades3d))}" style="${tema(p.defaultColor)}"` : ''}>
+    <div class="gallery__marc"><div class="gallery__track" data-gallery-track tabindex="0" role="region" aria-label="Fotos de la tassa (llisca per veure-les totes)">
       <figure class="gallery__slide">${productImg(p, 'front', { eager: true, cls: 'gallery__img', sizes: 'gallery' })}<figcaption class="gallery__label">${views[0]}</figcaption></figure>
       ${hasBack ? `<figure class="gallery__slide">${productImg(p, 'back', { cls: 'gallery__img', sizes: 'gallery' })}<figcaption class="gallery__label">${views[1]}</figcaption></figure>` : ''}
-    </div>
+    </div>${viva ? '<canvas class="gallery__3d" data-tres hidden></canvas><p class="gallery__pista" data-pista hidden>Arrossega per girar-la</p>' : ''}</div>
     ${hasBack ? `<div class="gallery__thumbs" role="group" aria-label="Tria la foto">
       <button type="button" class="gallery__thumb is-active" aria-pressed="true" data-slide="0">${productImg(p, 'front', { alt: '', sizes: 'thumb' })}<span>${views[0]}</span></button>
       <button type="button" class="gallery__thumb" aria-pressed="false" data-slide="1">${productImg(p, 'back', { alt: '', sizes: 'thumb' })}<span>${views[1]}</span></button>
@@ -97,7 +99,7 @@ function product(p) {
     ${p.intro ? `<p class="buybox__intro">${esc(p.intro)}</p>` : ''}
     <h1 class="buybox__title">${esc(p.name)}</h1>
     ${p.tagline ? `<p class="buybox__tagline">${esc(p.tagline)}</p>` : ''}
-    <a class="rating-summary" href="#valoracions" data-rating-summary>Encara no té valoracions</a>
+    <a class="rating-summary" href="#valoracions" data-rating-summary hidden>Encara no té valoracions</a>
     <p class="buybox__price">${pricing.hasOffer(p.slug) ? `<span class="badge-offer">${offerBadge(p.slug)}</span>` : ''}${priceHtml(p.slug, { large: true })}<span class="buybox__ship">${FREE_SHIPPING ? 'Enviament gratuït inclòs' : `+ ${SHIPPING} d'enviament per comanda`}</span></p>
     ${colorPicker(p)}
     ${definition(p)}
@@ -209,6 +211,8 @@ function product(p) {
     ogImage: p.images.front,
     jsonld: [productLd, breadcrumbLd(crumbs)],
     bodyClass: 'page-product',
+    estampa: viva,
+    pageScript: viva ? 'fitxa.js' : null,
     main,
   };
 }

@@ -13,6 +13,7 @@ la newsletter.
 | `data/configurator.json` | Configurador «Crea la teva tassa»: estructures, paraules amb definició i dibuixos. |
 | `images/tasses/<tassa>/<color>-front\|back.jpg` | Fotos de cada tassa en els 6 colors. `images/tassa-en-blanc/` són les bases del configurador. |
 | `assets/drawings.svg` | Dibuixos del configurador. |
+| `images/estampes/`, `images/ninots/`, `images/tasses3d/` | Peces de la tassa viva: estampat transparent (davant i darrere), dibuix retallat com un adhesiu i tassa ja fotografiada en 3D. |
 | `scripts/` | Generador de pàgines (`npm run build`). |
 | `assets/` | Estils, JavaScript, icones i tipografies (allotjades al propi web, sense Google Fonts). |
 | `netlify/functions/` | Pagament, webhook de Stripe, estoc, valoracions, newsletter i administració. |
@@ -39,6 +40,25 @@ escriu «He fet el test…» al missatge d'Instagram.
 
 **Promoció de la portada:** `promos` a `data/site.json`. Canvia sola segons
 la data de la visita (Nadal, Reis, Sant Valentí, Sant Jordi…), cada any.
+
+**Portada:** la paraula gegant, la tassa 3D i «Escriu la teva paraula»
+(`portada()` a `scripts/pages-shop.js` i `assets/portada.js`). Les paraules
+que hi surten són a `heroWords`, i els colors de fons (`fons`, `text`,
+`accent`), a `colors`, tot a `data/site.json`. Els quatre cartells de sota
+són a `CARTELLS`. Si el navegador no té WebGL, tot funciona amb imatges.
+
+**Tassa 3D** (`assets/tassa3d.js`): surt de `scripts/3d/tassa.js` amb
+`npm run 3d`. La fan servir la portada, les fitxes i el configurador
+(`assets/estampa.js` hi pinta els textos que escriu qui visita la web).
+Per posar-hi una tassa nova, amb les fotos ja a `images/tasses/<tassa>/`:
+
+```bash
+python3 scripts/3d/estampes.py <tassa>   # treu l'estampat i retalla el dibuix
+npm run fotos -- <tassa>                 # fotografia la tassa en 3D (cal Playwright)
+npm run build
+```
+
+Mentre no tingui aquestes peces, la tassa es veu amb les fotos de sempre.
 
 **Guies i llistes de paraules** (`/idees-de-regal/`): `scripts/articles.js`.
 **Targeta de regal per imprimir:** `/targeta-de-regal/`.

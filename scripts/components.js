@@ -1,4 +1,4 @@
-const { site, catalog, CATEGORIES, CATEGORY_BY_ID, esc, PRICE, SHIPPING_LINE, DELIVERY, icon, productUrl, productImg, jsonLd, priceHtml, pricing, offerBadge, SHOP, IG_PROFILE, igOrderButton } = require('./lib');
+const { site, catalog, CATEGORIES, CATEGORY_BY_ID, esc, PRICE, SHIPPING_LINE, DELIVERY, icon, productUrl, productImg, jsonLd, priceHtml, pricing, offerBadge, SHOP, IG_PROFILE, igOrderButton, teTassa, tema, tassaViva } = require('./lib');
 
 // Menú curt: el centre de la venda és l'encàrrec («La teva paraula»). Totes les categories
 // són a /tasses/ (filtres) i al peu de pàgina.
@@ -10,11 +10,11 @@ const NAV = [
   { href: '/la-teva-paraula/', label: 'La teva paraula', highlight: true },
 ];
 
-function head({ title, description, path, ogImage, jsonld = [], noindex = false, assetVersion, adminScript = false, pageScript = null }) {
+function head({ title, description, path, ogImage, jsonld = [], noindex = false, assetVersion, adminScript = false, pageScript = null, estampa = false }) {
   const url = site.siteUrl + path;
   const image = site.siteUrl + (ogImage || '/images/tasses/aixopluc/vermell-front.jpg');
   return `<!doctype html>
-<html lang="ca">
+<html lang="ca" data-v="${assetVersion}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,6 +39,7 @@ ${jsonld.map(jsonLd).join('\n')}
 <script defer src="/assets/catalog.js?v=${assetVersion}"></script>
 <script defer src="/assets/app.js?v=${assetVersion}"></script>
 ${adminScript ? `<script defer src="/assets/admin.js?v=${assetVersion}"></script>` : ''}
+${estampa ? `<script defer src="/assets/estampa.js?v=${assetVersion}"></script>` : ''}
 ${pageScript ? `<script defer src="/assets/${pageScript}?v=${assetVersion}"></script>` : ''}
 </head>`;
 }
@@ -139,7 +140,7 @@ function cartDrawer() {
 
 function page(opts, main) {
   return `${head(opts)}
-<body class="${opts.bodyClass || ''}">
+<body class="${opts.bodyClass || ''}"${opts.bodyStyle ? ` style="${opts.bodyStyle}"` : ''}>
 ${header(opts.path)}
 <main id="main">
 ${main}
@@ -162,10 +163,11 @@ function trustList(cls = '') {
 function productCard(p, { eager = false, headingLevel = 3 } = {}) {
   const cat = CATEGORY_BY_ID[p.category];
   const h = `h${headingLevel}`;
+  const viva = teTassa(p);
   return `<article class="card" data-product="${p.slug}" data-category="${p.category}">
-  <a class="card__media" href="${productUrl(p)}" tabindex="-1" aria-hidden="true">
-    ${productImg(p, 'front', { eager, cls: 'card__img' })}
-    ${p.images.back ? productImg(p, 'back', { cls: 'card__img card__img--back', alt: '' }) : ''}
+  <a class="card__media${viva ? ' card__media--viva' : ''}" href="${productUrl(p)}" tabindex="-1" aria-hidden="true"${viva ? ` style="${tema(p.defaultColor)}"` : ''}>
+    ${viva ? tassaViva(p, { eager, back: true }) : `${productImg(p, 'front', { eager, cls: 'card__img' })}
+    ${p.images.back ? productImg(p, 'back', { cls: 'card__img card__img--back', alt: '' }) : ''}`}
     ${pricing.hasOffer(p.slug) ? `<span class="card__badge">${offerBadge(p.slug)}</span>` : ''}
     <span class="card__stock" data-stock-badge${p.soldOut ? '' : ' hidden'}>${p.soldOut ? 'Exhaurida' : ''}</span>
   </a>
@@ -175,8 +177,9 @@ function productCard(p, { eager = false, headingLevel = 3 } = {}) {
     <p class="card__text">${esc(p.summary)}</p>
     ${(p.colors || []).length ? `<p class="card__colors"><span class="sr-only">Disponible en ${p.colors.length} colors</span>${p.colors.map((c) => `<span class="dot dot--${c}" aria-hidden="true"></span>`).join('')}</p>` : ''}
     <p class="card__rating" data-rating hidden></p>
-    <div class="card__foot">
+    <div class="card__foot${viva ? ' card__foot--viva' : ''}">
       ${priceHtml(p.slug)}
+      ${viva && p.images.back ? `<button type="button" class="card__gira" data-gira-card aria-pressed="false"><span>Darrere</span><span class="sr-only"> de «${esc(p.name)}»</span></button>` : ''}
       ${SHOP ? `<button type="button" class="btn btn--small" data-add="${p.slug}">Afegeix<span class="sr-only"> «${esc(p.name)}» a la cistella</span></button>`
     : igOrderButton('La vull', `Hola! M'agradaria la tassa «${p.intro ? `${p.intro} ${p.name.toLowerCase()}` : p.name}».`, { cls: 'btn--small', srText: `«${esc(p.name)}»: demana-la per Instagram`, soldOut: p.soldOut })}
     </div>

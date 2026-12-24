@@ -412,6 +412,7 @@
       setImg(slides[1], input.getAttribute('data-back'));
       setImg(thumbs[0], input.getAttribute('data-front'));
       setImg(thumbs[1], input.getAttribute('data-back'));
+      document.dispatchEvent(new CustomEvent('glopet:color', { detail: input.value }));
     };
     $$('[data-color-input]', picker).forEach(function (input) {
       input.addEventListener('change', function () {
@@ -485,30 +486,32 @@
     });
   }
 
-  // ---------- Hero: la paraula canvia sola (amb botó per aturar-la) ----------
-  var heroStage = $('[data-hero-words]');
-  if (heroStage) {
-    var heroWords = $$('[data-hero-word]', heroStage);
-    var heroPause = $('[data-hero-pause]', heroStage);
-    var heroIdx = 0;
-    var heroTimer = null;
-    var showWord = function (i) {
-      heroWords.forEach(function (w, j) { w.hidden = i !== j; w.classList.toggle('is-active', i === j); });
-    };
-    var heroStart = function () { heroTimer = setInterval(function () { heroIdx = (heroIdx + 1) % heroWords.length; showWord(heroIdx); }, 4500); };
-    var heroStop = function () { clearInterval(heroTimer); heroTimer = null; };
-    if (heroWords.length > 1 && !reducedMotion) {
-      heroPause.hidden = false;
-      heroStart();
-      heroPause.addEventListener('click', function () {
-        var paused = heroTimer === null;
-        if (paused) heroStart(); else heroStop();
-        heroPause.setAttribute('aria-pressed', String(!paused));
-        heroPause.innerHTML = icon(paused ? 'pause' : 'play') + '<span class="sr-only">' + (paused ? 'Atura' : 'Reprèn') + ' el canvi de paraules</span>';
-      });
-      heroStage.addEventListener('focusin', function (e) { if (heroTimer && e.target !== heroPause) heroPause.click(); });
-    }
+  // ---------- Capçalera transparent sobre la portada ----------
+  var siteHeader = $('.site-header');
+  var portada = $('[data-portada]');
+  if (siteHeader && portada) {
+    var solid = function () { siteHeader.classList.toggle('is-solid', portada.getBoundingClientRect().bottom < siteHeader.offsetHeight + 90); siteHeader.classList.toggle('is-on', window.scrollY > 44); };
+    window.addEventListener('scroll', solid, { passive: true });
+    solid();
   }
+
+  // ---------- Dibuixos que surten de la tassa quan es veuen ----------
+  var vius = $$('.cartell, .card__media--viva, .pack__tz');
+  if ('IntersectionObserver' in window) {
+    var veu = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('ve', e.isIntersecting); });
+    }, { threshold: 0.55 });
+    vius.forEach(function (n) { veu.observe(n); });
+  } else vius.forEach(function (n) { n.classList.add('ve'); });
+
+  // ---------- Targetes: veure el darrere sense entrar a la fitxa ----------
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-gira-card]');
+    if (!g) return;
+    var on = g.closest('.card').classList.toggle('gira');
+    g.setAttribute('aria-pressed', String(on));
+    g.firstElementChild.textContent = on ? 'Davant' : 'Darrere';
+  });
 
   // ---------- Tassa que gira (davant / darrere) ----------
   var flipFig = $('[data-flip]');
@@ -593,6 +596,8 @@
 
     var latest = $('[data-latest-reviews]');
     if (latest && data.latest && data.latest.length) {
+      var latestSec = latest.closest('[data-reviews-section]');
+      if (latestSec) latestSec.hidden = false;
       latest.innerHTML = data.latest.slice(0, 3).map(function (r) { return reviewHtml(r, true); }).join('');
     }
     render();
@@ -608,6 +613,7 @@
       $('[data-reviews-summary]').innerHTML = '<div class="review-summary"><span class="review-summary__avg">' + String(data.average).replace('.', ',') + '</span><div>' + starsHtml(data.average) + '<p class="review__meta">' + data.count + ' ' + (data.count === 1 ? 'valoració' : 'valoracions') + '</p></div></div>';
       $('[data-reviews-list]').innerHTML = data.reviews.map(function (r) { return reviewHtml(r, false); }).join('');
       var summary = $('[data-rating-summary]');
+      if (summary) summary.hidden = false;
       if (summary) summary.innerHTML = starsHtml(data.average) + '<span>' + avgText(data) + '</span>';
     }).catch(function () {});
 
@@ -733,7 +739,7 @@
     consentEl.setAttribute('aria-labelledby', 'consent-title');
     consentEl.innerHTML =
       '<h2 id="consent-title">Cookies</h2>' +
-      '<p>Fem servir l\'emmagatzematge necessari perquè la web funcioni (' + (CAT.shop ? 'per exemple, recordar la cistella' : 'per exemple, recordar aquesta elecció') + '). Amb el teu permís, també fem servir Google Analytics per saber quantes persones ens visiten i millorar la botiga. No fem servir cookies de publicitat. <a href="/cookies/">Més informació</a>.</p>' +
+      '<p>Fem servir l\'emmagatzematge necessari perquè la web funcioni i, només amb el teu permís, Google Analytics per saber quantes persones ens visiten. Cap cookie de publicitat. <a href="/cookies/">Més informació</a>.</p>' +
       (configure ? '<div class="consent__options">' +
         '<label class="consent__option"><strong>Necessàries</strong><span>Cistella i preferències de cookies. Sempre actives.</span><input type="checkbox" checked disabled></label>' +
         OPTIONAL.map(function (o) {

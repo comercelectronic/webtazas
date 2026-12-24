@@ -1,4 +1,4 @@
-const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, metaDescription } = require('./lib');
+const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, metaDescription, NINOTS, GEO, COLORS_AVAILABLE, teTassa, tema, tassaViva } = require('./lib');
 const articles = require('./articles');
 const { testBand } = require('./pages-test');
 const { productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
@@ -21,8 +21,8 @@ function packCard(pack) {
   const items = pack.slugs.map((s) => BY_SLUG[s]);
   const price = pricing.packPriceCents(pack);
   const saving = pricing.packSeparateCents(pack) - price;
-  return `<article class="pack pack--${pack.id}">
-  <div class="pack__media" aria-hidden="true">${items.map((p) => `<span class="pack__mug">${productImg(p, 'front', { sizes: 'small', alt: '' })}</span>`).join('')}</div>
+  return `<article class="pack pack--${pack.id}" style="${tema(items[0].defaultColor)}">
+  <div class="pack__media" aria-hidden="true">${items.map((p) => (teTassa(p) ? tassaViva(p, { cls: 'pack__tz' }) : `<span class="pack__mug">${productImg(p, 'front', { sizes: 'small', alt: '' })}</span>`)).join('')}</div>
   <div class="pack__body">
     <p class="pack__count">${items.length} tasses${saving > 0 ? ` · <span class="pack__save">Estalvies ${euro(saving)}</span>` : ''}</p>
     <h3 class="pack__title">${esc(pack.name)}</h3>
@@ -83,15 +83,88 @@ function contactSection() {
 </section>`;
 }
 
-function heroWord(p, i) {
-  return `<div class="hero-word${i === 0 ? ' is-active' : ''}" data-hero-word${i === 0 ? '' : ' hidden'}>
-  <div class="hero-word__card">
-    <p class="hero-word__head"><span class="hero-word__word">${esc(p.name.toLowerCase())}</span> <span class="hero-word__ipa">${esc(p.phonetic)}</span></p>
-    <ol class="hero-word__defs"><li>${esc(p.def1)}</li><li>${esc(p.def2)}</li></ol>
+const minus = (p) => (p.intro || p.def1 ? p.name.toLowerCase() : p.name);
+const fraseDe = (p) => (p.intro ? `${p.intro} ${p.name.toLowerCase()}` : p.name);
+const demana = (p) => `Hola! M'agradaria la tassa «${fraseDe(p)}»`;
+
+// Els començaments de les tasses personalitzades surten del configurador.
+const COMENCAMENTS = pricing.configurator.structures.filter((x) => ['tendra', 'caracter', 'ets'].includes(x.id)).flatMap((x) => [[x.introM, 'm'], [x.introF, 'f']]);
+
+/** Primera pantalla: una paraula gegant, la seva tassa en 3D i un lloc per escriure-hi la teva. */
+function portada() {
+  const P = site.heroWords.map((x) => BY_SLUG[x]).filter((p) => p && teTassa(p));
+  const p0 = P[0];
+  const dades = {
+    geo: { a: GEO.a, b: GEO.b }, unitat: GEO.unitat,
+    colors: Object.fromEntries(site.colors.map((c) => [c.id, [c.hex, c.fons, c.text, c.accent, c.name]])),
+    preu: euro(pricing.customPriceCents()),
+    paraules: P.map((p) => ({
+      s: p.slug, n: minus(p), i: p.intro || '', f: p.phonetic || '', d: p.def2 || p.summary, c: p.defaultColor, m: NINOTS[p.slug], b: p.images.back ? 1 : 0, o: p.soldOut ? 1 : 0, p: euro(pricing.productPriceCents(p.slug)), t: fraseDe(p),
+    })),
+  };
+  return `<section class="portada" data-portada aria-labelledby="hero-title" style="${tema(p0.defaultColor)}">
+  <div class="portada__ona" aria-hidden="true" data-ona></div>
+  <canvas class="portada__3d" data-tres aria-hidden="true" hidden></canvas>
+  <div class="portada__text">
+    <h1 class="portada__lema" id="hero-title">Cada persona té una paraula. <span>Nosaltres la posem en una tassa.</span></h1>
+    <div class="portada__mot" aria-live="off" data-mot>
+      <p class="portada__intro" data-p="intro">${esc(p0.intro)}</p>
+      <p class="portada__paraula" data-p="paraula" style="--n:${minus(p0).length}">${esc(minus(p0))}</p>
+    </div>
+    <p class="portada__def"><span class="portada__fon" data-p="fon">${esc(p0.phonetic || '')}</span> <span data-p="def">${esc(p0.def2 || p0.summary)}</span></p>
+    <div class="portada__accions">
+      ${igOrderButton(`La vull · ${euro(pricing.productPriceCents(p0.slug))}`, demana(p0) + '.', { cls: 'btn--tema btn--lg', soldOut: false }).replace('data-ig-order', 'data-vull data-ig-order')}
+      <button type="button" class="btn btn--vora" data-gira aria-pressed="false">Gira-la</button>
+      <a class="btn btn--vora" href="${productUrl(p0)}" data-fitxa>La fitxa</a>
+    </div>
   </div>
-  <a class="hero-word__mug" href="${productUrl(p)}" tabindex="-1" aria-hidden="true">${productImg(p, 'front', { sizes: 'medium', eager: i === 0, alt: '' })}</a>
-  <p class="hero-word__link"><a href="${productUrl(p)}">Veure la tassa «${esc(p.intro)} ${esc(p.name.toLowerCase())}» ${icon('arrow')}</a></p>
-</div>`;
+  <div class="portada__escena" data-escena>${tassaViva(p0, { eager: true, alt: `Tassa «${fraseDe(p0)}»`, cls: 'surt' })}<button type="button" class="portada__pausa" data-pausa hidden>${icon('pause')}<span class="sr-only">Atura el canvi de paraules</span></button><canvas class="portada__2d" data-dos width="1000" height="1000" hidden></canvas></div>
+  <div class="portada__fila">
+    <p class="sr-only" id="fila-titol" data-fila-titol>Tria una paraula</p>
+    <div class="portada__ninots" role="group" aria-labelledby="fila-titol" data-ninots>${P.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="${esc(fraseDe(p))}"><img src="/images/ninots/petits/${p.slug}.webp" alt="" width="${Math.round(NINOTS[p.slug][0] / 4)}" height="${Math.round(NINOTS[p.slug][1] / 4)}"${i < 12 ? '' : ' loading="lazy"'} decoding="async"></button>`).join('')}</div>
+    <button type="button" class="portada__mes" data-mes aria-label="Més paraules">${icon('arrow')}</button>
+  </div>
+  <form class="portada__barra" data-meva novalidate>
+    <div class="portada__camp portada__camp--ini"><label for="pm-ini">Comença amb</label><select class="input" id="pm-ini" name="ini">${COMENCAMENTS.map(([t, g]) => `<option data-g="${g}">${esc(t)}</option>`).join('')}<option value="">(sense començament)</option></select></div>
+    <div class="portada__camp portada__camp--mot"><label for="pm-mot">Escriu la teva paraula i mira-la a la tassa</label><input class="input" id="pm-mot" name="mot" maxlength="${pricing.configurator.limits.word}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="tastaolletes, l'àvia Rosa…" list="pm-llista"><datalist id="pm-llista"></datalist></div>
+    <fieldset class="portada__camp portada__camp--color"><legend>Color</legend><div class="portada__colors">${COLORS_AVAILABLE.map((c) => `<label title="${esc(c.name)}"><input type="radio" name="color" value="${c.id}"${c.id === p0.defaultColor ? ' checked' : ''}><span class="dot--${c.id}"></span><span class="sr-only">${esc(c.name)}</span></label>`).join('')}</div></fieldset>
+    <button type="submit" class="btn btn--primary btn--lg" data-ig-url="https://ig.me/m/${esc(site.instagram)}">${icon('instagram')}<span>Demana la teva · ${euro(pricing.customPriceCents())}</span></button>
+    <p class="portada__peu" role="status" data-estat>${SHIPPING_LINE} · ${DELIVERY} · ${SHOP ? 'Pagament segur' : 'La comanda es fa per Instagram'}</p>
+  </form>
+  <script type="application/json" id="portada-dades">${JSON.stringify(dades).replace(/</g, '\\u003c')}</script>
+</section>`;
+}
+
+// Pàgines de diccionari a pantalla completa: què vols dir i la paraula que ho diu.
+const CARTELLS = [
+  ['niu', 'Per dir «amb tu soc a casa» sense posar-te vermell.'],
+  ['baliga-balaga', 'Per a qui escriu «ja hi soc» quan surt de la dutxa.'],
+  ['sha-acabat-el-broquil', 'Per quan ja ho has explicat tres vegades.'],
+  ['setciencies', 'Per a qui corregeix fins i tot el corrector.'],
+];
+/** Reparteix una frase en dues línies semblants, sense deixar un article penjat al final. */
+function linies(t) {
+  const w = t.split(' ');
+  if (w.length < 3 && t.length < 14) return [t];
+  let millor = [t], cost = Infinity;
+  for (let i = 1; i < w.length; i++) {
+    const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')];
+    const c = Math.max(l[0].length, l[1].length) + (/(^| )(el|la|un|una|a|al|de|no|que|i)$/i.test(l[0]) ? 6 : 0);
+    if (c < cost) { millor = l; cost = c; }
+  }
+  return millor;
+}
+function cartells() {
+  return `<section class="cartells" aria-label="Què vols dir i quina paraula ho diu">
+  ${CARTELLS.map(([x, t]) => [BY_SLUG[x], t]).filter(([p]) => p && teTassa(p)).map(([p, t]) => `<article class="cartell" style="${tema(p.defaultColor)}">
+    <div class="cartell__text">
+      <p class="cartell__quan">${esc(t)}</p>
+      <h2 class="cartell__mot">${p.intro ? `<i>${esc(p.intro)}</i> ` : ''}<span style="--n:${Math.max(...linies(minus(p)).map((l) => l.length))}">${linies(minus(p)).map((l) => `<b>${esc(l)}</b>`).join(' ')}</span></h2>
+      <div class="cartell__accions">${igOrderButton(`La vull · ${euro(pricing.productPriceCents(p.slug))}`, demana(p) + '.', { cls: 'btn--tema btn--lg', srText: `«${esc(p.name)}»`, soldOut: p.soldOut })}<a class="btn btn--vora" href="${productUrl(p)}">Veure la tassa<span class="sr-only"> «${esc(p.name)}»</span></a></div>
+    </div>
+    ${tassaViva(p, { cls: 'cartell__tassa' })}
+  </article>`).join('')}
+</section>`;
 }
 
 // Franja de la portada: el servei per encàrrec, amb exemples reals.
@@ -107,41 +180,30 @@ function encarrecBand() {
 </section>`;
 }
 
+// Color i dibuixos que treuen el cap a cada categoria.
+const TILES = {
+  amor: ['rosa', 'moixaina', 'niu', 'rosada'],
+  caracter: ['blau-cel', 'bufanuvols', 'cagadubtes', 'corco'],
+  insults: ['groc', 'gamarus', 'mes-cara-que-esquena', 'mes-pesat-que-una-vaca-en-bracos'],
+  humor: ['negre', 'mala-llet', 'tros-de-pa', 'cafe-sol'],
+  frases: ['verd', 'sha-acabat-el-broquil', 'qui-no-te-feina-el-gat-pentina', 'tenir-mala-pell'],
+  encarrec: ['taronja', 'somiador', 'pinxo', 'dr-lactasa', 'planeta-piruleta'],
+};
+
 function home() {
-  const words = site.heroWords.map((x) => BY_SLUG[x]);
   const flip = BY_SLUG.caliu;
   const fresh = newProducts.slice(0, 6);
   // Es genera la promoció de sempre; app.js hi posa la de temporada segons el dia de la visita.
   const promo = site.promos.default;
 
   const main = `
-<section class="hero hero--bold" aria-labelledby="hero-title">
-  <div class="container hero__grid">
-    <div class="hero__copy">
-      <h1 class="hero__title" id="hero-title">Cada persona té una paraula. <em>Nosaltres la posem en una tassa.</em></h1>
-      <p class="hero__lead">Digues-nos com és qui la rebrà i en triem la paraula catalana, la frase, el dibuix i la definició. O tria'n una de les que ja tenim.</p>
-      <div class="hero__ctas">
-        <a class="btn btn--light btn--lg" href="/la-teva-paraula/">Demana la teva paraula ${icon('arrow')}</a>
-        <a class="btn btn--outline-light btn--lg" href="/tasses/">Mira totes les tasses</a>
-      </div>
-      <ul class="hero__trust">
-        <li>${SHOP ? `${icon('lock')} Pagament segur amb Stripe` : `${icon('instagram')} Comandes per Instagram`}</li>
-        <li>${icon('truck')} ${SHIPPING_LINE}</li>
-        <li>${icon('return')} 14 dies per desistir</li>
-        <li>${icon('instagram')} Proposta gratuïta i sense compromís</li>
-      </ul>
-    </div>
-    <div class="hero__stage" data-hero-words>
-      <p class="hero__sticker" aria-label="${PRICE} amb enviament gratuït"><strong>${PRICE}</strong><span>enviament gratuït</span></p>
-      ${words.map(heroWord).join('')}
-      <button type="button" class="hero__pause" data-hero-pause aria-pressed="false" hidden>${icon('pause')}<span class="sr-only">Atura el canvi de paraules</span></button>
-    </div>
-  </div>
-</section>
+${portada()}
 
-${testBand()}
+${cartells()}
 
 ${encarrecBand()}
+
+${testBand()}
 
 <section class="promo" aria-labelledby="promo-title">
   <div class="container promo__inner">
@@ -155,10 +217,10 @@ ${encarrecBand()}
 
 <section class="section explain" aria-labelledby="explain-title">
   <div class="container explain__grid">
-    <figure class="flip" data-flip>
+    <figure class="flip" data-flip style="${tema(flip.defaultColor)}">
       <div class="flip__stage">
-        ${productImg(flip, 'front', { sizes: 'medium', cls: 'flip__img flip__img--front', alt: `Davant de la tassa: «${flip.intro} ${flip.name.toLowerCase()}»` })}
-        ${productImg(flip, 'back', { sizes: 'medium', cls: 'flip__img flip__img--back', alt: `Darrere de la tassa: definició de «${flip.name.toLowerCase()}»` })}
+        <img class="flip__img flip__img--front" src="/images/tasses3d/caliu-a.webp" width="900" height="900" loading="lazy" decoding="async" alt="Davant de la tassa: «${esc(flip.intro)} ${esc(flip.name.toLowerCase())}»">
+        <img class="flip__img flip__img--back" src="/images/tasses3d/caliu-b.webp" width="900" height="900" loading="lazy" decoding="async" alt="Darrere de la tassa: definició de «${esc(flip.name.toLowerCase())}»">
       </div>
       <figcaption class="flip__bar">
         <span class="flip__label" data-flip-label>Davant: el missatge</span>
@@ -180,7 +242,8 @@ ${encarrecBand()}
   <div class="container">
     ${sectionHead('Categories', 'Quina paraula busques?', '', { id: 'cat-title' })}
     <div class="wordtiles">
-      ${CATEGORIES.map((c) => `<a class="wordtile wordtile--${c.id}" href="${c.path}">
+      ${CATEGORIES.map((c) => `<a class="wordtile wordtile--${c.id}" href="${c.path}" style="${tema(TILES[c.id][0])}">
+        <span class="wordtile__ninots" aria-hidden="true">${TILES[c.id].slice(1).map((x) => `<img src="/images/ninots/${x}.webp" width="${NINOTS[x][0]}" height="${NINOTS[x][1]}" alt="" loading="lazy" decoding="async">`).join('')}</span>
         <span class="wordtile__word" aria-hidden="true">${esc(c.word)}</span>
         <span class="wordtile__name">${esc(c.name)}</span>
         <span class="wordtile__text">${esc(c.text)}</span>
@@ -234,7 +297,7 @@ ${offerProducts.length ? `<section class="section offers-band" aria-labelledby="
 </section>
 ${catalog.map((p) => `<template data-card-template="${p.slug}">${productCard(p)}</template>`).join('')}
 
-<section class="section" aria-labelledby="reviews-title">
+<section class="section" aria-labelledby="reviews-title" data-reviews-section hidden>
   <div class="container">
     ${sectionHead('Opinions', 'El que en diuen.', '', { id: 'reviews-title' })}
     <div class="latest-reviews" data-latest-reviews>
@@ -284,6 +347,9 @@ ${contactSection()}`;
     description: `Tasses originals amb paraules i expressions catalanes: regals en català per a parelles, amics, família o la feina. ${PRICE} amb enviament gratuït.`,
     jsonld,
     bodyClass: 'page-home',
+    bodyStyle: tema(BY_SLUG[site.heroWords[0]].defaultColor),
+    pageScript: 'portada.js',
+    estampa: true,
     main,
   };
 }

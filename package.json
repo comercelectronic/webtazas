@@ -12,6 +12,8 @@
     "test": "node --test tests/functions.test.js",
     "pinterest": "node scripts/pinterest-pins.js",
     "reels": "node scripts/reels.js",
-    "test-imatges": "node scripts/test-imatges.js"
+    "test-imatges": "node scripts/test-imatges.js",
+    "3d": "npx --yes -p esbuild@0.24.2 -p three@0.170.0 -c 'esbuild scripts/3d/tassa.js --bundle --minify --format=iife --target=es2020 --outfile=assets/tassa3d.js \"--alias:three=$(dirname $(dirname $(command -v esbuild)))/three/build/three.module.js\"'",
+    "fotos": "node scripts/3d/fotos.js"
   }
 }

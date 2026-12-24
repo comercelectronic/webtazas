@@ -105,6 +105,29 @@ function productImg(p, side = 'front', { eager = false, cls = '', alt, sizes = '
   return `<img class="${cls}" src="${src}"${set ? ` srcset="${set}" sizes="${SIZES[sizes] || sizes}"` : ''} alt="${esc(altText)}" width="${p.images.width}" height="${p.images.height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
+// ---------- Tassa «viva»: tassa retallada + dibuix que en surt ----------
+// data/ninots.json té la mida de cada adhesiu [ample, alt, base]. Si una tassa encara no té
+// dibuix retallat, es fa servir la foto de sempre.
+const NINOTS = require('../data/ninots.json');
+const GEO = require('../data/tassa3d.json'); // mides de la tassa fotografiada: scripts/3d/fotos.js
+const PALETA = Object.fromEntries(site.colors.map((c) => [c.id, c]));
+const teTassa = (p) => !!NINOTS[p.slug];
+/** Fons, text i accent del color de portada d'una tassa, per posar-los en un style="". */
+function tema(color) {
+  const c = PALETA[color] || PALETA.taronja;
+  return `--f:${c.fons};--t:${c.text};--a:${c.accent}`;
+}
+/** Amplada del dibuix, en % de la tassa: la base ha de cabre a la boca. */
+function ampleNinot([w, h, base]) {
+  const pr = h / w;
+  return Math.round(Math.min(7.1 / Math.max(base, 0.5), 9.2, 8.2 / (pr * 0.86)) * GEO.unitat * 10) / 10;
+}
+function tassaViva(p, { eager = false, back = false, alt = '', cls = '' } = {}) {
+  const m = NINOTS[p.slug];
+  const load = eager ? ' fetchpriority="high"' : ' loading="lazy"';
+  return `<span class="tz ${cls}"><img class="tz__cos" src="/images/tasses3d/${p.slug}-a.webp" width="900" height="900" alt="${esc(alt)}"${load} decoding="async">${back && p.images.back ? `<img class="tz__cos tz__cos--b" src="/images/tasses3d/${p.slug}-b.webp" width="900" height="900" alt="" loading="lazy" decoding="async">` : ''}<span class="tz__boca" aria-hidden="true"><img class="tz__ninot" src="/images/ninots/${p.slug}.webp" width="${m[0]}" height="${m[1]}" style="--w:${ampleNinot(m)}%" alt=""${load} decoding="async"></span></span>`;
+}
+
 const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
 /**
@@ -123,5 +146,5 @@ module.exports = {
   metaDescription,
   site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, value, pendingFields,
   pricing, priceHtml, offerBadge, SHOP, IG_PROFILE, IG_DM, igOrderButton, COLORS_AVAILABLE, colorStock, LOW_STOCK,
-  productUrl, productImg, srcsetFor, jsonLd,
+  productUrl, productImg, srcsetFor, jsonLd, NINOTS, GEO, PALETA, teTassa, tema, ampleNinot, tassaViva,
 };
