@@ -20,7 +20,7 @@
     let espera; const pronto = () => { clearTimeout(espera); espera = setTimeout(ver, 60); };
     nom.addEventListener('input', pronto); $$('[name=sexo]', editor).forEach((i) => i.addEventListener('change', ver));
     if (raza) raza.addEventListener('change', () => { $(`[name=sexo][value=${t().sexo}]`, editor).checked = true; ver(); });
-    editor.addEventListener('submit', (e) => { e.preventDefault(); const x = t(); anadir({ slug: x.slug, nombre: nom.value.trim() || x.nombre, sexo: sexo() }); abrir(); });
+    editor.addEventListener('submit', (e) => { e.preventDefault(); const x = t(); anadir({ slug: x.slug, nombre: nom.value.trim(), sexo: sexo() }); abrir(); });
     ver();
   }
 
@@ -33,7 +33,7 @@
     $$('[data-cuenta]').forEach((e) => { e.textContent = B.reduce((s, x) => s + x.n, 0); });
     $('#cuerpo').innerHTML = B.length ? `<ul class="lineas">${B.map((x, i) => `<li><img src="${R}img/tazas/${x.slug}-a.webp" alt="" width="86" height="86"><div><span class="nom">${esc(x.nombre)}</span><small>${esc(T[x.slug].raza)}, ${x.sexo === 'h' ? 'hembra' : 'macho'}</small><div class="cant"><button type="button" data-n="-1" data-i="${i}" aria-label="Quitar una taza de ${esc(x.nombre)}">−</button><span>${x.n}</span><button type="button" data-n="1" data-i="${i}" aria-label="Añadir una taza de ${esc(x.nombre)}">+</button></div></div><b>${euro(x.n * D.precio)}</b></li>`).join('')}</ul><p class="total"><span>Total, con envío</span><strong>${euro(total())}</strong></p>
 <label class="t" for="mensaje">El mensaje de tu pedido</label><textarea id="mensaje" rows="5" readonly>${esc(pedido())}</textarea><button type="button" class="btn" data-instagram>Copiar y abrir Instagram</button><a class="btn claro" href="mailto:${D.email}?subject=${encodeURIComponent('Pedido de tazas')}&body=${encodeURIComponent(pedido())}">Pedir por correo</a>
-<p class="peque" role="status" id="aviso">Aquí no se paga. Te contestamos para confirmar los nombres, la dirección y el pago.</p>` : '<p>Está más vacía que el cuenco de Coco a las nueve.</p><button type="button" class="btn" data-cerrar>Ver las tazas</button>';
+<p class="peque" role="status" id="aviso">Aquí no se paga. Te contestamos para confirmar los nombres, la dirección y el pago. Revisa los nombres: las tazas personalizadas solo se cambian o devuelven si llegan rotas, con defectos o equivocadas.</p>` : '<p>Está más vacía que el cuenco de Coco a las nueve.</p><button type="button" class="btn" data-cerrar>Ver las tazas</button>';
   }
   function anadir(it) { const y = B.find((x) => x.slug === it.slug && x.nombre === it.nombre && x.sexo === it.sexo); if (y) y.n = Math.min(20, y.n + 1); else B.push({ ...it, n: 1 }); pintar(); }
   function abrir() { if (!d.open) d.showModal(); d.scrollTop = 0; }
