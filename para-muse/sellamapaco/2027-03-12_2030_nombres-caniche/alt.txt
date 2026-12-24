@@ -1,0 +1,4 @@
+1.jpg: Nombres cortos: dos sílabas y a correr. Portada con el dibujo de un perro (caniche).
+2.jpg: Nombres para perra: Kira, Luna, Nala, Mía, Lía, Noa, Sua, Zoe, Uma, Gala, Lua, Kora, Duna, Nora, Lila, Cleo, Dana, Ona, Bea, Ada, Laia, Tea, Sol, Vera.
+3.jpg: Nombres para perro: Leo, Max, Teo, Rex, Tom, Zar, Bob, Kai, Rem, Sol, Jon, Lío, Luk, Pol, Roc, Ron, Ares, Otto, Milo, Toby, Nico, Hugo, Coco, Lolo.
+4.jpg: ¿Cuál le pega? Taza blanca con la ficha «Se llama…».

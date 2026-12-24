@@ -24,7 +24,8 @@ function guio(p) {
     const c = CAT[p.tassa], w = PAR[p.tassa], defs = c.def1 ? [c.def1, c.def2] : [c.summary, w ? `«${w.exemple}»` : ''];
     t(0, 3, `${c.intro ? `<p class="g" data-r=".5"><em>${esc(c.intro)}</em></p>` : ''}<p class="g">${esc(c.intro ? c.name.toLowerCase() : c.name)}</p>`, 190, 480);
     t(3, 6.2, `<p class="g">${esc(defs[0])}</p>`, 92, 480); t(6.2, 9.4, `<p class="g"><em>${esc(defs[1])}</em></p>`, 92, 480); t(9.4, 12, `<p class="g">${c.category === 'amor' ? 'Envia-la a la teva persona.' : 'Etiqueta qui ja saps.'}</p>`, 130, 480);
-    M.push([0, 'canvia', p.tassa, 'a'], [2.8, 'mira', 'b'], [9.2, 'mira', 'a']); dur = 12;
+    const dors = fs.existsSync(path.join(ROOT, `images/estampes/${p.tassa}-b.webp`)); // sense res al darrere, fa la volta sencera i torna al dibuix
+    M.push([0, 'canvia', p.tassa, 'a'], ...(dors ? [[2.8, 'mira', 'b'], [9.2, 'mira', 'a']] : [[2.8, 'canvia', p.tassa, 'a'], [9.2, 'canvia', p.tassa, 'a']])); dur = 12;
   } else if (p.mode === 'endevina') {
     const op = `<div class="op">${p.opcions.map((o, i) => `<div data-op="${i}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></div>`).join('')}</div>`, c = CAT[p.tassa];
     t(0, 8.6, `<small style="margin:0 0 6px">Què vol dir</small><p class="g">${esc((PAR[p.tassa] || {}).terme || c.name.toLowerCase())}?</p>${op}<div class="bar"></div>`, 124, 760);
