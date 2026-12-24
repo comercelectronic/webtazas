@@ -10,3 +10,5 @@ Baloncesto en moto en 3D para el navegador (ordenador con teclado o mando, y mó
 Para subirlo a un portal hacen falta `index.html`, `game.js`, `cielo.jpg`, `madera.jpg` y `three.LICENSE.txt`.
 
 Materiales de terceros: three.js (MIT); `cielo.jpg` (Belfast Sunset, retocada) y `madera.jpg` (Laminate Floor 02) de Poly Haven, licencia CC0. Tipografía Barlow Condensed (OFL) desde Google Fonts.
+
+`src/suelto/` es un borrador sin terminar y el juego no lo usa: física con el balón suelto (se golpea con la moto), rampas, trucos y rivales para esa física.
