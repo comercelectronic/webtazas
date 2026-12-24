@@ -1,0 +1,512 @@
+[
+ {
+  "slug": "cafe-solo",
+  "nombre": "Café solo",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "cafe"
+  ],
+  "frase": "Café solo. Como yo quiero estar.",
+  "texto": "Para quien necesita silencio, espacio y otra taza. Se entiende desde la otra punta de la cocina."
+ },
+ {
+  "slug": "tonto-el-que-lo-lea",
+  "nombre": "Tonto el que lo lea",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "amigos"
+  ],
+  "frase": "Tonto el que lo lea.",
+  "texto": "Un test de vista con premio. Cuanto más se acerca la víctima, mejor funciona."
+ },
+ {
+  "slug": "hasta-los-huevos",
+  "nombre": "Hasta los huevos",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "curro",
+   "animales"
+  ],
+  "frase": "Hasta los huevos.",
+  "texto": "Una gallina, cinco huevos y un estado de ánimo. Para quien ya venía cansado de casa."
+ },
+ {
+  "slug": "lo-he-hecho-queriendo",
+  "nombre": "Lo he hecho queriendo",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "animales"
+  ],
+  "frase": "Lo he hecho queriendo.",
+  "texto": "El gato, la taza y cero remordimientos. Para gente con gato o con alma de gato."
+ },
+ {
+  "slug": "abrazos-los-justos",
+  "nombre": "Abrazos, los justos",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "plantas"
+  ],
+  "frase": "Abrazos, los justos.",
+  "texto": "Para esa persona a la que quieres mucho, a un metro de distancia."
+ },
+ {
+  "slug": "veneno-casero",
+  "nombre": "Veneno casero",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "familia"
+  ],
+  "frase": "Veneno casero, receta de la familia.",
+  "texto": "Etiqueta de botica antigua y posología detrás. Dosis especial si viene el cuñado."
+ },
+ {
+  "slug": "vete-a-la-mierda-con-carino",
+  "nombre": "Vete a la mierda, con cariño",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "amigos"
+  ],
+  "frase": "Vete a la mierda, con cariño.",
+  "texto": "Florecitas de abuela y mensaje claro. De lejos parece un detalle precioso."
+ },
+ {
+  "slug": "hoy-no",
+  "nombre": "Hoy no",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "curro"
+  ],
+  "frase": "Hoy no. Mañana, tampoco.",
+  "texto": "El calendario más honesto que hay: gira la taza y mira lo que toca mañana."
+ },
+ {
+  "slug": "paciencia-2-por-ciento",
+  "nombre": "Paciencia al 2 %",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "curro"
+  ],
+  "frase": "Paciencia: 2 %.",
+  "texto": "Fondo oscuro a toda la taza y un aviso para el equipo: conectar el cargador cuanto antes."
+ },
+ {
+  "slug": "peligro-sin-cafe-muerdo",
+  "nombre": "Sin café, muerdo",
+  "cat": "mala-leche",
+  "etiquetas": [
+   "cafe"
+  ],
+  "frase": "Sin café, muerdo.",
+  "texto": "Señalización obligatoria para la mesa de más de uno. Detrás indica la distancia de seguridad."
+ },
+ {
+  "slug": "croquetas",
+  "nombre": "Siempre nos quedarán las croquetas",
+  "cat": "humor",
+  "etiquetas": [
+   "comida"
+  ],
+  "frase": "Siempre nos quedarán las croquetas.",
+  "texto": "Un clásico del cine y del táper de los domingos, en cartel art déco a todo color."
+ },
+ {
+  "slug": "con-cebolla",
+  "nombre": "Con cebolla",
+  "cat": "humor",
+  "etiquetas": [
+   "comida"
+  ],
+  "frase": "Con cebolla. Y no se hable más.",
+  "texto": "Propaganda electoral para el único debate que importa. Ideal para regalar a un sincebollista."
+ },
+ {
+  "slug": "la-siesta",
+  "nombre": "La Siesta",
+  "cat": "humor",
+  "etiquetas": [
+   "dormir"
+  ],
+  "frase": "La Siesta: tu carta de hoy.",
+  "texto": "La carta del tarot que siempre acierta. Predice cinco minutitos. Miente."
+ },
+ {
+  "slug": "el-santo-al-cielo",
+  "nombre": "Se me fue el santo al cielo",
+  "cat": "humor",
+  "etiquetas": [
+   "frases"
+  ],
+  "frase": "Se me fue el santo al cielo.",
+  "texto": "Con globos, para que llegue antes. Para despistados que entran en la cocina y no saben a qué."
+ },
+ {
+  "slug": "muy-de-la-n",
+  "nombre": "Muy de la eñe",
+  "cat": "humor",
+  "etiquetas": [
+   "frases"
+  ],
+  "frase": "Muy de la eñe.",
+  "texto": "Una eñe con bigote, como tiene que ser. Un buen regalo para quien vive fuera y echa de menos el teclado."
+ },
+ {
+  "slug": "no-me-da-la-vida",
+  "nombre": "No me da la vida",
+  "cat": "humor",
+  "etiquetas": [
+   "curro",
+   "animales"
+  ],
+  "frase": "No me da la vida.",
+  "texto": "Ocho brazos y aun así no llega. Para quien lleva la casa, el trabajo y el grupo del cole."
+ },
+ {
+  "slug": "ya-voy",
+  "nombre": "Ya voy",
+  "cat": "humor",
+  "etiquetas": [
+   "animales",
+   "dormir"
+  ],
+  "frase": "Ya voy. (No voy.)",
+  "texto": "Por delante, la promesa. Por detrás, la verdad."
+ },
+ {
+  "slug": "inserte-cafe",
+  "nombre": "Inserte café",
+  "cat": "humor",
+  "etiquetas": [
+   "cafe",
+   "frikis"
+  ],
+  "frase": "Inserte café para continuar.",
+  "texto": "Píxel a píxel, para quien empieza el día con cero vidas y la cuenta atrás en marcha."
+ },
+ {
+  "slug": "me-abduce-el-sofa",
+  "nombre": "Me abduce el sofá",
+  "cat": "humor",
+  "etiquetas": [
+   "dormir",
+   "frikis"
+  ],
+  "frase": "Me abduce el sofá.",
+  "texto": "Un encuentro en la tercera fase con manta. A todo color, con cielo estrellado."
+ },
+ {
+  "slug": "madrugar-extinguio-dinosaurios",
+  "nombre": "Madrugar extinguió a los dinosaurios",
+  "cat": "humor",
+  "etiquetas": [
+   "animales",
+   "dormir"
+  ],
+  "frase": "Madrugar extinguió a los dinosaurios.",
+  "texto": "Lo del meteorito fue la excusa. Para quien pone cinco alarmas y no oye ninguna."
+ },
+ {
+  "slug": "empanada-mental",
+  "nombre": "Empanada mental",
+  "cat": "humor",
+  "etiquetas": [
+   "comida"
+  ],
+  "frase": "Empanada mental.",
+  "texto": "Ingredientes: 37 pestañas abiertas, una canción pegada y atún."
+ },
+ {
+  "slug": "sin-prisa",
+  "nombre": "Sin prisa",
+  "cat": "humor",
+  "etiquetas": [
+   "animales"
+  ],
+  "frase": "Sin prisa, que ya he llegado tarde.",
+  "texto": "Para esa persona que «está saliendo de casa» desde hace media hora."
+ },
+ {
+  "slug": "a-quien-madruga",
+  "nombre": "A quien madruga",
+  "cat": "humor",
+  "etiquetas": [
+   "frases",
+   "animales"
+  ],
+  "frase": "A quien madruga se le hace la mañana larguísima.",
+  "texto": "Refranero corregido y actualizado, con gallina y amanecer a toda la taza."
+ },
+ {
+  "slug": "salchicha-interminable",
+  "nombre": "Perro salchicha",
+  "cat": "humor",
+  "etiquetas": [
+   "animales"
+  ],
+  "frase": "El perro que no cabe por delante.",
+  "texto": "Tan largo que da la vuelta a la taza: la cabeza por un lado y la cola por el otro."
+ },
+ {
+  "slug": "esto-no-es-una-taza",
+  "nombre": "Esto no es una taza",
+  "cat": "humor",
+  "etiquetas": [
+   "arte",
+   "cafe"
+  ],
+  "frase": "Esto no es una taza. Es mi personalidad.",
+  "texto": "Óleo sobre desayuno, con marco y todo. Para quien va a los museos y se queda en la cafetería."
+ },
+ {
+  "slug": "sardinas-en-lata",
+  "nombre": "Como sardinas en lata",
+  "cat": "amor",
+  "etiquetas": [
+   "comida",
+   "animales"
+  ],
+  "frase": "Contigo, como sardinas en lata.",
+  "texto": "Apretados y en su salsa. Para parejas que comparten un sofá de dos plazas."
+ },
+ {
+  "slug": "chocolate-de-mis-churros",
+  "nombre": "El chocolate de mis churros",
+  "cat": "amor",
+  "etiquetas": [
+   "comida"
+  ],
+  "frase": "Eres el chocolate de mis churros.",
+  "texto": "Un desayuno de domingo convertido en declaración. Y encantado de mojar."
+ },
+ {
+  "slug": "de-todos-los-universos",
+  "nombre": "De todos los universos",
+  "cat": "amor",
+  "etiquetas": [
+   "espacio"
+  ],
+  "frase": "De todos los universos, este, contigo.",
+  "texto": "Un corazón hecho constelación y el cielo entero alrededor de la taza."
+ },
+ {
+  "slug": "y-mira-que-es-dificil",
+  "nombre": "Te quiero, y mira que es difícil",
+  "cat": "amor",
+  "etiquetas": [
+   "amigos"
+  ],
+  "frase": "Te quiero, y mira que es difícil.",
+  "texto": "La declaración más sincera. Detrás, lo reconoce: tú tampoco eres fácil."
+ },
+ {
+  "slug": "contigo-saltan-chispas",
+  "nombre": "Contigo saltan chispas",
+  "cat": "amor",
+  "etiquetas": [
+   "retro"
+  ],
+  "frase": "Contigo saltan chispas.",
+  "texto": "Una caja de fósforos de las de antes, con su rascador detrás. Frotar con cuidado."
+ },
+ {
+  "slug": "te-mando-un-beso",
+  "nombre": "Te mando un beso",
+  "cat": "amor",
+  "etiquetas": [
+   "retro"
+  ],
+  "frase": "Te mando un beso, por correo urgente.",
+  "texto": "Sello de un beso, matasellado hoy. Para quien quieres y tienes lejos."
+ },
+ {
+  "slug": "mi-sitio-favorito",
+  "nombre": "Mi sitio favorito eres tú",
+  "cat": "amor",
+  "etiquetas": [
+   "animales"
+  ],
+  "frase": "Mi sitio favorito eres tú.",
+  "texto": "Dos gatos, un atardecer y las colas en su sitio. El lado bueno del sofá queda segundo."
+ },
+ {
+  "slug": "desparejados-pero-juntos",
+  "nombre": "Desparejados, pero juntos",
+  "cat": "amor",
+  "etiquetas": [
+   "amigos"
+  ],
+  "frase": "Desparejados, pero juntos.",
+  "texto": "Rayas y lunares que no pegan nada y se llevan de maravilla. Lo único que la lavadora no ha perdido."
+ },
+ {
+  "slug": "mas-que-al-jamon",
+  "nombre": "Te quiero más que al jamón",
+  "cat": "amor",
+  "etiquetas": [
+   "comida"
+  ],
+  "frase": "Te quiero más que al jamón. Bueno. Casi.",
+  "texto": "Amor verdadero, con matices. Los matices están por detrás."
+ },
+ {
+  "slug": "anatomia-de-un-buen-dia",
+  "nombre": "Anatomía de un buen día",
+  "cat": "cafe",
+  "etiquetas": [
+   "retro"
+  ],
+  "frase": "Anatomía de un buen día.",
+  "texto": "La cafetera de toda la vida, pieza a pieza: ilusión, café, paciencia y más café."
+ },
+ {
+  "slug": "idiomas-que-hablo",
+  "nombre": "Idiomas que hablo",
+  "cat": "cafe",
+  "etiquetas": [
+   "frases"
+  ],
+  "frase": "Idiomas que hablo: solo, cortado, con leche…",
+  "texto": "Seis maneras de pedirlo en cualquier bar. Nivel nativo a partir de las diez."
+ },
+ {
+  "slug": "primero-cafe",
+  "nombre": "Primero, café",
+  "cat": "cafe",
+  "etiquetas": [
+   "retro"
+  ],
+  "frase": "Primero, café. Luego ya, si eso.",
+  "texto": "Un amanecer de los setenta con la prioridad del día bien clara."
+ },
+ {
+  "slug": "san-cafe",
+  "nombre": "San Café",
+  "cat": "cafe",
+  "etiquetas": [
+   "retro"
+  ],
+  "frase": "San Café, ruega por nosotros.",
+  "texto": "Estampita para devotos del turno de mañana, con oración completa por detrás."
+ },
+ {
+  "slug": "bingo-de-la-reunion",
+  "nombre": "Bingo de la reunión",
+  "cat": "curro",
+  "etiquetas": [
+   "amigos"
+  ],
+  "frase": "Bingo de la reunión.",
+  "texto": "«¿Se me oye?», «os robo cinco minutos», un perro que ladra. Llévala a la próxima videollamada."
+ },
+ {
+  "slug": "podria-ser-un-silencio",
+  "nombre": "Este correo podría haber sido un silencio",
+  "cat": "curro",
+  "etiquetas": [
+   "frases"
+  ],
+  "frase": "Este correo podría haber sido un silencio.",
+  "texto": "Para bandejas de entrada con 99 sin leer. Queda a la espera de no recibir respuesta."
+ },
+ {
+  "slug": "autonomos",
+  "nombre": "Autónomos",
+  "cat": "curro",
+  "etiquetas": [
+   "amigos"
+  ],
+  "frase": "Autónomos: con superpoderes, sin vacaciones.",
+  "texto": "Para quien no sabe lo que es una baja, pero sí lo que es un trimestre."
+ },
+ {
+  "slug": "corrijo-luego-existo",
+  "nombre": "Corrijo, luego existo",
+  "cat": "curro",
+  "etiquetas": [
+   "profes"
+  ],
+  "frase": "Corrijo, luego existo.",
+  "texto": "Para profes con boli rojo. Detrás, la respuesta a «¿entra en el examen?»."
+ },
+ {
+  "slug": "ctrl-z-a-este-lunes",
+  "nombre": "Ctrl + Z a este lunes",
+  "cat": "curro",
+  "etiquetas": [
+   "frikis"
+  ],
+  "frase": "Ctrl + Z a este lunes.",
+  "texto": "No se puede deshacer, pero se puede tomar más café."
+ },
+ {
+  "slug": "funciona-no-lo-toques",
+  "nombre": "Funciona. No lo toques",
+  "cat": "curro",
+  "etiquetas": [
+   "frikis"
+  ],
+  "frase": "Funciona. No lo toques.",
+  "texto": "La primera ley de la informática. Para quien programa, para quien arregla y para quien reza."
+ },
+ {
+  "slug": "a-que-voy-yo-y-lo-encuentro",
+  "nombre": "¿A que voy yo y lo encuentro?",
+  "cat": "familia",
+  "etiquetas": [
+   "mama"
+  ],
+  "frase": "¿A que voy yo y lo encuentro?",
+  "texto": "Mamá: oficina de objetos perdidos, abierta 24 horas. Y siempre lo encuentra."
+ },
+ {
+  "slug": "apaga-la-luz",
+  "nombre": "¡Esas luces!",
+  "cat": "familia",
+  "etiquetas": [
+   "papa"
+  ],
+  "frase": "¡Esas luces, que esto no es la feria!",
+  "texto": "Para papá, ministro de Energía del pasillo."
+ },
+ {
+  "slug": "come-un-poco-mas",
+  "nombre": "Come un poco más",
+  "cat": "familia",
+  "etiquetas": [
+   "abuela",
+   "comida"
+  ],
+  "frase": "Come un poco más, que no has comido nada.",
+  "texto": "Para la abuela. Raciones: una persona o un regimiento."
+ },
+ {
+  "slug": "supervisor-de-obras",
+  "nombre": "Supervisor de obras",
+  "cat": "familia",
+  "etiquetas": [
+   "abuelo"
+  ],
+  "frase": "Supervisor de obras.",
+  "texto": "Para el abuelo que lleva cada zanja del barrio al día. Con informe técnico detrás."
+ },
+ {
+  "slug": "sabes-demasiado",
+  "nombre": "Sabes demasiado",
+  "cat": "familia",
+  "etiquetas": [
+   "amigos"
+  ],
+  "frase": "Sabes demasiado: amigas para siempre.",
+  "texto": "Un expediente clasificado con la Nochevieja de siempre y los audios de nunca. Solo hay una salida."
+ },
+ {
+  "slug": "el-favorito-soy-yo",
+  "nombre": "El favorito soy yo",
+  "cat": "familia",
+  "etiquetas": [
+   "hermanos"
+  ],
+  "frase": "El favorito soy yo.",
+  "texto": "Para regalar a un hermano o para quedártela y ponerla en la mesa en Navidad."
+ }
+]

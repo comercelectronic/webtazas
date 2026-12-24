@@ -19,6 +19,12 @@
     X-Frame-Options = "DENY"
     X-Robots-Tag = "noindex, nofollow"
 
+# El Chorrito és un projecte a part: aquí només s'hi pot veure com a prova.
+[[headers]]
+  for = "/elchorrito/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/instagram/*"
   [headers.values]
