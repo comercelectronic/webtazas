@@ -304,7 +304,7 @@ function listing({ path, title, h1, intro, products, crumbs, seoText, descriptio
 </section>
 <section class="section section--flush">
   <div class="container">
-    <p class="result-count">${products.length} ${products.length === 1 ? 'tassa' : 'tasses'} · ${PRICE} amb enviament gratuït</p>
+    <p class="result-count">${products.length} ${products.length === 1 ? 'tassa' : 'tasses'} · ${path.endsWith('/ofertes/') ? 'E' : `${PRICE} amb e`}nviament gratuït</p>
     ${productGrid(products, { eagerFirst: true, headingLevel: 2 })}
     ${proposalBox()}
     ${seoText ? `<div class="seo-text">${seoText}</div>` : ''}

@@ -447,6 +447,15 @@ textarea.input { resize: vertical; min-height: 110px; }
 .chips__item { padding: 9px 18px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--white); text-decoration: none; font-weight: 500; font-size: .92rem; }
 .chips__item:hover { border-color: var(--ink); }
 .chips__item[aria-current="page"] { background: var(--ink); color: var(--white); border-color: var(--ink); }
+/* Al mòbil, els filtres van en una fila que llisca i les tasses es veuen de seguida */
+@media (max-width: 560px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 18px -16px 0; padding: 2px 16px 6px; scrollbar-width: none; scroll-padding-inline: 16px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips::after { content: ''; flex: 0 0 28px; }
+  .chips__item { flex: none; }
+  .page-hero { padding: 14px 0 18px; }
+  .page-lead { font-size: 1rem; }
+}
 .result-count { color: var(--ink-3); font-size: .9rem; margin-bottom: 18px; }
 
 /* ---------- Fitxa de producte ---------- */
@@ -573,6 +582,16 @@ textarea.input { resize: vertical; min-height: 110px; }
 .consent__option strong { font-size: .95rem; }
 .consent__option span { font-size: .84rem; color: var(--ink-3); grid-column: 1; }
 .consent__option input { grid-row: 1 / span 2; grid-column: 2; align-self: center; width: 20px; height: 20px; accent-color: var(--terra); }
+/* Al mòbil, l'avís ocupa poc: s'ha de veure la tassa. Acceptar i rebutjar, iguals. */
+@media (max-width: 560px) {
+  .consent { left: 10px; right: 10px; bottom: 10px; padding: 14px 16px; }
+  .consent:not(.consent--obert) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .consent p { font-size: .84rem; line-height: 1.45; margin-bottom: 10px; }
+  .consent__actions { gap: 8px; }
+  .consent:not(.consent--obert) .consent__actions { flex-wrap: nowrap; }
+  .consent__actions .btn { padding: 9px 10px; font-size: .86rem; }
+}
+@media (max-width: 350px) { .consent__actions { gap: 6px; } .consent__actions .btn { padding: 9px 6px; font-size: .8rem; } }
 
 /* ---------- Peu ---------- */
 .site-footer { background: #1F1E1A; color: #CFC9BE; padding: 64px 0 24px; font-size: .92rem; }

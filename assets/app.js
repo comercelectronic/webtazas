@@ -686,6 +686,9 @@
   // ---------- Consentiment de cookies ----------
   // Les eines opcionals (Google Analytics) només es carreguen dins de
   // TDMConsent.onGrant(), és a dir, quan la persona les ha acceptat.
+  // Al mòbil, la fila de categories s'obre amb la categoria actual a la vista
+  (function () { var act = document.querySelector('.chips [aria-current]'), fila = act && act.parentNode; if (fila) fila.scrollLeft = act.offsetLeft - fila.offsetLeft - 16; })();
+
   var CONSENT_V = CAT.consentVersion || 1;
   var OPTIONAL = CAT.optionalCookies || [];
   var grantHandlers = [];
@@ -729,12 +732,12 @@
     closeConsent();
     var current = window.TDMConsent.get();
     consentEl = document.createElement('section');
-    consentEl.className = 'consent';
+    consentEl.className = 'consent' + (configure ? ' consent--obert' : '');
     consentEl.setAttribute('role', 'dialog');
     consentEl.setAttribute('aria-labelledby', 'consent-title');
     consentEl.innerHTML =
       '<h2 id="consent-title">Cookies</h2>' +
-      '<p>Fem servir l\'emmagatzematge necessari perquè la web funcioni (' + (CAT.shop ? 'per exemple, recordar la cistella' : 'per exemple, recordar aquesta elecció') + '). Amb el teu permís, també fem servir Google Analytics per saber quantes persones ens visiten i millorar la botiga. No fem servir cookies de publicitat. <a href="/cookies/">Més informació</a>.</p>' +
+      '<p>Fem servir l\'emmagatzematge necessari perquè la web funcioni i, si ens dius que sí, Google Analytics per saber quantes persones ens visiten. Sense publicitat. <a href="/cookies/">Més informació</a>.</p>' +
       (configure ? '<div class="consent__options">' +
         '<label class="consent__option"><strong>Necessàries</strong><span>Cistella i preferències de cookies. Sempre actives.</span><input type="checkbox" checked disabled></label>' +
         OPTIONAL.map(function (o) {
