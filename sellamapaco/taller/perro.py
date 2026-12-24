@@ -1,5 +1,6 @@
-"""«Pon a tu perro»: convierte la foto de un cliente en el dibujo de su taza.
+"""Convierte la foto de un cliente en el dibujo de su taza.
 Uso: python perro.py foto.jpg mensaje.txt      mensaje.txt es el pedido tal como llega por Instagram o correo.
+Si el pedido trae varios perros, añade el nombre: python perro.py trufa.jpg mensaje.txt Trufa
 Deja todo en ../pedidos/<nombre> (no se sube al repositorio). Después: npm run imprenta -- pedidos/<nombre>
 Si hace falta ajustar: python perro.py foto.jpg mensaje.txt 0,0,1,0.7   (parte que se usa: izquierda, arriba, derecha, abajo)
 Necesita numpy, pillow, opencv-python-headless y onnxruntime. La primera vez baja el modelo que quita el fondo (180 MB)."""
@@ -7,12 +8,18 @@ import sys, os, re, json, unicodedata, urllib.request
 import numpy as np, onnxruntime as ort
 from PIL import Image, ImageOps
 from dibujo import haz, AQUI
-foto, msg = sys.argv[1], open(sys.argv[2], encoding='utf8').read(); marco = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [0, 0, 1, 1]
+foto, msg = sys.argv[1], open(sys.argv[2], encoding='utf8').read(); extra = sys.argv[3:]
+marco = next(([float(x) for x in a.split(',')] for a in extra if re.fullmatch(r'[\d.]+(,[\d.]+){3}', a)), [0, 0, 1, 1]); cual = next((a for a in extra if ',' not in a), None)
+CAB = r'^- *\d+ × Taza de «(.+?)» \((macho|hembra)\)'; perros = {re.search(CAB, b, re.M)[1]: b for b in re.split(r'(?m)^(?=- *\d+ ×)', msg) if re.search(CAB, b, re.M)}
+if not perros: sys.exit('No encuentro ninguna línea «Taza de «…» (macho/hembra)» en el mensaje.')
+if cual is None and len(perros) > 1: sys.exit(f'Hay varios perros: {", ".join(perros)}. Añade el nombre del de esta foto.')
+if cual is not None and cual not in perros: sys.exit(f'«{cual}» no está en el pedido. Están: {", ".join(perros)}.')
+msg = perros[cual] if cual else next(iter(perros.values()))
 def dato(k, m=re.S):
     r = re.search(rf'^\s*{k}: *(.+?)\s*$', msg, re.M)
     if not r: sys.exit(f'No encuentro «{k}:» en el mensaje.')
     return r[1]
-q = re.search(r'Tu propio perro, se llama «(.+?)» \((macho|hembra)\)', msg) or sys.exit('No encuentro la línea «Tu propio perro, se llama…».')
+q = re.search(CAB, msg, re.M)
 nombre, slug = q[1], re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', q[1].lower()).encode('ascii', 'ignore').decode()).strip('-') or 'perro'
 modelo = f'{AQUI}/isnet.onnx'
 if not os.path.exists(modelo): urllib.request.urlretrieve('https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx', modelo + '.tmp'); os.replace(modelo + '.tmp', modelo)

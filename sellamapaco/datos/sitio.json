@@ -70,7 +70,6 @@
    "#a3203c"
   ]
  },
- "precioPropioCent": 1695,
  "propio": {
   "slug": "propio",
   "raza": "Tu propio perro",
@@ -82,7 +81,7 @@
   "trabajo": "Mandar.",
   "gusta": "Tu sitio.",
   "odia": "Que salgas sin {él|ella}.",
-  "muestra": "mestizo-canela",
+  "muestra": "mestizo-lanudo",
   "corte": 0.1
  },
  "carteles": [

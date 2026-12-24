@@ -18,7 +18,7 @@ Mándaselo a quien tenga un bulldog francés en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 3 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Paco es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Artur Malinowski, christina rutz, Tom Roeleveld (CC BY 2.0).
 
@@ -36,7 +36,7 @@ Mándaselo a quien tenga un golden retriever en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Lola es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Rodrigo Foggiatto, Dogwalkingservices.gr (CC BY 2.0).
 
@@ -54,7 +54,7 @@ Mándaselo a quien tenga un chihuahua en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 3 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Nano es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de ~ Laurie ~, Jean G, David Goehring (CC BY 2.0).
 
@@ -74,7 +74,7 @@ Mándaselo a quien tenga un labrador en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 3 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Coco es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Rick Ligthelm, Silvia, Pip Pilgrim (CC BY 2.0).
 
@@ -92,7 +92,7 @@ Mándaselo a quien tenga un teckel en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 3 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Fuet es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de ClicPhoto Studio, Vera Yu and David Li, E.Kopyszew (CC BY 2.0).
 
@@ -110,7 +110,7 @@ Mándaselo a quien tenga un mestizo en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 5 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Bruno es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Meberh7100, Mike McCune, Ian Phillips, EA96BC, Jon's pics (CC BY 2.0).
 
@@ -130,7 +130,7 @@ Mándaselo a quien tenga un galgo en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Rayo es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de David Merrett, Public Information Office (CC BY 2.0).
 
@@ -148,7 +148,7 @@ Mándaselo a quien tenga un border collie en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Greta es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Audrey (CC BY 2.0).
 
@@ -166,7 +166,7 @@ Mándaselo a quien tenga un yorkshire en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Duquesa es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Roger Ahlbrand (CC BY 2.0).
 
@@ -186,7 +186,7 @@ Mándaselo a quien tenga un carlino en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Buda es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de j9sk9s, Robert Fries (CC BY 2.0).
 
@@ -204,7 +204,7 @@ Mándaselo a quien tenga un beagle en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Sherlock es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Audrey (CC BY 2.0).
 
@@ -222,7 +222,7 @@ Mándaselo a quien tenga un pastor alemán en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Thor es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Shane Gallagher (CC BY 2.0).
 
@@ -242,7 +242,7 @@ Mándaselo a quien tenga un husky en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Luna es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Leo Bernabé, Public Information Office (CC BY 2.0).
 
@@ -260,7 +260,7 @@ Mándaselo a quien tenga un bóxer en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Rocky es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Andrew Magill, David (CC BY 2.0).
 
@@ -278,7 +278,7 @@ Mándaselo a quien tenga un cocker en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-Hay 3 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Kira es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Nicolas Torres - Puy Virginie, Flavio Ensiki, Arturo Pardavila III (CC BY 2.0).
 
@@ -298,7 +298,7 @@ Mándaselo a quien tenga un bichón maltés en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Nube es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de ~ Laurie ~ (CC BY 2.0).
 
@@ -316,7 +316,7 @@ Mándaselo a quien tenga un schnauzer en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Ramón es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Brian Gonzalez, Aimee Scott (CC BY 2.0).
 
@@ -334,7 +334,7 @@ Mándaselo a quien tenga un jack russell en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Chispa es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Chris Wheal (CC BY 2.0).
 
@@ -354,7 +354,7 @@ Mándaselo a quien tenga un pomerania en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-Hay 2 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Pompón es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Family O'Abé, gosheshe (CC BY 2.0).
 
@@ -372,7 +372,7 @@ Mándaselo a quien tenga un dálmata en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Domi es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Nicolai Bangsgaard (CC BY 2.0).
 
@@ -390,7 +390,7 @@ Mándaselo a quien tenga un shiba inu en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Sushi es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Jason Hargrove (CC BY 2.0).
 
@@ -410,7 +410,7 @@ Mándaselo a quien tenga un rottweiler en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Osito es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de David Goehring (CC BY 2.0).
 
@@ -428,7 +428,7 @@ Mándaselo a quien tenga un westie en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Copito es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de popofatticus (CC BY 2.0).
 
@@ -446,7 +446,7 @@ Mándaselo a quien tenga un corgi en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Isabel es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Brett Elliot (CC BY 2.0).
 
@@ -466,7 +466,7 @@ Mándaselo a quien tenga un shih tzu en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Elvis es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Felipe Augusto Rodrigues dos Santos (CC BY 2.0).
 
@@ -484,7 +484,7 @@ Mándaselo a quien tenga un caniche en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-Hay 4 pelajes, y la taza lleva su nombre detrás. Enlace en la biografía.
+Trufa es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustraciones a partir de fotos de Hanumann, Jim Larrison, tanakawho, www.barkar.se (CC BY 2.0).
 
@@ -502,7 +502,7 @@ Mándaselo a quien tenga un podenco en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Radar es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Nari Sin (CC BY 2.0).
 
@@ -522,7 +522,7 @@ Mándaselo a quien tenga un perro de agua en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Marina es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Corey Butler (CC BY 2.0).
 
@@ -540,7 +540,7 @@ Mándaselo a quien tenga un bodeguero en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Fino es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Carl Milner (CC BY 2.0).
 
@@ -558,7 +558,7 @@ Mándaselo a quien tenga un pastor malinois en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Zeus es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Olgierd Rudak (CC BY 2.0).
 
@@ -578,7 +578,7 @@ Mándaselo a quien tenga un dóberman en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Bruce es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Petra Bensted (CC BY 2.0).
 
@@ -596,7 +596,7 @@ Mándaselo a quien tenga un samoyedo en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Nieve es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Evonne (CC BY 2.0).
 
@@ -614,7 +614,7 @@ Mándaselo a quien tenga un boyero de Berna en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Heidi es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Jeff Bernhard (CC BY 2.0).
 
@@ -634,7 +634,7 @@ Mándaselo a quien tenga un akita inu en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Hachi es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Arpit Gupta (CC BY 2.0).
 
@@ -652,7 +652,7 @@ Mándaselo a quien tenga un cavalier en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Carlota es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Karen (CC BY 2.0).
 
@@ -670,7 +670,7 @@ Mándaselo a quien tenga un pitbull en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Tyson es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Beverly & Pack (CC BY 2.0).
 
@@ -690,7 +690,7 @@ Mándaselo a quien tenga un staffordshire en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Rita es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Brian Tomlinson (CC BY 2.0).
 
@@ -708,7 +708,7 @@ Mándaselo a quien tenga un gran danés en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Pulga es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Paul J Everett (CC BY 2.0).
 
@@ -726,7 +726,7 @@ Mándaselo a quien tenga un san bernardo en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Tobías es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Jessie Pearl (CC BY 2.0).
 
@@ -746,7 +746,7 @@ Mándaselo a quien tenga un braco de Weimar en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Duque es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Monique Gidding (CC BY 2.0).
 
@@ -764,7 +764,7 @@ Mándaselo a quien tenga un setter irlandés en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Ginger es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Wicker Paradise (CC BY 2.0).
 
@@ -782,7 +782,7 @@ Mándaselo a quien tenga un basset hound en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Sabino es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Threasa Solomon (CC BY 2.0).
 
@@ -802,7 +802,7 @@ Mándaselo a quien tenga un pastor australiano en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Kora es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de SLO Coast Dogs In The Fast Lane (CC BY 2.0).
 
@@ -820,7 +820,7 @@ Mándaselo a quien tenga un chow chow en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Simba es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Aly1963 (CC BY 2.0).
 
@@ -838,7 +838,7 @@ Mándaselo a quien tenga un papillón en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Mía es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Bill Harrison (CC BY 2.0).
 
@@ -858,7 +858,7 @@ Mándaselo a quien tenga un pinscher en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Rambo es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de troy_williams (CC BY 2.0).
 
@@ -876,7 +876,7 @@ Mándaselo a quien tenga un boston terrier en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Frank es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Dennis Yang (CC BY 2.0).
 
@@ -894,7 +894,7 @@ Mándaselo a quien tenga un malamute en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Kenai es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Petful (CC BY 2.0).
 
@@ -914,7 +914,7 @@ Mándaselo a quien tenga un bichón frisé en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Algodón es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Stephen Shellard (CC BY 2.0).
 
@@ -932,7 +932,7 @@ Mándaselo a quien tenga un bulldog inglés en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Winston es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Claudio Gennari (CC BY 2.0).
 
@@ -950,7 +950,7 @@ Mándaselo a quien tenga un bull terrier en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Obélix es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Adrià Ariste Santacreu (CC BY 2.0).
 
@@ -970,7 +970,7 @@ Mándaselo a quien tenga un braco húngaro en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Canela es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de 1000zen (CC BY 2.0).
 
@@ -988,7 +988,7 @@ Mándaselo a quien tenga un terranova en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Balú es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de torbakhopper (CC BY 2.0).
 
@@ -1006,7 +1006,7 @@ Mándaselo a quien tenga un pekinés en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Ming es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de Wendy Berry (CC BY 2.0).
 
@@ -1026,7 +1026,7 @@ Mándaselo a quien tenga un springer spaniel en casa. Lo va a confirmar.
 
 ¿Y la tuya, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Nala es un ejemplo: la tuya sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de jenn (CC BY 2.0).
 
@@ -1044,7 +1044,7 @@ Mándaselo a quien tenga un terrier escocés en casa. Lo va a confirmar.
 
 ¿Y el tuyo, cómo se llama? 👇
 
-La taza lleva su nombre detrás. Enlace en la biografía.
+Angus es un ejemplo: el tuyo sale de su foto, con su nombre y su frase. 11,95 €, envío incluido. Enlace en la biografía.
 
 Ilustración a partir de una foto de liz west (CC BY 2.0).
 
@@ -1058,7 +1058,7 @@ Imágenes: `57-tu-perro-1.jpg` y `-2.jpg`. Puedes adelantarlo y repetirlo cada m
 ```text
 De la foto a la taza.
 
-Mándanos la foto de tu perro y lo dibujamos a él, con su nombre, su frase y sus manías.
+Mándanos la foto de tu perro y lo dibujamos a él, con su nombre, su frase y sus manías. 11,95 €, envío incluido.
 
 ¿A quién le pondrías la suya? 👇
 
