@@ -877,7 +877,7 @@ th { font-weight: 600; background: var(--paper-2); }
 /* Portada: la tassa, gran, davant de la fitxa de diccionari */
 .hero__3d { position: absolute; z-index: 2; right: -8%; bottom: -44px; width: 76%; aspect-ratio: 1; }
 .hero__stage.te-3d .hero-word__mug { visibility: hidden; }
-.hero__stage.te-3d .hero-word__card { padding-bottom: clamp(150px, 12.5vw, 200px); }
+.hero__stage.te-3d .hero-word__card { padding-bottom: clamp(170px, 14.2vw, 218px); }
 .hero__stage.te-3d .hero-word__link { position: relative; z-index: 3; max-width: 74%; }
 .hero__stage.te-3d .hero__pause { z-index: 3; }
 /* «Una paraula, dues definicions» i fitxa: al mateix lloc que la foto */
