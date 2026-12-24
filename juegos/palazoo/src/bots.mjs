@@ -1,0 +1,61 @@
+/* Rivales y compañeros. Leen el recorrido previsto de la bola, se reparten quién va,
+   se colocan como una pareja de pádel y eligen golpe. s va de 0 (novato) a 1 (muy bueno). */
+import * as S from './sim.mjs';
+const { clamp, side, W, L } = S, hyp = Math.hypot;
+
+export class Bot {
+  constructor(id, s, rng = Math.random) { Object.assign(this, { id, s, rng, in: {}, seen: -1, plan: null, t: 0, wait: 0 }); }
+  think(m, dt) {
+    const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = .035 + (1 - s) * .1;
+    Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, power: false });
+    if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = .9 + r() * .7; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
+    this.wait = 0; this.sx = undefined; if (m.phase !== 'play') { this.plan = null; return inp; }
+    // Reacción: tarda un poco en leer cada golpe del rival.
+    if (this.seen !== m.hitAt) { this.seen = m.hitAt; this.react = m.last === b.team ? .1 : .42 - s * .22 + r() * .14 + (q.hid && m.last !== b.team ? .4 : 0); this.plan = null; this.t = 0; this.off = [(r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .85), (r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .7)]; }
+    if (this.path !== m.path) { this.path = m.path; this.plan = null; }
+    const now = m.t - m.hitAt; let to; const mates = m.men.filter((k) => k.team === b.team), mate = mates.find((k) => k !== b);
+    if (now < this.react) to = [b.x + b.vx * .1, b.z];
+    else if (m.last !== b.team) {
+      this.t -= dt; if (!this.plan || this.t <= 0) { this.t = .12; this.plan = this.choose(m, b, mate); }
+      const p = this.plan;
+      if (p) {
+        const e = p.t - (now - m.pathT); to = [p.x + this.off[0] * clamp(e, 0, 1), p.z + this.off[1] * clamp(e, 0, 1)];
+        const lead = .2 + s * .42; if (e < lead && e > -.25 && (p.mine || (b.sup && b.kind === 'rana'))) { const k = p.lob ? 'lob' : 'hit'; inp[k] = true; if (!b.want) this.aim(m, b, p); }
+        if (b.want) { inp[b.want] = true; inp.ax = this.ax; inp.az = this.az; }
+      } else to = this.post(m, b, mate);
+    } else { this.plan = null; to = this.post(m, b, mate); }
+    const dx = to[0] - b.x, dz = to[1] - b.z, d = hyp(dx, dz); if (d > .12) { const k = Math.min(1, d / .55) * (.8 + .2 * s); inp.mx = dx / d * k; inp.mz = dz / d * k; if (inp.ax === undefined) inp.ax = 0; }
+    if (inp.az === undefined) inp.az = 0;
+    if (b.energy >= 100 && !b.sup) { const incoming = m.last !== b.team && now > .2; if ((S.NEXT[b.kind] ? incoming : b.kind === 'zorro' ? incoming : m.last === b.team && now < .3) && r() < .006 + s * .05) inp.power = true; }
+    return inp;
+  }
+  /** Dónde y cuándo cortar la bola, y a quién le toca. */
+  choose(m, b, mate) {
+    const sd = side(b.team), pts = m.path.pts, now = m.t - m.hitAt - m.pathT, q = m.ball, s = this.s; if (q.out) return null;
+    const best = (k) => {
+      let c = null, cs = 1e9; const v = k.speed * (k.fast > 0 ? 1.7 : 1) * (k.slow ? .5 : 1) * .92;
+      for (let i = Math.max(0, Math.floor(now * 60)); i < pts.length; i += 3) {
+        const o = pts[i]; if (o.p[2] * sd < .2 || o.n > 1 || (m.serve && o.n === 0)) continue; const h = o.p[1], hi = k.jump + (s > .3 ? .8 : .3); if (h > hi || h < .22) continue; const t = o.t - now, x = o.p[0], z = clamp(o.p[2] * sd + .35, .7, L - .5) * sd, d = Math.max(0, hyp(x - k.x, z - k.z) - k.reach * .55), need = d / v + .04; if (need > t + .06) continue;
+        // Prefiere la bola cómoda a la altura de la cintura; de cerca, la volea; y si viene alta, el remate.
+        const smash = h > 2.05 && o.v[1] < 2, near = Math.abs(z) < 5; let c0 = t * .55 + Math.abs(h - 1) * .7; if (smash) c0 = near ? .1 - s * .5 + t * .3 : 1.2 - s * .5 + t * .4; else if (o.n === 0) c0 = near ? .5 + t * .4 + Math.abs(h - 1.2) * .3 : 1.5 + t; c0 += Math.max(0, need - t * .8) * 2;
+        if (c0 < cs) { cs = c0; c = { x: x - (x >= k.x ? .55 : -.55), z, t: o.t, h, smash, near, late: need > t * .85, n: o.n }; }
+      }
+      return c && { ...c, cost: cs };
+    };
+    const mine = best(b); let me = !!mine; if (mate) { const o = best(mate); if (o && mine) { const land = pts[Math.min(pts.length - 1, Math.max(0, Math.round(mine.t * 60)))].p[0], bias = (land * b.home > 0 ? -.35 : .35) + (mate.bot ? 0 : land * mate.home > 0 ? .5 : -.1); me = mine.cost + bias < o.cost || (mine.cost + bias === o.cost && b.id < mate.id); } else if (!mine && !o) { const e = pts[pts.length - 1].p; me = hyp(e[0] - b.x, e[2] - b.z) < hyp(e[0] - mate.x, e[2] - mate.z); if (me) return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; } } else if (!mine) { const e = pts[pts.length - 1].p; return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; }
+    if (!me || !mine) return null; const foes = m.men.filter((k) => k.team !== b.team), up = foes.every((k) => Math.abs(k.z) < 5.6);
+    if (this.lobFor !== m.hitAt) { this.lobFor = m.hitAt; this.lob = this.rng() < (mine.smash ? 0 : up ? .2 + s * .35 : mine.late ? .4 : .07); this.short = this.rng() < (up ? 0 : s * .13); } return { ...mine, mine: true, lob: this.lob || this.short };
+  }
+  /** Al hueco: tan lejos como se pueda del rival mejor colocado. */
+  aim(m, b, p) {
+    const foes = m.men.filter((k) => k.team !== b.team), sd = side(b.team), r = this.rng; let bx = 0, bs = -9; for (const x of [-1, -.6, -.2, .2, .6, 1]) { const X = x * W * .8, d = Math.min(...foes.map((k) => hyp(k.x + k.vx * .3 - X, (k.z + sd * 8.5) * .35))) + r() * (1 - this.s) * 7; if (d > bs) { bs = d; bx = x; } } this.ax = bx; this.az = this.short && p.lob ? -sd : 0;
+  }
+  /** Posición de espera: la pareja sube y baja junta. */
+  post(m, b, mate) {
+    const sd = side(b.team), q = m.ball, foes = m.men.filter((k) => k.team !== b.team); let x, z; const theirs = m.last !== b.team;
+    const deep = foes.some((k) => Math.abs(k.z) > 7.6), land = m.path && m.path.land, lobbed = m.last === b.team && land && Math.abs(land.p[2]) > 9.4;
+    z = theirs ? (Math.abs(b.z) < 5.2 ? 3.7 : 9) : lobbed || deep ? 3.5 + (1 - this.s) * 1.6 : 8.4; if (this.s < .2) z = Math.max(z, 6);
+    if (mate) { const own = mate.bot ? b.home : (Math.sign(mate.x - (b.home > 0 ? .8 : -.8)) || 1) * -1; if (!mate.bot) b.home = own; x = own * 3 + clamp(q.p[0], -4, 4) * .28; } else { x = clamp(q.p[0], -5, 5) * .3; z = Math.max(z, theirs ? 7.6 : 5.4); }
+    return [x, z * sd];
+  }
+}
