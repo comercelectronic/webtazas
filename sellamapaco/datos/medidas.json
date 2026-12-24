@@ -133,5 +133,270 @@
   "w": 1248,
   "h": 1054,
   "libre": "id"
+ },
+ "agua": {
+  "w": 1224,
+  "h": 921,
+  "libre": "i"
+ },
+ "bodeguero": {
+  "w": 1224,
+  "h": 1142,
+  "libre": "i"
+ },
+ "malinois": {
+  "w": 1248,
+  "h": 2009,
+  "libre": "id"
+ },
+ "doberman": {
+  "w": 1248,
+  "h": 1028,
+  "libre": "id"
+ },
+ "samoyedo": {
+  "w": 1248,
+  "h": 1381,
+  "libre": "id"
+ },
+ "berna": {
+  "w": 1248,
+  "h": 1073,
+  "libre": "id"
+ },
+ "akita": {
+  "w": 1248,
+  "h": 1450,
+  "libre": "id"
+ },
+ "cavalier": {
+  "w": 1248,
+  "h": 983,
+  "libre": "id"
+ },
+ "pitbull": {
+  "w": 1224,
+  "h": 1284,
+  "libre": "d"
+ },
+ "stafford": {
+  "w": 1248,
+  "h": 945,
+  "libre": "id"
+ },
+ "danes": {
+  "w": 1224,
+  "h": 1225,
+  "libre": "d"
+ },
+ "bernardo": {
+  "w": 1200,
+  "h": 1476,
+  "libre": ""
+ },
+ "weimaraner": {
+  "w": 1248,
+  "h": 1466,
+  "libre": "id"
+ },
+ "setter": {
+  "w": 1248,
+  "h": 1715,
+  "libre": "id"
+ },
+ "basset": {
+  "w": 1248,
+  "h": 1202,
+  "libre": "id"
+ },
+ "australiano": {
+  "w": 1248,
+  "h": 959,
+  "libre": "id"
+ },
+ "chow": {
+  "w": 1224,
+  "h": 1157,
+  "libre": "d"
+ },
+ "papillon": {
+  "w": 1200,
+  "h": 957,
+  "libre": ""
+ },
+ "pinscher": {
+  "w": 1224,
+  "h": 1797,
+  "libre": "i"
+ },
+ "boston": {
+  "w": 1224,
+  "h": 1786,
+  "libre": "i"
+ },
+ "malamute": {
+  "w": 1248,
+  "h": 1421,
+  "libre": "id"
+ },
+ "frise": {
+  "w": 1224,
+  "h": 1617,
+  "libre": "d"
+ },
+ "ingles": {
+  "w": 1248,
+  "h": 1105,
+  "libre": "id"
+ },
+ "bullterrier": {
+  "w": 1248,
+  "h": 1358,
+  "libre": "id"
+ },
+ "vizsla": {
+  "w": 1248,
+  "h": 909,
+  "libre": "id"
+ },
+ "terranova": {
+  "w": 1224,
+  "h": 1345,
+  "libre": "i"
+ },
+ "pekines": {
+  "w": 1248,
+  "h": 1113,
+  "libre": "id"
+ },
+ "springer": {
+  "w": 1200,
+  "h": 1068,
+  "libre": ""
+ },
+ "escoces": {
+  "w": 1248,
+  "h": 1851,
+  "libre": "id"
+ },
+ "labrador-negro": {
+  "w": 1248,
+  "h": 1068,
+  "libre": "id"
+ },
+ "labrador-rubio": {
+  "w": 1248,
+  "h": 1309,
+  "libre": "id"
+ },
+ "chihuahua-negro": {
+  "w": 1248,
+  "h": 1022,
+  "libre": "id"
+ },
+ "chihuahua-blanco": {
+  "w": 1224,
+  "h": 1312,
+  "libre": "i"
+ },
+ "caniche-blanco": {
+  "w": 1248,
+  "h": 1185,
+  "libre": "id"
+ },
+ "caniche-negro": {
+  "w": 1248,
+  "h": 1144,
+  "libre": "id"
+ },
+ "caniche-gris": {
+  "w": 1248,
+  "h": 1019,
+  "libre": "id"
+ },
+ "cocker-dorado": {
+  "w": 1248,
+  "h": 1200,
+  "libre": "id"
+ },
+ "cocker-chocolate": {
+  "w": 1224,
+  "h": 1138,
+  "libre": "i"
+ },
+ "teckel-negro": {
+  "w": 1248,
+  "h": 1419,
+  "libre": "id"
+ },
+ "teckel-largo": {
+  "w": 1248,
+  "h": 1046,
+  "libre": "id"
+ },
+ "frances-crema": {
+  "w": 1248,
+  "h": 1220,
+  "libre": "id"
+ },
+ "frances-pio": {
+  "w": 1224,
+  "h": 1039,
+  "libre": "d"
+ },
+ "carlino-negro": {
+  "w": 1248,
+  "h": 1146,
+  "libre": "id"
+ },
+ "boxer-canela": {
+  "w": 1224,
+  "h": 1442,
+  "libre": "d"
+ },
+ "pomerania-blanco": {
+  "w": 1248,
+  "h": 1420,
+  "libre": "id"
+ },
+ "golden-claro": {
+  "w": 1248,
+  "h": 1256,
+  "libre": "id"
+ },
+ "mestizo-canela": {
+  "w": 1200,
+  "h": 1398,
+  "libre": ""
+ },
+ "mestizo-negro": {
+  "w": 1248,
+  "h": 896,
+  "libre": "id"
+ },
+ "mestizo-orejon": {
+  "w": 1248,
+  "h": 1090,
+  "libre": "id"
+ },
+ "mestizo-lanudo": {
+  "w": 1248,
+  "h": 1516,
+  "libre": "id"
+ },
+ "galgo-canela": {
+  "w": 1224,
+  "h": 1480,
+  "libre": "i"
+ },
+ "husky-rojo": {
+  "w": 1224,
+  "h": 1693,
+  "libre": "d"
+ },
+ "schnauzer-negro": {
+  "w": 1248,
+  "h": 1339,
+  "libre": "id"
  }
 }

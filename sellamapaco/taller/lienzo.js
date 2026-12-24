@@ -1,7 +1,6 @@
 // Abre un navegador con las fuentes, los dibujos y pinta.js cargados.
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const W = path.join(__dirname, '../web'), lee = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '../datos', f)));
-const sitio = lee('sitio.json'), medidas = lee('medidas.json'), razas = lee('razas.json').map((r) => ({ ...r, m: medidas[r.slug] }));
+const W = path.join(__dirname, '../web'), { sitio, creditos, razas, todas, pelajes } = require('./datos');
 const uri = (f, t) => `data:${t};base64,${fs.readFileSync(path.join(W, f)).toString('base64')}`;
 async function abrir(viewport = { width: 1080, height: 1350 }) {
   const b = await chromium.launch(), pg = await b.newPage({ viewport }); pg.on('pageerror', (e) => console.log('ERROR', e.message));
@@ -13,4 +12,4 @@ async function abrir(viewport = { width: 1080, height: 1350 }) {
   return { b, pg };
 }
 const guarda = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); };
-module.exports = { abrir, guarda, uri, razas, sitio, W, lee };
+module.exports = { abrir, guarda, uri, razas, todas, pelajes, creditos, sitio, W };

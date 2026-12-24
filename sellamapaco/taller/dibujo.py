@@ -17,8 +17,8 @@ def limpia(o):
     m *= cv2.dilate((lab == k).astype(np.uint8), np.ones((5, 5)))
     return a[..., :3], m
 
-def haz(s):
-    d = R[s]; o = Image.open(f'{AQUI}/recortes/{s}.png'); l, t, r, b = d.get('marco', [0, 0, 1, 1])
+def haz(s, d=None, entrada=None, salida=None):
+    d = R[s] if d is None else d; o = Image.open(entrada or f'{AQUI}/recortes/{s}.png'); l, t, r, b = d.get('marco', [0, 0, 1, 1])
     o = o.crop((int(l * o.width), int(t * o.height), int(r * o.width), int(b * o.height)))
     a = np.array(o.convert('RGBA')); hh, ww = a.shape[:2]
     for x0, y0, x1, y1 in d.get('borra', []): a[int(y0 * hh):int(y1 * hh), int(x0 * ww):int(x1 * ww), 3] = 0
@@ -55,7 +55,7 @@ def haz(s):
     # por el lado donde acaba la foto no hay contorno: lo corta el marco
     if 'i' not in lados: c, al, b = c[:, p:], al[:, p:], b[:, p:]
     if 'd' not in lados: c, al, b = c[:, :-p], al[:, :-p], b[:, :-p]
-    im = Image.fromarray(np.dstack([c, np.maximum(al, b) * 255]).astype('uint8')); im.save(f'{AQUI}/../web/img/perros/{s}.webp', quality=86, method=5)
+    im = Image.fromarray(np.dstack([c, np.maximum(al, b) * 255]).astype('uint8')); im.save(salida or f'{AQUI}/../web/img/perros/{s}.webp', quality=86, method=5)
     return s, dict(w=im.width, h=im.height, libre=lados)
 
 if __name__ == '__main__':

@@ -69,5 +69,20 @@
    "#1f260c",
    "#a3203c"
   ]
+ },
+ "precioPropioCent": 1695,
+ "propio": {
+  "slug": "propio",
+  "raza": "Tu propio perro",
+  "nombre": "Curro",
+  "sexo": "m",
+  "color": "azul",
+  "inicio": "No es un perro.",
+  "remate": "Es quien manda aquí.",
+  "trabajo": "Mandar.",
+  "gusta": "Tu sitio.",
+  "odia": "Que salgas sin {él|ella}.",
+  "muestra": "mestizo-canela",
+  "corte": 0.1
  }
 }

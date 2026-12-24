@@ -1,3 +1,5 @@
 node_modules
 imprenta
 __pycache__
+pedidos
+taller/isnet.onnx

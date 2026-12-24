@@ -1,0 +1,170 @@
+[
+ {
+  "slug": "labrador-negro",
+  "pelaje": "Negro",
+  "color": "amarillo",
+  "de": "labrador",
+  "corte": 0.04
+ },
+ {
+  "slug": "labrador-rubio",
+  "pelaje": "Rubio",
+  "color": "azul",
+  "de": "labrador",
+  "corte": 0.1
+ },
+ {
+  "slug": "chihuahua-negro",
+  "pelaje": "Negro y fuego",
+  "color": "rosa",
+  "de": "chihuahua",
+  "corte": 0.1
+ },
+ {
+  "slug": "chihuahua-blanco",
+  "pelaje": "Blanco",
+  "color": "turquesa",
+  "de": "chihuahua",
+  "corte": 0
+ },
+ {
+  "slug": "caniche-blanco",
+  "pelaje": "Blanco",
+  "color": "rojo",
+  "de": "caniche",
+  "corte": 0.1
+ },
+ {
+  "slug": "caniche-negro",
+  "pelaje": "Negro",
+  "color": "amarillo",
+  "de": "caniche",
+  "corte": 0.1
+ },
+ {
+  "slug": "caniche-gris",
+  "pelaje": "Gris",
+  "color": "rosa",
+  "de": "caniche",
+  "corte": 0
+ },
+ {
+  "slug": "cocker-dorado",
+  "pelaje": "Dorado",
+  "color": "verde",
+  "de": "cocker",
+  "corte": 0.1
+ },
+ {
+  "slug": "cocker-chocolate",
+  "pelaje": "Chocolate",
+  "color": "turquesa",
+  "de": "cocker",
+  "corte": 0.1
+ },
+ {
+  "slug": "teckel-negro",
+  "pelaje": "Negro y fuego",
+  "color": "naranja",
+  "de": "teckel",
+  "corte": 0
+ },
+ {
+  "slug": "teckel-largo",
+  "pelaje": "Pelo largo",
+  "color": "azul",
+  "de": "teckel",
+  "corte": 0.1
+ },
+ {
+  "slug": "frances-crema",
+  "pelaje": "Crema",
+  "color": "verde",
+  "de": "frances",
+  "corte": 0.05
+ },
+ {
+  "slug": "frances-pio",
+  "pelaje": "Blanco y negro",
+  "color": "rosa",
+  "de": "frances",
+  "corte": 0
+ },
+ {
+  "slug": "carlino-negro",
+  "pelaje": "Negro",
+  "color": "amarillo",
+  "de": "carlino",
+  "corte": 0.04
+ },
+ {
+  "slug": "boxer-canela",
+  "pelaje": "Canela",
+  "color": "azul",
+  "de": "boxer",
+  "corte": 0.1
+ },
+ {
+  "slug": "pomerania-blanco",
+  "pelaje": "Blanco y crema",
+  "color": "azul",
+  "de": "pomerania",
+  "corte": 0.1
+ },
+ {
+  "slug": "golden-claro",
+  "pelaje": "Claro",
+  "color": "verde",
+  "de": "golden",
+  "corte": 0.1
+ },
+ {
+  "slug": "mestizo-canela",
+  "pelaje": "Canela",
+  "color": "azul",
+  "de": "mestizo",
+  "corte": 0
+ },
+ {
+  "slug": "mestizo-negro",
+  "pelaje": "Negro",
+  "color": "lima",
+  "de": "mestizo",
+  "corte": 0.1
+ },
+ {
+  "slug": "mestizo-orejon",
+  "pelaje": "Orejón",
+  "color": "turquesa",
+  "de": "mestizo",
+  "corte": 0.03
+ },
+ {
+  "slug": "mestizo-lanudo",
+  "pelaje": "Lanudo",
+  "color": "rosa",
+  "de": "mestizo",
+  "corte": 0.1
+ },
+ {
+  "slug": "galgo-canela",
+  "pelaje": "Claro",
+  "color": "lila",
+  "de": "galgo",
+  "corte": 0.1
+ },
+ {
+  "slug": "husky-rojo",
+  "pelaje": "Rojo",
+  "color": "azul",
+  "de": "husky",
+  "corte": 0.1
+ },
+ {
+  "slug": "schnauzer-negro",
+  "pelaje": "Negro",
+  "color": "amarillo",
+  "de": "schnauzer",
+  "corte": 0.1
+ }
+]

@@ -276,5 +276,504 @@
   "medio": "a8573a",
   "luz": "ffd9b0",
   "t": 0.56
+ },
+ "agua": {
+  "marco": [
+   0,
+   0,
+   0.9,
+   0.82
+  ]
+ },
+ "bodeguero": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "malinois": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "doberman": {
+  "marco": [
+   0,
+   0,
+   0.95,
+   0.9
+  ],
+  "t": 0.27,
+  "sat": 1.1,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "samoyedo": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "sat": 0.55,
+  "medio": "d6c5ad",
+  "t": 0.72
+ },
+ "berna": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "t": 0.42,
+  "sat": 1.2,
+  "medio": "6a5550"
+ },
+ "akita": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.8
+  ],
+  "medio": "d9a26a"
+ },
+ "cavalier": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.9
+  ]
+ },
+ "pitbull": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "stafford": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "danes": {
+  "marco": [
+   0.25,
+   0,
+   1,
+   0.75
+  ],
+  "sat": 1.2,
+  "medio": "c9965a",
+  "t": 0.52
+ },
+ "bernardo": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "weimaraner": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.8
+  ]
+ },
+ "setter": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "basset": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.72
+  ]
+ },
+ "australiano": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "chow": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.55
+  ]
+ },
+ "papillon": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "pinscher": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.8
+  ]
+ },
+ "boston": {
+  "marco": [
+   0,
+   0,
+   0.7,
+   0.62
+  ],
+  "t": 0.4,
+  "sat": 0.6,
+  "medio": "6b6261"
+ },
+ "malamute": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "frise": {
+  "marco": [
+   0.42,
+   0,
+   1,
+   1
+  ]
+ },
+ "ingles": {
+  "marco": [
+   0,
+   0,
+   0.85,
+   1
+  ]
+ },
+ "bullterrier": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "vizsla": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "medio": "c9743a"
+ },
+ "terranova": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "t": 0.27,
+  "sat": 0.55,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "pekines": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "sat": 0.6,
+  "medio": "cbb8a2"
+ },
+ "springer": {
+  "marco": [
+   0.08,
+   0,
+   1,
+   0.84
+  ]
+ },
+ "escoces": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "t": 0.27,
+  "sat": 0.55,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "labrador-negro": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.88
+  ],
+  "t": 0.27,
+  "sat": 0.55,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "labrador-rubio": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "medio": "d9a865",
+  "t": 0.62
+ },
+ "chihuahua-negro": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.85
+  ],
+  "t": 0.27,
+  "sat": 1.1,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "chihuahua-blanco": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.7
+  ]
+ },
+ "caniche-blanco": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.75
+  ],
+  "sat": 0.6,
+  "medio": "c9bdb0",
+  "t": 0.72
+ },
+ "caniche-negro": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.42
+  ],
+  "t": 0.27,
+  "sat": 0.55,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "caniche-gris": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "sat": 0.6
+ },
+ "cocker-dorado": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "cocker-chocolate": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "teckel-negro": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "t": 0.27,
+  "sat": 1.1,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "teckel-largo": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "frances-crema": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "frances-pio": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "t": 0.42,
+  "sat": 0.3,
+  "medio": "6b6261"
+ },
+ "carlino-negro": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "t": 0.27,
+  "sat": 0.55,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "boxer-canela": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "pomerania-blanco": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "golden-claro": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.55
+  ]
+ },
+ "mestizo-canela": {
+  "marco": [
+   0,
+   0,
+   0.55,
+   1
+  ]
+ },
+ "mestizo-negro": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.5
+  ],
+  "t": 0.27,
+  "sat": 0.55,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
+ },
+ "mestizo-orejon": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.8
+  ]
+ },
+ "mestizo-lanudo": {
+  "marco": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "galgo-canela": {
+  "marco": [
+   0,
+   0,
+   0.86,
+   0.6
+  ]
+ },
+ "husky-rojo": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.85
+  ]
+ },
+ "schnauzer-negro": {
+  "marco": [
+   0,
+   0,
+   1,
+   0.85
+  ],
+  "t": 0.27,
+  "sat": 0.55,
+  "medio": "4d4545",
+  "luz": "d9cfc6",
+  "tinta": "171214"
  }
 }

@@ -13,7 +13,8 @@
   "trabajo": "Ninguno.",
   "gusta": "El sofá.",
   "odia": "Las escaleras.",
-  "corte": 0.1
+  "corte": 0.1,
+  "pelaje": "Leonado"
  },
  {
   "slug": "golden",
@@ -29,7 +30,8 @@
   "trabajo": "Recibir visitas.",
   "gusta": "Todo.",
   "odia": "Que te vayas.",
-  "corte": 0.3
+  "corte": 0.3,
+  "pelaje": "Dorado"
  },
  {
   "slug": "chihuahua",
@@ -45,7 +47,8 @@
   "trabajo": "Vigilante.",
   "gusta": "Tu manta.",
   "odia": "Al resto del mundo.",
-  "corte": 0.13
+  "corte": 0.13,
+  "pelaje": "Canela"
  },
  {
   "slug": "labrador",
@@ -61,7 +64,8 @@
   "trabajo": "Catador{|a}.",
   "gusta": "Lo tuyo.",
   "odia": "El cuenco vacío.",
-  "corte": 0.08
+  "corte": 0.08,
+  "pelaje": "Chocolate"
  },
  {
   "slug": "teckel",
@@ -77,7 +81,8 @@
   "trabajo": "Excavador{|a}.",
   "gusta": "El edredón.",
   "odia": "La lluvia.",
-  "corte": 0.2
+  "corte": 0.2,
+  "pelaje": "Canela"
  },
  {
   "slug": "mestizo",
@@ -93,7 +98,8 @@
   "trabajo": "Ser únic{o|a}.",
   "gusta": "Estar contigo.",
   "odia": "Las maletas.",
-  "corte": 0.22
+  "corte": 0.22,
+  "pelaje": "Gris"
  },
  {
   "slug": "galgo",
@@ -109,7 +115,8 @@
   "trabajo": "Velocista jubilad{o|a}.",
   "gusta": "Tu lado del sofá.",
   "odia": "El invierno.",
-  "corte": 0.05
+  "corte": 0.05,
+  "pelaje": "Atigrado"
  },
  {
   "slug": "border",
@@ -157,7 +164,8 @@
   "trabajo": "Tu sombra.",
   "gusta": "Roncar fuerte.",
   "odia": "Las puertas cerradas.",
-  "corte": 0.12
+  "corte": 0.12,
+  "pelaje": "Arena"
  },
  {
   "slug": "beagle",
@@ -205,7 +213,8 @@
   "trabajo": "Cantante.",
   "gusta": "La nieve.",
   "odia": "Agosto.",
-  "corte": 0.14
+  "corte": 0.14,
+  "pelaje": "Negro"
  },
  {
   "slug": "boxer",
@@ -221,7 +230,8 @@
   "trabajo": "Recibir a saltos.",
   "gusta": "Tu regazo.",
   "odia": "Estarse quiet{o|a}.",
-  "corte": 0.12
+  "corte": 0.12,
+  "pelaje": "Dorado"
  },
  {
   "slug": "cocker",
@@ -237,7 +247,8 @@
   "trabajo": "Dar pena.",
   "gusta": "Tu plato.",
   "odia": "El pienso.",
-  "corte": 0.12
+  "corte": 0.12,
+  "pelaje": "Ruano"
  },
  {
   "slug": "maltes",
@@ -269,7 +280,8 @@
   "trabajo": "Vigilar el portal.",
   "gusta": "Su rutina.",
   "odia": "Las motos.",
-  "corte": 0
+  "corte": 0,
+  "pelaje": "Sal y pimienta"
  },
  {
   "slug": "jack",
@@ -301,7 +313,8 @@
   "trabajo": "Estrella.",
   "gusta": "Los espejos.",
   "odia": "Que no {lo|la} mires.",
-  "corte": 0.2
+  "corte": 0.2,
+  "pelaje": "Naranja"
  },
  {
   "slug": "dalmata",
@@ -413,7 +426,8 @@
   "trabajo": "Ir monísim{o|a}.",
   "gusta": "Los halagos.",
   "odia": "La humedad.",
-  "corte": 0
+  "corte": 0,
+  "pelaje": "Marrón"
  },
  {
   "slug": "podenco",
@@ -430,5 +444,469 @@
   "gusta": "El campo.",
   "odia": "La correa.",
   "corte": 0
+ },
+ {
+  "slug": "agua",
+  "raza": "Perro de agua",
+  "color": "turquesa",
+  "nombre": "Marina",
+  "sexo": "h",
+  "inicio": "Se baña en el mar.",
+  "remate": [
+   "En casa,",
+   "ni hablar."
+  ],
+  "trabajo": "Mariner{o|a}.",
+  "gusta": "La playa.",
+  "odia": "La ducha.",
+  "corte": 0.1
+ },
+ {
+  "slug": "bodeguero",
+  "raza": "Bodeguero",
+  "color": "amarillo",
+  "nombre": "Fino",
+  "sexo": "m",
+  "inicio": "Buscaba ratones.",
+  "remate": [
+   "Encontró",
+   "calcetines."
+  ],
+  "trabajo": "Cazar en el salón.",
+  "gusta": "Escarbar.",
+  "odia": "El gato del vecino.",
+  "corte": 0.1
+ },
+ {
+  "slug": "malinois",
+  "raza": "Pastor malinois",
+  "color": "azul",
+  "nombre": "Zeus",
+  "sexo": "m",
+  "inicio": "No necesita café.",
+  "remate": [
+   "Tú, sí.",
+   "Dos."
+  ],
+  "trabajo": "Entrenador{|a} personal.",
+  "gusta": "Las siete de la mañana.",
+  "odia": "El domingo.",
+  "corte": 0.1
+ },
+ {
+  "slug": "doberman",
+  "raza": "Dóberman",
+  "color": "lima",
+  "nombre": "Bruce",
+  "sexo": "m",
+  "inicio": "Parece guardaespaldas.",
+  "remate": [
+   "Le asusta",
+   "la escoba."
+  ],
+  "trabajo": "Intimidar un rato.",
+  "gusta": "Dormir tapad{o|a}.",
+  "odia": "La aspiradora.",
+  "corte": 0
+ },
+ {
+  "slug": "samoyedo",
+  "raza": "Samoyedo",
+  "color": "rojo",
+  "nombre": "Nieve",
+  "sexo": "h",
+  "inicio": "Te deja un recuerdo.",
+  "remate": [
+   "En toda",
+   "la ropa."
+  ],
+  "trabajo": "Decorar sofás.",
+  "gusta": "El aire acondicionado.",
+  "odia": "La ropa negra.",
+  "corte": 0.1
+ },
+ {
+  "slug": "berna",
+  "raza": "Boyero de Berna",
+  "color": "rosa",
+  "nombre": "Heidi",
+  "sexo": "h",
+  "inicio": "Cincuenta kilos.",
+  "remate": [
+   "Todos",
+   "encima de ti."
+  ],
+  "trabajo": "Manta.",
+  "gusta": "Los abrazos.",
+  "odia": "El calor.",
+  "corte": 0.02
+ },
+ {
+  "slug": "akita",
+  "raza": "Akita inu",
+  "color": "verde",
+  "nombre": "Hachi",
+  "sexo": "m",
+  "inicio": "No ladra por ladrar.",
+  "remate": [
+   "Te juzga",
+   "en silencio."
+  ],
+  "trabajo": "Juez{|a}.",
+  "gusta": "La calma.",
+  "odia": "Las visitas largas.",
+  "corte": 0
+ },
+ {
+  "slug": "cavalier",
+  "raza": "Cavalier",
+  "color": "turquesa",
+  "nombre": "Carlota",
+  "sexo": "h",
+  "inicio": "Su sitio es tu regazo.",
+  "remate": [
+   "El tuyo,",
+   "el suelo."
+  ],
+  "trabajo": "Calentar piernas.",
+  "gusta": "Los mimos.",
+  "odia": "Que te levantes.",
+  "corte": 0.1
+ },
+ {
+  "slug": "pitbull",
+  "raza": "Pitbull",
+  "color": "amarillo",
+  "nombre": "Tyson",
+  "sexo": "m",
+  "inicio": "Mucho músculo.",
+  "remate": [
+   "Cero",
+   "maldad."
+  ],
+  "trabajo": "Repartir besos.",
+  "gusta": "El sofá entero.",
+  "odia": "Los prejuicios.",
+  "corte": 0.1
+ },
+ {
+  "slug": "stafford",
+  "raza": "Staffordshire",
+  "color": "lila",
+  "nombre": "Rita",
+  "sexo": "h",
+  "inicio": "Mueve la cola.",
+  "remate": [
+   "Y todo",
+   "lo demás."
+  ],
+  "trabajo": "Alegrar la casa.",
+  "gusta": "Las cosquillas.",
+  "odia": "Estar lejos.",
+  "corte": 0.1
+ },
+ {
+  "slug": "danes",
+  "raza": "Gran danés",
+  "color": "azul",
+  "nombre": "Pulga",
+  "sexo": "h",
+  "inicio": "No roba de la mesa.",
+  "remate": [
+   "Le queda",
+   "a la altura."
+  ],
+  "trabajo": "Inspeccionar platos.",
+  "gusta": "El asiento de atrás.",
+  "odia": "Los coches pequeños.",
+  "corte": 0.1
+ },
+ {
+  "slug": "bernardo",
+  "raza": "San bernardo",
+  "color": "verde",
+  "nombre": "Tobías",
+  "sexo": "m",
+  "inicio": "Deja huella.",
+  "remate": [
+   "Y babas,",
+   "muchas babas."
+  ],
+  "trabajo": "Rescatador{|a}.",
+  "gusta": "El suelo fresco.",
+  "odia": "Las camisas limpias.",
+  "corte": 0.1
+ },
+ {
+  "slug": "weimaraner",
+  "raza": "Braco de Weimar",
+  "color": "naranja",
+  "nombre": "Duque",
+  "sexo": "m",
+  "inicio": "Elegante en la calle.",
+  "remate": [
+   "En casa,",
+   "{un payaso|una payasa}."
+  ],
+  "trabajo": "Posar.",
+  "gusta": "Las siestas.",
+  "odia": "El mal tiempo.",
+  "corte": 0.1
+ },
+ {
+  "slug": "setter",
+  "raza": "Setter irlandés",
+  "color": "turquesa",
+  "nombre": "Ginger",
+  "sexo": "h",
+  "inicio": "Melena de anuncio.",
+  "remate": [
+   "Cabeza",
+   "de vacaciones."
+  ],
+  "trabajo": "Modelo de champú.",
+  "gusta": "El viento.",
+  "odia": "Los nudos.",
+  "corte": 0.1
+ },
+ {
+  "slug": "basset",
+  "raza": "Basset hound",
+  "color": "azul",
+  "nombre": "Sabino",
+  "sexo": "m",
+  "inicio": "No está triste.",
+  "remate": [
+   "Es que",
+   "es lunes."
+  ],
+  "trabajo": "Oler el suelo.",
+  "gusta": "Llegar tarde.",
+  "odia": "Las prisas.",
+  "corte": 0.1
+ },
+ {
+  "slug": "australiano",
+  "raza": "Pastor australiano",
+  "color": "naranja",
+  "nombre": "Kora",
+  "sexo": "h",
+  "inicio": "No tiene ovejas.",
+  "remate": [
+   "Pastorea",
+   "a los niños."
+  ],
+  "trabajo": "Contar personas.",
+  "gusta": "Que estéis todos.",
+  "odia": "Las despedidas.",
+  "corte": 0.1
+ },
+ {
+  "slug": "chow",
+  "raza": "Chow chow",
+  "color": "lila",
+  "nombre": "Simba",
+  "sexo": "m",
+  "inicio": "Parece un peluche.",
+  "remate": [
+   "Pide",
+   "cita previa."
+  ],
+  "trabajo": "León de salón.",
+  "gusta": "Su rincón.",
+  "odia": "Los achuchones.",
+  "corte": 0.1
+ },
+ {
+  "slug": "papillon",
+  "raza": "Papillón",
+  "color": "verde",
+  "nombre": "Mía",
+  "sexo": "h",
+  "inicio": "Parece delicad{o|a}.",
+  "remate": [
+   "Ha roto",
+   "tres cojines."
+  ],
+  "trabajo": "Mariposa.",
+  "gusta": "El cuarto cojín.",
+  "odia": "Que barran.",
+  "corte": 0.1
+ },
+ {
+  "slug": "pinscher",
+  "raza": "Pinscher",
+  "color": "rosa",
+  "nombre": "Rambo",
+  "sexo": "m",
+  "inicio": "Mide dos palmos.",
+  "remate": [
+   "Vigila",
+   "tres pisos."
+  ],
+  "trabajo": "Jef{e|a} de escalera.",
+  "gusta": "El sol.",
+  "odia": "El cartero.",
+  "corte": 0.1
+ },
+ {
+  "slug": "boston",
+  "raza": "Boston terrier",
+  "color": "rojo",
+  "nombre": "Frank",
+  "sexo": "m",
+  "inicio": "Lleva esmoquin.",
+  "remate": [
+   "Y ronca",
+   "con él."
+  ],
+  "trabajo": "Ir de etiqueta.",
+  "gusta": "Las fiestas.",
+  "odia": "Madrugar.",
+  "corte": 0.1
+ },
+ {
+  "slug": "malamute",
+  "raza": "Malamute",
+  "color": "amarillo",
+  "nombre": "Kenai",
+  "sexo": "m",
+  "inicio": "Tira de trineos.",
+  "remate": [
+   "En el paseo,",
+   "tira de ti."
+  ],
+  "trabajo": "Remolcador{|a}.",
+  "gusta": "El frío.",
+  "odia": "La correa corta.",
+  "corte": 0.1
+ },
+ {
+  "slug": "frise",
+  "raza": "Bichón frisé",
+  "color": "azul",
+  "nombre": "Algodón",
+  "sexo": "m",
+  "inicio": "Parece de algodón.",
+  "remate": [
+   "Es de",
+   "armas tomar."
+  ],
+  "trabajo": "Ir de blanco.",
+  "gusta": "El secador.",
+  "odia": "El barro.",
+  "corte": 0.1
+ },
+ {
+  "slug": "ingles",
+  "raza": "Bulldog inglés",
+  "color": "rosa",
+  "nombre": "Winston",
+  "sexo": "m",
+  "inicio": "Salió a pasear.",
+  "remate": [
+   "Va por",
+   "el portal."
+  ],
+  "trabajo": "Tumbarse.",
+  "gusta": "La sombra.",
+  "odia": "Las cuestas.",
+  "corte": 0.04
+ },
+ {
+  "slug": "bullterrier",
+  "raza": "Bull terrier",
+  "color": "naranja",
+  "nombre": "Obélix",
+  "sexo": "m",
+  "inicio": "Le lanzas un palo.",
+  "remate": [
+   "Te trae",
+   "la valla."
+  ],
+  "trabajo": "Demoliciones.",
+  "gusta": "Los palos gordos.",
+  "odia": "Las puertas.",
+  "corte": 0
+ },
+ {
+  "slug": "vizsla",
+  "raza": "Braco húngaro",
+  "color": "turquesa",
+  "nombre": "Canela",
+  "sexo": "h",
+  "inicio": "Distancia de seguridad:",
+  "remate": [
+   "cero",
+   "centímetros."
+  ],
+  "trabajo": "Lapa.",
+  "gusta": "Dormir encima.",
+  "odia": "Estar sol{o|a}.",
+  "corte": 0.1
+ },
+ {
+  "slug": "terranova",
+  "raza": "Terranova",
+  "color": "lima",
+  "nombre": "Balú",
+  "sexo": "m",
+  "inicio": "Sale del agua.",
+  "remate": [
+   "Se seca",
+   "en tu salón."
+  ],
+  "trabajo": "Socorrista.",
+  "gusta": "El mar.",
+  "odia": "Las toallas.",
+  "corte": 0.1
+ },
+ {
+  "slug": "pekines",
+  "raza": "Pekinés",
+  "color": "lila",
+  "nombre": "Ming",
+  "sexo": "h",
+  "inicio": "Viene de palacio.",
+  "remate": [
+   "Se conforma",
+   "con tu cama."
+  ],
+  "trabajo": "{Emperador|Emperatriz}.",
+  "gusta": "El mejor cojín.",
+  "odia": "Caminar.",
+  "corte": 0.1
+ },
+ {
+  "slug": "springer",
+  "raza": "Springer spaniel",
+  "color": "amarillo",
+  "nombre": "Nala",
+  "sexo": "h",
+  "inicio": "Ve un charco.",
+  "remate": [
+   "Adiós,",
+   "perro limpio."
+  ],
+  "trabajo": "Explorador{|a}.",
+  "gusta": "Los arbustos.",
+  "odia": "Volver al coche.",
+  "corte": 0.04
+ },
+ {
+  "slug": "escoces",
+  "raza": "Terrier escocés",
+  "color": "rojo",
+  "nombre": "Angus",
+  "sexo": "m",
+  "inicio": "Bigote de señor.",
+  "remate": [
+   "Genio de",
+   "señor mayor."
+  ],
+  "trabajo": "Gruñir bajito.",
+  "gusta": "Su butaca.",
+  "odia": "Los cachorros.",
+  "corte": 0.1
  }
 ]

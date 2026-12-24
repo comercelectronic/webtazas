@@ -12,7 +12,7 @@
     const a = sexo(t.inicio, x), r = t.remate.map((s) => sexo(s, x)), z1 = cabe(c, a, 90, 618, -.045), z2 = Math.min(...r.map((s) => cabe(c, s, 118, 636, -.05)));
     marco(c, k[0]); let y = 50 + z1 * .8; txt(c, a, 450, y, z1, k[1], -.045, 'c');
     r.forEach((s, i) => { y += z2 * (i ? .94 : .98); txt(c, s, 450, y, z2, k[2], -.05, 'c'); });
-    const tope = y + z2 * (/[gjpqy,]/.test(r[1]) ? .25 : .08) + 8, m = t.m, iz = m.libre.includes('i'), de = m.libre.includes('d');
+    const tope = y + z2 * (/[gjpqy,]/.test(r[r.length - 1]) ? .25 : .08) + 8, m = t.m, iz = m.libre.includes('i'), de = m.libre.includes('d');
     const w = Math.min((Y1 - tope) / (1 - (t.corte || 0)) / m.h * m.w, iz && de ? 740 : iz || de ? 720 : 684), h = w * m.h / m.w, px = iz && de ? 450 - w / 2 : iz ? X1 - w : de ? X0 : 450 - w / 2;
     c.save(); c.beginPath(); // el perro asoma por los lados que la foto deja libres
     const L = iz ? -90 : X0, D = de ? 990 : X1, R = 34; c.moveTo(L, 0); c.lineTo(D, 0); c.lineTo(D, Y1 - R); c.lineTo(X1, Y1 - R); c.arcTo(X1, Y1, X1 - R, Y1, R); c.lineTo(X0 + R, Y1); c.arcTo(X0, Y1, X0, Y1 - R, R); c.lineTo(L, Y1 - R); c.clip();
@@ -36,5 +36,7 @@
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const u = 20 + i * iu, v = j * iv, A = proy(u, v, lado, W), B = proy(u + iu, v, lado, W), C = proy(u, v + iv, lado, W), e = i < N - 1 ? 1.2 : 0, f = j < M - 1 ? 1.2 : 0; q.setTransform((B[0] - A[0]) / iu, (B[1] - A[1]) / iu, (C[0] - A[0]) / iv, (C[1] - A[1]) / iv, A[0], A[1]); q.drawImage(plano, u * s, v * s, (iu + e) * s, (iv + f) * s, 0, 0, iu + e, iv + f); }
     c.drawImage(base, 0, 0, W, W); c.globalCompositeOperation = 'multiply'; c.drawImage(n, 0, 0); c.restore();
   };
-  const api = { sexo, cara, taza, delante, detras }; if (typeof module !== 'undefined') module.exports = api; else g.PINTA = api;
+  // Reparte una frase en dos líneas parecidas.
+  const parte = (s) => { const p = s.trim().split(/\s+/); let m = [s.trim()], l = p.length > 1 ? Infinity : 0; for (let i = 1; i < p.length; i++) { const a = [p.slice(0, i).join(' '), p.slice(i).join(' ')], n = Math.max(a[0].length, a[1].length); if (n < l) { l = n; m = a; } } return m; };
+  const api = { parte, sexo, cara, taza, delante, detras }; if (typeof module !== 'undefined') module.exports = api; else g.PINTA = api;
 })(typeof window === 'undefined' ? {} : window);
