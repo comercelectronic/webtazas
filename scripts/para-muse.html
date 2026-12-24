@@ -11,6 +11,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .barra>div{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
 h1{font-size:19px;margin:0;margin-right:auto;letter-spacing:-.01em}
 .filtros{display:flex;gap:6px;flex-wrap:wrap}.filtros button{min-height:40px;padding:6px 14px;border:1px solid var(--raya);background:var(--papel);border-radius:10px}.filtros [aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.guia{background:var(--papel);border:1px solid var(--raya);border-radius:14px;padding:14px 20px;margin-top:16px}.guia summary{font-weight:600;color:var(--tinta);min-height:32px;line-height:32px}.guia ol{max-width:68ch;display:grid;gap:8px}.guia p{margin:12px 0 4px}
 .cuenta-atras{color:var(--gris);font-size:14px;font-variant-numeric:tabular-nums}
 h2{font-size:15px;font-weight:600;color:var(--gris);margin:36px 0 12px}
 article{background:var(--papel);border:1px solid var(--raya);border-radius:14px;margin:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);overflow:hidden}
@@ -23,17 +24,27 @@ article.toca{outline:3px solid var(--tinta)}article.hecha{opacity:.5}
 details summary{cursor:pointer;color:var(--gris)}details ol{margin:8px 0 0;padding-left:22px}
 .hist{margin:0;color:var(--gris);font-size:15px}.hist b{color:var(--tinta);font-weight:600}
 .acc{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:auto}.acc button{min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:var(--tinta);color:#fff;font-weight:600}
+.acc .sec{background:none;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
 .acc label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.acc input{width:20px;height:20px;accent-color:var(--tinta)}
 code{font-size:13px;color:var(--gris);overflow-wrap:anywhere}
 @media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}.tira img,.tira video{height:300px}.barra>div,main{padding-left:14px;padding-right:14px}}
 </style></head><body>
 <header class="barra"><div><h1>Calendario de Instagram</h1><div class="filtros" role="group" aria-label="Cuenta"><button type="button" data-f="" aria-pressed="true">Las dos</button><button type="button" data-f="@elglopet" aria-pressed="false">El Glopet</button><button type="button" data-f="Se llama Paco" aria-pressed="false">Se llama Paco</button></div><span class="cuenta-atras" role="status"></span></div></header>
-<main></main>
+<main><details class="guia"><summary>Cómo publicar (léelo la primera vez)</summary>
+<ol><li>La publicación con el borde negro es la siguiente que toca. Las horas son de Madrid.</li>
+<li>En el móvil, toca «Enviar a Instagram»: se abre el menú de compartir con las imágenes en orden y el texto copiado. En el ordenador, «Descargar imágenes» y «Copiar texto».</li>
+<li>Pega el texto sin cambiarlo. No recortes las imágenes.</li>
+<li>Añade el texto alternativo en <i>Configuración avanzada</i>.</li>
+<li>En los reels, elige de portada el momento en que se lee la frase entera (desde el ordenador, usa <i>portada.jpg</i>) y pon música de la biblioteca de Instagram, baja.</li>
+<li>Haz lo que dice «Historia» y marca «Publicada».</li>
+<li>La primera hora, contesta a todos los comentarios con una frase. No confirmes plazos ni encargos: pásalos a la tienda.</li></ol>
+<p><b>Se llama Paco</b> necesita su propia cuenta. No publiques nada de Paco en @elglopet.</p></details></main>
 <script>
 /*DATOS*/
 (() => {
   const P = DATOS, main = document.querySelector('main'), LL = 'calendario-hechas'; let hechas = {}; try { hechas = JSON.parse(localStorage.getItem(LL)) || {}; } catch { /* sin memoria */ }
   const el = (t, o = {}, ...h) => { const e = Object.assign(document.createElement(t), o); e.append(...h); return e; }, f = (d, o) => new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', ...o }).format(new Date(d + 'T12:00:00Z'));
+  const movil = (() => { try { return matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [new File([''], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })(), listos = new Map();
   const lunes = (d) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.toISOString().slice(0, 10); }; let sem = '', n = 0;
   const estado = () => { const v = P.filter((p) => !p.e.hidden), q = v.filter((p) => !hechas[p.carpeta]); document.querySelector('.cuenta-atras').textContent = `${v.length - q.length} de ${v.length} publicadas`; P.forEach((p) => { p.e.classList.toggle('hecha', !!hechas[p.carpeta]); p.e.classList.toggle('toca', p === q[0]); }); };
   for (const p of P) {
@@ -43,9 +54,20 @@ code{font-size:13px;color:var(--gris);overflow-wrap:anywhere}
     else p.archivos.forEach((a, i) => tira.append(el('img', { loading: 'lazy', src: `${p.carpeta}/${a}`, alt: p.alt[i] || '', width: 1080, height: 1350 })));
     const copia = el('button', { type: 'button', textContent: 'Copiar texto' }); const caja = el('p', { className: 'texto', textContent: p.texto, tabIndex: 0 });
     copia.onclick = async () => { try { await navigator.clipboard.writeText(p.texto); copia.textContent = 'Copiado'; } catch { const r = document.createRange(); r.selectNodeContents(caja); const g = getSelection(); g.removeAllRanges(); g.addRange(r); copia.textContent = 'Seleccionado: cópialo'; } setTimeout(() => { copia.textContent = 'Copiar texto'; }, 1800); };
+    // En el móvil, manda las imágenes (en orden) a Instagram con el texto copiado; en el ordenador, las descarga
+    const envia = el('button', { type: 'button', className: 'sec', textContent: movil ? 'Enviar a Instagram' : 'Descargar imágenes' }), dice = (t) => { envia.textContent = t; setTimeout(() => { envia.textContent = movil ? 'Enviar a Instagram' : 'Descargar imágenes'; envia.disabled = false; }, 2600); };
+    envia.onclick = async () => {
+      const F = p.archivos.filter((a) => a !== 'portada.jpg' || !movil), nombre = (a) => `${p.carpeta.split('/').pop()}_${a}`; envia.disabled = true;
+      try {
+        if (!movil) { for (const a of F) { const l = el('a', { href: `${p.carpeta}/${a}`, download: nombre(a) }); document.body.append(l); l.click(); l.remove(); await new Promise((r) => setTimeout(r, 250)); } dice('Descargadas'); return; }
+        const files = listos.get(p) || await Promise.all(F.map(async (a) => { const r = await fetch(`${p.carpeta}/${a}`); if (!r.ok) throw new Error(a); return new File([await r.blob()], nombre(a), { type: a.endsWith('mp4') ? 'video/mp4' : 'image/jpeg' }); })); listos.set(p, files);
+        try { await navigator.clipboard.writeText(p.texto); } catch { /* se copia con el otro botón */ }
+        await navigator.share({ files }); dice('Texto copiado: pégalo');
+      } catch (e) { dice(e.name === 'AbortError' ? 'Cancelado' : e.name === 'NotAllowedError' && listos.has(p) ? 'Listo: toca otra vez' : 'No se puede aquí: mantén pulsada la imagen'); }
+    };
     const chk = el('input', { type: 'checkbox', checked: !!hechas[p.carpeta] }); chk.onchange = () => { if (chk.checked) hechas[p.carpeta] = 1; else delete hechas[p.carpeta]; try { localStorage.setItem(LL, JSON.stringify(hechas)); } catch { /* sin memoria */ } estado(); };
     p.e = el('article', { className: p.cuenta === '@elglopet' ? 'g' : 'p' }, tira, el('div', { className: 'dcha' }, el('div', { className: 'cab' }, el('b', { textContent: `${f(p.fecha, { weekday: 'long', day: 'numeric', month: 'long' })}, ${p.hora}` }), el('span', { className: 'c', textContent: p.cuenta }), el('span', { textContent: p.formato })), caja,
-      el('details', {}, el('summary', { textContent: 'Texto alternativo' }), el('ol', {}, ...p.alt.map((a) => el('li', { textContent: a })))), el('p', { className: 'hist' }, el('b', { textContent: 'Historia: ' }), p.historia), el('code', { textContent: p.carpeta }), el('div', { className: 'acc' }, copia, el('label', {}, chk, 'Publicada'))));
+      el('details', {}, el('summary', { textContent: 'Texto alternativo' }), el('ol', {}, ...p.alt.map((a) => el('li', { textContent: a })))), el('p', { className: 'hist' }, el('b', { textContent: 'Historia: ' }), p.historia), el('code', { textContent: p.carpeta }), el('div', { className: 'acc' }, copia, envia, el('label', {}, chk, 'Publicada'))));
     main.append(p.e);
   }
   document.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', x === b)); P.forEach((p) => { p.e.hidden = !!b.dataset.f && p.cuenta !== b.dataset.f; }); estado(); }; }); estado();

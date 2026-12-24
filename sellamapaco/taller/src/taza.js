@@ -11,7 +11,7 @@ window.Taza3D = function (lienzo, { sitio }) {
   // Entorno de estudio: paredes claras y dos ventanas de luz (la cámara mira desde arriba: lo que refleja la pared de la taza queda por debajo del horizonte).
   const env = new T.Scene(); env.background = new T.Color(.3, .3, .31);
   const panel = (x, y, z, w, h, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-  panel(-7, 4, 5, 3.4, 8, 4.6); panel(-6.6, -1.6, 3.6, 1.1, 5, 3.4); panel(7.2, -.5, 1.7, .5, 6, 17); panel(0, 9, 0, 7, 7, 1.5); panel(0, -8, 0, 14, 14, .55); panel(0, 2, -9, 12, 5, 1);
+  panel(-7, 4, 5, 3.4, 8, 4.6); panel(-6.6, -1.6, 3.6, 1.1, 5, 3.4); panel(7.2, -.5, 1.7, .5, 6, 10); panel(0, 9, 0, 7, 7, 1.5); panel(0, -8, 0, 14, 14, .55); panel(0, 2, -9, 12, 5, 1);
   const s = new T.Scene(); s.environment = new T.PMREMGenerator(rn).fromScene(env, .02).texture;
   const mat = (o) => new T.MeshPhysicalMaterial({ roughness: .3, clearcoat: .85, clearcoatRoughness: .05, envMapIntensity: .92, specularIntensity: .5, ...o });
   const G = new T.Group(), M = new T.Group(), blanco = mat({ color: '#f7f6f3', side: T.DoubleSide }); // G: todo; M: lo que gira
@@ -23,7 +23,7 @@ window.Taza3D = function (lienzo, { sitio }) {
   const asa = new T.BufferGeometry(); asa.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); asa.setIndex(idx); asa.computeVertexNormals(); M.add(new T.Mesh(asa, blanco)); M.children.forEach((m) => { m.castShadow = m.receiveShadow = true; });
   // Estampado: un solo lienzo de 200 × 90 mm con las dos caras
   const plano = document.createElement('canvas'); plano.width = 2000; plano.height = 900; const px = plano.getContext('2d'), tx = new T.CanvasTexture(plano); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
-  const tinta = new T.Mesh(new T.CylinderGeometry(R + .014, R + .014, PH, 128, 1, true, -Math.PI / 2 - ANG / 2, ANG), mat({ map: tx, transparent: true, envMapIntensity: .8, clearcoat: .7 })); tinta.position.y = H - .13 - PH / 2; tinta.renderOrder = 1; M.add(tinta);
+  const tinta = new T.Mesh(new T.CylinderGeometry(R + .014, R + .014, PH, 128, 1, true, -Math.PI / 2 - ANG / 2, ANG), mat({ map: tx, transparent: true, envMapIntensity: .75, clearcoat: .6 })); tinta.position.y = H - .13 - PH / 2; tinta.renderOrder = 1; M.add(tinta);
   // El perro: una pegatina que mira siempre de frente, recortada por el fondo de la taza
   const corte = new T.Plane(new T.Vector3(0, 1, 0), 0), pm = new T.MeshBasicMaterial({ transparent: true, alphaTest: .4, side: T.DoubleSide, clippingPlanes: [corte], clipShadows: true, toneMapped: false }), perro = new T.Mesh(new T.PlaneGeometry(1, 1), pm); perro.visible = false; perro.castShadow = true; perro.renderOrder = 2;
   const suelo = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .24 })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true;

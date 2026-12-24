@@ -6,7 +6,7 @@ Este paquete tiene todo lo que hay que publicar del **28 de diciembre de 2026 al
 
 | Archivo | Para qué sirve |
 | --- | --- |
-| `calendario.html` | El calendario con imágenes. Ábrelo en el navegador: tiene un botón para copiar cada texto y una casilla para marcar lo publicado |
+| `calendario.html` | El calendario con imágenes. Ábrelo en el navegador: tiene botones para copiar cada texto y mandar o descargar las imágenes, y una casilla para marcar lo publicado |
 | `calendario.csv` | Lo mismo en tabla, para Excel, Google Sheets o Meta Business Suite |
 | `calendario.json` | Lo mismo para un programa o un asistente |
 | `elglopet/` y `sellamapaco/` | Una carpeta por publicación |
@@ -27,6 +27,10 @@ Cada carpeta se llama `fecha_hora_tema`, por ejemplo `2026-12-28_1900_paraula-ga
 | Tono | Sobrio, con gracia. Una palabra, dos definiciones | De andar por casa. Frases cortas que se reenvían |
 
 ## Cómo publicar
+
+**Desde el móvil, lo más rápido:** abre el calendario en una dirección web (no como archivo descargado) y toca «Enviar a Instagram» en la publicación de hoy. Se abre el menú de compartir con las imágenes en orden y el texto queda copiado: solo hay que elegir Instagram y pegarlo. Si ese botón no aparece o no funciona en tu móvil, sigue los pasos de abajo.
+
+Paso a paso:
 
 1. Mira en `calendario.csv` qué toca hoy en cada cuenta. Las horas son de Madrid.
 2. Crea la publicación con las imágenes de la carpeta, **en orden**. No las recortes: ya miden 1080 × 1350 (reels, 1080 × 1920).
