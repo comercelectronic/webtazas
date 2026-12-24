@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
-const P = (uR, fR, pd, uL, fL, o = {}) => ({ uR: V(...uR).normalize(), fR: V(...fR).normalize(), pd: V(...pd).normalize(), uL: V(...uL).normalize(), fL: V(...fL).normalize(), tw: 0, ln: 0, rl: 0, hy: 0, hp: 0, ...o });
+const P = (uR, fR, pd, uL, fL, o = {}) => ({ uR: V(...uR).normalize(), fR: V(...fR).normalize(), pd: V(...pd).normalize(), uL: V(...uL).normalize(), fL: V(...fL).normalize(), tw: 0, ln: 0, rl: 0, hy: 0, hp: 0, nw: 0, ...o });
 const POSE = {
   ready: P([-.45, -.78, .3], [.25, .05, .95], [.25, .8, .5], [.45, -.78, .3], [-.3, .1, .95], { ln: .16, hy: -.05 }),
   idle: P([-.38, -.9, .12], [-.1, -.45, .85], [.1, .5, .85], [.38, -.9, .05], [.1, -.75, .5], { ln: .02 }),
@@ -25,7 +25,9 @@ const POSE = {
   cast: P([-.9, .15, .3], [-.35, .9, .3], [-.2, .95, .2], [.9, .15, .3], [.35, .9, .3], { ln: -.18, hp: -.2, hy: -.05 }),
   pound: P([-.55, -.45, .55], [.8, .35, .5], [.4, .85, .3], [.55, -.45, .55], [-.8, .35, .5], { ln: -.15, hp: -.15 }),
 };
-const KEYS = ['uR', 'fR', 'pd', 'uL', 'fL'], NUM = ['tw', 'ln', 'rl', 'hy', 'hp'];
+for (const k of ['fh0', 'fh1', 'fh2', 'bh0', 'bh1', 'bh2', 'sm1', 'sm2', 'lb2', 'dv']) POSE[k].nw = 1;
+POSE.show = P([-.62, -.78, .12], [-.86, .42, .3], [.1, 1, -.06], [.45, -.86, .1], [-.42, -.55, .72], { ln: .02 });
+const KEYS = ['uR', 'fR', 'pd', 'uL', 'fL'], NUM = ['tw', 'ln', 'rl', 'hy', 'hp', 'nw'];
 const clone = (p) => { const o = { ...p }; for (const k of KEYS) o[k] = p[k].clone(); return o; };
 const blend = (a, b, t) => { for (const k of KEYS) a[k].lerp(b[k], t).normalize(); for (const k of NUM) a[k] = lerp(a[k], b[k], t); };
 const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), a1 = V(0, 0, 0), a2 = V(0, 0, 0), a3 = V(0, 0, 0), a4 = V(0, 0, 0), e0 = new THREE.Euler();
@@ -33,13 +35,18 @@ const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Q
 export class Puppet {
   constructor(A) {
     this.A = A; const s = A.spec, sub = (a, b) => V(a[0] - b[0], a[1] - b[1], a[2] - b[2]); this.cur = clone(POSE.idle); this.ph = 0; this.t = Math.random() * 9; this.bl = 2; this.lag = V(0, 0, 0); this.yaw = 0; this.sq = 0; this.sqv = 0; this.look = [0, 0]; this.mouth = '';
-    this.l1 = sub(s.sh, s.th).length(); this.l2 = sub(s.ft, s.sh).length(); this.th = sub(s.th, s.hip); this.ft = V(...s.ft); this.dU = V(.5, -.866, 0); this.leg = this.l1 + this.l2; this.has = !!(A.C.o.noLeg !== true); this.hipY = s.hip[1];
+    this.l1 = sub(s.sh, s.th).length(); this.l2 = sub(s.ft, s.sh).length(); this.th = sub(s.th, s.hip); this.ft = V(...s.ft); this.dU = V(.5, -.866, 0); this.leg = this.l1 + this.l2; this.has = !!(A.C.o.noLeg !== true); this.hipY = s.hip[1]; this.a1 = sub(s.fa, s.ua).length(); this.a2 = sub(s.ha, s.fa).length() + A.C.o.hand * .5 + .52; this.pd = V(0, 0, 1); this.pL = V(0, 0, 1); this.rw = 0;
+  }
+  /** Estira el brazo para que el centro de la pala llegue a un punto del mundo (dos huesos: brazo y antebrazo con pala). */
+  reach(n, p, w) {
+    const B = this.A.B, s = n === 'L' ? 1 : -1, ch = B.chest; ch.updateWorldMatrix(true, false); const T = V(...p).applyMatrix4(m4.copy(ch.matrixWorld).invert()).sub(B['ua' + n].position), l1 = this.a1, l2 = this.a2, D = clamp(T.length(), Math.abs(l1 - l2) + .05, l1 + l2 - .01), d = T.normalize(), an = Math.acos(clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1)), pole = V(s * .9, -.7, -.25); pole.addScaledVector(d, -pole.dot(d)).normalize();
+    const u = d.clone().multiplyScalar(Math.cos(an)).addScaledVector(pole, Math.sin(an)), f = d.multiplyScalar(D).addScaledVector(u, -l1).normalize(), U = n === 'L' ? this.uL : this.uR, F = n === 'L' ? this.fL : this.fR, H = n === 'L' ? this.pL : this.pd; U.lerp(u, w).normalize(); F.lerp(f, w).normalize(); H.lerp(f, w).normalize();
   }
   setMouth(m) { if (this.mouth === m) return; this.mouth = m; for (const [k, v] of Object.entries(this.A.face.mouths)) v.visible = k === m; }
-  arm(n, u, f, pd) { // orienta brazo, antebrazo y mano a partir de direcciones
+  arm(n, u, f, pd, nw = 0) { // orienta brazo, antebrazo y mano a partir de direcciones
     const B = this.A.B, s = n === 'L' ? 1 : -1, d = a1.set(s * .5, -.866, 0); q0.setFromUnitVectors(d, u); B['ua' + n].quaternion.copy(q0); q1.setFromUnitVectors(d, f); B['fa' + n].quaternion.copy(q0).invert().multiply(q1);
     if (!pd) { B['ha' + n].quaternion.identity(); return; }
-    const z = a2.copy(pd), y = a3.copy(f).addScaledVector(pd, -f.dot(pd)); if (y.lengthSq() < 1e-4) y.set(0, 0, 1); y.normalize(); const x = a4.crossVectors(y, z); m4.makeBasis(x, y, z); q2.setFromRotationMatrix(m4);
+    const z = a2.copy(pd), y = a3.copy(f).addScaledVector(pd, -f.dot(pd)); if (y.lengthSq() < 1e-4) y.set(0, .01, 1); y.normalize(); if (nw > .01) { a4.set(-pd.x * pd.z, -pd.y * pd.z, 1 - pd.z * pd.z); if (a4.lengthSq() > .02) { const k = V(0, 0, 0).crossVectors(pd, a4.normalize()); if (k.dot(y) < -.05) k.negate(); y.lerp(k, nw).normalize(); } } const x = a4.crossVectors(y, z); m4.makeBasis(x, y, z); q2.setFromRotationMatrix(m4);
     a2.set(0, 0, 1); a3.copy(d); a4.crossVectors(a3, a2); m4.makeBasis(a4, a3, a2); const q3 = this.q3 || (this.q3 = new THREE.Quaternion()); q3.setFromRotationMatrix(m4).invert(); q2.multiply(q3); B['ha' + n].quaternion.copy(q1).invert().multiply(q2);
   }
   /** s: { x, y, z, vx, vz, yaw, pose, mood, want, hitT, swing, dive, stun, ball, phase, cast, t } */
@@ -53,7 +60,7 @@ export class Puppet {
     if (s.mood > 0) { mouth = 'open'; const w = A.kind; p = w === 'gorila' || w === 'panda' ? POSE.pound : POSE.up; k = 14; } else if (s.mood < 0) { p = POSE.sad; k = 5; mouth = 'sad'; }
     if (s.pose) { p = POSE[s.pose] || p; } if (s.mouth) mouth = s.mouth; blend(c, p, 1 - Math.exp(-k * dt)); this.setMouth(mouth);
     // Muelle vertical: aplasta y estira al saltar, frenar y caer
-    this.sqv += (-this.sq * 260 - this.sqv * 15) * dt; this.sq += this.sqv * dt; if (this.air && !air) this.sqv -= 2.6; if (!this.air && air) this.sqv += 2; if (sw && s.hitT < dt * 1.5) this.sqv += 1; this.air = air; const S = clamp(this.sq + (air ? .05 : 0), -.22, .22); A.root.scale.set(1 - S * .5, 1 + S, 1 - S * .5).multiplyScalar(s.scale || 1.22);
+    this.sqv += (-this.sq * 260 - this.sqv * 15) * dt; this.sq += this.sqv * dt; if (this.air && !air) this.sqv -= 2.6; if (!this.air && air) this.sqv += 2; if (sw && s.hitT < dt * 1.5) this.sqv += 1; this.air = air; const S = clamp(this.sq + (air ? .05 : 0), -.22, .22); A.root.scale.set(1 - S * .5, 1 + S, 1 - S * .5).multiplyScalar(s.scale || 1.34);
     const joy = s.mood > 0 ? Math.abs(Math.sin(t * 7.5)) * .32 : 0; let dy = Math.atan2(Math.sin(s.yaw - this.yaw), Math.cos(s.yaw - this.yaw)); this.yaw += dy * Math.min(1, dt * 14); const lie = this.lie = lerp(this.lie || 0, s.dive > 0 || (sw && sw.kind === 'dive' && s.hitT < .38) ? 1 : 0, 1 - Math.exp(-16 * dt));
     A.root.position.set(s.x, s.y + joy + lie * .16, s.z); A.root.rotation.set(0, this.yaw + (s.mood > 0 && (A.kind === 'zorro' || A.kind === 'camaleon') ? Math.sin(t * 3.7) * .9 : 0), 0);
     // Paso
@@ -61,7 +68,9 @@ export class Puppet {
     const hop = c.hy * this.hipY * 2, leanF = c.ln * .5 + clamp(this.lag.z * .035, -.22, .28), leanS = clamp(-this.lag.x * .04, -.3, .3); B.hips.position.y = this.hipY + hop + bob - run * .03; B.hips.rotation.set(leanF * .45 + lie * 1.15, c.tw * .28, leanS * .7 + (s.stun > 0 ? Math.sin(t * 9) * .12 : 0)); B.chest.rotation.set(leanF * .75 + Math.sin(t * 2.3) * .012, c.tw * .72 + Math.sin(this.ph) * -.13 * run, leanS * .4 + c.rl); if (s.mood > 0 && p === POSE.pound) B.chest.rotation.z += Math.sin(t * 15) * .08;
     // Brazos: al correr se balancean
     const uL = this.uL || (this.uL = V(0, 0, 0)), fL = this.fL || (this.fL = V(0, 0, 0)), uR = this.uR || (this.uR = V(0, 0, 0)), fR = this.fR || (this.fR = V(0, 0, 0)); uL.copy(c.uL); fL.copy(c.fL); uR.copy(c.uR); fR.copy(c.fR); if (p === POSE.run) { const w = Math.sin(this.ph) * .6 * run; uL.z += w; fL.y += w * .4; uR.z -= w * .5; } if (p === POSE.pound) { const w = Math.sin(t * 15) * .28; fL.z += w; fR.z -= w; } if (p === POSE.up) { uL.x += Math.sin(t * 11) * .16; uR.x += Math.sin(t * 11) * .16; } if (s.stun > 0) { uL.z += Math.sin(t * 6) * .3; uR.z -= Math.sin(t * 6) * .3; }
-    this.arm('R', uR.normalize(), fR.normalize(), c.pd); if (A.palas[1]) { a4.set(-c.pd.x, c.pd.y, c.pd.z); const q = this.pL || (this.pL = V(0, 0, 0)); q.copy(a4); this.arm('L', uL.normalize(), fL.normalize(), q); } else this.arm('L', uL.normalize(), fL.normalize());
+    this.pd.copy(c.pd); this.pL.set(-c.pd.x, c.pd.y, c.pd.z); let w = 0, tg = null; if (sw && sw.p && s.hitT < .16) { tg = sw.p; w = clamp((.16 - s.hitT) / .1, 0, 1); } else if (s.want && s.ball && !s.pose) { const d = Math.hypot(s.ball[0] - s.x, s.ball[1] - s.y - 1.2, s.ball[2] - s.z); tg = s.ball; w = clamp((2.5 - d) / 1.3, 0, 1); w *= w; }
+    if (w > .01) { const left = A.palas[1] && (tg[0] - s.x) * cy - (tg[2] - s.z) * sy > 0; this.reach(left ? 'L' : 'R', tg, w); }
+    this.arm('R', uR.normalize(), fR.normalize(), this.pd, Math.max(c.nw, w)); if (A.palas[1]) this.arm('L', uL.normalize(), fL.normalize(), this.pL, Math.max(c.nw, w)); else this.arm('L', uL.normalize(), fL.normalize());
     // Cabeza, ojos y párpados: siguen la bola
     let hy = 0, hx = 0; if (s.ball) { const bx = (s.ball[0] - s.x) * cy - (s.ball[2] - s.z) * sy, bz = (s.ball[0] - s.x) * sy + (s.ball[2] - s.z) * cy, by = s.ball[1] - 1.5; hy = clamp(Math.atan2(bx, Math.max(.3, bz)), -1, 1); hx = clamp(-Math.atan2(by, Math.hypot(bx, bz) + .4), -.85, .5); } if (s.gaze) { hy = s.gaze[0]; hx = s.gaze[1]; }
     const lk = this.look; lk[0] += (hy - lk[0]) * Math.min(1, dt * 9); lk[1] += (hx - lk[1]) * Math.min(1, dt * 9); const sad = s.mood < 0 ? 1 : 0; B.head.rotation.set(lk[1] * .6 * (1 - sad) + c.hp * .6 - leanF * .9 - lie * .75, lk[0] * .6 * (1 - sad) - c.tw * .75, (s.stun > 0 ? Math.sin(t * 8) * .22 : 0) - leanS * .5 + (s.mood > 0 ? Math.sin(t * 7.5) * .1 : 0));

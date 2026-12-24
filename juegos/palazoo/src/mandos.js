@@ -1,0 +1,21 @@
+/* Teclado, ratón, mando y pantalla táctil, todo convertido en { mx, mz, hit, lob, power }. */
+const $ = (id) => document.getElementById(id), keys = {}, stick = { x: 0, y: 0 }, tin = {};
+const MAP = { hit: ['KeyJ', 'Space', 'Mouse', 'KeyZ', 'Enter'], lob: ['KeyK', 'Mouse2', 'KeyX'], power: ['KeyL', 'ShiftLeft', 'ShiftRight', 'KeyC'] }; let pads = {};
+export const clearKeys = () => { for (const k in keys) keys[k] = false; for (const k in tin) tin[k] = false; stick.x = stick.y = 0; $('base').classList.remove('on'); for (const b of document.querySelectorAll('#btns .on')) b.classList.remove('on'); };
+/** cb: { live() ¿se está jugando?, any() tocar algo en una repetición → true si lo consume, esc() } */
+export function initInput(canvas, cb) {
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat && cb.esc()) e.preventDefault(); return; } if (!cb.live()) return; if (/^(Arrow|Space|Key[WASDJKLZXC]|Shift|Enter)/.test(e.code)) { e.preventDefault(); if (e.repeat) return; if (cb.any()) return; keys[e.code] = true; } });
+  addEventListener('keyup', (e) => { keys[e.code] = false; }); addEventListener('blur', clearKeys); canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('pointerdown', (e) => { if (!cb.live() || cb.any() || e.pointerType !== 'mouse') return; keys[e.button === 2 ? 'Mouse2' : 'Mouse'] = true; }); addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') { keys.Mouse = false; keys.Mouse2 = false; } });
+  const z = $('zone'); let id = null, ox = 0, oy = 0; const R = 46, mv = (e) => { let x = e.clientX - ox, y = e.clientY - oy; const l = Math.hypot(x, y); if (l > R * 1.5) { ox += x * (1 - R * 1.5 / l); oy += y * (1 - R * 1.5 / l); x = e.clientX - ox; y = e.clientY - oy; place(); } const m = Math.max(1, Math.hypot(x, y) / R); stick.x = x / m / R; stick.y = y / m / R; $('knob').style.transform = `translate(${stick.x * R}px,${stick.y * R}px)`; }, place = () => { const r = z.getBoundingClientRect(); $('base').style.left = ox - r.left + 'px'; $('base').style.top = oy - r.top + 'px'; };
+  z.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!cb.live() || cb.any() || id !== null) return; id = e.pointerId; try { z.setPointerCapture(id); } catch (x) { /* nada */ } ox = e.clientX; oy = e.clientY; place(); $('base').classList.add('on'); mv(e); }); z.addEventListener('pointermove', (e) => { if (e.pointerId === id) mv(e); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(t, (e) => { if (e.pointerId !== id) return; id = null; stick.x = stick.y = 0; $('base').classList.remove('on'); });
+  for (const [i, k] of [['bH', 'hit'], ['bL', 'lob'], ['bP', 'power']]) { const b = $(i), set = (v) => { tin[k] = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!cb.live() || cb.any()) return; try { b.setPointerCapture(e.pointerId); } catch (x) { /* nada */ } set(true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => set(false)); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
+}
+export function readInput(out = {}) {
+  let x = 0, z = 0; if (keys.KeyA || keys.ArrowLeft) x--; if (keys.KeyD || keys.ArrowRight) x++; if (keys.KeyW || keys.ArrowUp) z--; if (keys.KeyS || keys.ArrowDown) z++; if (stick.x || stick.y) { const l = Math.hypot(stick.x, stick.y), k = l < .16 ? 0 : 1; x = stick.x * k; z = stick.y * k; }
+  const on = {}; for (const k in MAP) on[k] = !!tin[k] || MAP[k].some((c) => keys[c]);
+  for (const g of (navigator.getGamepads && navigator.getGamepads()) || []) if (g && g.connected && g.buttons.length > 9) { const p = (i) => !!(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0; if (Math.hypot(ax, ay) > .22) { x = ax; z = ay; } if (p(14)) x = -1; if (p(15)) x = 1; if (p(12)) z = -1; if (p(13)) z = 1; on.hit = on.hit || p(0) || p(7); on.lob = on.lob || p(1); on.power = on.power || p(2) || p(3); out.start = p(9) && !pads.s; pads.s = p(9); break; }
+  const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } return Object.assign(out, { mx: x, mz: z }, on);
+}
+export { tin, stick, keys };

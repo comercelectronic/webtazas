@@ -1,5 +1,6 @@
 /* Los ocho personajes: cuerpo de arcilla, cara, ropa y esqueleto. Miran hacia +z; la pala va en la mano de -x. */
 import * as THREE from 'three';
+import { makePala } from './palas.js';
 import { Clay, clayMat } from './arcilla.js';
 
 const two = (f) => { f(1, 'L'); f(-1, 'R'); }, box = (v, a, b) => Math.max(a - v, v - b);
@@ -103,31 +104,22 @@ function eyeTex(o) {
   x.fillStyle = '#120d16'; x.beginPath(); if (o.slit) x.ellipse(X, Y, R * .7, R * .34, 0, 0, 7); else x.arc(X, Y, R * .6, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(X + R * .34, Y - R * .4, R * .3, 0, 7); x.fill(); x.beginPath(); x.arc(X - R * .34, Y + R * .4, R * .13, 0, 7); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (texCache[key] = t);
 }
-let palaG = null;
-export function makePala(color) {
-  if (!palaG) {
-    const s = new THREE.Shape(); s.moveTo(-.022, .13); s.bezierCurveTo(-.06, .2, -.165, .24, -.165, .37); s.bezierCurveTo(-.165, .5, -.09, .565, 0, .565); s.bezierCurveTo(.09, .565, .165, .5, .165, .37); s.bezierCurveTo(.165, .24, .06, .2, .022, .13); s.closePath();
-    const tri = new THREE.Path(); tri.moveTo(0, .17); tri.lineTo(-.035, .225); tri.lineTo(.035, .225); tri.closePath(); s.holes.push(tri); for (const [r, n, y] of [[0, 1, 0], [.055, 6, 0], [.105, 10, 0]]) for (let i = 0; i < n; i++) { const h = new THREE.Path(), a = i / n * 6.283; h.absarc(Math.cos(a) * r, .395 + Math.sin(a) * r, .0125, 0, 6.283, true); s.holes.push(h); void y; }
-    const face = new THREE.ExtrudeGeometry(s, { depth: .034, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2, curveSegments: 10 }); face.translate(0, 0, -.017); const grip = new THREE.CapsuleGeometry(.021, .14, 4, 10); grip.translate(0, .045, 0); palaG = { face, grip };
-  }
-  const g = new THREE.Group(), f = new THREE.Mesh(palaG.face, new THREE.MeshStandardMaterial({ color, roughness: .32, metalness: .1 })), h = new THREE.Mesh(palaG.grip, new THREE.MeshStandardMaterial({ color: '#23212b', roughness: .8 })); f.castShadow = true; g.add(f, h); return g;
-}
-
 const geoCache = {}; let baked = null;
 /** Carga las mallas precalculadas; si algo falla, se modelan en el momento. */
 export async function loadBaked(url) {
   try {
-    const r = await fetch(url); if (!r.ok) return; let b = await r.arrayBuffer(); const u = new Uint8Array(b, 0, 2); if (u[0] === 31 && u[1] === 139) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    const l = new DataView(b).getUint32(0, true); baked = { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))), b, o: 4 + l };
+    const r = await fetch(url); if (!r.ok) return; const { head, gz } = await r.json(), t = atob(gz), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+    baked = { head, b: await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() };
   } catch (e) { baked = null; }
 }
 function fromBaked(kind) {
-  const e = baked.h[kind], b = baked.b, o = baked.o, n = e.n, f = (A, off, len, k) => Float32Array.from(new A(b, o + off, len), k), g = new THREE.BufferGeometry(), set = (name, a, s) => g.setAttribute(name, new THREE.BufferAttribute(a, s)); set('position', f(Int16Array, e.p, n * 3, (v) => v / 12000), 3); set('normal', f(Int8Array, e.m, n * 3, (v) => v / 127), 3); set('color', f(Uint8Array, e.c, n * 4, (v) => (v / 255) ** 2), 4);
-  set('skinIndex', Uint16Array.from(new Uint8Array(b, o + e.b, n * 4)), 4); set('skinWeight', f(Uint8Array, e.w, n * 4, (v) => v / 255), 4); const d = new Int32Array(b, o + e.i, e.t), ix = new Uint32Array(e.t); let p = 0; for (let i = 0; i < e.t; i++) { p += d[i]; ix[i] = p; } g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
+  const e = baked.head[kind], n = e.n, g = new THREE.BufferGeometry();
+  const un = (T, off, s, f, Out = Float32Array, len = n) => { const a = new T(baked.b, off, len * s), v = new T(1), o = new Out(len * s); for (let k = 0; k < s; k++) { v[0] = 0; for (let i = 0; i < len; i++) { v[0] += a[k * len + i]; o[i * s + k] = f ? f(v[0]) : v[0]; } } return new THREE.BufferAttribute(o, s); };
+  g.setAttribute('position', un(Int16Array, e.p, 3, (v) => v / 8000)); g.setAttribute('normal', un(Int8Array, e.m, 3, (v) => v / 120)); g.setAttribute('color', un(Uint8Array, e.c, 4, (v) => (v / 255) ** 2)); g.setAttribute('skinIndex', un(Uint8Array, e.b, 4, null, Uint16Array)); g.setAttribute('skinWeight', un(Uint8Array, e.w, 4, (v) => v / 255)); g.setIndex(un(Int32Array, e.i, 1, null, Uint32Array, e.t)); return g;
 }
 /** Prepara (y guarda) la geometría de un personaje. */
 export function sculpt(kind, cell) { const key = kind + cell; if (geoCache[key]) return geoCache[key]; const C = new Clay(); LOOK[kind](C); return (geoCache[key] = { C, geo: baked ? fromBaked(kind) : C.mesh(cell) }); }
-export function makeAnimal(kind, team, cell = .024, pala = '#ffffff') {
+export function makeAnimal(kind, team, cell = .024, pala = 'coco') {
   const { C, geo } = sculpt(kind, cell), bones = C.bones.map((b) => { const k = new THREE.Bone(); k.name = b.name; return k; }), root = new THREE.Group(), B = {}; C.bones.forEach((b, i) => { const p = b.parent < 0 ? [0, 0, 0] : C.bones[b.parent].pos; bones[i].position.set(b.pos[0] - p[0], b.pos[1] - p[1], b.pos[2] - p[2]); if (b.parent < 0) root.add(bones[i]); else bones[b.parent].add(bones[i]); B[b.name] = bones[i]; });
   const mat = clayMat(team), mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; root.add(mesh); root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones)); const pos = (n) => C.bones[C.map[n]].pos, H = pos('head'), local = (p, h = H) => [p[0] - h[0], p[1] - h[1], p[2] - h[2]];
   const face = { eyes: [], lids: [], mouths: {} }, std = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: .35, ...o }), hd = B.head;

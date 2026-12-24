@@ -7,12 +7,12 @@ const hyp = Math.hypot;
 
 /** Personajes. Atributos de 1 a 5: velocidad, fuerza, alcance, control y salto. */
 export const CAST = [
-  { id: 'gorila', st: [2, 5, 4, 2, 2] }, { id: 'rana', st: [4, 2, 2, 3, 5] }, { id: 'zorro', st: [5, 2, 2, 4, 3] }, { id: 'elefante', st: [1, 4, 5, 3, 1] },
-  { id: 'pulpo', st: [2, 3, 5, 4, 2] }, { id: 'pinguino', st: [4, 3, 2, 4, 2] }, { id: 'camaleon', st: [3, 2, 3, 5, 4] }, { id: 'panda', st: [3, 4, 3, 3, 2] },
+  { id: 'gorila', st: [2, 5, 3, 2, 2] }, { id: 'rana', st: [4, 3, 3, 3, 5] }, { id: 'zorro', st: [5, 3, 3, 4, 3] }, { id: 'elefante', st: [1, 5, 5, 3, 1] },
+  { id: 'pulpo', st: [2, 2, 5, 4, 2] }, { id: 'pinguino', st: [4, 2, 2, 4, 2] }, { id: 'camaleon', st: [3, 2, 3, 5, 4] }, { id: 'panda', st: [3, 4, 2, 3, 2] },
 ];
 export const kindOf = (id) => CAST.find((c) => c.id === id) || CAST[0];
 export const NEXT = { gorila: 1, rana: 1, camaleon: 1, panda: 1 }; // poderes que se aplican al siguiente golpe
-export const POWER_T = { zorro: 5, elefante: 3.2, pulpo: 7, pinguino: 6 };
+export const POWER_T = { zorro: 7, elefante: 3.2, pulpo: 5.5, pinguino: 4.5 };
 
 // ---------- Bola ----------
 /** Avanza la bola. Devuelve lo que ha tocado: '', floor, wall, net, cord u out. */
@@ -51,12 +51,12 @@ export function solve(p, x, z, T, clear = .3) {
 
 const NAMES = [0, 15, 30, 40];
 export class Match {
-  /** cast: lista de personajes, primero los del equipo 0. */
-  constructor({ cast, games = 2, rng = Math.random } = {}) {
+  /** cast: lista de personajes, primero los del equipo 0. mod: lo que mejora la pala de quien juega (control, reach o power). */
+  constructor({ cast, games = 2, rng = Math.random, mod = '' } = {}) {
     Object.assign(this, { rng, need: games, pts: [0, 0], games: [0, 0], events: [], over: false, t: 0, server: 0, rally: 0, longest: 0, played: 0, fx: [], phase: 'intro', phaseT: 0 });
     const per = cast.length / 2; this.size = per;
     this.men = cast.map((k, i) => { const c = kindOf(k), [sp, po, re, co, ju] = c.st; return { id: i, team: i < per ? 0 : 1, slot: i % per, kind: c.id, speed: 4.3 + sp * .38 + (per === 1 ? 1.3 : 0), power: po, reach: 1.02 + re * .12, control: co, jump: 2.35 + ju * .16, energy: 25, assist: 0, help: 0, stats: { hit: 0, win: 0, smash: 0, fail: 0, pow: 0, best: 0 } }; });
-    this.ball = { p: [0, 1, 0], v: [0, 0, 0], held: 0 }; this.order = per === 1 ? [0, 1] : [0, 2, 1, 3]; this.sv = 0; this.setup();
+    if (mod) this.men[0][mod] += mod === 'reach' ? .12 : 1; this.ball = { p: [0, 1, 0], v: [0, 0, 0], held: 0 }; this.order = per === 1 ? [0, 1] : [0, 2, 1, 3]; this.sv = 0; this.setup();
   }
   emit(type, d) { this.events.push({ type, ...d }); }
   get serverId() { return this.order[this.sv % this.order.length]; }
@@ -92,7 +92,7 @@ export class Match {
     else if (high) { kind = 'smash'; x = mx * W * .85; z = -s * (net ? 6.2 + ch * 1.4 : 8.3); T = (net ? .5 : .68) - pw * .55; clear = .07; spin = [.86, .95]; if (perfect && Math.abs(b.z) < 3.9 && stretch < .5 && b.power > 2) { spin = [1.32, .72]; z = -s * 5; kind = 'kick'; } }
     else { kind = net && this.bounces === 0 ? 'volley' : 'drive'; x = mx * W * .85; z = -s * (kind === 'volley' ? 8 + ch * 1.6 : 9.2 + ch * 1.6); T = (kind === 'volley' ? .7 : .96) - pw * 1.15; clear = .16; }
     if (lunge) { kind = heavy && !o.dive ? 'heavy' : 'dive'; T = 1.45; z = -s * 7.6; x *= .6; clear = .7; spin = [.74, .8]; }
-    if (b.fast > 0) T *= .86; if (this.serve && this.rally === 0) { kind = 'serve'; }
+    if (b.fast > 0) T *= .76; if (this.serve && this.rally === 0) { kind = 'serve'; }
     let pow = '';
     if (sup) { pow = b.kind; b.sup = false; if (pow === 'gorila') { T = Math.min(T, .62); z = -s * 7.4; spin = [.7, .9]; kind = 'super'; } if (pow === 'rana') { T = Math.min(T, .8); kind = 'super'; } if (pow === 'panda') { T = Math.max(.9, T); spin = [.62, .75]; kind = 'super'; } if (pow === 'camaleon') kind = 'super'; }
     // Puntería: cuanto peor colocado, más se abre. A quien juega se le perdona más que a los rivales.
@@ -105,7 +105,7 @@ export class Match {
   launch(b, v, spin, kind, pow, perfect) {
     const q = this.ball, sp = hyp(...v); Object.assign(q, { v, spin, held: 0, n: 0, big: pow === 'panda' ? 1 : 0, hid: pow === 'camaleon' ? 1 : 0, pow, team: b.team, out: false });
     this.last = b.team; this.lastId = b.id; this.bounces = 0; this.rally++; if (this.rally > 1) this.serve = false; this.hitAt = this.t; this.path = predict(q); this.pathT = 0; b.stats.hit++; b.stats.best = Math.max(b.stats.best, sp); if (kind === 'smash' || kind === 'kick') b.stats.smash++;
-    const h = q.p; b.swing = { kind, side: h[0] >= b.x ? 1 : -1, y: h[1] }; b.hitT = 0; b.want = ''; b.charge = 0; b.rest = kind === 'dive' ? .55 : kind === 'smash' || kind === 'kick' ? .26 : .14; this.give(b, perfect ? 17 : kind === 'serve' ? 4 : 10);
+    const h = q.p; b.swing = { kind, side: h[0] >= b.x ? 1 : -1, y: h[1], p: h.slice() }; b.hitT = 0; b.want = ''; b.charge = 0; b.rest = kind === 'dive' ? .55 : kind === 'smash' || kind === 'kick' ? .26 : .14; this.give(b, perfect ? 17 : kind === 'serve' ? 4 : 10);
     this.emit('hit', { id: b.id, team: b.team, kind, pow, perfect, v: sp, p: h.slice() });
   }
 
@@ -171,7 +171,7 @@ export class Match {
     if (ev === 'out') { this.emit('over', { p: q.p.slice() }); if (this.bounces) this.point(lt, 'over'); else this.point(1 - lt, 'out'); return; }
     if (ev === 'wall') { this.emit('wall', { p: q.p.slice(), v: hyp(...q.v) }); if (sd !== lt && this.bounces === 0) this.point(1 - lt, 'glass'); return; }
     this.bounces++; this.emit('bounce', { p: q.p.slice(), v: Math.abs(q.v[1]), n: this.bounces, side: sd });
-    if (q.pow === 'gorila' && this.bounces === 1) { q.pow = ''; this.emit('quake', { p: q.p.slice() }); for (const k of this.men) if (k.team !== lt && k.y < .3 && hyp(k.x - q.p[0], k.z - q.p[2]) < 5.4) { k.stun = 1.05; k.want = ''; } }
+    if (q.pow === 'gorila' && this.bounces === 1) { q.pow = ''; this.emit('quake', { p: q.p.slice() }); for (const k of this.men) if (k.team !== lt && k.y < .3 && hyp(k.x - q.p[0], k.z - q.p[2]) < 4.6) { k.stun = .8; k.want = ''; } }
     if (this.phase !== 'play') return;
     if (this.bounces === 1) { if (sd === lt) this.point(1 - lt, 'net'); } else this.point(lt, sd === lt ? 'back' : 'double');
   }

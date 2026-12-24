@@ -6,7 +6,7 @@ const { clamp, side, W, L } = S, hyp = Math.hypot;
 export class Bot {
   constructor(id, s, rng = Math.random) { Object.assign(this, { id, s, rng, in: {}, seen: -1, plan: null, t: 0, wait: 0 }); }
   think(m, dt) {
-    const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = .035 + (1 - s) * .1;
+    const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = (.035 + (1 - s) * .1) * (m.size === 1 ? 1 + (1 - s) * 1.1 : 1);
     Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, power: false });
     if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = .9 + r() * .7; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
     this.wait = 0; this.sx = undefined; if (m.phase !== 'play') { this.plan = null; return inp; }

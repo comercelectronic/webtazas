@@ -1,0 +1,37 @@
+/* Pintado: calidad que se adapta al aparato, brillo y color final. */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+export const LEVEL = [
+  { px: 2, shadow: 2048, bloom: true, msaa: 4, crowd: 1 }, { px: 1.6, shadow: 2048, bloom: true, msaa: 4, crowd: 1 }, { px: 1.3, shadow: 1024, bloom: true, msaa: 2, crowd: .7 },
+  { px: 1.05, shadow: 1024, bloom: false, msaa: 0, crowd: .5 }, { px: .75, shadow: 0, bloom: false, msaa: 0, crowd: .3 },
+];
+const FINAL = {
+  uniforms: { tDiffuse: { value: null }, sp: { value: 0 }, asp: { value: 1 }, fl: { value: 0 }, fc: { value: new THREE.Color('#ffffff') }, vg: { value: .2 } },
+  vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: `varying vec2 u; uniform sampler2D tDiffuse; uniform float sp,asp,fl,vg; uniform vec3 fc;
+    vec3 neutral(vec3 c){ float x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.76) return c; float n=1.-.0576/(p+.24-.76); c*=n/p; return mix(c,vec3(n),1.-1./(.15*(p-n)+1.)); }
+    void main(){ vec2 d=u-.5; float r=length(d*vec2(min(1.,asp),min(1.,1./asp))*1.5); vec3 c;
+      if(sp>.01){ c=vec3(0.); float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5),k=sp*.09*smoothstep(.15,.8,r); for(int i=0;i<7;i++) c+=texture2D(tDiffuse,u-d*k*(float(i)+n)/7.).rgb; c/=7.; } else c=texture2D(tDiffuse,u).rgb;
+      c=neutral(c); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.08)); c*=1.-vg*smoothstep(.45,1.15,r); c=mix(c,fc,fl);
+      c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(63.72,10.87)))*43758.5)-.5)/255.; gl_FragColor=vec4(c,1.); }`,
+};
+
+export class Stage {
+  constructor(canvas, q) {
+    const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.LinearSRGBColorSpace; R.info.autoReset = false;
+    this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1, .2, 420); this.q = q; this.court = null; this.points = []; this.size();
+  }
+  get lv() { return LEVEL[this.q]; }
+  size() {
+    const { R, cam, lv } = this, px = Math.min(lv.px, devicePixelRatio || 1), W = this.W = innerWidth, H = this.H = innerHeight; R.setPixelRatio(px); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); if (this.comp) { for (const p of this.comp.passes) if (p.dispose) p.dispose(); this.comp.dispose(); }
+    const w = Math.max(2, Math.floor(W * px)), h = Math.max(2, Math.floor(H * px)), c = this.comp = new EffectComposer(R, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: lv.msaa })); c.setPixelRatio(1); c.setSize(w, h); c.addPass(new RenderPass(this.scene, cam));
+    if (lv.bloom) c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .26, .5, 1.3)); this.fin = new ShaderPass(FINAL); this.fin.uniforms.asp.value = W / H; c.addPass(this.fin); this.fit(); for (const p of this.points) p.u.h.value = h * .75;
+  }
+  fit() { const k = this.court, lv = this.lv; if (!k) return; for (const c of k.crowd) c.m.count = Math.floor(c.n * lv.crowd); const s = k.sun; s.castShadow = lv.shadow > 0; if (lv.shadow && s.shadow.mapSize.x !== lv.shadow) { s.shadow.mapSize.set(lv.shadow, lv.shadow); if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } } }
+  setCourt(k) { if (this.court) { this.scene.remove(this.court.g); this.court.dispose(); } this.court = k; this.scene.add(k.g); this.scene.fog = k.fog; this.fit(); }
+  render(dt) { this.R.info.reset(); this.comp.render(dt); }
+}
