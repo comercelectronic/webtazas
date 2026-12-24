@@ -34,11 +34,13 @@
   // Envuelve la cara en la taza: la misma cámara que las fotos 3D de img/base (17°, desde (0; 13,6; 43) hacia (0; 4,45; 0)).
   const R = 4.112, ALTO = 9, TECHO = 9.37, cy = 13.6, cz = 43, d = Math.hypot(cy - 4.45, cz), fy = -(cy - 4.45) / d, fz = -cz / d, foco = 1 / Math.tan(17 * Math.PI / 360);
   const proy = (u, v, lado, W) => { const a = (u - 450) / 100 / R, x = (lado === 'a' ? -1.05 : 1.05) + R * Math.sin(a), y = TECHO - v / 100, z = R * Math.cos(a), dy = y - cy, dz = z - cz, prof = dy * fy + dz * fz, alt = dy * -fz + dz * fy; return [(1 + x / prof * foco) * W / 2, (1 - alt / prof * foco) * W / 2]; };
-  const taza = (c, base, plano, lado, W = 1000) => {
+  const taza = (c, base, plano, lado, W = 1000, brillo) => {
     c.save(); c.clearRect(0, 0, W, W); c.imageSmoothingQuality = 'high'; const n = c.canvas.ownerDocument.createElement('canvas'); n.width = n.height = W; const q = n.getContext('2d'); q.imageSmoothingQuality = 'high';
     const N = 120, M = 4, s = plano.width / 900, iu = 860 / N, iv = 900 / M;
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const u = 20 + i * iu, v = j * iv, A = proy(u, v, lado, W), B = proy(u + iu, v, lado, W), C = proy(u, v + iv, lado, W), e = i < N - 1 ? 1.2 : 0, f = j < M - 1 ? 1.2 : 0; q.setTransform((B[0] - A[0]) / iu, (B[1] - A[1]) / iu, (C[0] - A[0]) / iv, (C[1] - A[1]) / iv, A[0], A[1]); q.drawImage(plano, u * s, v * s, (iu + e) * s, (iv + f) * s, 0, 0, iu + e, iv + f); }
-    c.drawImage(base, 0, 0, W, W); c.globalCompositeOperation = 'multiply'; c.drawImage(n, 0, 0); c.restore();
+    c.drawImage(base, 0, 0, W, W); c.globalCompositeOperation = 'multiply'; c.drawImage(n, 0, 0);
+    if (brillo) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-in'; q.drawImage(brillo, 0, 0, W, W); c.globalCompositeOperation = 'source-over'; c.drawImage(n, 0, 0); }   // el esmalte también brilla encima de la tinta
+    c.restore();
   };
   // Reparte una frase en dos líneas parecidas.
   const parte = (s) => { const p = s.trim().split(/\s+/); let m = [s.trim()], l = p.length > 1 ? Infinity : 0; for (let i = 1; i < p.length; i++) { const a = [p.slice(0, i).join(' '), p.slice(i).join(' ')], n = Math.max(a[0].length, a[1].length); if (n < l) { l = n; m = a; } } return m; };

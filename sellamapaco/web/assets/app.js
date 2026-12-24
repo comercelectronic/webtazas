@@ -35,10 +35,10 @@
       const yo = ++turno, x = t(), y = partido(x), k = D.colores[x.color], clave = mio ? `mio${mio.id}` : ej, e = ejemplo(); nom.placeholder = mio ? 'Su nombre' : e.nombre; CAMPOS.forEach((n) => { $(`[name=${n}]`, editor).placeholder = P.sexo(junto(e[n]), sexo()); });
       $$('[data-raza]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.raza === ej)); const al = () => { tiñe(x.color); titula(); letrero(); };
       try {
-        const [pe, bu, BA, BB] = await Promise.all([foto('perros'), foto('busto'), tres ? 0 : carga('img/base/a.webp'), tres ? 0 : carga('img/base/b.webp'), letras]); if (yo !== turno) return;
+        const [pe, bu, B, Z] = await Promise.all([foto('perros'), foto('busto'), tres ? 0 : carga(`img/base/${lado}.webp`), tres ? 0 : carga(`img/base/brillo-${lado}.webp`), letras]); if (yo !== turno) return;
         const o = { sexo: sexo(), nombre: mio ? nombre() : nom.value }, cara = (l) => P.cara(document, l, y, k, pe, o, 900);
         if (tres) { if (clave !== visto) { tres.cambia(cara('a'), cara('b'), bu, x.m, al); if (!visto) tz.hidden = true; visto = clave; } else { tres.pinta(cara('a'), cara('b')); al(); } return; }
-        al(); const cv = $('canvas', tz), im = $('.perro', tz); P.taza(cv.getContext('2d'), lado === 'a' ? BA : BB, cara(lado), lado, 1000); cv.hidden = false; $('[data-lado]', tz).hidden = true; $('.boca', tz).hidden = lado === 'b';
+        al(); const cv = $('canvas', tz), im = $('.perro', tz); P.taza(cv.getContext('2d'), B, cara(lado), lado, 1000, Z); cv.hidden = false; $('[data-lado]', tz).hidden = true; $('.boca', tz).hidden = lado === 'b';
         if (clave !== visto) { im.src = mio ? mio.url : bu.src; im.style.setProperty('--w', `${Math.min(7.1 / Math.max(x.m.base, .5), 9.6, 8.6 / (x.m.bh / x.m.bw * .84)) * 7.8}%`); visto = clave; }
       } catch { al(); }
     };

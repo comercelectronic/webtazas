@@ -8,14 +8,14 @@ const muelle = (x, k = 60, c = 11) => ({ x, v: 0, a: x, k, c, paso(dt) { this.v 
 window.Taza3D = function (lienzo, { sitio }) {
   const rn = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
   rn.toneMapping = T.NoToneMapping; rn.localClippingEnabled = true; rn.shadowMap.enabled = true; rn.shadowMap.type = T.PCFSoftShadowMap;
-  // Entorno de estudio: paredes claras y dos ventanas de luz.
-  const env = new T.Scene(); env.background = new T.Color(.62, .62, .62);
+  // Entorno de estudio: paredes claras y dos ventanas de luz (la cámara mira desde arriba: lo que refleja la pared de la taza queda por debajo del horizonte).
+  const env = new T.Scene(); env.background = new T.Color(.3, .3, .31);
   const panel = (x, y, z, w, h, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-  panel(-7, 4, 5, 2.4, 7, 5); panel(7, 3, 2, 1.2, 6, 2.6); panel(0, 9, 0, 8, 8, 1.7); panel(0, -8, 0, 14, 14, .42);
+  panel(-7, 4, 5, 3.4, 8, 4.6); panel(-6.6, -1.6, 3.6, 1.1, 5, 3.4); panel(7.2, -.5, 1.7, .5, 6, 17); panel(0, 9, 0, 7, 7, 1.5); panel(0, -8, 0, 14, 14, .55); panel(0, 2, -9, 12, 5, 1);
   const s = new T.Scene(); s.environment = new T.PMREMGenerator(rn).fromScene(env, .02).texture;
-  const mat = (o) => new T.MeshPhysicalMaterial({ roughness: .32, clearcoat: .7, clearcoatRoughness: .12, envMapIntensity: .95, specularIntensity: .5, ...o });
+  const mat = (o) => new T.MeshPhysicalMaterial({ roughness: .3, clearcoat: .85, clearcoatRoughness: .05, envMapIntensity: .92, specularIntensity: .5, ...o });
   const G = new T.Group(), M = new T.Group(), blanco = mat({ color: '#f7f6f3', side: T.DoubleSide }); // G: todo; M: lo que gira
-  const luz = new T.DirectionalLight('#fff', 1.15); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); Object.assign(luz.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 90 }); luz.shadow.radius = 7; luz.shadow.bias = -.0008; luz.shadow.normalBias = .05; s.add(luz, luz.target);
+  const luz = new T.DirectionalLight('#fff', 1.05); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); Object.assign(luz.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 90 }); luz.shadow.radius = 7; luz.shadow.bias = -.0008; luz.shadow.normalBias = .05; s.add(luz, luz.target);
   const pared = [v(0, .12), v(3.2, .12), v(3.35, 0), v(3.75, 0), v(3.95, .08), v(4.05, .22), v(R, .45), v(R, H - .12)], labio = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI; labio.push(v(3.92 + Math.cos(a) * .18, H - .12 + Math.sin(a) * .18)); }
   M.add(new T.Mesh(new T.LatheGeometry(pared, 96), blanco), new T.Mesh(new T.LatheGeometry([...labio, v(3.72, 1.1), v(3.3, .55), v(0, .5)], 96), blanco));
   const cur = new T.CatmullRomCurve3([[3.7, 8], [5, 8.15], [6.35, 7.7], [7, 6.3], [6.95, 4.5], [6.2, 2.9], [5, 2.1], [3.7, 1.75]].map(([x, y]) => new T.Vector3(x, y, 0))), pts = cur.getSpacedPoints(70), n = 24, pos = [], idx = [];
@@ -23,7 +23,7 @@ window.Taza3D = function (lienzo, { sitio }) {
   const asa = new T.BufferGeometry(); asa.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); asa.setIndex(idx); asa.computeVertexNormals(); M.add(new T.Mesh(asa, blanco)); M.children.forEach((m) => { m.castShadow = m.receiveShadow = true; });
   // Estampado: un solo lienzo de 200 × 90 mm con las dos caras
   const plano = document.createElement('canvas'); plano.width = 2000; plano.height = 900; const px = plano.getContext('2d'), tx = new T.CanvasTexture(plano); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
-  const tinta = new T.Mesh(new T.CylinderGeometry(R + .014, R + .014, PH, 128, 1, true, -Math.PI / 2 - ANG / 2, ANG), mat({ map: tx, transparent: true })); tinta.position.y = H - .13 - PH / 2; tinta.renderOrder = 1; M.add(tinta);
+  const tinta = new T.Mesh(new T.CylinderGeometry(R + .014, R + .014, PH, 128, 1, true, -Math.PI / 2 - ANG / 2, ANG), mat({ map: tx, transparent: true, envMapIntensity: .8, clearcoat: .7 })); tinta.position.y = H - .13 - PH / 2; tinta.renderOrder = 1; M.add(tinta);
   // El perro: una pegatina que mira siempre de frente, recortada por el fondo de la taza
   const corte = new T.Plane(new T.Vector3(0, 1, 0), 0), pm = new T.MeshBasicMaterial({ transparent: true, alphaTest: .4, side: T.DoubleSide, clippingPlanes: [corte], clipShadows: true, toneMapped: false }), perro = new T.Mesh(new T.PlaneGeometry(1, 1), pm); perro.visible = false; perro.castShadow = true; perro.renderOrder = 2;
   const suelo = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .24 })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true;
@@ -42,6 +42,7 @@ window.Taza3D = function (lienzo, { sitio }) {
     rot.a = cara === 'a' ? FRENTE : DETRAS; for (let i = 0; i < 2; i++) for (const m of [gx, gy, ge, rot, vuelta, alto, lado, incl]) quieto ? (m.x = m.a) : m.paso(dt / 2);
     G.position.set(gx.x, gy.x, 0); G.scale.setScalar(ge.x); M.rotation.y = rot.x + vuelta.x + extra + (quieto ? 0 : Math.sin(t / 1900) * .13); G.rotation.z = -gx.v * .006 / ge.x;
     const bal = quieto ? 0 : Math.sin(t / 900) * .09; perro.position.set(0, H + .1 - hundido + perro.scale.y / 2 - (1 - alto.x) * (hv + 1.2) + bal, 0); perro.rotation.z = lado.x * -.16 + (quieto ? 0 : Math.sin(t / 1300) * .018); perro.rotation.y = lado.x * .28;
+    pm.visible = alto.x * (hv + 1.2) > .9;   // agachado del todo no se ve: si no, las orejas anchas asoman por los lados
     corte.constant = -(gy.x + .7 * ge.x); luz.position.set(gx.x - 7, gy.x + 30, 13); luz.target.position.set(gx.x, gy.x, 0);
     if (espera && (quieto || (alto.x < .08 && vuelta.x > -Math.PI))) { const f = espera; espera = null; f(); }
   };
@@ -58,6 +59,7 @@ window.Taza3D = function (lienzo, { sitio }) {
   new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(lienzo); new ResizeObserver(medir).observe(lienzo); medir(); requestAnimationFrame(cuadro);
   return {
     cambia, pinta, mira(c) { cara = c; extra -= Math.round(extra / (2 * Math.PI)) * 2 * Math.PI; }, agacha() { alto.a = 0; }, sal() { alto.a = 1; }, salta() { alto.v += 6; },
+    cima() { return (1 - new T.Vector3(gx.a, gy.a + (H + .1 + hv) * ge.a, 0).project(cam).y) / 2; },   // hasta dónde llega el perro, en fracción del alto del lienzo
     avanza(n) { for (let i = 0; i < n * 60; i++) paso(1 / 60); rn.render(s, cam); }, fin() { viva = false; rn.dispose(); },
   };
 };

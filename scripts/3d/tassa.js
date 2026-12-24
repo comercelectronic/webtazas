@@ -12,7 +12,7 @@ window.Tassa3D = function (llenc, { lloc, color = '#B66F54', ombra = true, toc: 
   // Entorn d'estudi: parets clares i dues finestres de llum.
   const env = new T.Scene(); env.background = new T.Color(.4, .4, .41);
   const panel = (x, y, z, w, h, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-  panel(-7, 4, 5, 4.6, 8, 4.6); panel(6.2, 2.6, 4.6, .55, 7, 7); panel(0, 9, 0, 7, 7, 1.5); panel(0, -8, 0, 14, 14, .5); panel(0, 2, -9, 12, 5, .9);
+  panel(-7, 4, 5, 4.6, 8, 4.6); panel(7.2, 1.4, 1.7, .5, 6, 15); panel(0, 9, 0, 7, 7, 1.5); panel(0, -8, 0, 14, 14, .5); panel(0, 2, -9, 12, 5, .9);
   const s = new T.Scene(); s.environment = new T.PMREMGenerator(rn).fromScene(env, .02).texture;
   const mat = (o) => new T.MeshPhysicalMaterial({ roughness: .3, clearcoat: .85, clearcoatRoughness: .05, envMapIntensity: .95, specularIntensity: .5, ...o });
   const G = new T.Group(), M = new T.Group(), blanc = mat({ color: '#f7f6f3', side: T.DoubleSide }), tint = mat({ color, side: T.DoubleSide, roughness: .26 }), to = new T.Color(color), dins = tint.clone(); dins.color = tint.color; dins.polygonOffset = true; dins.polygonOffsetFactor = 2; dins.polygonOffsetUnits = 2; // el color de dins no ha de travessar mai la paret
@@ -26,7 +26,7 @@ window.Tassa3D = function (llenc, { lloc, color = '#B66F54', ombra = true, toc: 
   M.children.forEach((m) => { m.castShadow = m.receiveShadow = true; });
   // Estampat: un sol llenç de 210 × 90 mm amb les dues cares
   const pla = document.createElement('canvas'); pla.width = 2940; pla.height = 1260; const px = pla.getContext('2d'), tx = new T.CanvasTexture(pla); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
-  const tinta = new T.Mesh(new T.CylinderGeometry(R + .014, R + .014, PH, 128, 1, true, -Math.PI / 2 - ANG / 2, ANG), mat({ map: tx, transparent: true, envMapIntensity: .32, clearcoat: .22 })); tinta.position.y = H - .13 - PH / 2; tinta.renderOrder = 1; M.add(tinta);
+  const tinta = new T.Mesh(new T.CylinderGeometry(R + .014, R + .014, PH, 128, 1, true, -Math.PI / 2 - ANG / 2, ANG), mat({ map: tx, transparent: true, envMapIntensity: .7, clearcoat: .6 })); tinta.position.y = H - .13 - PH / 2; tinta.renderOrder = 1; M.add(tinta);
   const terra = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .24 })); terra.rotation.x = -Math.PI / 2; terra.receiveShadow = true; terra.visible = ombra;
   G.add(M, terra); s.add(G);
   const cam = new T.PerspectiveCamera(17, 1, 1, 300), mira = new T.Vector3(0, 4.45, 0); cam.position.set(0, 13.6, 43); cam.lookAt(mira); const dist = cam.position.distanceTo(mira);
