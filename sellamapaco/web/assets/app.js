@@ -24,7 +24,10 @@
       ola.animate({ clipPath: [`circle(0 ${o})`, `circle(${Math.hypot(z.width, z.height)}px ${o})`] }, { duration: 750, easing: 'cubic-bezier(.3,.1,.3,1)' }).finished.then(() => { if (teñido === c) { b.style.setProperty('--f', f); ola.hidden = true; } }, () => {}); setTimeout(() => { if (teñido === c) b.style.setProperty('--f', f); }, 500);
     };
     const titula = () => { if (!h1) return; h1.textContent = `${nombre()}.`; h1.style.fontSize = '100px'; const an = innerWidth > 1000, w = h1.offsetWidth; h1.style.fontSize = `${Math.min(100 * zona.clientWidth * (an ? .55 : .88) / w, an ? Math.min(zona.clientHeight * .43, 420) : zona.clientWidth * .4)}px`; };
-    const letrero = (x) => { const f = $('[data-frase]'); if (f) f.innerHTML = `${esc(P.sexo(x.inicio, sexo()))} <b>${esc(P.sexo([].concat(x.remate).join(' '), sexo()))}</b>`; };
+    const quiere = () => { const n = nombre(), s = `Quiero la ${n.length > 9 ? 'suya' : `de ${n}`}`; $$('[data-quiero]').forEach((e) => { e.textContent = s; }); $$('[data-suyo]').forEach((e) => { e.textContent = n; }); };
+    const letrero = (x) => {
+      quiere(); const im = $('.acompana img'), k = propio && mio ? mio.mini : `${R}img/mini/${propio ? D.propio.muestra : x.slug}.webp`; if (im && im.dataset.k !== k) { im.dataset.k = k; im.src = k; }
+      const f = $('[data-frase]'); if (f) f.innerHTML = `${esc(P.sexo(x.inicio, sexo()))} <b>${esc(P.sexo([].concat(x.remate).join(' '), sexo()))}</b>`; };
     const mira = (l) => { lado = l; bCara.textContent = l === 'a' ? 'Ver detrás' : 'Ver delante'; if (tres) tres.mira(l); else ver(); };
     const ver = async () => {
       const yo = ++turno, x = t(), y = partido(x), k = D.colores[x.color], clave = propio ? `propio${mio ? mio.id : ''}` : x.slug; nom.placeholder = x.nombre;
@@ -44,12 +47,16 @@
     const elige = (s) => { raza.value = s; pel = ''; opciones(); $(`[name=sexo][value=${t().sexo}]`, editor).checked = true; if (lado === 'b') mira('a'); ver(); };
     let espera; const pronto = () => { clearTimeout(espera); espera = setTimeout(ver, 60); };
     const h = location.hash.slice(1); if (!propio && !raza && T[h] && T[h].de === base()) pel = h;
-    editor.addEventListener('input', (e) => { if (e.target.type === 'text') { if (e.target.name === 'nombre') titula(); pronto(); } });
+    editor.addEventListener('input', (e) => { if (e.target.type === 'text') { if (e.target.name === 'nombre') { titula(); quiere(); } pronto(); } });
     editor.addEventListener('focusin', (e) => { if (e.target.type === 'text') { const l = ['inicio', 'remate'].includes(e.target.name) ? 'a' : 'b'; if (l !== lado) mira(l); } });
     editor.addEventListener('change', (e) => { const n = e.target.name; if (n === 'raza') return elige(raza.value); if (n === 'pelaje') { pel = e.target.value; if (lado === 'b') mira('a'); } else if (e.target.type === 'text') return; ver(); });
     editor.addEventListener('submit', (e) => { e.preventDefault(); const x = t(), it = { slug: x.slug, nombre: nom.value.trim(), sexo: sexo() }; if (propio) { ['color', 'inicio', 'remate', 'trabajo', 'gusta', 'odia'].forEach((n) => { it[n] = P.sexo(x[n], sexo()); }); if (mio) it.foto = mio.mini; } anadir(it); abrir(); });
     bCara.addEventListener('click', () => mira(lado === 'a' ? 'b' : 'a'));
     $$('[data-raza]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.raza !== base()) elige(b.dataset.raza); }));
+    // Barra que acompaña al bajar: se esconde donde ya hay otro botón de compra y en el pie
+    const ac = $('.acompana'), zonas = [zona, $('.carteles'), $('footer')].filter(Boolean), aVista = new Map(zonas.map((e) => [e, true]));
+    const oa = new IntersectionObserver((L) => { L.forEach((e) => aVista.set(e.target, e.isIntersecting)); ac.hidden = [...aVista.values()].some(Boolean); }); zonas.forEach((e) => oa.observe(e));
+    $('[data-seguir]').addEventListener('click', () => { if (nom.value.trim()) return editor.requestSubmit(); const an = innerWidth > 1000; nom.focus({ preventScroll: true }); (an ? zona : nom.closest('label')).scrollIntoView({ block: an ? 'start' : 'center', behavior: quieto ? 'auto' : 'smooth' }); });
     addEventListener('resize', titula); opciones(); ver(); letras.then(titula);
     // Unos perros se turnan al llegar; en cuanto tocas algo, mandas tú
     const cola = (editor.dataset.desfile || '').split(' ').filter(Boolean); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((n) => addEventListener(n, () => { tocado = true; }, { passive: true, once: true }));
@@ -87,8 +94,10 @@
       const [bu] = await Promise.all([a.busto, letras]), c = lienzo(1080, 1350), g = c.getContext('2d'), pie = a.nombre ? 1190 : 1350, y1 = P.rotulo(g, x, k, a.sexo, 1080), m = x.m; let h = (pie - y1) / .92, w = h * m.bw / m.bh; if (w > 1020) { w = 1020; h = w * m.bh / m.bw; } g.imageSmoothingQuality = 'high'; g.drawImage(bu, 540 - w / 2, pie - h * .92, w, h);
       if (a.nombre) { g.fillStyle = '#fff'; g.fillRect(0, pie, 1080, 160); P.texto(g, `Se llama ${a.nombre}.`, 540, pie + 108, 84, '#1c1614', 960); }
       const f = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92)), n = `${limpio(a.nombre || x.raza).replace(/[^a-z0-9]+/g, '-')}.jpg`, F = new File([f], n, { type: 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [F] }) && matchMedia('(pointer: coarse)').matches) await navigator.share({ files: [F] }); else { const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = n; l.click(); b.textContent = 'Guardado'; setTimeout(() => { b.textContent = tx; }, 1800); }
-    } catch (e) { if (e.name !== 'AbortError') { b.textContent = 'No se ha podido'; setTimeout(() => { b.textContent = tx; }, 1800); } }
+      const v = $('#cartel'), im = $('img', v), bm = $('[data-manda]', v), u = URL.createObjectURL(f), comparte = navigator.canShare && navigator.canShare({ files: [F] }) && matchMedia('(pointer: coarse)').matches;
+      const guarda = () => { const l = document.createElement('a'); l.href = u; l.download = n; l.click(); }; im.src = u; im.alt = `Cartel: ${P.sexo(x.inicio, a.sexo)} ${P.sexo(x.remate.join(' '), a.sexo)}`; bm.textContent = comparte ? 'Compartir' : 'Guardar imagen';
+      bm.onclick = () => { if (comparte) navigator.share({ files: [F] }).catch((e) => { if (e.name !== 'AbortError') guarda(); }); else guarda(); }; v.showModal();
+    } catch { b.textContent = 'No se ha podido'; setTimeout(() => { b.textContent = tx; }, 1800); }
     b.disabled = false;
   }
 
@@ -114,7 +123,7 @@ ${B.some(esp) ? '<p class="peque aviso"><b>Falta su foto.</b> Mándala en el mis
   function abrir() { if (!d.open) d.showModal(); d.scrollTop = 0; }
   document.addEventListener('click', async (ev) => {
     let b; const q = (s) => ev.target.closest(s);
-    if (q('[data-bandeja]')) { pintar(); abrir(); } else if (q('[data-cerrar]') || ev.target === d) d.close();
+    if (q('[data-bandeja]')) { pintar(); abrir(); } else if (q('[data-cerrar]') || ev.target.tagName === 'DIALOG') ev.target.closest('dialog').close();
     else if ((b = q('[data-n]'))) { const x = B[+b.dataset.i]; x.n = Math.min(20, x.n + +b.dataset.n); if (x.n < 1) B.splice(+b.dataset.i, 1); pintar(); }
     else if ((b = q('[data-pel]'))) { const li = b.closest('li'), s = b.dataset.pel; $$('[data-pel]', li).forEach((o) => o.setAttribute('aria-pressed', o === b)); for (const l of 'ab') $(`.foto .${l}`, li).src = `${R}img/tazas/${s}-${l}.webp`; { const [f, c, a] = D.colores[T[s].color], pr = $('.perro', li), m = T[s].m; li.style.cssText = `--f:${f};--t:${c};--a:${a}`; pr.src = `${R}img/mini/${s}.webp`; pr.style.setProperty('--w', `${Math.min(7.1 / Math.max(m.base, .5), 9.6, 8.6 / (m.bh / m.bw * .84)) * 7.8}%`); } $$('a', li).forEach((x) => { x.href = x.href.split('#')[0] + (T[s].de ? `#${s}` : ''); }); }
     else if ((b = q('[data-gira]'))) { const s = b.closest('li').classList.toggle('gira'); b.textContent = s ? 'Ver delante' : 'Ver detrás'; }
