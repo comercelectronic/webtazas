@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test tests/functions.test.js tests/motodunk.test.mjs",
+    "test": "node --test tests/functions.test.js tests/motodunk.test.mjs tests/palazoo.test.mjs",
     "pinterest": "node scripts/pinterest-pins.js",
     "reels": "node scripts/reels.js",
     "test-imatges": "node scripts/test-imatges.js"

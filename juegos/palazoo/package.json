@@ -1,15 +1,13 @@
 {
-    "name": "palazoo",
-    "private": true,
-    "type": "module",
-    "dependencies": {
-        "three": "^0.188.0"
-    },
-    "devDependencies": {
-        "esbuild": "^0.28.0"
-    },
-    "scripts": {
-        "build": "esbuild src/main.js --bundle --minify --target=es2020 --legal-comments=none --outfile=game.js",
-        "hornear": "esbuild hornear.mjs --bundle --platform=node --format=esm --outfile=/tmp/hornear.mjs && node /tmp/hornear.mjs animales.json"
-    }
+  "name": "palazoo",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --target=es2020 --legal-comments=none --outfile=game.js",
+    "hornear": "esbuild hornear.mjs --bundle --platform=node --format=esm --outfile=node_modules/.hornear.mjs && node node_modules/.hornear.mjs animales.json"
+  },
+  "license": "UNLICENSED"
 }

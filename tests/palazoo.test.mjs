@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as S from '../juegos/palazoo/src/sim.mjs';
+import { Bot } from '../juegos/palazoo/src/bots.mjs';
+import { TXT } from '../juegos/palazoo/src/textos.js';
+
+const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
+const H = 1 / 120, FOUR = ['zorro', 'panda', 'gorila', 'rana'];
+const run = (m, t, inp = []) => { const ev = []; for (let i = 0; i < t / H; i++) { m.step(H, inp); ev.push(...m.events.splice(0)); } return ev; };
+/** Partido ya en juego, con la bola quieta donde se pida. */
+const live = (cast = FOUR, last = 1) => { const m = new S.Match({ cast, rng: seeded(3) }); Object.assign(m, { phase: 'play', last, lastId: last ? cast.length / 2 : 0, bounces: 0, rally: 3, serve: false, hitAt: 0 }); Object.assign(m.ball, { held: 0, team: last }); return m; };
+
+test('la bola se frena en la red y rebota en el cristal', () => {
+  const q = { p: [0, .5, 1], v: [0, 0, -10], n: 0 }; let hit = ''; for (let i = 0; i < 60 && !hit; i++) hit = S.ballStep(q, H); assert.equal(hit, 'net'); assert.ok(q.p[2] > 0);
+  const w = { p: [0, 2, -12], v: [0, 0, -12], n: 0 }; hit = ''; for (let i = 0; i < 60 && !hit; i++) hit = S.ballStep(w, H); assert.equal(hit, 'wall'); assert.ok(w.v[2] > 0);
+  const o = { p: [0, 5, -12], v: [0, 3, -14], n: 0 }; hit = ''; for (let i = 0; i < 60 && !hit; i++) hit = S.ballStep(o, H); assert.equal(hit, 'out');
+});
+test('solve lleva la bola al punto pedido por encima de la red', () => {
+  const p = [2, 1, 9], { v, T } = S.solve(p, -3, -8, .8, .2), q = { p: p.slice(), v, n: 0 }; let t = 0, e = ''; while (e !== 'floor' && t < 4) { e = S.ballStep(q, H); t += H; assert.notEqual(e, 'net'); } assert.ok(Math.hypot(q.p[0] + 3, q.p[2] + 8) < .5); assert.ok(T >= .8);
+});
+test('reglas: dos botes, cristal directo y bola que vuelve', () => {
+  let m = live(FOUR, 0); m.ball.p = [0, .2, -6]; m.touch('floor'); assert.equal(m.phase, 'play'); m.touch('floor'); assert.deepEqual(m.pts, [1, 0]);
+  m = live(FOUR, 0); m.ball.p = [0, 1, -12.8]; m.touch('wall'); assert.deepEqual(m.pts, [0, 1]);
+  m = live(FOUR, 0); m.ball.p = [0, .2, 4]; m.touch('floor'); assert.deepEqual(m.pts, [0, 1]);
+  m = live(FOUR, 0); m.ball.p = [0, .2, -6]; m.touch('floor'); m.ball.p = [0, .2, 3]; m.touch('floor'); assert.deepEqual(m.pts, [1, 0]);
+});
+test('marcador 15, 30, 40, punto de oro y fin a dos juegos', () => {
+  const m = live(); m.pts = [3, 3]; assert.ok(m.golden); assert.equal(m.label(0), '40'); m.point(0, 'double'); assert.deepEqual(m.games, [1, 0]); m.phase = 'play'; m.pts = [3, 0]; m.point(0, 'double'); assert.ok(m.over); const ev = run(m, 5); assert.ok(ev.some((e) => e.type === 'end'));
+});
+test('cada poder hace algo y solo con la barra llena', () => {
+  for (const { id } of S.CAST) {
+    const m = live([id, 'panda', 'gorila', 'rana']), b = m.men[0]; b.energy = 99; assert.equal(m.power(b), false); b.energy = 100; assert.equal(m.power(b), true); assert.equal(b.energy, 0);
+    assert.ok(b.sup || b.fast > 0 || m.fx.length > 0, id); if (m.fx.length) assert.ok(m.fx.every((f) => f.team === 1));
+  }
+});
+test('la pala mejora solo a quien juega', () => {
+  const a = new S.Match({ cast: FOUR }), b = new S.Match({ cast: FOUR, mod: 'power' }); assert.equal(b.men[0].power, a.men[0].power + 1); assert.equal(b.men[1].power, a.men[1].power);
+});
+test('los rivales terminan los partidos, sin valores raros, y el mejor gana más', () => {
+  let good = 0; const N = 12, ids = S.CAST.map((c) => c.id), rng = seeded(21);
+  for (let i = 0; i < N; i++) {
+    const per = i % 3 ? 2 : 1, cast = Array.from({ length: per * 2 }, (_, k) => ids[(i * 3 + k) % 8]), m = new S.Match({ cast, rng }), bots = m.men.map((b) => new Bot(b.id, b.team ? .15 : .9, rng)); let t = 0;
+    while (m.phase !== 'end' && t < 1200) { m.step(H, bots.map((b) => b.think(m, H))); m.events.length = 0; t += H; for (const b of m.men) assert.ok(Math.abs(b.x) <= S.W && Math.abs(b.z) <= S.L && b.z * S.side(b.team) > 0); }
+    assert.equal(m.phase, 'end'); assert.ok(m.ball.p.every(Number.isFinite)); good += m.games[0] > m.games[1];
+  }
+  assert.ok(good >= N * .7, `gana ${good} de ${N}`);
+});
+test('los tres idiomas tienen los mismos textos', () => {
+  const shape = (o) => (Array.isArray(o) ? o.map(shape) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map((k) => [k, shape(o[k])])) : typeof o); assert.deepEqual(shape(TXT.en), shape(TXT.es)); assert.deepEqual(shape(TXT.ca), shape(TXT.es));
+});
+test('la página carga lo que hay en la carpeta', () => {
+  const dir = new URL('../juegos/palazoo/', import.meta.url), html = readFileSync(new URL('index.html', dir), 'utf8'); assert.match(html, /<script src="game\.js">/); for (const f of ['game.js', 'caras.webp', 'animales.json', 'three.LICENSE.txt']) assert.ok(readFileSync(new URL(f, dir)).length > 500, f);
+  const { head } = JSON.parse(readFileSync(new URL('animales.json', dir), 'utf8')); assert.deepEqual(Object.keys(head).sort(), S.CAST.map((c) => c.id).sort());
+});
