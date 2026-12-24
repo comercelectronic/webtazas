@@ -1,0 +1,73 @@
+{
+ "marca": "Se llama Paco",
+ "lema": "Tazas con tu perro, su nombre y toda la verdad",
+ "url": null,
+ "email": "elglopet@gmail.com",
+ "instagram": "elglopet",
+ "_nota": "Con «url» vacío la web sale con noindex. Hasta que la tienda tenga cuentas propias, los pedidos llegan a El Glopet.",
+ "hermana": {
+  "nombre": "El Glopet",
+  "url": "https://elglopet.com"
+ },
+ "precioCent": 1195,
+ "envio": {
+  "min": 3,
+  "max": 7,
+  "paises": "España, Andorra, Francia, Portugal, Italia y Alemania",
+  "transportista": null
+ },
+ "legal": {
+  "titular": null,
+  "nif": null,
+  "domicilio": null,
+  "registro": null,
+  "iva": null
+ },
+ "colores": {
+  "amarillo": [
+   "#ffc233",
+   "#2a1a1f",
+   "#cf3017"
+  ],
+  "azul": [
+   "#3b8cc9",
+   "#0d1433",
+   "#fffaf0"
+  ],
+  "rosa": [
+   "#f7a3b5",
+   "#3a1620",
+   "#b5163a"
+  ],
+  "verde": [
+   "#35996d",
+   "#0f1a14",
+   "#fffaf0"
+  ],
+  "naranja": [
+   "#f58b45",
+   "#2b130c",
+   "#fffaf0"
+  ],
+  "lila": [
+   "#c3a6ee",
+   "#25124a",
+   "#5b1ca8"
+  ],
+  "turquesa": [
+   "#62c9c3",
+   "#0c2a2e",
+   "#a81245"
+  ],
+  "rojo": [
+   "#e5563f",
+   "#2a0707",
+   "#fff0c9"
+  ],
+  "lima": [
+   "#c5d64f",
+   "#1f260c",
+   "#a3203c"
+  ]
+ }
+}

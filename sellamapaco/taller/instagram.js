@@ -1,0 +1,15 @@
+// Un carrusel de 3 imágenes (1080 × 1350) por raza —cartel, ficha y taza— y el calendario con los textos.  Uso: npm run instagram
+const fs = require('fs'), path = require('path'), { abrir, guarda, uri, razas, sitio } = require('./lienzo'), { sexo } = require('../web/assets/pinta.js');
+const OUT = path.join(__dirname, '../instagram'); fs.mkdirSync(OUT, { recursive: true });
+const DIAS = [['Lunes', '20:30'], ['Miércoles', '20:30'], ['Domingo', '11:00']], n2 = (i) => String(i + 1).padStart(2, '0');
+const un = (t) => (t.slug === 'mestizo' ? 'un mestizo en casa' : `un ${t.raza.toLowerCase().replace('jack russell', 'jack russell')} en casa`);
+let md = `# Calendario de Instagram · ${sitio.marca}\n\n${razas.length} carruseles, 3 por semana, ${Math.ceil(razas.length / 3)} semanas. Cada uno tiene tres imágenes: \`-1\` el cartel (lo que se reenvía), \`-2\` la ficha y \`-3\` la taza.\nLas horas son una propuesta: ajústalas cuando Instagram te enseñe cuándo se conecta tu gente. Lo importante es mirar «Compartidos», no «me gusta».\n\nLos créditos de las fotos van en cada texto porque la licencia pide citar al autor.\n`;
+const CR = JSON.parse(fs.readFileSync(path.join(__dirname, '../datos/creditos.json')));
+razas.forEach((t, i) => { if (i % 3 === 0) md += `\n## Semana ${i / 3 + 1}\n`; const [d, h] = DIAS[i % 3], s = (x) => sexo(x, t.sexo); md += `\n### ${n2(i)} · ${d} ${h} · ${t.raza}\n\nImágenes: \`${n2(i)}-${t.slug}-1.jpg\`, \`-2.jpg\` y \`-3.jpg\`\n\n\`\`\`text\n${s(t.inicio)} ${s(t.remate.join(' '))}\n\nMándaselo a quien tenga ${un(t)}. Lo va a confirmar.\n\n¿Y ${t.sexo === 'h' ? 'la tuya' : 'el tuyo'}, cómo se llama? 👇\n\nLa taza lleva su nombre detrás. Enlace en la biografía.\n\nIlustración a partir de una foto de ${CR[t.slug].autor} (CC BY 2.0).\n\n#${t.raza.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s/g, '')} #perros #sellamapaco\n\`\`\`\n`; });
+fs.writeFileSync(path.join(OUT, 'calendario.md'), md);
+(async () => { const { b, pg } = await abrir();
+  for (const [i, t] of razas.entries()) { const r = await pg.evaluate(async ([t, u]) => { const img = await carga(u), k = K[t.color], out = [];
+    for (const l of 'ab') { const [c, x] = lienzo(1080, 1350), px = 1440, f = px / 900; x.fillStyle = k[0]; x.fillRect(0, 0, 1080, 1350); x.drawImage(PINTA.cara(document, l, t, k, img, {}, px), 108 * f, 28 * f, 684 * f, 848 * f, 0, 34, 1080, 1339); out.push(c.toDataURL('image/jpeg', .88)); }
+    const [c, x] = lienzo(1080, 1350); x.fillStyle = '#f6efe4'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#1c1614'; x.font = '800 92px PacoX'; x.letterSpacing = '-4px'; x.fillText('Pon el nombre', 70, 150); x.fillStyle = '#cf3017'; x.fillText(t.sexo === 'h' ? 'de la tuya.' : 'del tuyo.', 70, 245); x.drawImage(taza(t, img, 'b', 780), 330, 300, 780, 780); x.drawImage(taza(t, img, 'a', 780), -30, 590, 780, 780); out.push(c.toDataURL('image/jpeg', .88)); return out; }, [t, uri(`img/perros/${t.slug}.webp`, 'image/webp')]);
+    r.forEach((d, j) => guarda(path.join(OUT, `${n2(i)}-${t.slug}-${j + 1}.jpg`), d)); }
+  await b.close(); })();

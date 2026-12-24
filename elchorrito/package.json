@@ -1,3 +1,0 @@
-{ "name": "el-chorrito", "private": true, "version": "1.0.0",
-  "scripts": { "build": "node taller/web.js", "tazas": "node taller/taza3d.js", "instagram": "node taller/instagram.js", "imprenta": "node taller/imprenta.js" },
-  "devDependencies": { "playwright": "*", "three": "0.170.0" } }

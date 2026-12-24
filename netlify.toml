@@ -19,9 +19,9 @@
     X-Frame-Options = "DENY"
     X-Robots-Tag = "noindex, nofollow"
 
-# El Chorrito és un projecte a part: aquí només s'hi pot veure com a prova.
+# Se llama Paco és un projecte a part: aquí només s'hi pot veure com a prova.
 [[headers]]
-  for = "/elchorrito/*"
+  for = "/sellamapaco/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 

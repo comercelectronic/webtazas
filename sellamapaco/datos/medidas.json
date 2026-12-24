@@ -1,0 +1,137 @@
+{
+ "yorkshire": {
+  "w": 1248,
+  "h": 1233,
+  "libre": "id"
+ },
+ "carlino": {
+  "w": 1224,
+  "h": 1307,
+  "libre": "i"
+ },
+ "beagle": {
+  "w": 1248,
+  "h": 1111,
+  "libre": "id"
+ },
+ "pastor": {
+  "w": 1224,
+  "h": 1365,
+  "libre": "i"
+ },
+ "husky": {
+  "w": 1200,
+  "h": 1651,
+  "libre": ""
+ },
+ "boxer": {
+  "w": 1248,
+  "h": 1228,
+  "libre": "id"
+ },
+ "cocker": {
+  "w": 1248,
+  "h": 1250,
+  "libre": "id"
+ },
+ "maltes": {
+  "w": 1224,
+  "h": 1132,
+  "libre": "i"
+ },
+ "schnauzer": {
+  "w": 1248,
+  "h": 1113,
+  "libre": "id"
+ },
+ "jack": {
+  "w": 1224,
+  "h": 1508,
+  "libre": "i"
+ },
+ "pomerania": {
+  "w": 1248,
+  "h": 1290,
+  "libre": "id"
+ },
+ "dalmata": {
+  "w": 1248,
+  "h": 1168,
+  "libre": "id"
+ },
+ "shiba": {
+  "w": 1248,
+  "h": 1563,
+  "libre": "id"
+ },
+ "rottweiler": {
+  "w": 1248,
+  "h": 1152,
+  "libre": "id"
+ },
+ "westie": {
+  "w": 1224,
+  "h": 1253,
+  "libre": "d"
+ },
+ "corgi": {
+  "w": 1224,
+  "h": 1146,
+  "libre": "i"
+ },
+ "shihtzu": {
+  "w": 1224,
+  "h": 1287,
+  "libre": "i"
+ },
+ "caniche": {
+  "w": 1248,
+  "h": 894,
+  "libre": "id"
+ },
+ "podenco": {
+  "w": 1224,
+  "h": 1267,
+  "libre": "d"
+ },
+ "teckel": {
+  "w": 1200,
+  "h": 1095,
+  "libre": ""
+ },
+ "galgo": {
+  "w": 1248,
+  "h": 1191,
+  "libre": "id"
+ },
+ "border": {
+  "w": 1248,
+  "h": 1259,
+  "libre": "id"
+ },
+ "mestizo": {
+  "w": 1224,
+  "h": 1431,
+  "libre": "d"
+ },
+ "chihuahua": {
+  "w": 1248,
+  "h": 1132,
+  "libre": "id"
+ },
+ "frances": {
+  "w": 1248,
+  "h": 1596,
+  "libre": "id"
+ },
+ "golden": {
+  "w": 1224,
+  "h": 1357,
+  "libre": "d"
+ },
+ "labrador": {
+  "w": 1248,
+  "h": 1054,
+  "libre": "id"
+ }
+}

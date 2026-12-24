@@ -1,0 +1,9 @@
+# En Netlify: «Base directory» = sellamapaco. La web ya generada está en sellamapaco/web.
+[build]
+  publish = "web"
+  command = "node taller/web.js"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
