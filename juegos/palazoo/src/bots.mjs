@@ -6,9 +6,9 @@ const { clamp, side, W, L } = S, hyp = Math.hypot;
 export class Bot {
   constructor(id, s, rng = Math.random) { Object.assign(this, { id, s, rng, in: {}, seen: -1, plan: null, t: 0, wait: 0 }); }
   think(m, dt) {
-    const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = (.035 + (1 - s) * .1) * (m.size === 1 ? 1 + (1 - s) * 1.1 : 1);
+    const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = (.035 + (1 - s) * .1) * (m.men.filter((k) => k.team === b.team).length === 1 && !b.boss ? 1 + (1 - s) * 1.1 : 1);
     Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, power: false });
-    if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = .9 + r() * .7; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
+    if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = m.rule.type === 'sets' ? .9 + r() * .7 : .55 + r() * .4; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
     this.wait = 0; this.sx = undefined; if (m.phase !== 'play') { this.plan = null; return inp; }
     // Reacción: tarda un poco en leer cada golpe del rival.
     if (this.seen !== m.hitAt) { this.seen = m.hitAt; this.react = m.last === b.team ? .1 : .42 - s * .22 + r() * .14 + (q.hid && m.last !== b.team ? .4 : 0); this.plan = null; this.t = 0; this.off = [(r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .85), (r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .7)]; }
@@ -26,9 +26,12 @@ export class Bot {
     } else { this.plan = null; to = this.post(m, b, mate); }
     const dx = to[0] - b.x, dz = to[1] - b.z, d = hyp(dx, dz); if (d > .12) { const k = Math.min(1, d / .55) * (.8 + .2 * s); inp.mx = dx / d * k; inp.mz = dz / d * k; if (inp.ax === undefined) inp.ax = 0; }
     if (inp.az === undefined) inp.az = 0;
+    if (m.haz.length && s > .25 && !b.boss) for (const h of m.haz) { const X = b.x - h.x, Z = b.z - h.z, D = hyp(X, Z); if (h.team === b.team && D < (h.k === 'ban' ? .95 : 1.5) && this.dodge(h, s)) { const k = D || 1; inp.mx = clamp(inp.mx * .4 + (X || .3) / k, -1, 1); inp.mz = clamp(inp.mz * .4 + Z / k, -1, 1); break; } }
     if (b.energy >= 100 && !b.sup) { const incoming = m.last !== b.team && now > .2; if ((S.NEXT[b.kind] ? incoming : b.kind === 'zorro' ? incoming : m.last === b.team && now < .3) && r() < .006 + s * .05) inp.power = true; }
     return inp;
   }
+  /** Cada trampa la ve o no la ve, según lo bueno que sea. */
+  dodge(h, s) { const k = this.id; h.see = h.see || {}; if (h.see[k] === undefined) h.see[k] = this.rng() < s * .85; return h.see[k]; }
   /** Dónde y cuándo cortar la bola, y a quién le toca. */
   choose(m, b, mate) {
     const sd = side(b.team), pts = m.path.pts, now = m.t - m.hitAt - m.pathT, q = m.ball, s = this.s; if (q.out) return null;

@@ -1,6 +1,6 @@
 /* Sonido y música, todo sintetizado en el momento. */
 let ac = null, out = null, mus = null, buf = null, n = {};
-export const audio = { mute: false, music: true };
+export const audio = { mute: false, music: true, rush: 1 };
 export function wake() {
   if (!ac) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); out = ac.createDynamicsCompressor(); const m = (n.master = ac.createGain()); m.gain.value = audio.mute ? 0 : .9; out.connect(m).connect(ac.destination); mus = ac.createGain(); mus.gain.value = 0; mus.connect(out);
@@ -29,7 +29,7 @@ const HZ = (m) => 440 * 2 ** ((m - 69) / 12), SONG = {
 export function music(name, tr = 0) { if (song === name && shift === tr) return; song = name; shift = tr; step = 0; if (ac) { next = ac.currentTime + .1; mus.gain.setTargetAtTime(name ? 1 : 0, ac.currentTime, .1); } }
 export function duck(v) { if (ac && song) mus.gain.setTargetAtTime(v, ac.currentTime, .12); }
 function sched() {
-  if (!ac || !song || ac.state !== 'running') return; const s = SONG[song], e = 30 / s.bpm; if (next < ac.currentTime) next = ac.currentTime + .05; if (mus.gain.value < .01) mus.gain.setTargetAtTime(1, ac.currentTime, .1);
+  if (!ac || !song || ac.state !== 'running') return; const s = SONG[song], e = 30 / s.bpm / (song === 'play' ? audio.rush : 1); if (next < ac.currentTime) next = ac.currentTime + .05; if (mus.gain.value < .01) mus.gain.setTargetAtTime(1, ac.currentTime, .1);
   const mel = s.m || (s.m = s.mel.replace(/\|/g, ' ').trim().split(/\s+/).map((v) => (v === '.' ? null : +v)));
   while (next < ac.currentTime + .28) {
     const i = step % mel.length, bar = Math.floor(step / 8) % s.ch.length, b = step % 8, c = s.ch[bar], t = next + (b % 2 ? e * .12 : 0), d = mus, loop = Math.floor(step / mel.length) % 2;

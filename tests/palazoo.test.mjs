@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as S from '../juegos/palazoo/src/sim.mjs';
 import { Bot } from '../juegos/palazoo/src/bots.mjs';
 import { TXT } from '../juegos/palazoo/src/textos.js';
+import * as N from '../juegos/palazoo/src/niveles.mjs';
 
 const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
 const H = 1 / 120, FOUR = ['zorro', 'panda', 'gorila', 'rana'];
@@ -57,4 +58,30 @@ test('la estrella llena media barra a quien pasa la bola por ella y caduca si na
   let m = live(FOUR, 0); m.men[0].energy = 20; m.star = { x: 0, y: 2, z: 0, t: 9 }; m.ball.p = [0, 2, .1]; m.ball.v = [0, 0, -6]; let ev = run(m, H);
   assert.equal(m.star, null); assert.ok(m.men[0].energy >= 70 && m.men[0].energy < 72); assert.equal(ev.filter((e) => e.type === 'star').length, 1);
   m = live(FOUR, 0); m.star = { x: 4, y: 2, z: 0, t: H / 2 }; m.ball.p = [-4, 3, 6]; m.ball.v = [0, 0, 0]; ev = run(m, H); assert.equal(m.star, null); assert.ok(!ev.some((e) => e.type === 'star'));
+});
+
+const POOL = ['gorila', 'rana', 'zorro', 'panda', 'pulpo', 'camaleon', 'pinguino', 'elefante'];
+/** Juega un partido entero con bots en los dos lados. */
+const whole = (o, sk, seed, max = 400) => {
+  const r = seeded(seed), m = new S.Match({ ...o, rng: r }), bots = m.men.map((b) => new Bot(b.id, b.team ? sk : .7, r)), ev = []; let t = 0;
+  while (m.phase !== 'end' && t < max) { m.step(H, bots.map((b) => b.think(m, H))); ev.push(...m.events.splice(0)); t += H; for (const b of m.men) assert.ok(Number.isFinite(b.x + b.z + b.energy + b.sz), 'posición'); assert.ok(m.ball.p.every(Number.isFinite), 'bola'); }
+  return { m, ev, t };
+};
+test('aventura: 24 niveles con rivales, regla y textos propios', () => {
+  assert.equal(N.TOTAL, 24); assert.equal(new Set(N.WORLDS.map((w) => w.prize)).size, 4);
+  for (let i = 0; i < N.TOTAL; i++) { const lv = N.levelAt(i); assert.equal(lv.t === 'boss', i % N.PER === N.PER - 1, `jefe en ${i}`); for (const l of Object.values(TXT)) { assert.ok(l.goal[lv.t] && l.type[lv.t] && l.place[lv.place]); if (lv.mut) assert.equal(l.mut[lv.mut].length, 2); }
+    for (const who of POOL) { const mate = POOL[(POOL.indexOf(who) + 1) % 8], o = N.setup(lv, who, mate, POOL); if (lv.t !== 'boss') assert.equal(new Set(o.cast).size, o.cast.length, `repetidos en ${i} con ${who}`); assert.ok(o.cast.every((k) => POOL.includes(k))); } }
+});
+for (const w of [0, 1, 2, 3]) test(`mundo ${w + 1}: todos los niveles terminan y sin valores raros`, () => {
+  for (let i = w * N.PER; i < (w + 1) * N.PER; i++) { const lv = N.levelAt(i), { m, t } = whole(N.setup(lv, 'zorro', 'panda', POOL), lv.sk, 31 + i); assert.equal(m.phase, 'end', `nivel ${i + 1} no acaba en ${Math.round(t)} s`); assert.ok(m.win === 0 || m.win === 1); assert.ok(m.stars >= 0 && m.stars <= 3); }
+});
+test('modo locura: cambia de regla cada dos puntos y sin repetir la anterior', () => {
+  const { m, ev } = whole(N.crazy(FOUR), .6, 5), k = ev.filter((e) => e.type === 'mut').map((e) => e.k); assert.equal(m.phase, 'end'); assert.ok(Math.max(...m.pts) >= 7); assert.ok(k.length >= 3, k.join()); k.forEach((v, i) => { assert.ok(S.MUTS.includes(v)); if (i) assert.notEqual(v, k[i - 1]); });
+});
+test('cada caja sorpresa se recoge y hace su efecto', () => {
+  for (const k of S.ITEMS) { const m = live(FOUR, 0); m.star = { k, x: 0, y: 1.6, z: 0, t: 3 }; m.ball.p = [0, 1.6, .05]; m.ball.v = [0, 1, -9]; const ev = run(m, k === 'coco' ? .15 : .05), got = ev.some((e) => e.type === (k === 'star' ? 'star' : 'item')); assert.ok(got, k); assert.ok(!m.star || m.star.k !== k);
+    if (k === 'bomb') assert.ok(m.fuse > 0); if (k === 'x2') assert.equal(m.x2, 2); if (k === 'ban' || k === 'coco') assert.ok(m.haz.length > 0); if (k === 'big') assert.ok(m.men[0].sz > 1); if (k === 'small') assert.ok(m.men[2].sz < 1); }
+});
+test('la bomba da el punto al equipo contrario de donde explota', () => {
+  const m = live(FOUR, 0); m.setMut('bomb', true); m.fuse = .02; m.ball.p = [0, 2, -5]; m.ball.v = [0, 2, 0]; const ev = run(m, .1); assert.ok(ev.some((e) => e.type === 'boom')); assert.deepEqual(m.pts, [1, 0]);
 });
