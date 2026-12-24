@@ -68,6 +68,7 @@ h1,h2{margin:0;font-family:var(--h);font-weight:400;line-height:1}
 #btns button small{display:none;font:900 13px/1 Nunito;margin-top:4px;background:rgba(255,255,255,.25);border-radius:6px;padding:3px 7px}
 #bP::before{content:"";position:absolute;inset:0;background:linear-gradient(#ff7a2f,var(--pink));transform:translateY(calc(100% - var(--e)*1%));transition:transform .25s}#bP span{position:relative;display:grid;justify-items:center}#bP.full{animation:pu .55s infinite alternate;background:var(--pink)}@keyframes pu{to{box-shadow:0 6px 0 #0c0d2c,0 0 0 9px rgba(255,208,46,.95)}}
 .touch #zone{display:block}#rest{display:none}.touch #rest{display:block}
+@media(orientation:portrait) and (max-height:720px){#bP{right:8px;bottom:120px;width:80px;height:80px}#sc{font-size:16px;gap:3px}#sc .en{width:34px;height:34px;padding:4px}#sc u{padding:5px 3px;min-width:36px}#sc>div{padding:3px 4px}#tip{top:calc(94px + var(--t));font-size:15px;padding:6px 12px}#btns{transform:scale(.86);transform-origin:100% 100%;bottom:calc(12px + var(--b))}}
 body:not(.touch) #btns{transform:scale(.72);transform-origin:100% 100%}body:not(.touch) #btns small{display:block}
 #say{position:absolute;left:0;right:0;top:25%;text-align:center;font-family:var(--h);opacity:0;color:var(--c,#fff)}#say.on{opacity:1;animation:pop .34s cubic-bezier(.2,1.7,.4,1)}#sB{font-size:min(15vw,92px);line-height:1;color:var(--c,#fff)}#sS{display:inline-block;margin-top:14px;font-size:22px;background:var(--ink);color:#fff;border-radius:14px;padding:7px 16px}
 @keyframes pop{from{transform:scale(.3)}}
