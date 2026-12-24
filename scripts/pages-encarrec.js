@@ -1,7 +1,7 @@
 // Pàgina «La teva paraula»: tasses per encàrrec amb la paraula que defineix cada persona.
 // És el centre de la venda: la persona ens diu com és qui rebrà la tassa (una paraula o dos o tres
 // trets) i nosaltres proposem la paraula, la frase, el dibuix i la definició.
-const { site, catalog, esc, PRICE, COLORS_AVAILABLE, SHIPPING_LINE, icon, igOrderButton, productImg, productUrl, teTassa, tema, tassaViva } = require('./lib');
+const { site, catalog, esc, PRICE, COLORS_AVAILABLE, SHIPPING_LINE, icon, igOrderButton, productImg, productUrl } = require('./lib');
 const { sectionHead, breadcrumb, PROPOSAL_DM, proposalMailto } = require('./components');
 
 const PATH = '/la-teva-paraula/';
@@ -13,7 +13,7 @@ Quantes tasses:`;
 
 function exampleCard(p) {
   return `<a class="encarrec-ex" href="${productUrl(p)}">
-    ${teTassa(p) ? `<span class="card__media card__media--viva" style="${tema(p.defaultColor)}">${tassaViva(p)}</span>` : productImg(p, 'front', { sizes: 'card', alt: '' })}
+    ${productImg(p, 'front', { sizes: 'card', alt: '' })}
     <span class="encarrec-ex__word">${esc(p.intro)} ${esc(p.name === 'Dr. Lactasa' ? p.name : p.name.toLowerCase())}</span>
     <span class="encarrec-ex__trait">«${esc(p.tagline)}»</span>
   </a>`;
@@ -46,7 +46,7 @@ function encarrec() {
   const pick = (slug) => ex.find((p) => p.slug === slug) || ex[0];
   const hero = pick('lletraferit');
   const main = `
-<section class="page-hero encarrec-hero" style="${tema(hero.defaultColor)}">
+<section class="page-hero encarrec-hero">
   <div class="container encarrec-hero__grid">
     <div>
       ${breadcrumb([{ name: 'Inici', path: '/' }, { name: 'La teva paraula', path: PATH }])}
@@ -54,13 +54,13 @@ function encarrec() {
       <h1 class="page-title">Digues-nos com és.<br><em>Nosaltres hi posem la paraula.</em></h1>
       <p class="page-lead">Cada persona té una paraula que la defineix. Ens expliques com és qui rebrà la tassa i nosaltres en triem la paraula, n'escrivim la frase i la definició i n'hi fem el dibuix. Te la proposem i, si t'agrada, la fem.</p>
       <div class="hero__ctas">
-        ${igOrderButton('Demana-la per Instagram', DM, { cls: 'btn--tema btn--lg' })}
-        <a class="btn btn--vora btn--lg" href="#proposta">${icon('mail')}<span>Per correu o formulari</span></a>
+        ${igOrderButton('Demana-la per Instagram', DM, { cls: 'btn--primary btn--lg' })}
+        <a class="btn btn--ghost btn--lg" href="#proposta">${icon('mail')}<span>Per correu o formulari</span></a>
       </div>
       <p class="encarrec-hero__price"><strong>Envia'ns la paraula per Instagram, per correu o amb el formulari i et fem una proposta gratuïta i sense compromís.</strong><br>${PRICE} per tassa · ${esc(SHIPPING_LINE)}</p>
     </div>
     <figure class="encarrec-hero__mug">
-      ${teTassa(hero) ? tassaViva(hero, { eager: true, cls: 'surt', alt: `Tassa «${hero.intro} ${hero.name.toLowerCase()}»` }) : productImg(hero, 'front', { sizes: 'medium', eager: true, alt: `Tassa «${hero.intro} ${hero.name.toLowerCase()}»` })}
+      ${productImg(hero, 'front', { sizes: 'medium', eager: true, alt: `Tassa «${hero.intro} ${hero.name.toLowerCase()}»` })}
       <figcaption>Ens van dir: <em>«llegeix fins i tot les etiquetes del xampú»</em>. Nosaltres hi vam posar: <strong>lletraferit</strong>.</figcaption>
     </figure>
   </div>
@@ -119,7 +119,7 @@ function encarrec() {
 </section>`;
   return {
     path: PATH,
-    title: `Tasses personalitzades amb la paraula que defineix cada persona · ${site.brand}`,
+    title: `Tasses personalitzades en català per encàrrec · ${site.brand}`,
     description: `Ens dius com és la persona i nosaltres hi posem la paraula catalana, la frase, el dibuix i la definició. Proposta gratuïta. ${PRICE} per tassa amb enviament gratuït.`,
     ogImage: hero.images.front,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'Service', name: 'Tasses per encàrrec amb la paraula que defineix cada persona', provider: { '@type': 'Organization', name: site.brand, url: site.siteUrl }, areaServed: 'ES', url: site.siteUrl + PATH }],

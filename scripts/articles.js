@@ -335,4 +335,5 @@ module.exports = [
       { h2: 'Quan l\'he de demanar?', html: `<p>L'enviament és gratuït i triga ${DELIVERY}. Per a final de curs, demana-la a principi de juny. Si és per encàrrec, millor a finals de maig.</p>` },
     ],
   },
+  ...require('./articles-nous'),
 ];

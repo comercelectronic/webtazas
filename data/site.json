@@ -207,7 +207,12 @@
       ]
     }
   ],
-  "heroWords": ["caliu", "sha-acabat-el-broquil", "cagadubtes", "qui-no-te-feina-el-gat-pentina", "niu", "lletraferit", "fer-el-ronsa", "bonanca", "cap-de-trons", "aixopluc", "deu-n-hi-do", "somiador", "tros-de-pa", "garrepa", "roda-el-mon-i-torna-al-born", "moixaina", "pinxo", "tenir-mala-pell", "bufanuvols", "llostre", "ploure-a-bots-i-barrals", "planeta-piruleta", "cuca-de-llum", "setciencies"],
+  "heroWords": [
+    "lletraferit",
+    "somiador",
+    "setciencies",
+    "xerraire"
+  ],
   "brandOf": "d'El Glopet",
   "customPriceCents": 1195,
   "offers": {
@@ -230,55 +235,55 @@
     {
       "id": "vermell",
       "name": "Vermell",
-      "hex": "#C41E3A", "fons": "#B4243A", "text": "#FFF3EA", "accent": "#FFC9AB",
+      "hex": "#C41E3A",
       "stock": 4
     },
     {
       "id": "taronja",
       "name": "Taronja",
-      "hex": "#E06A28", "fons": "#D2622A", "text": "#2B1208", "accent": "#FFF6E6",
+      "hex": "#E06A28",
       "stock": 5
     },
     {
       "id": "groc",
       "name": "Groc",
-      "hex": "#F2D530", "fons": "#F3CB3C", "text": "#2A2313", "accent": "#9A2F1B",
+      "hex": "#F2D530",
       "stock": 5
     },
     {
       "id": "verd-llima",
       "name": "Verd llima",
-      "hex": "#A4C449", "fons": "#BBD067", "text": "#1F2A12", "accent": "#2B5733",
+      "hex": "#A4C449",
       "stock": 4
     },
     {
       "id": "verd",
       "name": "Verd",
-      "hex": "#4F9A55", "fons": "#2F6F4E", "text": "#F3F1DF", "accent": "#F6CF6B",
+      "hex": "#4F9A55",
       "stock": 5
     },
     {
       "id": "blau-cel",
       "name": "Blau cel",
-      "hex": "#3FA7E0", "fons": "#7FC4E8", "text": "#10293B", "accent": "#A32A20",
+      "hex": "#3FA7E0",
       "stock": 4
     },
     {
       "id": "blau",
       "name": "Blau",
-      "hex": "#2B3A7A", "fons": "#25346B", "text": "#F4EEE0", "accent": "#F5BE55",
+      "hex": "#2B3A7A",
       "stock": 3
     },
     {
       "id": "rosa",
       "name": "Rosa",
-      "hex": "#E58FB2", "fons": "#F0AFC4", "text": "#3B1526", "accent": "#A3194A",
+      "hex": "#E58FB2",
       "stock": 5
     },
     {
       "id": "negre",
       "name": "Negre",
-      "hex": "#1F1F20", "fons": "#24211E", "text": "#F4EFE6", "accent": "#EE9B62",
+      "hex": "#1F1F20",
       "stock": 4
     }
   ],

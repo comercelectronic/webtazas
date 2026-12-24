@@ -51,6 +51,8 @@
     editor.addEventListener('submit', (e) => { e.preventDefault(); const x = t(), it = { slug: ej, nombre: nom.value.trim(), sexo: sexo(), color: x.color }; CAMPOS.forEach((n) => { it[n] = P.sexo(junto(x[n]), sexo()); }); if (mio) it.foto = mio.mini; anadir(it); abrir(); });
     bCara.addEventListener('click', () => mira(lado === 'a' ? 'b' : 'a'));
     const bm = $('[data-mas]', editor), mas = $('.mas', editor); if (bm) bm.addEventListener('click', () => { mas.hidden = !mas.hidden; bm.setAttribute('aria-expanded', !mas.hidden); bm.textContent = mas.hidden ? 'Cambiar frase y color' : 'Listo'; if (!mas.hidden) mas.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' }); });
+    // Listas de nombres: el que toques sale en la taza
+    $$('[data-pon]').forEach((b) => b.addEventListener('click', () => { nom.value = b.dataset.pon; $(`[name=sexo][value=${b.dataset.es}]`, editor).checked = true; $$('[data-pon]').forEach((o) => o.setAttribute('aria-pressed', o === b)); mira('b'); ver(); zona.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); }));
     $$('[data-raza]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.raza !== ej) elige(b.dataset.raza); }));
     // Barra que acompaña: sin foto, al salir de la portada; con foto, siempre que no se vea el botón de pedir
     zonas.push(...[zona, $('.carteles'), $('button[data-foto]:not(.foto1)'), $('footer'), $('.anade', editor)].filter(Boolean)); zonas.forEach((e) => aVista.set(e, true));

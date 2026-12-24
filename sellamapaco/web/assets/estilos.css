@@ -98,3 +98,12 @@ dialog header{display:flex;justify-content:space-between;align-items:center;gap:
 .propio{display:block;padding-bottom:40px}.propio .tres{width:100%}.propio .esc{top:0;height:46svh;margin:0 -5vw;width:auto;z-index:3;background:linear-gradient(var(--f) 92%,transparent)}.propio .lado{max-width:none;padding-top:8px}.propio .lado,.propio .esc{position:relative}}
 @media(max-width:560px){.acompana p{display:none}.acompana{width:calc(100vw - 24px)}.acompana .btn{flex:1;padding-inline:12px}.lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px}.lista h3{font-size:18px}.lista .tx{display:none}.lista .fila{flex-direction:column}.lista .foto{border-radius:20px}.form{padding:16px}.muro li{min-height:360px}.dosc{gap:14px 10px}.dosc>:is(.cnom,.csex){grid-column:1/-1}}
 @view-transition{navigation:auto}
+/* páginas de nombres, regalos y recuerdo */
+.intro{font:800 clamp(22px,2.4vw,32px)/1.2 var(--tit);letter-spacing:-.035em;max-width:32ch;margin:0 0 1.6em}
+.nombres section+section{margin-top:52px}.nombres h2,.guia h2,.sueltas h2,.texto h2{font-size:clamp(28px,3.2vw,42px)}.nombres ul{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.nombres button{min-height:48px;padding:6px 16px;border:0;border-radius:14px;background:#fff;color:var(--ink);font:800 19px/1 var(--tit);letter-spacing:-.035em;cursor:pointer}.nombres button:hover,.nombres [aria-pressed=true]{background:var(--ink);color:#fff}
+.guia h1{font-size:clamp(40px,6vw,84px);max-width:16ch}.guia h2{margin-top:1.7em}.guia .lista{margin-top:28px}.guia .paso{display:block;max-width:420px}.guia .ideas{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px;font:800 clamp(20px,2vw,26px)/1.15 var(--tit);letter-spacing:-.04em}.guia .ideas b{color:var(--rojo)}
+.guia details{border-top:3px solid var(--ink);max-width:760px}.guia details:last-child{border-bottom:3px solid var(--ink)}.guia summary{font:800 20px/1.2 var(--tit);letter-spacing:-.03em;padding:18px 0;cursor:pointer}
+.texto{background:#fff}.texto p:first-of-type{font-size:clamp(19px,1.7vw,23px);line-height:1.45;max-width:46ch}
+.sueltas{background:#fff}.sueltas ul{list-style:none;margin:28px 0 0;padding:0;columns:2;column-gap:48px}.sueltas li{break-inside:avoid;display:flex;gap:16px;align-items:baseline;justify-content:space-between;border-top:3px solid var(--ink);padding:14px 0}.sueltas q{quotes:none;font:800 21px/1.15 var(--tit);letter-spacing:-.04em}.sueltas q b{color:var(--rojo)}.sueltas a{flex:none;padding:8px 0}
+@media(max-width:800px){.sueltas ul{columns:1}}

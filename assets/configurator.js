@@ -221,36 +221,6 @@
 
     mug.title.textContent = 'Vista prèvia: «' + [intro, word].filter(Boolean).join(' ') + '»' + (sub ? ', ' + sub : '') + ', interior ' + color.name.toLowerCase();
     renderWords();
-    pinta3D({ intro: intro, word: word, sub: sub, drawing: drawing, color: color, coses: s.id === 'coses', defs: defs });
-  }
-
-  // ---------- La mateixa tassa, en 3D ----------
-  // Si el navegador no té WebGL es queda la vista plana de sempre.
-  var E3 = window.Estampa, tres = null, torn3 = 0, ultim = null, dibuixAra = null;
-  function pinta3D(o) {
-    ultim = o;
-    if (!tres) return;
-    var t = ++torn3, stage = $('[data-stage]');
-    tres.color(o.color.hex);
-    if (o.color.fons) stage.style.setProperty('--f', o.color.fons);
-    Promise.all([o.drawing ? (isEmoji(o.drawing) ? o.drawing : E3.simbol(o.drawing)) : null, E3.lletres()]).then(function (r) {
-      if (t !== torn3) return;
-      var a = E3.davant({ intro: o.intro, word: o.word, sub: o.sub, d: r[0] });
-      var b = E3.darrere({ word: o.coses ? 'coses que ' + o.word : o.word.toLowerCase(), defs: o.defs, d: r[0], buit: 'Sense definició al darrere' });
-      if (o.drawing && o.drawing !== dibuixAra) {
-        tres.canvia(a, b, E3.adhesiu(r[0]), { bw: 100, bh: 100, base: 0.8 }, function () { if (ultim !== o) pinta3D(ultim); });
-      } else { tres.dibuix(!!o.drawing); tres.pinta(a, b); }
-      dibuixAra = o.drawing;
-    }).catch(function () { /* es queda l'estampat anterior */ });
-  }
-  function engega3D() {
-    if (!E3) return;
-    E3.carrega().then(function () {
-      var stage = $('[data-stage]'), cv = $('[data-tres]');
-      cv.hidden = false; stage.classList.add('maker__stage--viva');
-      tres = window.Tassa3D(cv, { lloc: function () { return { x: 0.5, y: 0.51, alt: 0.95, ample: 0.88 }; }, color: ultim ? ultim.color.hex : '#2B3A7A' });
-      window.TASSA = tres; if (ultim) pinta3D(ultim);
-    }).catch(function () { var cv = $('[data-tres]'); if (cv) cv.hidden = true; $('[data-stage]').classList.remove('maker__stage--viva'); tres = null; });
   }
 
   // ---------- Emoticones dins del text ----------
@@ -306,7 +276,6 @@
       mug.front.style.display = back ? 'none' : '';
       mug.back.style.display = back ? '' : 'none';
       mug.box.classList.toggle('is-back', back);
-      if (tres) tres.mira(back ? 'b' : 'a');
       $$('[data-mug-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === v)); });
       return;
     }
@@ -371,7 +340,6 @@
     if (first) f.def1.value = first.d;
   }
   mug.back.style.display = 'none';
-  if (document.readyState === 'complete') setTimeout(engega3D, 60); else window.addEventListener('load', function () { setTimeout(engega3D, 60); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
   update();
 })();

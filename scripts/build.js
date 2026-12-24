@@ -51,12 +51,9 @@ const browserCatalog = {
 };
 out('assets/catalog.js', `// Generat per scripts/build.js a partir de data/. No l'editis a mà.\nwindow.TDM_CATALOG = ${JSON.stringify(browserCatalog)};\n`);
 
-// Paraules del configurador amb la seva definició: la portada les suggereix mentre escrius.
-out('assets/paraules.json', JSON.stringify(Object.values(pricing.configurator.lists).flatMap((l) => l.words.map((w) => [w.w, w.g || '', w.d]))));
-
 // 2. Versió dels recursos per invalidar la memòria cau del navegador.
 const assetVersion = crypto.createHash('sha1')
-  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/test.js', 'assets/targeta.js', 'assets/drawings.svg', 'assets/estampa.js', 'assets/portada.js', 'assets/fitxa.js', 'assets/tassa3d.js']
+  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/test.js', 'assets/targeta.js', 'assets/tassa.js', 'assets/tassa3d.js', 'assets/drawings.svg']
     .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join(''))
   .digest('hex').slice(0, 10);
 
@@ -90,8 +87,8 @@ for (const pg of pages) {
 // 4. Sitemap i robots.
 const indexable = pages.filter((p) => !p.noindex);
 out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${indexable.map((p) => `  <url><loc>${site.siteUrl}${p.path}</loc></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${indexable.map((p) => `  <url><loc>${site.siteUrl}${p.path}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}${(p.images || []).map((i) => `<image:image><image:loc>${site.siteUrl}${i}</image:loc></image:image>`).join('')}</url>`).join('\n')}
 </urlset>
 `);
 out('robots.txt', `User-agent: *

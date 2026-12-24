@@ -28,6 +28,31 @@ function wordList(section) {
   }).join('')}</dl>`;
 }
 
+// Índex per grups. Les guies de llengua es llegeixen tot l'any; les de dates, en ordre de calendari.
+const GRUPS = [
+  ['Paraules i expressions', ['paraules-boniques-en-catala', 'paraules-catalanes-que-es-perden', 'insults-en-catala', 'frases-fetes-en-catala', 'refranys-catalans', 'castellanismes-en-catala']],
+  ['Què dir i què escriure', ['frases-d-amor-en-catala', 'felicitar-l-aniversari-en-catala']],
+  ['Regals segons la data', ['regals-de-reis-en-catala', 'regals-de-sant-valenti-en-catala', 'regals-dia-del-pare-en-catala', 'regals-de-sant-jordi-en-catala', 'regals-dia-de-la-mare-en-catala', 'regals-per-a-mestres-en-catala', 'amic-invisible-en-catala', 'regals-de-nadal-en-catala']],
+].map(([name, slugs]) => [name, slugs.map((x) => articles.find((a) => a.slug === x))]);
+for (const a of articles) if (!GRUPS.some(([, L]) => L.includes(a))) throw new Error(`Article sense grup: ${a.slug}`);
+
+/** Tres guies més: les següents del mateix grup i, si no n'hi ha prou, de les altres. */
+function moreFrom(a) {
+  const own = GRUPS.find(([, L]) => L.includes(a))[1];
+  const i = own.indexOf(a);
+  const rest = GRUPS.filter(([, L]) => L !== own).map(([, L]) => L[i % L.length]);
+  return [...own.slice(i + 1), ...own.slice(0, i)].slice(0, 2).concat(rest).filter((x, k, L) => x !== a && L.indexOf(x) === k).slice(0, 3);
+}
+const guideCard = (a) => `<li class="article-card">
+        <a href="${BASE}${a.slug}/">
+          <img src="${a.image}" alt="" width="600" height="600" loading="lazy">
+          <span>
+            <strong>${esc(a.title)}</strong>
+            <span>${esc(a.description)}</span>
+          </span>
+        </a>
+      </li>`;
+
 function article(a) {
   const path = `${BASE}${a.slug}/`;
   const crumbs = [{ name: 'Inici', path: '/' }, { name: 'Idees de regal', path: BASE }, { name: a.title, path }];
@@ -53,6 +78,14 @@ function article(a) {
     ${prods.length ? `<div class="container">${productGrid(prods, { headingLevel: 3 })}</div>` : ''}
   </section>`;
   }).join('\n')}
+  <section class="section section--flush" aria-labelledby="mes-title">
+    <div class="container narrow">
+      <h2 id="mes-title" class="article-group">Continua llegint</h2>
+      <ul class="article-list">
+      ${moreFrom(a).map(guideCard).join('\n')}
+      </ul>
+    </div>
+  </section>
   <section class="section">
     <div class="container narrow prose">
       <p>Totes les tasses: <a href="/tasses/">tasses amb paraules catalanes</a> · <a href="/crea-la-teva-tassa/">crea la teva</a> · <a href="/quina-paraula-ets/">quina paraula ets?</a> · <a href="${BASE}">més idees de regal</a></p>
@@ -80,7 +113,8 @@ function article(a) {
 
   return {
     path,
-    title: `${a.metaTitle || a.title} · ${site.brand}`,
+    title: (a.metaTitle || a.title).length <= 50 ? `${a.metaTitle || a.title} · ${site.brand}` : a.metaTitle || a.title,
+    lastmod: a.updated || a.published,
     description: a.description,
     ogImage: a.image,
     jsonld,
@@ -101,24 +135,17 @@ function index() {
 </section>
 <section class="section section--flush">
   <div class="container narrow">
+    ${GRUPS.map(([name, list]) => `<h2 class="article-group">${esc(name)}</h2>
     <ul class="article-list">
-      ${articles.map((a) => `<li class="article-card">
-        <a href="${BASE}${a.slug}/">
-          <img src="${a.image}" alt="" width="600" height="600" loading="lazy">
-          <span>
-            <strong>${esc(a.title)}</strong>
-            <span>${esc(a.description)}</span>
-          </span>
-        </a>
-      </li>`).join('\n')}
-    </ul>
+      ${list.map(guideCard).join('\n')}
+    </ul>`).join('\n')}
   </div>
 </section>`;
   return {
     path: BASE,
-    title: `Idees de regal en català · ${site.brand}`,
-    description: 'Guies de regal en català: idees per a l\'amic invisible, regals de Nadal, per a la parella, la família i la feina.',
-    jsonld: [breadcrumbLd(crumbs)],
+    title: `Idees de regal i paraules en català · ${site.brand}`,
+    description: 'Guies en català: refranys, frases fetes, insults i paraules boniques amb el significat, i idees de regal per a cada data i cada persona.',
+    jsonld: [breadcrumbLd(crumbs), { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: GRUPS.flatMap(([, L]) => L).map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.title, url: `${site.siteUrl}${BASE}${a.slug}/` })) }],
     main,
   };
 }

@@ -1,4 +1,6 @@
-const { site, catalog, BY_SLUG, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, priceHtml, pricing, offerBadge, SHOP, igOrderButton, colorStock, LOW_STOCK, metaDescription, NINOTS, teTassa, tema } = require('./lib');
+const { site, catalog, BY_SLUG, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, priceHtml, pricing, offerBadge, SHOP, igOrderButton, colorStock, LOW_STOCK, metaDescription, te3D, hexDe, llenc3D } = require('./lib');
+const PARAULES = require('../data/paraules.json');
+const articles = require('./articles');
 const { productGrid, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
 
 function relatedFor(p) {
@@ -33,7 +35,7 @@ function colorPicker(p) {
   <legend>Color de l'interior i la nansa: <strong data-color-name>${esc(COLORS[p.defaultColor].name)}</strong></legend>
   <div class="colors__row">
     ${p.colors.map((c) => `<label class="swatch" title="${esc(COLORS[c].name)}">
-      <input type="radio" name="color" value="${c}" data-color-input data-name="${esc(COLORS[c].name)}"${colorStock(c) <= LOW_STOCK ? ` data-left="${colorStock(c)}"` : ''} data-front="/images/tasses/${p.slug}/${c}-front.jpg" ${p.images.back ? ` data-back="/images/tasses/${p.slug}/${c}-back.jpg"` : ''}${c === p.defaultColor ? ' checked' : ''}>
+      <input type="radio" name="color" value="${c}" data-color-input data-hex="${hexDe(c)}" data-name="${esc(COLORS[c].name)}"${colorStock(c) <= LOW_STOCK ? ` data-left="${colorStock(c)}"` : ''} data-front="/images/tasses/${p.slug}/${c}-front.jpg" ${p.images.back ? ` data-back="/images/tasses/${p.slug}/${c}-back.jpg"` : ''}${c === p.defaultColor ? ' checked' : ''}>
       <span class="swatch__dot dot--${c}"></span><span class="sr-only">${esc(COLORS[c].name)}${c === p.defaultColor ? ' (el que millor hi combina)' : ''}</span>
     </label>`).join('')}
   </div>
@@ -65,6 +67,51 @@ function reviewForm(p) {
 </form>`;
 }
 
+// Guies on surt aquesta tassa; si n'hi ha poques, s'hi afegeixen les de la seva col·lecció.
+const GUIES_DE = {
+  amor: ['paraules-boniques-en-catala', 'frases-d-amor-en-catala'],
+  caracter: ['insults-en-catala', 'paraules-catalanes-que-es-perden'],
+  insults: ['insults-en-catala', 'amic-invisible-en-catala'],
+  frases: ['frases-fetes-en-catala', 'refranys-catalans'],
+  humor: ['frases-fetes-en-catala', 'felicitar-l-aniversari-en-catala'],
+  encarrec: ['felicitar-l-aniversari-en-catala', 'regals-per-a-mestres-en-catala'],
+};
+function guidesFor(p) {
+  const mentions = articles.filter((a) => a.sections.some((s) => (s.products || []).includes(p.slug) || (s.words || []).some((w) => w[2] === p.slug)));
+  const words = mentions.filter((a) => a.sections.some((s) => (s.words || []).some((w) => w[2] === p.slug)));
+  const base = GUIES_DE[p.category].map((slug) => articles.find((a) => a.slug === slug));
+  return [...new Set([...words, ...base, ...mentions])].slice(0, 3);
+}
+
+// «Què vol dir…?»: definició, exemple, sinònims i equivalent en castellà (data/paraules.json).
+const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function meaning(p) {
+  const w = PARAULES[p.slug];
+  if (!w) return '';
+  const def = p.def1 ? `<p>${esc(p.def1)} ${esc(p.def2)}</p>` : `<p>${esc(p.summary)}</p>`;
+  return `<section class="section section--flush significat" aria-labelledby="significat-title">
+  <div class="container narrow prose">
+    <h2 id="significat-title">Què vol dir «${esc(w.terme)}»?</h2>
+    ${def}
+    <dl class="word-list">
+      <div><dt>Exemple</dt><dd>«${esc(w.exemple)}»</dd></div>
+      <div><dt>${w.sinonims.length > 1 ? 'Sinònims' : 'Sinònim'}</dt><dd>${esc(upper(w.sinonims.join(', ')))}.</dd></div>
+      <div><dt>En castellà</dt><dd lang="es">${esc(upper(w.castella))}.</dd></div>
+    </dl>
+    <p>Per llegir-ne més: ${guidesFor(p).map((a) => `<a href="/idees-de-regal/${a.slug}/">${esc(a.short || a.title)}</a>`).join(' · ')}</p>
+  </div>
+</section>
+`;
+}
+
+// Al títol de Google hi va també la pregunta que fa la gent («què vol dir…»), si hi cap.
+function seoTitle(p, title) {
+  const w = PARAULES[p.slug];
+  const options = [w && `Tassa «${title}»: què vol dir ${w.terme}`, w && `${upper(w.terme)}: què vol dir i tassa`, `Tassa «${title}»`].filter(Boolean);
+  const best = options.find((t) => t.length <= 60) || options[options.length - 1];
+  return best.length <= 52 ? `${best} · ${site.brand}` : best;
+}
+
 function product(p) {
   const cat = CATEGORY_BY_ID[p.category];
   const crumbs = [
@@ -76,18 +123,20 @@ function product(p) {
   const related = relatedFor(p);
   const views = ['Davant', 'Darrere'];
   const hasBack = !!p.images.back;
-  const viva = teTassa(p);
-  const dades3d = viva && { s: p.slug, m: NINOTS[p.slug], b: hasBack ? 1 : 0, c: p.defaultColor, colors: Object.fromEntries(site.colors.map((c) => [c.id, [c.hex, c.fons]])) };
+  const viva = te3D(p);
   const title = p.intro ? `${p.intro} ${p.name.toLowerCase()}` : p.name;
 
   const main = `
 <div class="container">${breadcrumb(crumbs)}</div>
 <section class="product container">
-  <div class="gallery${viva ? ' gallery--viva' : ''}" data-gallery${viva ? ` data-viva="${esc(JSON.stringify(dades3d))}" style="${tema(p.defaultColor)}"` : ''}>
-    <div class="gallery__marc"><div class="gallery__track" data-gallery-track tabindex="0" role="region" aria-label="Fotos de la tassa (llisca per veure-les totes)">
+  <div class="gallery" data-gallery${viva ? ` data-slug="${p.slug}" data-hex="${hexDe(p.defaultColor)}"${hasBack ? ' data-dues' : ''}` : ''}>
+    <div class="gallery__marc">
+    <div class="gallery__track" data-gallery-track tabindex="0" role="region" aria-label="Fotos de la tassa (llisca per veure-les totes)">
       <figure class="gallery__slide">${productImg(p, 'front', { eager: true, cls: 'gallery__img', sizes: 'gallery' })}<figcaption class="gallery__label">${views[0]}</figcaption></figure>
       ${hasBack ? `<figure class="gallery__slide">${productImg(p, 'back', { cls: 'gallery__img', sizes: 'gallery' })}<figcaption class="gallery__label">${views[1]}</figcaption></figure>` : ''}
-    </div>${viva ? '<canvas class="gallery__3d" data-tres hidden></canvas><p class="gallery__pista" data-pista hidden>Arrossega per girar-la</p>' : ''}</div>
+    </div>
+    ${viva ? `${llenc3D('gallery__3d')}<p class="gallery__label gallery__pista" aria-hidden="true">Arrossega per girar-la</p>` : ''}
+    </div>
     ${hasBack ? `<div class="gallery__thumbs" role="group" aria-label="Tria la foto">
       <button type="button" class="gallery__thumb is-active" aria-pressed="true" data-slide="0">${productImg(p, 'front', { alt: '', sizes: 'thumb' })}<span>${views[0]}</span></button>
       <button type="button" class="gallery__thumb" aria-pressed="false" data-slide="1">${productImg(p, 'back', { alt: '', sizes: 'thumb' })}<span>${views[1]}</span></button>
@@ -99,7 +148,7 @@ function product(p) {
     ${p.intro ? `<p class="buybox__intro">${esc(p.intro)}</p>` : ''}
     <h1 class="buybox__title">${esc(p.name)}</h1>
     ${p.tagline ? `<p class="buybox__tagline">${esc(p.tagline)}</p>` : ''}
-    <a class="rating-summary" href="#valoracions" data-rating-summary hidden>Encara no té valoracions</a>
+    <a class="rating-summary" href="#valoracions" data-rating-summary>Encara no té valoracions</a>
     <p class="buybox__price">${pricing.hasOffer(p.slug) ? `<span class="badge-offer">${offerBadge(p.slug)}</span>` : ''}${priceHtml(p.slug, { large: true })}<span class="buybox__ship">${FREE_SHIPPING ? 'Enviament gratuït inclòs' : `+ ${SHIPPING} d'enviament per comanda`}</span></p>
     ${colorPicker(p)}
     ${definition(p)}
@@ -145,6 +194,7 @@ function product(p) {
   </div>
 </section>
 
+${meaning(p)}
 <section class="section section--tint" id="valoracions" aria-labelledby="rv-title">
   <div class="container reviews">
     <div>
@@ -206,13 +256,13 @@ function product(p) {
 
   return {
     path: productUrl(p),
-    title: `Tassa «${title}» · ${site.brand}`,
+    pageScript: viva ? 'tassa.js' : null,
+    title: seoTitle(p, title),
     description: metaDescription(p.metaDescription, `${euro(pricing.productPriceCents(p.slug))}, enviament gratuït.`),
     ogImage: p.images.front,
+    images: [p.images.front, p.images.back].filter(Boolean),
     jsonld: [productLd, breadcrumbLd(crumbs)],
     bodyClass: 'page-product',
-    estampa: viva,
-    pageScript: viva ? 'fitxa.js' : null,
     main,
   };
 }

@@ -35,8 +35,7 @@ function configurator() {
 <section class="section section--flush">
   <div class="container maker" data-maker>
     <div class="maker__preview">
-      <div class="maker__stage" data-stage>
-        <canvas class="maker__3d" data-tres aria-hidden="true" hidden></canvas>
+      <div class="maker__stage" aria-live="polite">
         <div class="mug-photo" data-mug>
           <img class="mug-photo__img" data-mug-photo src="/images/tassa-en-blanc/${MK_DEFAULT}.jpg" alt="" width="1200" height="1200">
           <svg class="mug-photo__print" viewBox="0 0 760 760" role="img" aria-labelledby="mug-title">
@@ -192,7 +191,6 @@ function configurator() {
     jsonld: [breadcrumbLd(crumbs)],
     bodyClass: 'page-maker',
     pageScript: 'configurator.js',
-    estampa: true,
     main,
   };
 }
