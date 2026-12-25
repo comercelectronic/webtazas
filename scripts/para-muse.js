@@ -14,7 +14,7 @@ function altG(p) {
   const c = G.CAT[p.tassa];
   if (p.tipus === 'paraula') return [p.ganxo, `Definició de «${c.name.toLowerCase()}»: 1. ${c.def1} 2. ${c.def2}`, `${altTassa(p.tassa)}.`, `«${p.final}» i la mateixa tassa vista per darrere.`];
   if (p.tipus === 'frase') return [`${cita(`${p.frase} ${p.cop}`)}, amb una tassa a sota.`, `${altTassa(p.tassa)}.`];
-  if (p.tipus === 'llista') return [`${p.titol}. Portada amb una tassa.`, ...p.elements.map(([a, b]) => (p.compara ? `En lloc de «${a}», digues «${b}».` : `«${a}» ${b}`)), `«${p.final}» i una tassa.`];
+  if (p.tipus === 'llista') return [`${p.titol}${/[?!]$/.test(p.titol) ? '' : '.'} Portada amb una tassa.`, ...p.elements.map(([a, b]) => (p.compara ? `En lloc de «${a}», digues «${b}».` : `${/^«/.test(a) ? a : `«${a}»`} ${b}`)), `«${p.final}» i una tassa.`];
   if (p.tipus === 'endevina') return [`Què vol dir «${p.paraula}»? ${p.opcions.map((o, i) => `${'ABC'[i]}. ${o}.`).join(' ')}`, `Resposta: ${'ABC'[p.bona]}. ${p.explica}`, p.final];
   return [p.mode === 'rafega' ? `Vídeo: una tassa gira i canvia de paraula: ${p.paraules.map(([s, d]) => `${G.CAT[s].name.toLowerCase()} (${d})`).join(', ')}.` : p.mode === 'endevina' ? `Vídeo: endevinalla. Què vol dir «${G.CAT[p.tassa].name.toLowerCase()}»? ${p.opcions.map((o, i) => `${'ABC'[i]}. ${o}.`).join(' ')} La tassa gira i surt la resposta.` : `Vídeo: ${altTassa(p.tassa).toLowerCase()} gira i ensenya la definició.`];
 }

@@ -1,4 +1,4 @@
-1.jpg: Quina paraula és el teu pare?. Portada amb una tassa.
+1.jpg: Quina paraula és el teu pare? Portada amb una tassa.
 2.jpg: «setciències» No necessita el GPS. Tampoc no heu arribat.
 3.jpg: «apalancat» «No dormo, miro la tele.»
 4.jpg: «garrepa» «Qui s'ha deixat aquest llum encès?»

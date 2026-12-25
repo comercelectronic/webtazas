@@ -127,7 +127,7 @@ function metaDescription(main, extra = '', max = 158) {
   return m.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[,;:]$/, '') + '…';
 }
 
-// Tassa en 3D: només les que tenen l'estampat preparat (scripts/3d/estampes.py). La resta es veuen amb les fotos.
+// Tassa en 3D: només les que tenen l'estampat preparat (images/estampes). La resta es veuen amb les fotos.
 const te3D = (p) => fs.existsSync(path.join(__dirname, `../images/estampes/${p.slug}-a.webp`));
 const hexDe = (id) => (site.colors.find((c) => c.id === id) || {}).hex || '#B66F54';
 const llenc3D = (cls) => `<canvas class="tassa3d ${cls}" data-tassa3d aria-hidden="true" hidden></canvas>`;

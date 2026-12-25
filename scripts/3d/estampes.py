@@ -5,6 +5,7 @@ Surt images/estampes/<tassa>-a.webp (davant) i -b.webp (darrere): transparent, 1
 Cal: pip install numpy opencv-python-headless pillow scipy (i, per afinar, ncnn amb els models de
 Real-ESRGAN: NCNN_MODELS=/carpeta/models). Execució: python3 scripts/3d/estampes.py [tassa ...]
 Si ja tens el disseny original d'una tassa, no cal: desa'l directament amb aquesta mida i aquest nom.
+Ara només serveix per a les frases fetes: les altres 52 tasses surten de scripts/estampes/render.js; aquí no les passis.
 """
 import os, sys, json, numpy as np, cv2
 from PIL import Image

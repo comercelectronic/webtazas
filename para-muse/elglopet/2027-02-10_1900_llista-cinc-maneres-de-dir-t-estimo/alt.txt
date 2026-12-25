@@ -1,7 +1,7 @@
 1.jpg: Cinc maneres de dir t'estimo sense dir-ho. Portada amb una tassa.
-2.jpg: ««Et guardo l'últim tros.»» Amor del bo.
-3.jpg: ««Avisa'm quan arribis.»» La més sentida de totes.
-4.jpg: ««Quan plou, penso en tu. Quan fa sol, també.»» Per als dies bonics.
-5.jpg: ««Porta jaqueta, que refresca.»» Hereditària.
-6.jpg: ««T'estimo. Compra pa.»» Després de deu anys.
+2.jpg: «Et guardo l'últim tros.» Amor del bo.
+3.jpg: «Avisa'm quan arribis.» La més sentida de totes.
+4.jpg: «Quan plou, penso en tu. Quan fa sol, també.» Per als dies bonics.
+5.jpg: «Porta jaqueta, que refresca.» Hereditària.
+6.jpg: «T'estimo. Compra pa.» Després de deu anys.
 7.jpg: «Quina diuen a casa teva?» i una tassa.
