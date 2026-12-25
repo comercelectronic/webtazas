@@ -293,12 +293,13 @@ function escuela(rule, how, { seed = 5, dice = null } = {}) {
     if (m.phase === 'play' && m.last === 1 && now > .2) {
       if (!plan || now > plan.t + .05 || (!plan.mine && now > at)) { plan = g.choose(m, b, null) || { mine: false }; at = now + .15; }
       if (plan.mine) { q = q || how(m); const d = Math.hypot(plan.x - b.x, plan.z - b.z); if (d > .12) { i.mx = (plan.x - b.x) / d * Math.min(1, d / .5); i.mz = (plan.z - b.z) / d * Math.min(1, d / .5); } i.ax = q.a; if (!done && plan.t - now < q.f * S.FULL + .24) { if (b.want && b.charge >= q.f * S.FULL) done = 1; else i[q.k] = true; } }
+    } else if (m.phase === 'serve' && m.serverId === 0) { q = q || how(m); i.ax = q.a; if (m.toss < 0) i.hit = m.phaseT > .6 && !(b.want && b.charge >= q.f * S.FULL); else i.hit = m.toss > (q.at || S.TOSS.peak);
     } else if (b.want && q) i.ax = q.a;
     if (m.gym.ball !== ball && m.phase === 'serve') { ball = m.gym.ball; if (m.gym.zone) zonas.push([m.gym.zone.x, m.gym.zone.z]); } m.step(H, [i, c.think(m, H)]); ev.push(...m.events.splice(0).filter((e) => e.type === 'gym'));
   }
   return { m, ev, zonas };
 }
-const bien = (m) => ({ f: m.rule.pack === 'globo' ? (m.gym.zone.z > -5 ? .13 : .85) : .93, a: m.gym.zone ? Math.max(-1, Math.min(1, m.gym.zone.x / (S.W * .87))) : 0, k: m.rule.pack === 'globo' ? 'lob' : 'hit' });
+const bien = (m) => (m.rule.pack === 'saque' ? { f: (-m.gym.zone.z - 4.9) / 2.9, a: Math.max(-1, Math.min(1, (m.gym.zone.x + 3) / 2.1)) } : { f: m.rule.pack === 'globo' ? (m.gym.zone.z > -5 ? .13 : .85) : .93, a: m.gym.zone ? Math.max(-1, Math.min(1, m.gym.zone.x / (S.W * .87))) : 0, k: m.rule.pack === 'globo' ? 'lob' : 'hit' });
 
 test('escuela: cada ejercicio tiene diez bolas y quien hace bien el golpe saca estrellas', () => {
   assert.deepEqual([0, 4, 5, 7, 9, 10].map(S.drillStars), [0, 0, 1, 2, 3, 3]);
@@ -307,7 +308,7 @@ test('escuela: cada ejercicio tiene diez bolas y quien hace bien el golpe saca e
 
 test('escuela: si no es el golpe que toca no cuenta, y dice por qué', () => {
   const no = (pack, how, why) => { const { m, ev } = escuela({ type: 'gym', pack, balls: S.TEN }, how); assert.ok(m.count <= 1, `${pack}: ${m.count}`); assert.ok(ev.filter((e) => e.why === why).length >= 6, `${pack}: ${ev.map((e) => e.why).join()}`); };
-  no('globo', (m) => ({ ...bien(m), k: 'hit' }), 'boton'); no('fuego', (m) => ({ ...bien(m), f: .35 }), 'weak');
+  no('globo', (m) => ({ ...bien(m), k: 'hit' }), 'boton'); no('fuego', (m) => ({ ...bien(m), f: .35 }), 'weak'); no('saque', (m) => ({ ...bien(m), at: .36 }), 'soon'); no('saque', (m) => ({ ...bien(m), at: .94 }), 'slow');
 });
 
 test('dianas de la semana: las mismas bolas para todos, se juegue como se juegue', () => {
@@ -341,4 +342,30 @@ test('saque en dos tiempos: bota y se golpea; arriba sale limpio, y pronto o tar
   // Quien juega desde fuera dice cuándo la vio arriba; y quien no hace nada acaba sacando flojo.
   const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, items: [], rng: seeded(4) }); let hit = null; for (let i = 0; i < 4 / H && !hit; i++) { m.step(H, [{ mx: 0, mz: 0, ax: 0, hit: m.toss < 0 ? m.phaseT > .6 && m.men[0].charge < .76 : m.toss > .85, st: m.toss > .85 ? peak : 0 }]); hit = m.events.splice(0).find((e) => e.type === 'hit'); } assert.equal(hit.sv, 0);
   const z = new S.Match({ cast: ['zorro', 'toro'], home: 1, items: [], rng: seeded(4) }); const ev = run(z, 9.5, [{}, {}]).find((e) => e.type === 'hit'); assert.ok(ev && ev.sv === undefined);
+});
+
+test('saque ganador: cuenta si no lo tocan o si la devolución se falla, y el cortado bota más bajo', () => {
+  const go = (last, rally, team) => { const m = new S.Match({ cast: FOUR, rng: seeded(2), rule: { type: 'points', to: 5 }, items: [] }); Object.assign(m, { phase: 'play', last: last < 2 ? 0 : 1, lastId: last, rally, hitAt: 0 }); m.point(team, 'double'); return [m.events.find((e) => e.type === 'point').ace, m.men[0].stats.ace | 0]; };
+  assert.equal(new S.Match({ cast: FOUR }).serverId, 0); assert.deepEqual(go(0, 1, 0), [1, 1]); assert.deepEqual(go(2, 2, 0), [1, 1]); assert.deepEqual(go(0, 3, 0), [0, 0]); assert.deepEqual(go(0, 1, 1), [0, 0]); assert.deepEqual(go(2, 2, 1), [0, 0]);
+  const bote = (k) => { const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, items: [], rng: seeded(4), pure: 1 }); let top = 0, dos = false; for (let i = 0; i < 6 / H && m.bounces < 2 && m.phase !== 'point'; i++) { const inp = { mx: 0, mz: 0, ax: 0 }; inp[k] = m.toss < 0 ? m.phaseT > .6 && m.men[0].charge < .74 : m.toss >= S.TOSS.peak; m.step(H, [inp]); if (m.phase === 'play' && m.bounces === 1) { dos = true; top = Math.max(top, m.ball.p[1]); } } assert.ok(dos); return top; }; assert.ok(bote('lob') < bote('hit') * .75, `${bote('lob')} ${bote('hit')}`);
+});
+
+// ---------- Copa del día y rivales que vuelven ----------
+import * as K from '../juegos/palazoo/src/copa.mjs';
+import { conocidos, apuntaRival, vuelve, rivales as sacaRivales } from '../juegos/palazoo/src/gente.mjs';
+test('copa del día: mismo cuadro para todos ese día, y los cruces casan de cuartos a la final', () => {
+  const a = K.cuadro('2026-12-25', 0), b = K.cuadro('2026-12-25', 900), names = (q) => q.teams.slice(1).map((t) => [t.n, t.w]); assert.deepEqual(names(a), names(b)); assert.deepEqual(a.rondas, b.rondas); assert.notDeepEqual(names(a), names(K.cuadro('2026-12-26', 0)));
+  const campeones = new Set(); for (let d = 1; d <= 28; d++) { const q = K.cuadro(`2027-02-${String(d).padStart(2, '0')}`, 300, ['Finn']); assert.deepEqual(q.rondas.map((l) => l.length), [4, 2, 1]); assert.equal(new Set(q.teams.slice(1).flatMap((t) => t.n)).size, 14); for (const t of q.teams.slice(1)) { assert.notEqual(t.w[0], t.w[1]); assert.ok(!t.n.includes('Finn')); assert.equal(t.c.length, 2); assert.deepEqual(t.c.map((c) => c.w), t.w); }
+    const [r1, r2, r3] = q.rondas; assert.equal(r2[0].b, r1[1].g); assert.deepEqual([r2[1].a, r2[1].b], [r1[2].g, r1[3].g]); assert.equal(r3[0].b, r2[1].g); for (const m of [...r1, ...r2, ...r3]) if (m.a) { assert.ok(m.g === m.a || m.g === m.b); assert.ok(m.s >= 0 && m.s < K.PUNTOS); } else assert.ok(m.b); campeones.add(r3[0].b); } assert.ok(campeones.size > 2);
+  for (const cup of [0, 300, 1400, 5000]) { assert.ok(K.nivel(cup, 0) <= K.nivel(cup, 1) && K.nivel(cup, 1) <= K.nivel(cup, 2) && K.nivel(cup, 2) <= .98); }
+});
+test('copa del día: premio una vez al día, si se pierde se vuelve a cuartos y al día siguiente hay otra', () => {
+  const c = K.hoy(null, '2026-12-25'); assert.deepEqual(K.apunta(c, true, [5, 2]), { coins: 10, copa: false }); assert.deepEqual(K.apunta(c, false, [3, 5]), { coins: 0, copa: false }); assert.equal(c.out, 1); K.deCero(c); assert.deepEqual([c.i, c.out, c.s.length, c.n], [0, 0, 0, 0]);
+  const g = [1, 2, 3].map(() => K.apunta(c, true, [5, 1])); assert.ok(g[2].copa && g[2].coins === 60); assert.deepEqual([c.i, c.n, c.got], [3, 1, 1]); K.deCero(c); const h = [1, 2, 3].map(() => K.apunta(c, true, [5, 1]).coins); assert.deepEqual(h, [0, 0, 0]); assert.equal(c.n, 1, 'la segunda copa del mismo día no suma');
+  assert.deepEqual(K.hoy(c, '2026-12-25'), c); assert.deepEqual(K.hoy(c, '2026-12-26'), { d: '2026-12-26', i: 0, s: [], out: 0, got: 0, n: 1 }); assert.equal(K.hoy({ d: 'x', i: 99, s: 'roto', n: -4 }, 'x').i, 3); assert.deepEqual(K.hoy({ d: 'x', s: 'roto', n: -4 }, 'x').s, []);
+});
+test('los rivales de la Liga se acuerdan de ti y vuelven a por la revancha', () => {
+  const r = seeded(8), f = sacaRivales(2, { cup: 200, r }); let l = apuntaRival([], f, true); assert.deepEqual(l.map((c) => [c.g, c.u]), [[[1, 0], 1], [[1, 0], 1]]); l = apuntaRival(l, [f[0]], false); assert.deepEqual([l[0].n, l[0].g, l[0].u, l.length], [f[0].n, [1, 1], 0, 2]); assert.deepEqual(conocidos(JSON.parse(JSON.stringify(l))), l); assert.deepEqual(conocidos([null, { n: '<b>', w: 'zorro', g: [1, 1] }, { n: 'Finn', w: 'dragón', g: [1, 1] }, 3]), []);
+  assert.equal(vuelve(l, { cup: 200, r, p: 0 }), null); assert.equal(vuelve(l, { cup: 200, r, p: 1, skip: f.map((c) => c.w) }), null); assert.equal(vuelve(l, { cup: 2000, r, p: 1 }), null, 'los de otro nivel ya no'); assert.equal(vuelve(l, { cup: 200, r, p: 1 }).n, f[0].n, 'quien te acaba de ganar repite; a quien acabas de ganar, no');
+  for (let i = 0; i < 30; i++) l = apuntaRival(l, sacaRivales(2, { cup: 200, r }), i % 2); assert.ok(l.length <= 14); assert.equal(new Set(l.map((c) => c.n)).size, l.length);
 });

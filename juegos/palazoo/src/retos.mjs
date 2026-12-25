@@ -1,5 +1,5 @@
 /* Retos del día: tres por fecha, iguales para todo el mundo ese día, con premio y racha. Sin dibujo. */
-export const RETOS = { win: 4, perfect: 20, item: 10, smash: 8, pow: 6, fire: 3, long: 20, three: 3, loco: 1, hits: 100, winners: 12, place: 12 };
+export const RETOS = { win: 4, perfect: 20, item: 10, smash: 8, pow: 6, fire: 3, long: 20, three: 3, loco: 1, hits: 100, winners: 12, place: 12, ace: 3, clean: 8 };
 export const PAY = 30, BONUS = 50;
 const IDS = Object.keys(RETOS);
 /** Fecha local como 2026-12-25; n: días de más o de menos. */

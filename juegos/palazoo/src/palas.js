@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export const PALAS = [
   { id: 'carbono', f: 'r', c: ['#15161f', '#c6ff1a'], up: 'control' }, { id: 'rayo', f: 'l', c: ['#10142e', '#22d3ff'], up: 'reach' }, { id: 'volcan', f: 'd', c: ['#160d14', '#ff4a1f'], up: 'power' },
-  { id: 'calavera', f: 'r', c: ['#f2f3f8', '#14121a'], up: 'control', wins: 3 }, { id: 'galaxia', f: 'l', c: ['#1c0f4a', '#ff4fd8'], up: 'reach', wins: 6 }, { id: 'oro', f: 'd', c: ['#ffc22e', '#17141f'], up: 'power', wins: 10 },
+  { id: 'calavera', f: 'r', c: ['#f2f3f8', '#14121a'], up: 'control', wins: 3 }, { id: 'galaxia', f: 'l', c: ['#1c0f4a', '#ff4fd8'], up: 'reach', wins: 6 }, { id: 'oro', f: 'd', c: ['#ffc22e', '#17141f'], up: 'power', wins: 10 }, { id: 'laurel', f: 'l', c: ['#0b2a22', '#ffd45e'], up: 'control', copas: 3 },
 ];
 export const palaOf = (id) => PALAS.find((p) => p.id === id) || PALAS[0];
 /** La que lleva cada animal cuando no lo manejas tú. */
@@ -22,6 +22,7 @@ function paint(x, p) {
   if (p.id === 'calavera') { disc(.108, b, 0, y + .025); x.fillStyle = b; x.fillRect(-.06, y - .125, .12, .08); for (const s of [1, -1]) poly([[s * .016, y + .03], [s * .078, y + .052], [s * .074, y - .012], [s * .03, y - .022]], a); poly([[0, y - .02], [.016, y - .05], [-.016, y - .05]], a); for (const s of [-.03, 0, .03]) line([[s, y - .128], [s, y - .078]], a, .008); }
   if (p.id === 'galaxia') { const g = x.createRadialGradient(-.05, y + .05, 0, 0, y, .24); g.addColorStop(0, '#ff4fd8'); g.addColorStop(.45, '#5a22d8'); g.addColorStop(1, '#120a33'); x.fillStyle = g; x.fillRect(-X0, 0, X0 * 2, 1); for (let i = 0; i < 60; i++) { const t = i * 2.399, r = .022 * Math.sqrt(i); disc(i % 6 ? .0028 : .007, '#ffffff', Math.cos(t) * r, y + Math.sin(t) * r); } line([[-.2, y - .13], [.2, y + .05]], '#2ff0ff', .012); line([[-.2, y - .16], [.2, y + .02]], '#ff4fd8', .008); }
   if (p.id === 'oro') { poly([[-.2, .2], [.2, .42], [.2, .52], [-.2, .3]], '#ffe89a'); poly([[-.1, y - .075], [.1, y - .075], [.13, y + .075], [.055, y + .01], [0, y + .115], [-.055, y + .01], [-.13, y + .075]], b); }
+  if (p.id === 'laurel') { const g = x.createLinearGradient(0, y - .2, 0, y + .2); g.addColorStop(0, '#06332a'); g.addColorStop(1, '#0fae7c'); x.fillStyle = g; x.fillRect(-X0, 0, X0 * 2, 1); for (const s of [-1, 1]) { line([[s * .02, y - .13], [s * .095, y - .07], [s * .118, y + .02], [s * .085, y + .11]], b, .01); for (let i = 0; i < 6; i++) { const t = i / 5, X = s * (.045 + Math.sin(t * 2.4 + .35) * .075), Y = y - .115 + t * .215; poly([[X, Y], [X + s * .042, Y + .03], [X + s * .012, Y + .05]], b); poly([[X, Y], [X - s * .032, Y + .036], [X - s * .002, Y + .046]], '#fff1bf'); } } const st = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? .022 : .052; st.push([Math.cos(a) * R, y - .01 + Math.sin(a) * R]); } poly(st, '#ffffff'); }
   x.lineWidth = .036; x.strokeStyle = p.id === 'oro' ? '#17141f' : b; x.beginPath(); outline(x, p.f); x.stroke();
 }
 function faceTex(p) { if (tex[p.id]) return tex[p.id]; const c = document.createElement('canvas'), k = 640; c.width = X0 * 2 * k; c.height = H * k; const x = c.getContext('2d'); x.setTransform(k, 0, 0, -k, X0 * k, (Y0 + H) * k); paint(x, p); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (tex[p.id] = t); }
