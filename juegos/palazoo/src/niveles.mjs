@@ -1,37 +1,45 @@
-import { GIMS } from './sim.mjs';
-/* Aventura: cuatro mundos de seis niveles cortos, cada uno con su regla. El sexto es un jefe gigante.
+import { GIMS, MUTS } from './sim.mjs';
+/* Aventura: cinco mundos de seis niveles cortos, cada uno con su regla. El sexto es un jefe gigante.
    t: tipo de reto; to: meta; time: segundos; sk: lo buenos que son los rivales; mut: cambio de reglas; solo: juegas sin pareja. */
 export const WORLDS = [
+  { place: 'azotea', prize: 'toro', lv: [
+    { t: 'points', to: 3, sk: .02, foes: ['rana', 'gorila'], items: ['big', 'ban', 'star'] },
+    { t: 'target', to: 6, time: 70, sk: .2, foes: ['toro', 'gorila'] },
+    { t: 'points', to: 4, sk: .1, foes: ['lobo', 'rana'], items: ['big', 'small', 'star', 'ban'] },
+    { t: 'points', to: 4, sk: .14, foes: ['gorila', 'camaleon'], mut: 'bomb' },
+    { t: 'points', to: 3, sk: .18, foes: ['pulpo', 'rana'], mut: 'giant', items: ['star'] },
+    { t: 'boss', hp: 5, sk: .2, foes: ['toro'] },
+  ] },
   { place: 'playa', prize: 'pulpo', lv: [
-    { t: 'points', to: 3, sk: .02, foes: ['rana', 'panda'], items: ['big', 'ban', 'star'] },
-    { t: 'target', to: 6, time: 70, sk: .2, foes: ['panda', 'gorila'] },
-    { t: 'points', to: 4, sk: .1, foes: ['zorro', 'rana'], items: ['big', 'small', 'star', 'ban'] },
-    { t: 'points', to: 4, sk: .14, foes: ['gorila', 'panda'], mut: 'bomb' },
-    { t: 'points', to: 3, sk: .18, foes: ['pinguino', 'rana'], mut: 'coco' },
-    { t: 'boss', hp: 5, sk: .2, foes: ['pulpo'] },
+    { t: 'points', to: 4, sk: .2, foes: ['camaleon', 'gorila'], mut: 'coco', items: ['star', 'big'] },
+    { t: 'coins', to: 12, time: 45, sk: .24, foes: ['rana', 'lobo'] },
+    { t: 'points', to: 4, sk: .22, foes: ['zorro', 'toro'], mut: 'mini', items: ['star', 'small', 'x2'] },
+    { t: 'rally', to: 12, sk: .34, foes: ['pulpo', 'elefante'] },
+    { t: 'points', to: 4, sk: .26, foes: ['gorila', 'lobo'], mut: 'fat', items: ['star', 'ban'] },
+    { t: 'boss', hp: 5, sk: .28, foes: ['pulpo'] },
   ] },
   { place: 'selva', prize: 'camaleon', lv: [
-    { t: 'coins', to: 15, time: 45, sk: .3, foes: ['panda', 'pulpo'] },
+    { t: 'coins', to: 15, time: 45, sk: .3, foes: ['toro', 'pulpo'] },
     { t: 'points', to: 4, sk: .24, foes: ['zorro', 'rana'], mut: 'turbo', items: ['star', 'x2'] },
-    { t: 'rally', to: 15, sk: .42, foes: ['gorila', 'pinguino'] },
-    { t: 'points', to: 4, sk: .28, foes: ['elefante', 'panda'], mut: 'giant', items: ['star', 'coco'] },
+    { t: 'rally', to: 15, sk: .42, foes: ['gorila', 'lobo'] },
+    { t: 'points', to: 4, sk: .28, foes: ['elefante', 'toro'], mut: 'giant', items: ['star', 'coco'] },
     { t: 'points', to: 4, sk: .3, foes: ['rana', 'pulpo'], mut: 'ban' },
     { t: 'boss', hp: 5, sk: .34, foes: ['camaleon'] },
   ] },
-  { place: 'nieve', prize: 'pinguino', lv: [
-    { t: 'points', to: 4, sk: .34, foes: ['zorro', 'panda'], mut: 'ice', items: ['star', 'big'] },
+  { place: 'nieve', prize: 'lobo', lv: [
+    { t: 'points', to: 4, sk: .34, foes: ['zorro', 'toro'], mut: 'ice', items: ['star', 'big'] },
     { t: 'target', to: 8, time: 70, sk: .45, foes: ['rana', 'gorila'], move: 1 },
     { t: 'points', to: 4, sk: .4, foes: ['camaleon', 'pulpo'], mut: 'mini', items: ['star', 'big', 'x2'] },
     { t: 'points', to: 4, sk: .42, foes: ['gorila', 'elefante'], mut: 'fat', items: ['star', 'bomb', 'ban'] },
     { t: 'points', to: 4, sk: .44, foes: ['zorro', 'rana'], mut: 'bomb', items: ['star', 'small'] },
-    { t: 'boss', hp: 6, sk: .5, foes: ['pinguino'] },
+    { t: 'boss', hp: 6, sk: .5, foes: ['lobo'] },
   ] },
   { place: 'feria', prize: 'elefante', lv: [
     { t: 'points', to: 4, sk: .48, foes: ['rana', 'camaleon'], mut: 'moon', items: ['star', 'x2'] },
     { t: 'coins', to: 22, time: 55, sk: .5, foes: ['gorila', 'pulpo'], mut: 'coco' },
-    { t: 'rally', to: 24, sk: .6, foes: ['zorro', 'pinguino'] },
+    { t: 'rally', to: 24, sk: .6, foes: ['zorro', 'lobo'] },
     { t: 'points', to: 6, sk: .56, foes: ['zorro', 'gorila'], wheel: 1, items: 1 },
-    { t: 'points', to: 4, sk: .5, foes: ['rana', 'panda'], solo: 1, items: ['star', 'big', 'small', 'coco'] },
+    { t: 'points', to: 4, sk: .5, foes: ['rana', 'toro'], solo: 1, items: ['star', 'big', 'small', 'coco'] },
     { t: 'boss', hp: 7, sk: .64, foes: ['elefante'] },
   ] },
 ];
@@ -44,3 +52,5 @@ export function setup(lv, who, mate, pool) {
 }
 /** Modo locura: cada dos puntos cambian las reglas. */
 export const crazy = (cast, place) => ({ cast, rule: { type: 'points', to: 7, wheel: 1 }, items: 1, gim: GIMS[place] || '' });
+/** Partido de Liga: a 5 puntos, en una pista al azar y a veces con una regla rara. */
+export const league = (cast, place, rng = Math.random) => ({ cast, rule: { type: 'points', to: 5 }, mut: rng() < .45 ? MUTS[Math.floor(rng() * MUTS.length)] : '', items: ['star', 'star', 'x2', 'big', 'bomb'], gim: GIMS[place] || '' });

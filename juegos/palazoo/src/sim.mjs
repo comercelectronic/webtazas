@@ -9,18 +9,18 @@ const hyp = Math.hypot;
 /** Personajes. Atributos de 1 a 5: velocidad, fuerza, alcance, control y salto. */
 export const CAST = [
   { id: 'gorila', st: [2, 5, 3, 2, 2] }, { id: 'rana', st: [4, 3, 3, 3, 5] }, { id: 'zorro', st: [5, 4, 3, 4, 3] }, { id: 'elefante', st: [1, 5, 5, 3, 1] },
-  { id: 'pulpo', st: [2, 2, 5, 4, 2] }, { id: 'pinguino', st: [4, 2, 2, 4, 2] }, { id: 'camaleon', st: [3, 3, 3, 5, 4] }, { id: 'panda', st: [3, 4, 2, 3, 2] },
+  { id: 'pulpo', st: [2, 2, 5, 4, 2] }, { id: 'lobo', st: [4, 2, 2, 4, 2] }, { id: 'camaleon', st: [3, 3, 3, 5, 4] }, { id: 'toro', st: [3, 4, 2, 3, 2] },
 ];
 export const kindOf = (id) => CAST.find((c) => c.id === id) || CAST[0];
-export const NEXT = { gorila: 1, rana: 1, camaleon: 1, panda: 1 }; // poderes que se aplican al siguiente golpe
+export const NEXT = { gorila: 1, rana: 1, camaleon: 1, toro: 1 }; // poderes que se aplican al siguiente golpe
 /** Cambios de reglas: hielo, poca gravedad, turbo, gigantes, minis, bola bomba, bola gorda, lluvia de cocos y plátanos. */
 export const MUTS = ['ice', 'moon', 'turbo', 'giant', 'mini', 'bomb', 'fat', 'coco', 'ban'];
 /** Cajas sorpresa que salen sobre la red. */
 export const ITEMS = ['star', 'bomb', 'big', 'small', 'ban', 'x2', 'coco'];
-/** Lo que tiene de especial cada pista: olas, setas trampolín, bolas de nieve que ruedan y topes de pinball sobre la red. */
-export const GIMS = { playa: 'ola', selva: 'seta', nieve: 'bola', feria: 'pin' };
+/** Lo que tiene de especial cada pista: portales, olas, setas trampolín, bolas de nieve que ruedan y topes de pinball sobre la red. */
+export const GIMS = { azotea: 'portal', playa: 'ola', selva: 'seta', nieve: 'bola', feria: 'pin' };
 const RF = (k) => (k > 1 ? 1 + (k - 1) * .55 : .5 + k * .5), SF = (k) => (k > 1 ? 1 - (k - 1) * .1 : 1 + (1 - k) * .3); // alcance y velocidad según el tamaño
-export const POWER_T = { zorro: 7, elefante: 4, pulpo: 6.8, pinguino: 3.7 };
+export const POWER_T = { zorro: 7, elefante: 4, pulpo: 6.8, lobo: 3.7 };
 
 // ---------- Bola ----------
 /** Avanza la bola. Devuelve lo que ha tocado: '', floor, wall, net, cord u out. */
@@ -60,13 +60,13 @@ export function solve(p, x, z, T, clear = .3) {
 const NAMES = [0, 15, 30, 40];
 export class Match {
   /** cast: lista de personajes, primero los del equipo 0. mod: lo que mejora la pala de quien juega (control, reach o power). */
-  constructor({ cast, games = 2, rng = Math.random, mod = '', home = cast.length / 2, rule = { type: 'sets' }, mut = '', items = ['star'], gim = '' } = {}) {
+  constructor({ cast, games = 2, rng = Math.random, mod = '', home = cast.length / 2, rule = { type: 'sets' }, mut = '', items = ['star'], gim = '', pro = 0 } = {}) {
     const N = [home, cast.length - home], many = /target|coins|rally/.test(rule.type), boss = rule.type === 'boss';
     Object.assign(this, { rule, many, items: items === 1 ? ITEMS : items, count: 0, goal: rule.to || 0, clock: rule.time || 0, hp: [3, rule.hp || 0], win: -1, haz: [], coins: [], tgts: [], fuse: 0, x2: 1, atk: 5, rain: 2, spun: 0 });
     Object.assign(this, { rng, need: games, pts: [0, 0], games: [0, 0], events: [], over: false, t: 0, server: 0, rally: 0, longest: 0, played: 0, fx: [], phase: 'intro', phaseT: 0 });
     this.size = home; this.gim = gim; this.gz = []; this.wave = null; this.gt = 3;
     this.men = cast.map((k, i) => { const c = kindOf(k), [sp, po, re, co, ju] = c.st; const team = i < home ? 0 : 1; return { id: i, team, slot: team ? i - home : i, sz: 1, sz0: 1, szT: 0, slip: 0, combo: 0, boss: boss && team ? 1 : 0, kind: c.id, speed: 4.3 + sp * .38 + (N[team] === 1 ? 1.3 : 0), power: po, reach: 1.02 + re * .12, control: co, jump: 2.35 + ju * .16, energy: 25, assist: 0, help: 0, stats: { hit: 0, win: 0, smash: 0, fail: 0, pow: 0, best: 0 } }; });
-    if (mod) this.men[0][mod] += mod === 'reach' ? .12 : 1; this.ball = { p: [0, 1, 0], v: [0, 0, 0], held: 0 }; this.order = many ? cast.map((_, i) => i).slice(home) : Array.from({ length: Math.max(...N) * 2 }, (_, i) => (i % 2 ? home + (i >> 1) % N[1] : (i >> 1) % N[0])); this.sv = 0; this.setMut(mut, true); this.setup();
+    if (mod) this.men[0][mod] += mod === 'reach' ? .12 : 1; this.men[0].pro = pro > 0 ? 1 : 0; this.men[0].quick = pro > 1 ? 1.25 : 1; this.ball = { p: [0, 1, 0], v: [0, 0, 0], held: 0 }; this.order = many ? cast.map((_, i) => i).slice(home) : Array.from({ length: Math.max(...N) * 2 }, (_, i) => (i % 2 ? home + (i >> 1) % N[1] : (i >> 1) % N[0])); this.sv = 0; this.setMut(mut, true); this.setup();
   }
   emit(type, d) { this.events.push({ type, ...d }); }
   /** Cambia el tamaño: los grandes llegan más lejos y los pequeños corren más. */
@@ -92,7 +92,7 @@ export class Match {
       Object.assign(b, { x, z: z * sd, y: 0, vx: 0, vz: 0, vy: 0, home: Math.sign(x) || 1, want: '', wantT: 0, charge: 0, hitT: 9, swing: null, stun: 0, slow: 0, dive: 0, diveD: [0, 0], rest: 0, sup: false, fast: 0, prev: {}, mood: 0, slip: 0, combo: b.combo || 0 }); if (b.sz !== b.sz0) this.resize(b, b.sz0);
     }
     this.haz = []; this.x2 = 1; this.fuse = this.mut === 'bomb' ? 7 + this.rng() * 5 : 0; this.fuse0 = this.fuse; this.rain = 1.6; this.rainOn = 0; this.atk = 3.5 + this.rng() * 2; if (this.mut === 'ban') for (const t of [0, 1]) this.bananas(t, 3);
-    { const r = this.rng; this.gz = []; this.wave = null; this.gt = 2.2 + r() * 2.5; if (this.gim === 'seta') for (const t of [0, 1]) for (const h of [-1, 1]) this.gz.push({ k: 'seta', x: h * (1.5 + r() * 3.4), z: side(t) * (4 + r() * 5.4), s: 9 }); if (this.gim === 'pin') for (const i of [0, 1]) this.gz.push({ k: 'pin', x0: (i ? 1 : -1) * 2.9, x: (i ? 1 : -1) * 2.9, y: 1.75 + r() * .35, z: 0, f: r() * 6, s: 9 }); }
+    { const r = this.rng; this.gz = []; this.wave = null; this.gt = 2.2 + r() * 2.5; if (this.gim === 'seta') for (const t of [0, 1]) for (const h of [-1, 1]) this.gz.push({ k: 'seta', x: h * (1.5 + r() * 3.4), z: side(t) * (4 + r() * 5.4), s: 9 }); if (this.gim === 'pin') for (const i of [0, 1]) this.gz.push({ k: 'pin', x0: (i ? 1 : -1) * 2.9, x: (i ? 1 : -1) * 2.9, y: 1.75 + r() * .35, z: 0, f: r() * 6, s: 9 }); if (this.gim === 'portal') for (const i of [0, 1]) this.gz.push({ k: 'por', x0: (i ? 1 : -1) * 3.3, x: (i ? 1 : -1) * 3.3, y: 1.7 + r() * .3, z: 0, f: r() * 6, s: 9 }); }
     this.star = null; this.starT = this.rule.type === 'sets' ? 2.5 + this.rng() * 5 : 1.2 + this.rng() * 2; this.fx = []; this.phase = 'serve'; this.phaseT = wheel ? -1.5 : 0; this.rally = 0; this.last = -1; this.lastId = -1; this.bounces = 0; this.path = null; this.serve = true; this.volleyed = false;
     this.ball = { p: [s.x + .5 * side(s.team), .95, s.z - .3 * side(s.team)], v: [0, 0, 0], held: 1, big: 0, hid: 0, n: 0, spin: null, out: false, team: -1, pow: '' };
   }
@@ -100,7 +100,7 @@ export class Match {
   // ---------- Golpes ----------
   /** ¿Puede este equipo golpear ahora? */
   can(team) { return this.phase === 'play' && this.last !== team && !this.ball.out && this.ball.p[2] * side(team) > -.15 && this.bounces < 2 && !(this.serve && this.bounces === 0); }
-  give(b, n) { const e = b.energy; b.energy = Math.min(100, e + n); if (e < 100 && b.energy >= 100) this.emit('ready', { id: b.id }); }
+  give(b, n) { const e = b.energy; b.energy = Math.min(100, e + n * (b.quick || 1)); if (e < 100 && b.energy >= 100) this.emit('ready', { id: b.id }); }
   shoot(b, o) {
     const q = this.ball, s = side(b.team), r = this.rng, stretch = clamp(o.d / b.reach, 0, 1.4), ch = clamp(b.charge / .55, 0, 1), still = hyp(b.vx, b.vz) < 5; let kind = b.want || 'hit', mx = clamp(b.ax || 0, -1, 1), mz = (b.az || 0) * -s; // mz > 0: hacia la red
     const high = q.p[1] > 1.95 && kind === 'hit' && !o.dive, net = Math.abs(b.z) < 5, heavy = q.big && q.team !== b.team, sup = b.sup, lunge = o.dive || heavy;
@@ -116,7 +116,7 @@ export class Match {
     // El peloteo se calienta y cada regla cambia el ritmo.
     if (!lunge && kind !== 'serve') { const lb = kind === 'lob' || kind === 'drop'; if (!lb) T *= 1 - this.heat * (this.rule.type === 'sets' ? .22 : .32); T *= this.mut === 'turbo' ? (lb ? .92 : .8) : this.mut === 'moon' ? 1.16 : this.mut === 'fat' ? 1.1 : 1; }
     let pow = ''; if (!b.bot && kind !== 'serve') { b.combo = perfect ? b.combo + 1 : 0; if (b.combo >= 3 && !sup && !/lob|drop/.test(kind)) { b.combo = 0; pow = 'fuego'; T *= .74; spin = [.55, .88]; clear = Math.min(clear, .12); this.emit('fire', { id: b.id }); } }
-    if (sup) { pow = b.kind; b.sup = false; if (pow === 'gorila') { T = Math.min(T, .62); z = -s * 7.4; spin = [.7, .9]; kind = 'super'; } if (pow === 'rana') { T = Math.min(T, .8); kind = 'super'; } if (pow === 'panda') { T = Math.max(.9, T); spin = [.62, .75]; kind = 'super'; } if (pow === 'camaleon') kind = 'super'; }
+    if (sup) { pow = b.kind; b.sup = false; if (pow === 'gorila') { T = Math.min(T, .62); z = -s * 7.4; spin = [.7, .9]; kind = 'super'; } if (pow === 'rana') { T = Math.min(T, .8); kind = 'super'; } if (pow === 'toro') { T = Math.max(.9, T); spin = [.62, .75]; kind = 'super'; } if (pow === 'camaleon') kind = 'super'; if (b.pro && /rana|toro|camaleon/.test(pow)) T *= .84; }
     // Puntería: cuanto peor colocado, más se abre. A quien juega se le perdona más que a los rivales.
     const err = ((6 - b.control) * .07 + stretch * .3 + (b.slow ? .3 : 0) - ch * .12) * (b.bot ? .55 + (b.err || 0) : .45); x += (r() - .5) * 2 * err; z += (r() - .5) * 2.4 * err;
     x = clamp(x, -W + .5, W - .5); z = -s * clamp(Math.abs(z), 1.4, L - .8);
@@ -125,7 +125,7 @@ export class Match {
     const { v } = solve(q.p, x, z, Math.max(.36, T), clear); this.launch(b, v, spin, kind, pow, perfect);
   }
   launch(b, v, spin, kind, pow, perfect) {
-    const q = this.ball, sp = hyp(...v); Object.assign(q, { v, spin, held: 0, n: 0, big: pow === 'panda' ? 1 : 0, hid: pow === 'camaleon' ? 1 : 0, pow, team: b.team, out: false });
+    const q = this.ball, sp = hyp(...v); Object.assign(q, { v, spin, held: 0, n: 0, big: pow === 'toro' ? 1 : 0, hid: pow === 'camaleon' ? 1 : 0, pow, team: b.team, out: false });
     this.last = b.team; this.lastId = b.id; this.bounces = 0; this.rally++; if (this.rally > 1) this.serve = false; this.hitAt = this.t; this.path = predict(q); this.pathT = 0; b.stats.hit++; b.stats.best = Math.max(b.stats.best, sp); if (kind === 'smash' || kind === 'kick') b.stats.smash++;
     if (this.rule.type === 'rally' && !b.team) { this.count++; } const h = q.p; b.swing = { kind, side: h[0] >= b.x ? 1 : -1, y: h[1], p: h.slice() }; b.hitT = 0; b.want = ''; b.charge = 0; b.rest = kind === 'dive' ? .55 : kind === 'smash' || kind === 'kick' ? .26 : .14; this.give(b, perfect ? 17 : kind === 'serve' ? 4 : 10);
     this.emit('hit', { id: b.id, team: b.team, kind, pow, perfect, v: sp, p: h.slice() }); if (this.rule.type === 'rally' && this.count >= this.goal) this.finish(1);
@@ -162,6 +162,8 @@ export class Match {
     if (this.gim === 'ola') { const w = this.wave; if (!w) { if ((this.gt -= dt) <= 0) { const d = r() < .5 ? 1 : -1; this.wave = { d, x: -d * (W + .6), t: 0, wet: [] }; this.emit('wave', { d }); } } else { w.t += dt; if (w.t > 1.1) w.x += w.d * 5.4 * dt; for (const b of this.men) if (!w.wet.includes(b.id) && this.soaked(b)) { w.wet.push(b.id); this.emit('splash', { id: b.id }); } if (w.x * w.d > W + .6) { this.wave = null; this.gt = 5 + r() * 4; } } }
     if (this.gim === 'bola' && (this.gt -= dt) <= 0) { const b = this.men[Math.floor(r() * this.men.length)], d = r() < .5 ? 1 : -1; this.gt = 2.6 + r() * 2.2; this.haz.push({ k: 'bola', team: b.team, x: -d * (W + 1.1), z: clamp(Math.abs(b.z) + (r() - .5) * 2, 1.4, L - 1.2) * side(b.team), v: d * 6.6, w: 1.05, t: 9 }); this.emit('roll', { d }); }
     if (this.gim === 'seta') for (const b of this.men) { b.hop = Math.max(0, (b.hop || 0) - dt); if (b.hop === 0 && b.y === 0 && b.vy === 0 && b.dive <= 0 && b.stun <= 0) for (const g of this.gz) if (hyp(b.x - g.x, b.z - g.z) < .62) { b.vy = 6.4; b.hop = 1.4; g.s = 0; this.emit('boing', { id: b.id, p: [g.x, .5, g.z] }); break; } }
+    if (this.gim === 'portal') for (const [i, g] of this.gz.entries()) { g.x = g.x0 + Math.sin(this.t * .7 + g.f) * 1.5; if (g.s > .7 && this.bounces === 0 && this.last >= 0 && hyp(q.p[0] - g.x, q.p[1] - g.y, q.p[2]) < .85 + (q.big ? .25 : 0)) { // entra por un aro y sale por el otro, más rápida
+      const o = this.gz[1 - i], d = Math.sign(q.v[2]) || 1, a = q.p.slice(); g.s = o.s = 0; q.p = [o.x, o.y, d * .12]; const { v } = solve(q.p, clamp(o.x * .55 + (r() - .5) * 6, -W + .6, W - .6), d * (6 + r() * 4.6), .72, .12); q.v = v; q.spin = [.7, .86]; this.redo(); this.give(this.men[this.lastId], 14); this.emit('warp', { id: this.lastId, p: a, p2: q.p.slice(), i }); break; } }
     if (this.gim === 'pin') for (const g of this.gz) { g.x = g.x0 + Math.sin(this.t * .8 + g.f) * 2.3; if (g.s > .5 && this.bounces === 0 && this.last >= 0 && hyp(q.p[0] - g.x, q.p[1] - g.y, q.p[2]) < .72 + (q.big ? .25 : 0)) { g.s = 0; // manda la bola a otro sitio bueno del campo al que iba
       const s = Math.sign(q.v[2]) || 1, { v } = solve(q.p, (r() - .5) * 9.4, s * (5 + r() * 5), .95, .12); q.v = v; q.spin = [.74, .84]; this.redo(); this.give(this.men[this.lastId], 14); this.emit('ping', { id: this.lastId, p: [g.x, g.y, 0] }); } }
   }
@@ -175,9 +177,9 @@ export class Match {
   power(b) {
     if (b.energy < 100 || b.sup || this.phase !== 'play') return false; b.energy = 0; b.stats.pow++; const foes = this.men.filter((k) => k.team !== b.team), t = POWER_T[b.kind]; this.emit('power', { id: b.id, team: b.team, kind: b.kind });
     if (NEXT[b.kind]) b.sup = true;
-    else if (b.kind === 'zorro') b.fast = t;
-    else if (b.kind === 'pulpo') for (const k of [...foes, null]) this.fx.push({ type: 'ink', team: 1 - b.team, t, x: k ? clamp(k.x + (this.rng() - .5) * 2, -W + 1.4, W - 1.4) : (this.rng() - .5) * 7, z: k ? clamp(k.z, -L + 1.6, L - 1.6) : -side(b.team) * 7, r: 1.9 });
-    else this.fx.push({ type: b.kind === 'elefante' ? 'wind' : 'ice', team: 1 - b.team, t, x: 0, z: 0, r: 0 });
+    else if (b.kind === 'zorro') b.fast = t * (b.pro ? 1.45 : 1);
+    else if (b.kind === 'pulpo') for (const k of [...foes, null]) this.fx.push({ type: 'ink', team: 1 - b.team, t, x: k ? clamp(k.x + (this.rng() - .5) * 2, -W + 1.4, W - 1.4) : (this.rng() - .5) * 7, z: k ? clamp(k.z, -L + 1.6, L - 1.6) : -side(b.team) * 7, r: b.pro ? 2.35 : 1.9 });
+    else this.fx.push({ type: b.kind === 'elefante' ? 'wind' : 'ice', team: 1 - b.team, t: t * (b.pro ? 1.4 : 1), x: 0, z: 0, r: 0 });
     return true;
   }
 
@@ -203,7 +205,7 @@ export class Match {
   reachBall(b) {
     if (!b.want || b.stun > 0 || b.rest > .2 || !this.can(b.team)) return; const q = this.ball, s = side(b.team), pts = this.path && this.path.pts; if (!pts) return;
     const now = this.t - this.hitAt, i0 = Math.max(0, Math.round((now - this.pathT) * 60)); const cz = b.z - s * .35;
-    if (b.sup && b.kind === 'rana') { const d = hyp(q.p[0] - b.x, q.p[2] - b.z); if (d < 6.6 && (this.bounces > 0 || d < 4)) { this.emit('tongue', { id: b.id, p: q.p.slice() }); this.shoot(b, { d: 0 }); } return; }
+    if (b.sup && b.kind === 'rana') { const d = hyp(q.p[0] - b.x, q.p[2] - b.z); if (d < (b.pro ? 9 : 6.6) && (this.bounces > 0 || d < 4)) { this.emit('tongue', { id: b.id, p: q.p.slice() }); this.shoot(b, { d: 0 }); } return; }
     const top = 1.75 * (b.sz > 1 ? 1 + (b.sz - 1) * .7 : .6 + b.sz * .4), dist = (p, y = b.y) => { const h = p[1] - y, up = h > top ? h - top : h < .35 ? (.35 - h) * .5 : 0; return hyp(p[0] - b.x, p[2] - cz, up * 1.2); };
     // Salto: si la bola va a pasar alta y cerca.
     if (b.want === 'hit' && b.y === 0 && b.vy === 0 && b.dive <= 0) for (let i = i0 + 5; i < Math.min(pts.length, i0 + 17); i++) {
@@ -235,7 +237,7 @@ export class Match {
     if (ev === 'out') { this.emit('over', { p: q.p.slice() }); if (this.bounces) this.point(lt, 'over'); else this.point(1 - lt, 'out'); return; }
     if (ev === 'wall') { this.emit('wall', { p: q.p.slice(), v: hyp(...q.v) }); if (sd !== lt && this.bounces === 0) this.point(1 - lt, 'glass'); return; }
     this.bounces++; this.emit('bounce', { p: q.p.slice(), v: Math.abs(q.v[1]), n: this.bounces, side: sd });
-    if (q.pow === 'gorila' && this.bounces === 1) { q.pow = ''; this.emit('quake', { p: q.p.slice() }); for (const k of this.men) if (k.team !== lt && k.y < .3 && hyp(k.x - q.p[0], k.z - q.p[2]) < 4.3) { k.stun = .55; k.want = ''; } }
+    if (q.pow === 'gorila' && this.bounces === 1) { q.pow = ''; this.emit('quake', { p: q.p.slice() }); for (const k of this.men) if (k.team !== lt && k.y < .3 && hyp(k.x - q.p[0], k.z - q.p[2]) < (this.men[this.lastId].pro ? 6 : 4.3)) { k.stun = this.men[this.lastId].pro ? .85 : .55; k.want = ''; } }
     if (this.phase !== 'play') return;
     if (this.bounces === 1) { if (sd === lt) this.point(1 - lt, 'net'); else if (this.gim === 'seta') { const g = this.gz.find((k) => hyp(k.x - q.p[0], k.z - q.p[2]) < 1); if (g) { g.s = 0; const u = Math.sqrt(2 * G * 2.7); q.v = [q.v[0] * .5, u, q.v[2] * .5]; this.redo(); this.emit('boing', { id: -1, p: [g.x, .5, g.z] }); } } } else this.point(lt, sd === lt ? 'back' : 'double');
   }

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 /** Tamaño de los animales en la pista; en los menús van algo más pequeños. */
-export const SCALE = 1.56;
+export const SCALE = 1.34;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const P = (uR, fR, pd, uL, fL, o = {}) => ({ uR: V(...uR).normalize(), fR: V(...fR).normalize(), pd: V(...pd).normalize(), uL: V(...uL).normalize(), fL: V(...fL).normalize(), tw: 0, ln: 0, rl: 0, hy: 0, hp: 0, nw: 0, ...o });
 const POSE = {
@@ -29,6 +29,10 @@ const POSE = {
 };
 for (const k of ['fh0', 'fh1', 'fh2', 'bh0', 'bh1', 'bh2', 'sm1', 'sm2', 'lb2', 'dv']) POSE[k].nw = 1;
 POSE.show = P([-.62, -.78, .12], [-.86, .42, .3], [.1, 1, -.06], [.45, -.86, .1], [-.42, -.55, .72], { ln: .02 });
+// Chulería: pala al hombro, brazos cruzados y señalar a quien mira
+POSE.hombro = P([-.42, -.84, .34], [.06, .82, .57], [-.22, .62, -.75], [.66, -.72, -.2], [-.72, -.5, .48], { ln: -.05, tw: .12, rl: -.05, hp: -.1, nw: 1 });
+POSE.cruz = P([-.3, -.9, .32], [.82, .12, .56], [.9, .42, .2], [.32, -.9, .3], [-.86, .06, .5], { ln: -.06, hp: -.12, nw: 1 });
+POSE.reta = P([-.42, -.84, .34], [.06, .82, .57], [-.22, .62, -.75], [.3, -.14, .94], [.02, .06, 1], { ln: .06, tw: -.16, hp: .06, nw: 1 });
 // Bailes: posturas que van cayendo a compás, y lo que hace el cuerpo mientras (b: tiempo en compases)
 Object.assign(POSE, {
   b1: P([-.75, -.6, .25], [-.85, -.45, .3], [-.3, .5, .8], [-.05, -.85, .55], [-.75, -.5, .45], { rl: .1 }), b2: P([.05, -.85, .55], [.75, -.5, .45], [.3, .5, .8], [.75, -.6, .25], [.85, -.45, .3], { rl: -.1 }),
@@ -58,7 +62,7 @@ const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Q
 export class Puppet {
   constructor(A) {
     this.A = A; const s = A.spec, sub = (a, b) => V(a[0] - b[0], a[1] - b[1], a[2] - b[2]); this.cur = clone(POSE.idle); this.ph = 0; this.t = Math.random() * 9; this.bl = 2; this.lag = V(0, 0, 0); this.yaw = 0; this.sq = 0; this.sqv = 0; this.look = [0, 0]; this.mouth = '';
-    this.l1 = sub(s.sh, s.th).length(); this.l2 = sub(s.ft, s.sh).length(); this.th = sub(s.th, s.hip); this.ft = V(...s.ft); this.dU = V(.5, -.866, 0); this.leg = this.l1 + this.l2; this.has = !!(A.C.o.noLeg !== true); this.hipY = s.hip[1]; this.a1 = sub(s.fa, s.ua).length(); this.a2 = sub(s.ha, s.fa).length() + A.C.o.hand * .5 + .52; this.pd = V(0, 0, 1); this.pL = V(0, 0, 1); this.rw = 0;
+    this.l1 = sub(s.sh, s.th).length(); this.l2 = sub(s.ft, s.sh).length(); this.th = sub(s.th, s.hip); this.ft = V(...s.ft); this.dU = V(.5, -.866, 0); this.leg = this.l1 + this.l2; this.has = !!(A.C.o.noLeg !== true); this.hipY = s.hip[1]; this.a1 = sub(s.fa, s.ua).length(); this.a2 = sub(s.ha, s.fa).length() + A.C.o.hand * .5 + .475; this.pd = V(0, 0, 1); this.pL = V(0, 0, 1); this.rw = 0;
   }
   /** Estira el brazo para que el centro de la pala llegue a un punto del mundo (dos huesos: brazo y antebrazo con pala). */
   reach(n, p, w) {
@@ -80,7 +84,7 @@ export class Puppet {
     if (s.want) { const bx = s.ball ? (s.ball[0] - s.x) * cy - (s.ball[2] - s.z) * sy : -1, hi = s.ball && s.ball[1] > 2.1 && s.want === 'hit'; p = hi || (air && s.want === 'hit') ? POSE.sm0 : bx <= .1 ? POSE.fh0 : POSE.bh0; k = 16; }
     if (sw && s.hitT < .5) { const hh = s.hitT, kd = sw.kind, sm = /smash|kick/.test(kd) || (kd === 'super' && sw.y > 1.9), up = kd === 'lob' || kd === 'drop'; if (hh < .05) { p = kd === 'dive' ? POSE.dv : sm ? POSE.sm1 : fh ? POSE.fh1 : POSE.bh1; k = 60; } else if (hh < .4) { p = kd === 'dive' ? POSE.dv : sm ? POSE.sm2 : up ? POSE.lb2 : fh ? POSE.fh2 : POSE.bh2; k = 20; } if (hh < .45) mouth = 'open'; }
     if (s.dive > 0) { p = POSE.dv; k = 24; mouth = 'open'; } if (s.cast > 0) { p = POSE.cast; k = 20; mouth = 'open'; } if (s.stun > 0) { p = s.slip > 0 ? POSE.up : POSE.dz; mouth = s.slip > 0 ? 'open' : 'sad'; }
-    if (s.mood > 0) { mouth = 'open'; const w = A.kind; p = w === 'gorila' || w === 'panda' ? POSE.pound : POSE.up; k = 14; } else if (s.mood < 0) { p = POSE.sad; k = 5; mouth = 'sad'; }
+    if (s.mood > 0) { mouth = 'open'; const w = A.kind; p = w === 'gorila' || w === 'toro' ? POSE.pound : POSE.up; k = 14; } else if (s.mood < 0) { p = POSE.sad; k = 5; mouth = 'sad'; }
     const D = s.dance && DANCE[s.dance]; let mv = null; if (D) { const b = (s.beat || 0); mv = D.m(b); p = POSE[D.p[Math.floor(b * 2) % D.p.length]]; k = D.k; mouth = 'open'; } if (s.pose) { p = POSE[s.pose] || p; } if (s.mouth) mouth = s.mouth; blend(c, p, 1 - Math.exp(-k * dt)); this.setMouth(mouth);
     // Muelle vertical: aplasta y estira al saltar, frenar y caer
     this.sqv += (-this.sq * 260 - this.sqv * 15) * dt; this.sq += this.sqv * dt; if (this.air && !air) this.sqv -= 2.6; if (!this.air && air) this.sqv += 2; if (sw && s.hitT < dt * 1.5) this.sqv += 1; this.air = air; const S = clamp(this.sq + (air ? .05 : 0), -.22, .22); A.root.scale.set(1 - S * .5, 1 + S, 1 - S * .5).multiplyScalar(s.scale || SCALE);
@@ -98,7 +102,7 @@ export class Puppet {
     let hy = 0, hx = 0; if (s.ball) { const bx = (s.ball[0] - s.x) * cy - (s.ball[2] - s.z) * sy, bz = (s.ball[0] - s.x) * sy + (s.ball[2] - s.z) * cy, by = s.ball[1] - 1.5; hy = clamp(Math.atan2(bx, Math.max(.3, bz)), -1, 1); hx = clamp(-Math.atan2(by, Math.hypot(bx, bz) + .4), -.85, .5); } if (s.gaze) { hy = s.gaze[0]; hx = s.gaze[1]; }
     const lk = this.look; lk[0] += (hy - lk[0]) * Math.min(1, dt * 9); lk[1] += (hx - lk[1]) * Math.min(1, dt * 9); const sad = s.mood < 0 ? 1 : 0; B.head.rotation.set(lk[1] * .6 * (1 - sad) + c.hp * .6 - leanF * .9 - lie * .75, lk[0] * .6 * (1 - sad) - c.tw * .75, (s.stun > 0 ? Math.sin(t * 8) * .22 : 0) - leanS * .5 + (s.mood > 0 ? Math.sin(t * 7.5) * .1 : 0));
     this.bl -= dt; if (this.bl < 0) this.bl = 1.6 + Math.random() * 3.2; const cl = this.bl < .12 ? 1 : 0, angry = s.want ? .3 : 0; for (const e of A.face.eyes) e.rotation.set(clamp(lk[1] * .4, -.3, .3), clamp(lk[0] * .45, -.4, .4), 0);
-    for (const l of A.face.lids) { const op = -.98 + l.tone * 1.5 + angry * .55 + sad * .5 + (s.stun > 0 ? .7 : 0); l.g.rotation.set(cl ? .95 : op, 0, l.s * (angry * -.9 + sad * .55) * -1); }
+    for (const l of A.face.lids) { const op = -.98 + l.tone * 1.5 + angry * .55 + sad * .5 + (s.stun > 0 ? .7 : 0); l.g.rotation.set(cl ? .95 : op, 0, l.s * ((angry * -.6 - l.tilt * (1 - sad)) + sad * .55) * -1); }
     // Piernas
     if (this.has) {
       const dir = a1.set(lx, 0, lz); if (sp > .2) dir.divideScalar(sp); else dir.set(0, 0, 0); const amp = Math.min(this.leg * .85, stride * .32) * Math.min(1, sp / 2), dx = dir.x, dz = dir.z;

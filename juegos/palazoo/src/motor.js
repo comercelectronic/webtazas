@@ -27,7 +27,7 @@ export class Stage {
   }
   get lv() { return LEVEL[this.q]; }
   size() {
-    const { R, cam, lv } = this, px = Math.min(lv.px, devicePixelRatio || 1), W = this.W = innerWidth, H = this.H = innerHeight; R.setPixelRatio(px); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); if (this.comp) { for (const p of this.comp.passes) if (p.dispose) p.dispose(); this.comp.dispose(); }
+    const { R, cam, lv } = this, px = this.force ? 1 : Math.min(lv.px, devicePixelRatio || 1), W = this.W = this.force ? this.force[0] : innerWidth, H = this.H = this.force ? this.force[1] : innerHeight; R.setPixelRatio(px); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); if (this.comp) { for (const p of this.comp.passes) if (p.dispose) p.dispose(); this.comp.dispose(); }
     const w = Math.max(2, Math.floor(W * px)), h = Math.max(2, Math.floor(H * px)), c = this.comp = new EffectComposer(R, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: lv.msaa })); c.setPixelRatio(1); c.setSize(w, h); c.addPass(new RenderPass(this.scene, cam));
     if (lv.bloom) c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .26, .5, 1.3)); this.fin = new ShaderPass(FINAL); this.fin.uniforms.asp.value = W / H; c.addPass(this.fin); this.fit(); for (const p of this.points) p.u.h.value = h * .75;
   }

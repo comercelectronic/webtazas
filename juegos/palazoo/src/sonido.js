@@ -19,22 +19,30 @@ export function noise(d, v, f = 900, type = 'bandpass', to = 0, at = 0, dst) { i
 /** Golpe de pala: seco y con cuerpo; más fuerte, más grave. */
 export function pop(v, k) { tone(420 - v * 140, .09, 'triangle', .34 * k, 150); tone(980 - v * 220, .045, 'square', .06 * k, 420); noise(.05, .3 * k, 1900); if (v > .6) { tone(110, .22, 'sine', .4 * k, 45); noise(.18, .2 * k, 700, 'bandpass', 200); } }
 export function glass(k) { for (const [f, v] of [[1870, .06], [2790, .035], [640, .1]]) tone(f, .22, 'sine', v * k); noise(.05, .16 * k, 1200); }
-export const jingle = (l, d = .11, type = 'triangle', v = .16) => l.forEach((f, i) => f && tone(f, d * 2.2, type, v, 0, i * d));
+export const jingle = (l, d = .11, type = '', v = .16) => { if (ac) l.forEach((f, i) => { if (!f) return; pluck(f / 2, ac.currentTime + i * d, v * .42, out); tone(f, d * 1.6, 'square', v * .16, 0, i * d); }); void type; };
 
-// ---------- Música: marimba, bajo y percusión ----------
+// ---------- Música: base de trap, con bajo 808, palmada, charles y una melodía corta en menor ----------
 const HZ = (m) => 440 * 2 ** ((m - 69) / 12), SONG = {
-  menu: { bpm: 112, ch: [[60, 64, 67], [57, 60, 64], [65, 69, 72], [67, 71, 74]], mel: '7 . 9 7 . 4 . 2 | 4 . 5 4 . 2 . 0 | 5 . 7 9 . 7 5 . | 4 . 2 . 4 . . . ', key: 60 },
-  play: { bpm: 132, ch: [[60, 64, 67], [65, 69, 72], [57, 60, 64], [67, 71, 74]], mel: '4 . 4 5 . 7 . 4 | 5 . 5 7 . 9 . 7 | 9 7 . 5 . 4 2 . | 1 . 2 . 4 . 2 . | 4 . 4 5 . 7 . 4 | 9 . 9 10 . 9 7 . | 5 . 4 . 2 . 4 . | 0 . . 2 0 . . . ', key: 60 },
-}, MAJ = [0, 2, 4, 5, 7, 9, 11]; let song = null, step = 0, next = 0, shift = 0;
+  menu: { bpm: 138, ch: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mel: '7 . . 9 . . 7 . | 5 . . 4 . . . . | 2 . . 4 . . 7 . | 6 . . . 4 . . . ', kick: 'x..x..x.....x...', hat: 1 },
+  play: { bpm: 150, ch: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]], mel: '7 . 7 . 9 . 7 . | 4 . 5 . 4 . 2 . | 0 . 2 . 4 . 5 4 | 6 . 4 . 2 . 1 . | 7 . 7 . 9 . 11 . | 9 . 7 . 5 . 4 . | 5 . 5 7 . 5 4 . | 6 . . 6 4 . . . ', kick: 'x..x..x.x.x...x.', hat: 2 },
+}, MIN = [0, 2, 3, 5, 7, 8, 10]; let song = null, step = 0, next = 0, shift = 0;
 export function music(name, tr = 0) { if (song === name && shift === tr) return; song = name; shift = tr; step = 0; if (ac) { next = ac.currentTime + .1; mus.gain.setTargetAtTime(name ? 1 : 0, ac.currentTime, .1); } }
 export function duck(v) { if (ac && song) mus.gain.setTargetAtTime(v, ac.currentTime, .12); }
+/** Nota de bajo larga, con algo de saturación para que se oiga en un móvil. */
+function sub(f, d, t, to) { const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain(); o.type = 'sine'; o2.type = 'triangle'; for (const [k, m] of [[o, 1], [o2, 2]]) { k.frequency.setValueAtTime(f * m * 1.9, t); k.frequency.exponentialRampToValueAtTime(f * m, t + .045); if (to) k.frequency.exponentialRampToValueAtTime(to * m, t + d * .9); } g.gain.setValueAtTime(.26, t); g.gain.setValueAtTime(.24, t + d * .45); g.gain.exponentialRampToValueAtTime(.0001, t + d); g2.gain.value = .22; o.connect(g); o2.connect(g2).connect(g); g.connect(mus); for (const k of [o, o2]) { k.start(t); k.stop(t + d); } }
+/** Punteo de sintetizador con filtro que se cierra y un eco. */
+function pluck(f, t, v, dst = mus) { for (const [at, k] of [[0, 1], [.2, .34]]) { const o = ac.createOscillator(), q = ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain(), u = t + at; o.type = 'sawtooth'; q.type = 'square'; o.frequency.value = f; q.frequency.value = f * 1.006; b.type = 'lowpass'; b.Q.value = 6; b.frequency.setValueAtTime(2600, u); b.frequency.exponentialRampToValueAtTime(420, u + .2); g.gain.setValueAtTime(v * k, u); g.gain.exponentialRampToValueAtTime(.0001, u + .27); o.connect(b); q.connect(b); b.connect(g).connect(dst); o.start(u); q.start(u); o.stop(u + .3); q.stop(u + .3); } }
 function sched() {
-  if (!ac || !song || ac.state !== 'running') return; const s = SONG[song], e = 30 / s.bpm / (song === 'play' ? audio.rush : 1); if (next < ac.currentTime) next = ac.currentTime + .05; if (mus.gain.value < .01) mus.gain.setTargetAtTime(1, ac.currentTime, .1);
+  if (!ac || !song || ac.state !== 'running') return; const s = SONG[song], e = 15 / s.bpm / (song === 'play' ? audio.rush : 1); if (next < ac.currentTime) next = ac.currentTime + .05; if (mus.gain.value < .01) mus.gain.setTargetAtTime(1, ac.currentTime, .1);
   const mel = s.m || (s.m = s.mel.replace(/\|/g, ' ').trim().split(/\s+/).map((v) => (v === '.' ? null : +v)));
-  while (next < ac.currentTime + .28) {
-    const i = step % mel.length, bar = Math.floor(step / 8) % s.ch.length, b = step % 8, c = s.ch[bar], t = next + (b % 2 ? e * .12 : 0), d = mus, loop = Math.floor(step / mel.length) % 2;
-    if (b === 0 || b === 3 || b === 6) tone(HZ(c[0] - 24 + shift + (b === 6 ? 7 : 0)), .24, 'triangle', .13, 0, t, d); if (b % 4 === 2 || b === 7) for (const k of c) tone(HZ(k + shift), .1, 'triangle', .028, 0, t, d);
-    const m = mel[i]; if (m !== null && !(loop && song === 'play' && b % 3 === 1)) { const f = HZ(s.key + 12 + shift + MAJ[m % 7] + 12 * Math.floor(m / 7)); tone(f, .3, 'sine', .085, 0, t, d); tone(f * 4, .06, 'sine', .028, 0, t, d); if (loop) tone(f * .75, .2, 'triangle', .018, 0, t, d); }
-    if (b % 4 === 0) tone(120, .1, 'sine', .16, 45, t, d); if (b % 4 === 2) noise(.07, .045, 1900, 'bandpass', 0, t, d); noise(.03, b % 2 ? .014 : .024, 7500, 'highpass', 0, t, d); next += e; step++;
+  while (next < ac.currentTime + .28) { // cada paso es una semicorchea
+    const b = step % 16, bar = Math.floor(step / 16), c = s.ch[bar % s.ch.length], t = next, d = mus, part = Math.floor(bar / 8) % 3, fill = bar % 8 === 7;
+    if (s.kick[b] === 'x' && !(fill && b > 9)) { tone(150, .13, 'sine', .3, 42, t, d); if (b === 0 || b === 6 || b === 10) sub(HZ(c[0] - 24 + shift), b ? e * 4.2 : e * 5.6, t, b === 10 ? HZ(c[0] - 24 + shift + (bar % 2 ? -5 : 7)) : 0); }
+    if (b === 8) { noise(.16, .17, 1500, 'bandpass', 900, t, d); noise(.05, .1, 3200, 'highpass', 0, t + .012, d); } if (song === 'play' && b === 15 && bar % 2) noise(.07, .07, 1700, 'bandpass', 0, t, d);
+    if (b % 2 === 0 || (s.hat > 1 && b % 4 === 3)) noise(.028, b % 4 ? .03 : .05, 8500, 'highpass', 0, t, d); if (bar % 2 && (b === 13 || b === 14)) for (const k of [0, .333, .666]) noise(.02, .035, 9000, 'highpass', 0, t + e * k, d); if (b === 4 && bar % 4 === 3) noise(.2, .03, 7000, 'highpass', 5000, t, d);
+    if (b % 2 === 0) { const m = mel[(step / 2) % mel.length]; if (m !== null && !(part === 2 && song === 'play' && bar % 2)) pluck(HZ(57 + shift + MIN[m % 7] + 12 * Math.floor(m / 7) + (part === 1 ? 12 : 0)), t, part === 1 ? .022 : .034); }
+    if (b === 0) for (const k of c) tone(HZ(k + shift), e * 14, 'triangle', .02, 0, t, d); if (fill && b > 9) noise(.05, .04 + (b - 9) * .012, 1200 + (b - 9) * 260, 'bandpass', 0, t, d); next += e; step++;
   }
 }
+/** Pista de sonido para grabar un vídeo. */
+export function tap() { if (!ac || !ac.createMediaStreamDestination) return null; const d = ac.createMediaStreamDestination(); n.master.connect(d); return { track: d.stream.getAudioTracks()[0], end() { n.master.disconnect(d); } }; }

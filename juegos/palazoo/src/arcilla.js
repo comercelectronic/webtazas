@@ -16,11 +16,23 @@ export class Clay {
     return this._p({ c0: c, rad: mr, d(x, y, z) { let a = x - c[0], b = y - c[1], d = z - c[2]; if (m) { const p = a * m[0] + b * m[1] + d * m[2], q = a * m[3] + b * m[4] + d * m[5], s = a * m[6] + b * m[7] + d * m[8]; a = p; b = q; d = s; } if (mn === mr) return hyp(a, b, d) - mr; const k0 = hyp(a * ir[0], b * ir[1], d * ir[2]), k1 = hyp(a * i2[0], b * i2[1], d * i2[2]); return k1 < 1e-6 ? -mn : k0 * (k0 - 1) / k1; } }, bone, col, k, tag);
   }
   cap(bone, col, a, b, ra, rb, k, tag) { const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = v[0] ** 2 + v[1] ** 2 + v[2] ** 2 || 1e-9; return this._p({ d(x, y, z) { const p = x - a[0], q = y - a[1], s = z - a[2], h = clamp((p * v[0] + q * v[1] + s * v[2]) / l2, 0, 1); return hyp(p - v[0] * h, q - v[1] * h, s - v[2] * h) - (ra + (rb - ra) * h); } }, bone, col, k, tag); }
+  /** Caja de cantos redondeados: h son las medias medidas y r el canto. */
+  rbox(bone, col, c, h, r, k, tag, rot) {
+    let m = null; if (rot) { const e = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)).elements; m = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; }
+    return this._p({ d(x, y, z) { let a = x - c[0], b = y - c[1], d = z - c[2]; if (m) { const p = a * m[0] + b * m[1] + d * m[2], q = a * m[3] + b * m[4] + d * m[5], s = a * m[6] + b * m[7] + d * m[8]; a = p; b = q; d = s; } a = Math.abs(a) - h[0] + r; b = Math.abs(b) - h[1] + r; d = Math.abs(d) - h[2] + r; return hyp(Math.max(a, 0), Math.max(b, 0), Math.max(d, 0)) + Math.min(Math.max(a, b, d), 0) - r; } }, bone, col, k, tag);
+  }
+  /** Anillo tumbado (eje vertical) y ovalado: R = [ancho, fondo], r = grosor. */
+  tor(bone, col, c, R, r, k, tag, rot) {
+    let m = null; if (rot) { const e = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)).elements; m = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; } const [A, B] = R;
+    return this._p({ d(x, y, z) { let a = x - c[0], b = y - c[1], d = z - c[2]; if (m) { const p = a * m[0] + b * m[1] + d * m[2], q = a * m[3] + b * m[4] + d * m[5], s = a * m[6] + b * m[7] + d * m[8]; a = p; b = q; d = s; } const l = hyp(a / A, d / B) || 1e-6, g = hyp(a / A / A, d / B / B) || 1e-6; return hyp(l * (l - 1) / g, b) - r; } }, bone, col, k, tag);
+  }
+  /** Marca la última forma como hueco: se resta de lo que haya hasta ese momento. */
+  cut() { this.prims[this.prims.length - 1].cut = 1; return this; }
   /** Cadena de cápsulas por varios puntos [x,y,z,r]; bones: hueso de cada tramo. */
   chain(bones, col, pts, k, tag) { for (let i = 0; i < pts.length - 1; i++) this.cap(Array.isArray(bones) ? bones[Math.min(i, bones.length - 1)] : bones, col, pts[i], pts[i + 1], pts[i][3], pts[i + 1][3], i ? Math.min(.02, k || .02) : k, tag); return this; }
   /** Pinta donde f(x, y, z, etiqueta) < 0. */
   paint(col, f) { const t = col === 'T'; this.paints.push({ c: t ? [1, 1, 1] : lin(col), t: t ? 1 : 0, f }); return this; }
-  dist(x, y, z) { let d = 1e9; for (const p of this.prims) { const e = p.d(x, y, z), k = p.k; if (d > 1e8) { d = e; continue; } if (k <= 0) { if (e < d) d = e; continue; } const h = Math.max(k - Math.abs(d - e), 0) / k; d = Math.min(d, e) - h * h * k * .25; } return d; }
+  dist(x, y, z) { let d = 1e9; for (const p of this.prims) { const e = p.d(x, y, z), k = p.k; if (p.cut) { d = Math.max(d, -e); continue; } if (d > 1e8) { d = e; continue; } if (k <= 0) { if (e < d) d = e; continue; } const h = Math.max(k - Math.abs(d - e), 0) / k; d = Math.min(d, e) - h * h * k * .25; } return d; }
   grad(x, y, z, e = .006) { const g = [this.dist(x + e, y, z) - this.dist(x - e, y, z), this.dist(x, y + e, z) - this.dist(x, y - e, z), this.dist(x, y, z + e) - this.dist(x, y, z - e)], l = hyp(...g) || 1; return [g[0] / l, g[1] / l, g[2] / l]; }
   /** Punto de la superficie en una dirección, para pegar ojos, boca, etc. */
   hit(o, dir, max = 1.5) { const l = hyp(...dir), d = dir.map((v) => v / l); let t = max; for (let i = 0; i < 90; i++) { const s = this.dist(o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t); if (s < .001) break; t -= s * .8; if (t < 0) break; } return [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t]; }
@@ -48,7 +60,7 @@ export class Clay {
     const N = P.length / 3, vs = [], pr = this.prims, bw = new Float64Array(this.bones.length);
     for (let i = 0; i < N; i++) {
       let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], g = this.grad(x, y, z); const d0 = clamp(this.dist(x, y, z), -cell, cell); x -= g[0] * d0; y -= g[1] * d0; z -= g[2] * d0; g = this.grad(x, y, z);
-      let mn = 1e9; const ds = pr.map((p) => { const d = p.d(x, y, z); if (d < mn) mn = d; return d; }); bw.fill(0); ds.forEach((d, j) => { const e = d - mn; if (e < .16) bw[pr[j].b] += Math.exp(-e / .022); });
+      let mn = 1e9; const ds = pr.map((p) => { const d = p.cut ? 9 : p.d(x, y, z); if (d < mn) mn = d; return d; }); bw.fill(0); ds.forEach((d, j) => { const e = d - mn; if (e < .16) bw[pr[j].b] += Math.exp(-e / .022); });
       let ao = 0; for (const h of [.03, .08, .16]) ao += clamp((h - this.dist(x + g[0] * h, y + g[1] * h, z + g[2] * h)) / h, 0, 1);
       const o = [...bw.keys()].sort((a, b) => bw[b] - bw[a]).slice(0, 4), t = o.reduce((a, b) => a + bw[b], 0); vs.push({ p: [x, y, z], n: g, ao: 1 - ao / 3 * .75, b: o, w: o.map((b) => bw[b] / t), c: this.colorAt(x, y, z, g) });
     }
@@ -69,15 +81,19 @@ export class Clay {
   /** Color (índice de la paleta) que toca en un punto de la superficie. */
   colorAt(x, y, z, n) {
     if (!this.pal) { this.pal = []; const m = new Map(); for (const p of [...this.prims, ...this.paints]) { const k = p.c.join() + p.t; if (!m.has(k)) { m.set(k, this.pal.length); this.pal.push([...p.c, p.t]); } p.i = m.get(k); } }
-    let b = null, mn = 1e9; for (const p of this.prims) { const d = p.d(x, y, z); if (d < mn) { mn = d; b = p; } } let c = b.i; for (const p of this.paints) if (p.f(x, y, z, b.tag, n) < 0) c = p.i; return c;
+    let b = null, mn = 1e9; for (const p of this.prims) { if (p.cut) continue; const d = p.d(x, y, z); if (d < mn) { mn = d; b = p; } } let c = b.i; for (const p of this.paints) if (p.f(x, y, z, b.tag, n) < 0) c = p.i; return c;
   }
 }
 
 /** Material suave con borde de luz; el canal alfa del color dice qué parte lleva el color del equipo. */
-export function clayMat(team, o = {}) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) } }; m.userData.u = u;
+export const SKINS = {
+  sombra: ['#04050b', '#14172b', '#35e0ff', .1], toxico: ['#04110a', '#0f6b2f', '#c6ff1a', .12], lava: ['#120306', '#c4161c', '#ffc62e', .2], hielo: ['#0a1c4d', '#3d8bff', '#f2fbff', .08], neon: ['#13063a', '#c01ee0', '#4df3ff', .18], oro: ['#3a1c00', '#e09a12', '#fff0a8', .1],
+};
+export function clayMat(team, o = {}, skin = '') {
+  const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; }
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 tc; uniform float rim; uniform vec4 fl;').replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(vColor.rgb,vColor.rgb*tc,vColor.a);')
-      .replace('#include <opaque_fragment>', 'float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6); outgoingLight+=fr*rim*(diffuseColor.rgb*.8+.12)*(.45+.55*normal.y); outgoingLight=mix(outgoingLight,fl.rgb,fl.a*(.35+.65*fr));\n#include <opaque_fragment>'); };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 tc,s0,s1,s2; uniform float rim,sk,se; uniform vec4 fl; float gk=0.;')
+      .replace('#include <color_fragment>', 'vec3 bc=vColor.rgb; if(sk>.5){ float g=sqrt(clamp(dot(bc,vec3(.34,.5,.16)),0.,1.)); vec3 r=mix(mix(s0,s1,smoothstep(0.,.5,g)),s2,smoothstep(.5,.92,g)); gk=smoothstep(.55,.9,g)*(1.-vColor.a); bc=mix(r,bc,vColor.a); } diffuseColor.rgb*=mix(bc,vColor.rgb*tc,vColor.a);')
+      .replace('#include <opaque_fragment>', 'float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6); outgoingLight+=diffuseColor.rgb*gk*se*4.+fr*rim*(diffuseColor.rgb*.8+.12)*(.45+.55*normal.y); outgoingLight=mix(outgoingLight,fl.rgb,fl.a*(.35+.65*fr));\n#include <opaque_fragment>'); };
   return m;
 }
