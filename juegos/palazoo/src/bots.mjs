@@ -35,11 +35,11 @@ export class Bot {
   dodge(h, s) { const k = this.id; h.see = h.see || {}; if (h.see[k] === undefined) h.see[k] = this.rng() < s * .85; return h.see[k]; }
   /** Dónde y cuándo cortar la bola, y a quién le toca. */
   choose(m, b, mate) {
-    const sd = side(b.team), pts = m.path.pts, now = m.t - m.hitAt - m.pathT, q = m.ball, s = this.s; if (q.out) return null;
+    const sd = side(b.team), pts = m.path.pts, now = m.t - m.hitAt - m.pathT, q = m.ball, s = this.s, want = m.gym ? m.gym.want : ''; if (q.out) return null;
     const best = (k) => {
       let c = null, cs = 1e9; const v = k.speed * (k.fast > 0 ? 1.7 : 1) * (k.slow ? .5 : 1) * .92;
       for (let i = Math.max(0, Math.floor(now * 60)); i < pts.length; i += 3) {
-        const o = pts[i]; if (o.p[2] * sd < .2 || o.n > 1 || (m.serve && o.n === 0)) continue; const h = o.p[1], hi = k.jump + (s > .3 ? .8 : .3); if (h > hi || h < .22) continue; const t = o.t - now, x = o.p[0], z = clamp(o.p[2] * sd + .35, .7, L - .5) * sd, d = Math.max(0, hyp(x - k.x, z - k.z) - k.reach * .55), need = d / v + .04; if (need > t + .06) continue;
+        const o = pts[i]; if (o.p[2] * sd < .2 || o.n > 1 || (m.serve && o.n === 0)) continue; const h = o.p[1], hi = k.jump + (s > .3 ? .8 : .3); if (h > hi || h < .22) continue; if (want && !b.team && (want === 'air' ? o.n > 0 : want === 'wall' ? o.n !== 1 || o.v[2] * sd > 0 || o.p[2] * sd > L - 1.9 : h < 2.05)) continue; const t = o.t - now, x = o.p[0], z = clamp(o.p[2] * sd + .35, .7, L - .5) * sd, d = Math.max(0, hyp(x - k.x, z - k.z) - k.reach * .55), need = d / v + .04; if (need > t + .06) continue;
         // Prefiere la bola cómoda a la altura de la cintura; de cerca, la volea; y si viene alta, el remate.
         const smash = h > 2.05 && o.v[1] < 2, near = Math.abs(z) < 5; let c0 = t * .55 + Math.abs(h - 1) * .7; if (smash) c0 = near ? .1 - s * .5 + t * .3 : 1.2 - s * .5 + t * .4; else if (o.n === 0) c0 = near ? .5 + t * .4 + Math.abs(h - 1.2) * .3 : 1.5 + t; c0 += Math.max(0, need - t * .8) * 2;
         if (c0 < cs) { cs = c0; c = { x: x - (x >= k.x ? .55 : -.55), z, t: o.t, h, smash, near, late: need > t * .85, n: o.n }; }

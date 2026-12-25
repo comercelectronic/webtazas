@@ -221,3 +221,35 @@ test('técnica: nota según golpes limpios, colocación y excesos, con un consej
 test('cada poder explica qué hace, cuándo usarlo y cómo defenderse, en los tres idiomas', () => {
   for (const l of ['es', 'en', 'ca']) { for (const { id } of S.CAST) { const p = TXT[l].pow[id]; assert.equal(p.length, 4, l + id); assert.ok(p[1].length > 25 && p[2].length > 12 && p[3].length > 8 && p[3].length < 44, l + id + p[3]); } for (const k of new Set(S.LESSON.map((s) => s.k))) assert.equal(TXT[l].gym[k.replace(/\d+$/, '')].length, 2, k); }
 });
+
+// ---------- Escuela de golpes y dianas para todos ----------
+/** Juega un ejercicio entero golpeando como diga how: (partido) => { f: fuerza, a: puntería, k: botón }. */
+function escuela(rule, how, { seed = 5, dice = null } = {}) {
+  const r = A.dice('esc' + seed), m = new S.Match({ cast: ['zorro', 'toro'], items: [], home: 1, rule: dice ? { ...rule, dice } : rule, rng: r, ease: .3 }), g = new Bot(0, .72, r), c = new Bot(1, .1, r), ev = [], zonas = [], H = 1 / 120, i = {}; let ball = -1, plan = null, path = null, done = 0, at = 0, q = null;
+  for (let n = 0; n < 260 / H && m.phase !== 'end'; n++) {
+    const b = m.men[0], now = m.t - m.hitAt - m.pathT; Object.assign(i, { mx: 0, mz: 0, hit: false, lob: false, power: false, ax: null }); if (path !== m.path) { path = m.path; plan = null; done = 0; at = 0; q = null; }
+    if (m.phase === 'play' && m.last === 1 && now > .2) {
+      if (!plan || now > plan.t + .05 || (!plan.mine && now > at)) { plan = g.choose(m, b, null) || { mine: false }; at = now + .15; }
+      if (plan.mine) { q = q || how(m); const d = Math.hypot(plan.x - b.x, plan.z - b.z); if (d > .12) { i.mx = (plan.x - b.x) / d * Math.min(1, d / .5); i.mz = (plan.z - b.z) / d * Math.min(1, d / .5); } i.ax = q.a; if (!done && plan.t - now < q.f * S.FULL + .24) { if (b.want && b.charge >= q.f * S.FULL) done = 1; else i[q.k] = true; } }
+    } else if (b.want && q) i.ax = q.a;
+    if (m.gym.ball !== ball && m.phase === 'serve') { ball = m.gym.ball; if (m.gym.zone) zonas.push([m.gym.zone.x, m.gym.zone.z]); } m.step(H, [i, c.think(m, H)]); ev.push(...m.events.splice(0).filter((e) => e.type === 'gym'));
+  }
+  return { m, ev, zonas };
+}
+const bien = (m) => ({ f: m.rule.pack === 'globo' ? (m.gym.zone.z > -5 ? .13 : .85) : .93, a: m.gym.zone ? Math.max(-1, Math.min(1, m.gym.zone.x / (S.W * .87))) : 0, k: m.rule.pack === 'globo' ? 'lob' : 'hit' });
+
+test('escuela: cada ejercicio tiene diez bolas y quien hace bien el golpe saca estrellas', () => {
+  assert.deepEqual([0, 4, 5, 7, 9, 10].map(S.drillStars), [0, 0, 1, 2, 3, 3]);
+  for (const pack of Object.keys(S.DRILLS)) { const { m, ev } = escuela({ type: 'gym', pack, balls: S.TEN }, bien); assert.equal(m.phase, 'end', pack); assert.equal(ev.length, S.TEN); assert.equal(ev.filter((e) => e.ok).length, m.count); assert.ok(m.count >= 7, `${pack}: ${m.count} (${ev.map((e) => e.why).join()})`); for (const e of ev) { assert.equal(e.k, pack); assert.ok(e.ok || Object.values(TXT).every((x) => x.gymNo[e.why]), e.why); } }
+});
+
+test('escuela: si no es el golpe que toca no cuenta, y dice por qué', () => {
+  const no = (pack, how, why) => { const { m, ev } = escuela({ type: 'gym', pack, balls: S.TEN }, how); assert.ok(m.count <= 1, `${pack}: ${m.count}`); assert.ok(ev.filter((e) => e.why === why).length >= 6, `${pack}: ${ev.map((e) => e.why).join()}`); };
+  no('globo', (m) => ({ ...bien(m), k: 'hit' }), 'boton'); no('fuego', (m) => ({ ...bien(m), f: .35 }), 'weak');
+});
+
+test('dianas de la semana: las mismas bolas para todos, se juegue como se juegue', () => {
+  const t = A.prueba(2973, A.RING), o = (who) => A.setup(t, who, 'gorila'); assert.equal(t.dianas, 1); assert.equal(t.mut, ''); assert.equal(o('zorro').cast.length, 2); for (let d = 0; d < 7; d++) assert.equal(A.prueba(2990, d).dianas, d === A.RING ? 1 : 0);
+  const a = escuela({ type: 'gym', balls: 15 }, bien, { seed: 1, dice: o('zorro').rule.dice }), b = escuela({ type: 'gym', balls: 15 }, () => ({ f: .3, a: 0, k: 'hit' }), { seed: 2, dice: o('toro').rule.dice }); assert.equal(a.zonas.length, 15); assert.deepEqual(a.zonas, b.zonas); assert.notDeepEqual(a.zonas, escuela({ type: 'gym', balls: 15 }, bien, { dice: A.setup(A.prueba(2974, A.RING), 'zorro', 'gorila').rule.dice }).zonas);
+  for (const { id } of S.CAST) assert.notEqual(o(id).cast[0], o(id).cast[1]);
+});

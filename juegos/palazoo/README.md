@@ -8,7 +8,8 @@ Pádel callejero en 3D con ocho bestias, cada una con sus atributos y su poder. 
 - **Aventura**: 30 niveles cortos en cinco mundos (reglas raras, dianas, monedas, resistencia y un jefe gigante al final de cada mundo). Cada jefe da un personaje.
 - **Modo Locura**: las reglas cambian cada dos puntos. También está el partido clásico a dos juegos.
 - **Golpe con puntería y fuerza**: mientras se mantiene el botón se apunta (arrastrándolo, con las flechas, el ratón o la palanca derecha) y crece la fuerza. Al soltar en verde el golpe es perfecto; en rojo, la bola se va fuera. Un toque corto deja la bola cerca de la red.
-- **Entreno**: ocho lecciones cortas (la primera vez salen antes de jugar y se pueden saltar) y Dianas, quince bolas con récord y cuatro medallas. Al acabar cada partido hay una nota de técnica, de D a S, con lo que toca mejorar.
+- **Entreno**: ocho lecciones cortas (la primera vez salen antes de jugar y se pueden saltar); una escuela con cinco golpes (volea, remate, globo, cristal y fuego), diez bolas cada uno y tres estrellas con 5, 7 y 9 aciertos; y Dianas, quince bolas con récord y cuatro medallas. Con las quince estrellas se gana la estela Maestro. Al acabar cada partido hay una nota de técnica, de D a S, con lo que toca mejorar, y en Entreno se ven las últimas veinte.
+- **Reto de la semana**: el jueves son Dianas, con las mismas quince bolas para todo el mundo.
 - **Poderes**: una ficha explica qué hace cada uno, cuándo usarlo y cómo se carga. Cuando lo usa un rival, el aviso dice cómo defenderse.
 - **Mejor jugada**: al acabar se puede ver en bucle y guardar como vídeo vertical de 720 por 1280.
 - Cada personaje sube de nivel al jugar con él: al 3 mejora su poder, al 6 lo carga antes y al 10 consigue el aspecto de oro. Con las monedas se compran colores, accesorios y bailes.

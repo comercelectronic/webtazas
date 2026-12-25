@@ -1,7 +1,8 @@
 /* Amigos: siete pruebas por semana, las mismas para todo el mundo, y una tabla con lo mejor de cada uno.
    Lo de cada persona cabe en un código corto que se manda por enlace, así que funciona sin servidor. Sin dibujo. */
 import { CAST, GIMS } from './sim.mjs';
-export const DAYS = 7, TIME = 75, PRIZE = [150, 90, 50], MAXS = 99990;
+import { BALLS } from './tecnica.mjs';
+export const DAYS = 7, RING = 3, TIME = 75, PRIZE = [150, 90, 50], MAXS = 99990;
 const PL = ['azotea', 'playa', 'selva', 'nieve', 'feria'], MU = ['giant', 'turbo', 'mini', 'fat', 'moon', 'ice', 'ban', 'coco', 'bomb'];
 export const HATK = ['', 'gorra', 'gorro', 'banda', 'cascos', 'gafas', 'vikingo', 'aureola', 'corona'], SKINK = ['', 'sombra', 'toxico', 'lava', 'hielo', 'neon', 'oro'];
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
@@ -18,10 +19,10 @@ export const hoursLeft = (d = new Date()) => Math.ceil(((weekOf(d) + 1) * 7 - 3)
 /** La prueba de un día: pista, regla y rivales. Cada día aprieta un poco más. */
 export function prueba(week, day) {
   const r = dice(`palazoo ${week}`), a = mixed(PL, r), b = mixed(PL, r), mu = mixed(MU, r), foes = Array.from({ length: DAYS }, () => mixed(CAST.map((c) => c.id), r).slice(0, 2)); let pl = [...a, ...b]; if (a[4] === b[0]) pl = [...a, ...b.slice(1)];
-  return { week, day, place: pl[day], mut: day === 0 ? '' : mu[day], foes: foes[day], sk: .2 + day * .045 };
+  return { week, day, place: pl[day], mut: day === 0 || day === RING ? '' : mu[day], dianas: day === RING ? 1 : 0, foes: foes[day], sk: .2 + day * .045 };
 }
-/** Lo que hay que pasarle a Match. Aquí no cuentan ni la pala ni el nivel del personaje: gana quien juega mejor. */
-export const setup = (t, who, mate) => ({ cast: [who, mate, ...t.foes], home: 2, rule: { type: 'score', time: TIME }, mut: t.mut, items: ['star', 'star', 'big', 'x2', 'ban'], gim: GIMS[t.place] || '', rng: dice(`partido ${t.week} ${t.day}`) });
+/** Lo que hay que pasarle a Match. El jueves son dianas: las mismas quince bolas para todos. Aquí no cuentan ni la pala ni el nivel del personaje: gana quien juega mejor. */
+export const setup = (t, who, mate) => (t.dianas ? { cast: [who, t.foes.find((k) => k !== who)], items: [], rule: { type: 'gym', balls: BALLS, dice: dice(`dianas ${t.week}`) }, rng: dice(`partido ${t.week} ${t.day}`) } : { cast: [who, mate, ...t.foes], home: 2, rule: { type: 'score', time: TIME }, mut: t.mut, items: ['star', 'star', 'big', 'x2', 'ban'], gim: GIMS[t.place] || '', rng: dice(`partido ${t.week} ${t.day}`) });
 
 // ---------- Personas ----------
 export const nick = (s) => String(s === undefined || s === null ? '' : s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();

@@ -3,7 +3,7 @@
 import * as A from './amigos.mjs';
 import { api, canLive, Live } from './red.js';
 import { portal, inFrame, link, send, room, arrival } from './portal.js';
-const VER = 4, num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+const VER = 5, num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');
 export function pandilla(g) {
   const { $, el, face } = g; let day = A.dayIx(), live = null, foe = null, cfg = null, busy = false, last = null, ask = null;
   const me = () => g.save.ami, card = () => ({ id: me().id, n: me().n, wk: me().wk, p: me().p, ...g.card() }), mine = () => A.total(card(), me().wk), rows = () => A.table(card(), me().f, me().wk), test = () => A.prueba(me().wk, day);
@@ -23,7 +23,7 @@ export function pandilla(g) {
   function draw() {
     const L = g.L, w = me().wk, now = A.dayIx(), t = test(), l = rows(); $('aBack').textContent = L.back; $('aN').disabled = !!portal.name; $('aN').querySelector('svg').style.display = portal.name ? 'none' : ''; $('aN').querySelector('span').textContent = me().n; $('aN').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aT').textContent = L.amiT; $('aH').textContent = L.leftT(A.hoursLeft());
     $('aD').replaceChildren(...Array.from({ length: 7 }, (_, i) => { const b = el('button', (me().p[i] ? 'ok' : '') + (i > now ? ' lk' : '') + (i === now && !me().p[i] ? ' nx' : '')); b.append(el('b', '', L.dias[i]), el('span', '', me().p[i] ? num(me().p[i]) : i > now ? '' : '–')); b.setAttribute('aria-label', `${L.retoN(L.diaN[i])}. ${i > now ? L.lockD(L.diaN[i]) : me().p[i] ? L.pts(me().p[i]) : ''}`); b.setAttribute('aria-pressed', i === day); b.onclick = () => { g.click(); day = i; draw(); }; return b; }));
-    const lock = day > now; $('aG').textContent = `${L.place[t.place]}${t.mut ? '. ' + L.mut[t.mut][0] : ''}. ${lock ? L.lockD(L.diaN[day]) + '.' : L.goal.score(A.TIME)}`; $('aG').classList.toggle('m', lock); $('aP').textContent = L.play; $('aP').disabled = lock; $('aP').style.opacity = lock ? .45 : 1; $('aC').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aC').querySelector('span').textContent = L.change;
+    const lock = day > now; $('aG').textContent = `${L.place[t.place]}${t.dianas ? '. ' + L.gymR : t.mut ? '. ' + L.mut[t.mut][0] : ''}. ${lock ? L.lockD(L.diaN[day]) + '.' : t.dianas ? L.goal.dianas : L.goal.score(A.TIME)}`; $('aG').classList.toggle('m', lock); $('aP').textContent = L.play; $('aP').disabled = lock; $('aP').style.opacity = lock ? .45 : 1; $('aC').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aC').querySelector('span').textContent = L.change;
     $('aL').replaceChildren(...l.map((f) => { const e = el('div', f.me ? 'me' : ''), r = f.r && (f.r[0] || f.r[1]) ? el('small', '', `${f.r[0]}–${f.r[1]}`) : ''; const n = el('span', 'n', f.n); if (r) n.append(r); e.append(el('b', '', f.t ? f.pos : '–'), face(f.w), n, el('strong', '', num(f.t))); return e; })); $('aO').hidden = l.length > 1; $('aO').textContent = L.alone;
     $('aS').textContent = L.invite; $('aV').textContent = L.live; $('aV').hidden = !canLive(); $('aJ').textContent = L.haveC; $('aQ').hidden = !me().liga; $('aQ').textContent = L.ligaC(me().liga);
   }
