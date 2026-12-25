@@ -1,6 +1,6 @@
 # Instagram de El Glopet y Se llama Paco
 
-Este paquete tiene todo lo que hay que publicar del **28 de diciembre de 2026 al 21 de marzo de 2027**: 96 publicaciones, 4 por semana en cada cuenta. Las imágenes, los vídeos y los textos están terminados. Solo hay que publicarlos el día y a la hora que tocan.
+Este paquete tiene todo lo que hay que publicar del **28 de diciembre de 2026 al 21 de marzo de 2027**: 132 publicaciones. El Glopet publica cada día (84 en total, y 48 de ellas son reels). Se llama Paco, 4 días por semana (48). Las imágenes, los vídeos y los textos están terminados. Solo hay que publicarlos el día y a la hora que tocan.
 
 ## Qué hay aquí
 
@@ -23,7 +23,7 @@ Cada carpeta se llama `fecha_hora_tema`, por ejemplo `2026-12-28_1900_paraula-ga
 | --- | --- | --- |
 | Cuenta | @elglopet | **Pendiente de crear.** No publiques nada de `sellamapaco/` en @elglopet |
 | Idioma | Catalán | Castellano |
-| Días | Lunes, miércoles, viernes y domingo | Lunes, miércoles, viernes y domingo |
+| Días | Todos. Los martes, jueves y sábados, un reel de humor o para aprender | Lunes, miércoles, viernes y domingo |
 | Tono | Sobrio, con gracia. Una palabra, dos definiciones | De andar por casa. Frases cortas que se reenvían |
 
 ## Cómo publicar
@@ -36,11 +36,35 @@ Paso a paso:
 2. Crea la publicación con las imágenes de la carpeta, **en orden**. No las recortes: ya miden 1080 × 1350 (reels, 1080 × 1920).
 3. Copia `texto.txt` tal cual. No cambies precios, plazos ni definiciones.
 4. Pega el texto alternativo: *Configuración avanzada → Texto alternativo*.
-5. En los reels, elige `portada.jpg` como portada y añade música de la biblioteca de Instagram a volumen bajo. Los vídeos no llevan sonido. Si la cuenta es de empresa, usa solo la música que Instagram ofrece para empresas.
+5. En los reels, elige `portada.jpg` como portada y mira la columna «sonido» del calendario:
+   - **Ya lleva sonido** (los 36 de martes, jueves y sábado de El Glopet): súbelo tal cual. La música y los efectos están hechos para esos vídeos, así que no hay problemas de derechos.
+   - **Añade música** (los demás): pon una canción de la biblioteca de Instagram a volumen bajo. Si la cuenta es de empresa, usa solo la música que Instagram ofrece para empresas.
 6. Haz lo que dice la columna «historia».
 7. Marca la publicación como hecha.
 
 Si un día no se puede publicar, sáltate esa publicación si era de una fecha señalada (Reyes, San Valentín…). Si no, publícala al día siguiente. No publiques dos seguidas en la misma cuenta.
+
+## Los reels de martes, jueves y sábado
+
+Son los que tienen que traer gente nueva. No enseñan tazas ni piden comprar: hacen reír o enseñan algo, y acaban con «Segueix @elglopet».
+
+| Serie | De qué va | Qué se busca |
+| --- | --- | --- |
+| Traductor català-català | Lo que dice tu madre, tu grupo o un excursionista, y lo que quiere decir | Que lo envíen a alguien |
+| Com ho dius? | El mapa: tomàquet, tomata, tomàtiga… | Que comenten cómo lo dicen en su pueblo |
+| Endevina la frase | Frases hechas con emojis y tres segundos para acertar | Que lo vean entero y comenten |
+| De menys a més | De «estic cansat» a «no puc dir ni fava» | Que contesten con su nivel |
+| Embarbussaments | Trabalenguas para decir en voz alta | Que se graben y os etiqueten |
+| El temps, en català | Las horas y las despedidas eternas | Que lo guarden |
+| Costums de casa | Reyes, Tres Tombs, la Candelera, la crema… | Que lo compartan el día que toca |
+| Ho sabies? | Palabras y expresiones | Que lo guarden y lo envíen |
+
+- **No los cambies de día** si son de «Costums de casa»: van ligados a la fecha.
+- **Comparte las respuestas.** Las mejores contestaciones del mapa o del traductor, en la historia del día siguiente. A la gente le gusta salir.
+- **Si alguien se graba** con un trabalenguas y os etiqueta, compártelo siempre.
+- **No borres un reel que vaya flojo.** Instagram puede enseñarlo semanas después.
+- **«La frase del dia».** Cuando la web nueva esté publicada, pon cada mañana una historia con el enlace a `https://elglopet.com/frase-del-dia/`. Es un juego de un minuto con una frase distinta cada día, y la gente vuelve para no perder la racha.
+- **Reels de prueba.** Si Instagram os ofrece esa opción, úsala con uno de cada serie: lo enseña primero a gente que no os sigue y así se ve cuál funciona.
 
 ## Durante la primera hora
 
@@ -64,12 +88,12 @@ Es cuando más se nota responder.
 
 - **Nombre** (sale en las búsquedas): `El Glopet · Tasses en català`
 - **Biografía:**
-  > Una paraula, dues definicions ☕
-  > Tasses amb paraules i frases catalanes
+  > Un glop de català cada dia ☕
+  > Paraules, jocs i tasses amb gràcia
   > 11,95 € · enviament gratuït
   > 👇 Tria la teva o demana'n una
 - **Enlace:** `https://elglopet.com`
-- **Fijadas arriba:** `2026-12-28 garrepa`, `2027-01-03 una per a cada amic` y `2027-01-13 castellanismes`. Son las que mejor explican de qué va la cuenta.
+- **Fijadas arriba:** `2026-12-29 traductor de mare`, `2027-01-09 mapa del tomàquet` y `2027-01-03 una per a cada amic`: humor, lengua y tazas, por ese orden. Cuando un reel nuevo funcione mejor, cámbialo.
 - **Foto de perfil:** la que ya tenéis.
 - **Historias destacadas** (portadas en `elglopet/perfil/`): *Tasses*, *Paraules*, *A mida*, *Enviaments* y *Quina ets?* (el test de la web).
 
@@ -90,11 +114,11 @@ Es cuando más se nota responder.
 
 Diez minutos, en *Panel para profesionales*. Lo importante, por este orden:
 
-1. **Compartidos.** Es lo que hace crecer la cuenta. Apunta las tres publicaciones más compartidas.
+1. **Compartidos y seguidores nuevos de cada reel.** Es lo que hace crecer la cuenta. Apunta los tres reels más compartidos y de qué serie son.
 2. **Guardados.** Dicen qué listas y palabras interesan.
 3. **Visitas al perfil y toques en el enlace.** Dicen qué vende.
 
-Los «me gusta» cuentan poco. Cada cuatro semanas, repite el formato que más se comparte y quita el que menos. Las horas (19:00 y 20:30 entre semana, 11:00 los domingos) son un punto de partida: cámbialas cuando Instagram diga a qué hora se conecta vuestra gente.
+Los «me gusta» cuentan poco. Cada cuatro semanas, haced más de la serie que más se comparte y quitad la que menos. Las horas (19:00 y 20:30 entre semana, 11:00 los domingos) son un punto de partida: cámbialas cuando Instagram diga a qué hora se conecta vuestra gente.
 
 ## Cuando se acabe
 
@@ -106,7 +130,7 @@ Dale esta carpeta y pégale esto:
 
 ```text
 Eres quien publica en Instagram para El Glopet (catalán) y Se llama Paco (castellano). Lee LEEME.md y calendario.json.
-Cada día, mira qué publicaciones tienen la fecha de hoy (zona Europe/Madrid). Para cada una, prepara el carrusel o el reel con los archivos de su carpeta, en orden, y usa el campo «texto» sin cambiar nada. Añade el texto alternativo y prográmala a su hora en la cuenta que indica «cuenta».
+Cada día, mira qué publicaciones tienen la fecha de hoy (zona Europe/Madrid). Para cada una, prepara el carrusel o el reel con los archivos de su carpeta, en orden, y usa el campo «texto» sin cambiar nada. Si «sonido» es «propio», no añadas música; si es «añadir», avísame para elegirla. Añade el texto alternativo y prográmala a su hora en la cuenta que indica «cuenta».
 No publiques nada de Se llama Paco hasta que te diga cuál es su cuenta. No inventes textos, precios ni opiniones. Si falta un archivo o algo no cuadra, no publiques y avísame.
-Los domingos, dime qué tres publicaciones se han compartido más.
+Los domingos, dime qué tres reels se han compartido más, de qué serie son y cuántos seguidores nuevos ha habido.
 ```

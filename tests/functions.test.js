@@ -770,3 +770,25 @@ test('test de paraules: tots els resultats tenen tassa, són coherents i surten 
     assert.ok(share > 0.03 && share < 0.16, `${slug} surt el ${(share * 100).toFixed(1)} % de les vegades`);
   }
 });
+
+// ---------- Jocs de la web ----------
+test('la frase del dia: lletres, errors, dia i quadrets', () => {
+  const j = require('../assets/frase.js');
+  const frases = require('../data/frase-del-dia.json');
+  assert.strictEqual(j.dayIndex(new Date(2026, 11, 26, 23, 59)), 0);
+  assert.strictEqual(j.dayIndex(new Date(2027, 2, 29, 0, 1)) - j.dayIndex(new Date(2027, 2, 28, 12)), 1); // canvi d'hora
+  assert.deepStrictEqual(['à', 'Ç', 'ï', '\'', '·', ' '].map(j.plain), ['A', 'Ç', 'I', '', '', '']);
+  assert.deepStrictEqual(j.state('Fer l\'ànec', 'FERLANC'), { errors: 0, won: true, lost: false });
+  assert.deepStrictEqual(j.state('Fer l\'ànec', 'XYZWVU'), { errors: 6, won: false, lost: true });
+  assert.strictEqual(j.squares('abc', 'AXB', true), '💡🟩🟥🟩');
+  assert.strictEqual(new Set(frases.map((f) => f[0])).size, frases.length);
+  for (const [frase, emojis, vol] of frases) assert.ok(frase && emojis.length > 1 && vol, frase);
+});
+
+test('d\'on és el teu català: qui parla d\'una manera obté el seu parlar', () => {
+  const { winner } = require('../assets/test.js');
+  const { preguntes, resultats } = require('../data/parlars.json');
+  const tria = { central: [0, 0, 0, 0, 0, 0, 0, 0], 'nord-occidental': [1, 1, 0, 1, 1, 1, 0, 0], valencia: [2, 1, 1, 1, 2, 1, 2, 0], balear: [3, 1, 2, 2, 3, 0, 1, 0], rossellones: [1, 0, 3, 3, 0, 0, 1, 2] };
+  assert.deepStrictEqual(Object.keys(tria).sort(), Object.keys(resultats).sort());
+  for (const [k, picks] of Object.entries(tria)) assert.strictEqual(winner(preguntes, picks), k);
+});

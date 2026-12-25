@@ -154,6 +154,7 @@ Pots donar-te de baixa des de l'enllaç que hi ha a cada correu. Cal tenir almen
   <tbody>
     ${SHOP ? '<tr><td><code>tdm-cart</code></td><td>Emmagatzematge local (propi)</td><td>Recordar què tens a la cistella.</td><td>Fins que la buidis o acabis la compra</td></tr>' : ''}
     <tr><td><code>tdm-consent</code></td><td>Emmagatzematge local (propi)</td><td>Recordar què has triat a l'avís de cookies.</td><td>12 mesos</td></tr>
+    <tr><td><code>eg-frase</code></td><td>Emmagatzematge local (propi)</td><td>Només si jugues a «La frase del dia»: recordar la partida d'avui i el teu marcador. No s'envia enlloc.</td><td>Fins que l'esborris</td></tr>
     <tr><td><code>tdm-admin</code></td><td>Emmagatzematge de sessió (propi)</td><td>Mantenir la sessió a la zona d'administració. Només per al titular de la botiga.</td><td>Fins que tanques la pestanya</td></tr>
     ${SHOP ? '<tr><td>Cookies de Stripe</td><td>De tercers (stripe.com)</td><td>Processar el pagament i prevenir el frau. Només es creen a la pàgina de pagament de Stripe.</td><td>Segons <a href="https://stripe.com/es/cookies-policy/legal" rel="noopener" target="_blank">Stripe</a></td></tr>' : ''}
   </tbody>

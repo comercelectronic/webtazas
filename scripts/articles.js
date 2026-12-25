@@ -336,4 +336,5 @@ module.exports = [
     ],
   },
   ...require('./articles-nous'),
+  ...require('./articles-llengua'),
 ];

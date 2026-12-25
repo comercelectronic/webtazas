@@ -1,6 +1,7 @@
 const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, metaDescription, hexDe, llenc3D } = require('./lib');
 const articles = require('./articles');
 const { testBand } = require('./pages-test');
+const { jugarCards } = require('./pages-jugar');
 const { productCard, productGrid, newsletterForm, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
 
 const newProducts = catalog.filter((p) => p.new);
@@ -220,9 +221,10 @@ ${offerProducts.length ? `<section class="section offers-band" aria-labelledby="
 
 <section class="section" aria-labelledby="ideas-title">
   <div class="container narrow">
-    ${sectionHead('Per llegir', 'Paraules que val la pena saber', 'Insults, paraules boniques i frases fetes, amb el que volen dir.', { id: 'ideas-title' })}
+    ${sectionHead('Per jugar i per llegir', 'Un glop de català cada dia', 'Una frase nova per endevinar cada matí, un test i guies per saber què volem dir.', { id: 'ideas-title' })}
     <ul class="article-list">
-      ${['paraules-boniques-en-catala', 'insults-en-catala', 'frases-fetes-en-catala'].map((x) => articles.find((a) => a.slug === x)).map((a) => `<li class="article-card"><a href="/idees-de-regal/${a.slug}/"><img src="${a.image}" alt="" width="600" height="600" loading="lazy"><span><strong>${esc(a.title)}</strong><span>${esc(a.description)}</span></span></a></li>`).join('')}
+      ${jugarCards()}
+      ${['les-hores-en-catala', 'insults-en-catala', 'paraules-boniques-en-catala'].map((x) => articles.find((a) => a.slug === x)).map((a) => `<li class="article-card"><a href="/idees-de-regal/${a.slug}/"><img src="${a.image}" alt="" width="600" height="600" loading="lazy"><span><strong>${esc(a.title)}</strong><span>${esc(a.description)}</span></span></a></li>`).join('')}
     </ul>
     <p class="section-cta"><a class="btn btn--ghost btn--lg" href="/idees-de-regal/">Totes les guies ${icon('arrow')}</a></p>
   </div>

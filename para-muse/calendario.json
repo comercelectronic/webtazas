@@ -52,6 +52,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2026-12-29",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Traductor català-català",
+   "sonido": "propio",
+   "tema": "Traductor de mare catalana",
+   "texto": "Servei de traducció oficial. 📖\n\nQuina frase de la teva mare hi falta? La posem al pròxim.\n\nI envia-l'hi. Contestarà «molt bonic» i vol dir que t'ha descobert.\n\n#humorcatalà #català #encatalà #catalunya #elglopet",
+   "alt": [
+    "Vídeo «Traductor de mare catalana»: La mare diu: «Fes el que vulguis.» I vol dir: No ho facis. La mare diu: «Ja ho faré jo.» I vol dir: Aixeca't ara mateix. La mare diu: «Agafa una jaqueta, per si de cas.» I vol dir: Tinc fred jo. La mare diu: «Que no has menjat?» I vol dir: Has menjat dues vegades. La mare diu: «Ja em diràs alguna cosa.» I vol dir: Truca'm. Avui. Envia-ho a la teva mare. Si t'atreveixes."
+   ],
+   "historia": "Compártelo en la historia con la pegatina de pregunta: «Quina frase hi falta?».",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2026-12-29_1900_reel-traductor-de-mare",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2026-12-30",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -100,6 +121,27 @@
    "dia": "miércoles"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2026-12-31",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "El temps, en català",
+   "sonido": "propio",
+   "tema": "Quan un català diu «marxem»",
+   "texto": "Avui, a mitjanit i deu, algú dirà «bé, nosaltres marxem». 🚪\n\nNo us el cregueu.\n\nEtiqueta qui sempre és l'últim a sortir. Bona entrada d'any!\n\n#català #lesquarts #humorcatalà #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo “Quan un català diu «marxem»”: un rellotge avança. A les 23.00, «Bé, nosaltres marxem.» Asseguts. A les 23.25, «Va, ara sí.» Drets, amb l'abric a la mà. A les 23.50, «I la teva germana, com està?» Al rebedor. A les 0.15, «Apa, doncs.» Al replà. L'ascensor ja se n'ha anat dues vegades. A les 0.40, «Escriviu quan arribeu!» Des del cotxe, amb la finestra abaixada. Temps real de comiat: 1 h 40 min"
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2026-12-31_1900_reel-marxem",
+   "dia": "jueves"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-01-01",
@@ -140,11 +182,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-01-02",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Endevina la frase",
+   "sonido": "propio",
+   "tema": "Quina frase feta és?",
+   "texto": "Tres frases fetes. Tres segons cadascuna. ⏱️\n\nDigues als comentaris quantes n'has encertat (la veritat).\n\n1. Somiar truites\n2. Buscar tres peus al gat\n3. Tirar la casa per la finestra\n\n#frasesfetes #català #endevinalles #jocs #elglopet",
+   "alt": [
+    "Vídeo «Quina frase feta és?»: endevinalla amb emojis. Les respostes: somiar truites, buscar tres peus al gat, tirar la casa per la finestra. Quantes n'has encertat?"
+   ],
+   "historia": "Compártelo en la historia con la pegatina de cuestionario: «Quantes n'has encertat?» 0, 1, 2, 3.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-02_1100_reel-endevina-1",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-01-03",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Ya ha comido. Él te dirá que no.",
    "texto": "Ya ha comido. Él te dirá que no. 🍗\n\n¿El tuyo también tiene hambre desde 2019? Etiqueta a quien le da dos veces porque nadie avisó.\n\nIlustración a partir de una foto de Rick Ligthelm (CC BY 2.0).\n\n#sellamapaco #perros #labrador #reelsdeperros",
    "alt": [
@@ -164,6 +228,7 @@
    "fecha": "2027-01-03",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Una per a cada amic",
    "texto": "Sis amics, sis paraules. Etiqueta'ls i que cadascú accepti la seva. 👇\n\nSi en falta una per al teu grup, digues com és i li busquem la paraula.\n\n#elglopet #encatalà #paraulescatalanes #amics #humorencatalà",
    "alt": [
@@ -228,6 +293,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-01-05",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Costums de casa",
+   "sonido": "propio",
+   "tema": "Qui paga el tortell de Reis?",
+   "texto": "Demà, al voltant de la taula, tothom mastegarà a poc a poc. 👑\n\nEl rei porta corona. La fava paga el tortell. I sempre hi ha algú que «no ha trobat res».\n\nEtiqueta'l abans que se l'empassi. Bona nit de Reis!\n\n#tradicions #culturapopular #catalunya #català #elglopet",
+   "alt": [
+    "Vídeo «Qui paga el tortell de Reis?»: un tortell de Reis. Dins del tortell hi ha dues coses amagades. Si et toca el rei, corona i a manar. Si et toca la fava, pagues el tortell. I si t'has empassat la fava per no pagar… Aquí ho sabem tots. Qui paga cada any a casa teva?"
+   ],
+   "historia": "Compártelo en la historia el mismo día, con una encuesta con la pregunta final del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-05_1900_reel-tortell-de-reis",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-01-06",
    "hora": "11:00",
    "formato": "Carrusel",
@@ -264,6 +350,27 @@
    ],
    "carpeta": "sellamapaco/2027-01-06_1100_frase-westie",
    "dia": "miércoles"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-01-07",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "De menys a més",
+   "sonido": "propio",
+   "tema": "Quina bateria et queda avui?",
+   "texto": "Tornada a la feina: tria el teu nivell. 🔋\n\nCansat · Baldat · Rebentat · Fet pols · No puc dir ni fava\n\nContesta amb el número i no cal que diguis res més. T'entenem.\n\n#català #paraulescatalanes #llenguacatalana #vocabulari #elglopet",
+   "alt": [
+    "Vídeo «Quina bateria et queda avui?»: una bateria que es buida. 72 %: estic cansat. Encara respons correus. 48 %: estic baldat. Els contestes amb un «ok». 26 %: estic rebentat. Et fan mal músculs que no coneixies. 11 %: estic fet pols. El sofà ja té la teva forma. 1 %: no puc dir ni fava. Bona nit. I tu, a quin tant per cent estàs?"
+   ],
+   "historia": "Compártelo en la historia con una encuesta de las palabras del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-07_1900_reel-bateria",
+   "dia": "jueves"
   },
   {
    "cuenta": "@elglopet",
@@ -310,11 +417,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-01-09",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Com ho dius?",
+   "sonido": "propio",
+   "tema": "D'això, com en dius?",
+   "texto": "Pa amb… què? 🍅\n\nTomàquet, tomata, tomaca, tomàtiga, domàtiga. I a l'Alguer, pomata.\n\nTotes són català i totes taquen igual la camisa. Digues d'on ets i com en dius!\n\n#català #parlars #dialectes #paraulescatalanes #elglopet",
+   "alt": [
+    "Vídeo «D'això, com en dius?»: mapa animat. Barcelona: tomàquet. Lleida: tomata. València: tomaca. Palma: tomàtiga. un poble de Mallorca: domàtiga. I a casa teva?"
+   ],
+   "historia": "Súbelo a la historia con la pegatina de pregunta: «I tu, com en dius?». Al día siguiente, comparte las mejores respuestas.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-09_1100_reel-mapa-tomaquet",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-01-10",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Dos kilos de perro. Veinte de mala leche.",
    "texto": "Dos kilos de perro. Veinte de mala leche. 😤\n\nMándaselo a quien viva con uno. Con respeto, que lo va a leer él.\n\nIlustración a partir de una foto de ~ Laurie ~ (CC BY 2.0).\n\n#sellamapaco #perros #chihuahua #reelsdeperros",
    "alt": [
@@ -334,6 +463,7 @@
    "fecha": "2027-01-10",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "La paraula de gener",
    "texto": "Hi ha setmanes que es fan amb ganes i setmanes que es fan d'esma.\n\nesma f. Instint que et permet fer les coses gairebé sense pensar-hi.\n\nEnvia-la a qui te'n dona quan no te'n queda. 🧭\n\n#elglopet #encatalà #paraulescatalanes #gener #llenguacatalana",
    "alt": [
@@ -398,6 +528,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-01-12",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Traductor català-català",
+   "sonido": "propio",
+   "tema": "Com penja el telèfon un català",
+   "texto": "Durada de la trucada: 2 minuts. Durada del comiat: 4. 📞\n\nNosaltres en comptem onze. Tu quants en fas?\n\nEnvia-ho a la persona que mai no penja primer.\n\n#humorcatalà #català #encatalà #catalunya #elglopet",
+   "alt": [
+    "Vídeo «Com penja el telèfon un català»: una trucada que no s'acaba mai. «Doncs res…» «Vinga.» «Va.» «Apa.» «Ja ens direm coses.» «Vinga, va.» «Doncs això.» «Adeu.» «Adeu, adeu.» «Apa, adeu.» «Adeu-adeu-adeu-adeu.» Onze comiats. Una trucada."
+   ],
+   "historia": "Compártelo en la historia con la pegatina de pregunta: «Quina frase hi falta?».",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-12_1900_reel-trucada",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-01-13",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -448,6 +599,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-01-14",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "De menys a més",
+   "sonido": "propio",
+   "tema": "Quin fred fa avui?",
+   "texto": "El termòmetre català no va amb graus, va amb paraules. 🥶\n\nFresqueta → fred → rasca → un fred que pela → garratibat.\n\nEn quin punt ets ara mateix? Digues poble i paraula.\n\n#català #paraulescatalanes #llenguacatalana #vocabulari #elglopet",
+   "alt": [
+    "Vídeo «Quin fred fa avui?»: un termòmetre que baixa. 12 graus: fa fresqueta. Jaqueta fina i valentia. 7 graus: fa fred. Ho diu tothom a l'ascensor. 2 graus: fa rasca. Mans a les butxaques. -2 graus: fa un fred que pela. Només es veuen ulls. -6 graus: estic garratibat. Ja no sents els peus. Tu quina dius més?"
+   ],
+   "historia": "Compártelo en la historia con una encuesta de las palabras del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-14_1900_reel-escala-fred",
+   "dia": "jueves"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-01-15",
    "hora": "13:30",
    "formato": "Carrusel",
@@ -486,11 +658,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-01-16",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Costums de casa",
+   "sonido": "propio",
+   "tema": "Per què en diem els Tres Tombs?",
+   "texto": "Un tomb, dos tombs, tres tombs. 🐴\n\nLa tradició mana fer tres voltes a l'església, o a la imatge del sant, i beneir els animals. A Barcelona la cavalcada està documentada almenys des del 1825.\n\nEl teu gos ja té hora per a la benedicció?\n\n#tradicions #culturapopular #catalunya #català #elglopet",
+   "alt": [
+    "Vídeo «Per què en diem els Tres Tombs?»: animals que donen tres voltes a una església. Demà és Sant Antoni Abat, patró dels animals domèstics. Era el dia que els animals de càrrega no treballaven. Els portaven a beneir i feien tres voltes a l'església del sant. Avui hi van cavalls, gossos, gats… i algun conill despistat. Al teu poble, encara es fan?"
+   ],
+   "historia": "Compártelo en la historia el mismo día, con una encuesta con la pregunta final del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-16_1100_reel-tres-tombs",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-01-17",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "¿De qué raza es? De la familia.",
    "texto": "Hoy es San Antón, el patrón de los animales. Vamos, que hoy manda él. Como todos los días. 🐾\n\n¿De qué raza es? De la familia.\n\nDeja su foto o su nombre en los comentarios y lo felicitamos uno a uno.\n\nIlustración a partir de una foto de Meberh7100 (CC BY 2.0).\n\n#sellamapaco #perros #sananton #perrosmestizos",
    "alt": [
@@ -510,6 +704,7 @@
    "fecha": "2027-01-17",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Què vol dir «baliga-balaga»?",
    "texto": "Què vol dir «baliga-balaga»? Tens cinc segons. ⏳\n\nEscriu A, B o C abans que giri la tassa. No s'hi val a mirar els comentaris.\n\n#elglopet #encatalà #paraulescatalanes #endevina #llenguacatalana",
    "alt": [
@@ -574,6 +769,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-01-19",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "El temps, en català",
+   "sonido": "propio",
+   "tema": "Les hores en català, en 20 segons",
+   "texto": "El truc: no miris l'hora que has deixat, mira la que ve. 🕣\n\nA les 8.30 ja han passat dos quarts de camí cap a les nou: dos quarts de nou.\n\nÉs el sistema tradicional del català central. En altres llocs diuen «les vuit i mitja», i també està bé.\n\nGuarda-t'ho i envia-ho a qui sempre arriba una hora tard.\n\n#català #lesquarts #humorcatalà #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo «Les hores en català, en 20 segons»: un rellotge avança quart a quart. 8.00: les vuit. Comença l'hora que va cap a les nou. 8.15: un quart de nou. Ja ha passat 1 quart del camí. 8.30: dos quarts de nou. N'han passat 2. 8.45: tres quarts de nou. N'han passat 3. 9.00: les nou. I tornem a començar. Compta quarts cap a l'hora que ve."
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-19_1900_reel-hores",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-01-20",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -612,6 +828,27 @@
    ],
    "carpeta": "sellamapaco/2027-01-20_2030_frase-podenco",
    "dia": "miércoles"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-01-21",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Traductor català-català",
+   "sonido": "propio",
+   "tema": "L'àvia tenia resposta per a tot",
+   "texto": "Es diuen retrucs, i són el servei d'atenció al client de les àvies. 👵\n\nMenja't una cama. I si no en tens prou, menja't un bou.\n\nQuina et deien a casa? Fem-ne la llista sencera als comentaris.\n\n#humorcatalà #català #encatalà #catalunya #elglopet",
+   "alt": [
+    "Vídeo «L'àvia tenia resposta per a tot»: Tu: «Tinc gana.» L'àvia: Menja't una cama. Tu: «Tinc set.» L'àvia: Jo en tinc vuit i encara no bec. Tu: «Tinc calor.» L'àvia: Posa el cul a la frescor. Tu: «Què passa?» L'àvia: Un burro per la plaça. Quina et deien a tu?"
+   ],
+   "historia": "Compártelo en la historia con la pegatina de pregunta: «Quina frase hi falta?».",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-21_1900_reel-retrucs",
+   "dia": "jueves"
   },
   {
    "cuenta": "@elglopet",
@@ -658,11 +895,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-01-23",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Embarbussaments",
+   "sonido": "propio",
+   "tema": "A veure si pots",
+   "texto": "Primera volta, a poc a poc. La segona, ja veurem. 🎤\n\nSetze jutges d'un jutjat mengen fetge d'un penjat.\n\nI si ho claves, la segona part: si el penjat es despengés, es menjaria els setze fetges dels setze jutges que l'han jutjat.\n\nRepte: grava't dient-ho de pressa i etiqueta @elglopet.\n\n#embarbussaments #català #repte #llenguacatalana #elglopet",
+   "alt": [
+    "Vídeo «A veure si pots»: un embarbussament per dir en veu alta, primer a poc a poc i després de pressa. Setze jutges d'un jutjat mengen fetge d'un penjat. Grava't i etiqueta'ns."
+   ],
+   "historia": "Compártelo en la historia con el texto «Grava't i etiqueta'ns» y comparte los vídeos en que os etiqueten.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-23_1100_reel-setze-jutges",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-01-24",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Salió a pasear. Va por el portal.",
    "texto": "Salió a pasear. Va por el portal. 🚶\n\nMándaselo a quien da la vuelta a la manzana en tres etapas.\n\nIlustración a partir de una foto de Claudio Gennari (CC BY 2.0).\n\n#sellamapaco #perros #bulldogingles #reelsdeperros",
    "alt": [
@@ -682,6 +941,7 @@
    "fecha": "2027-01-24",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Bufar i fer ampolles",
    "texto": "«Tranquil, això és bufar i fer ampolles.»\n\nHo diuen just abans que es compliqui tot.\n\nbufar i fer ampolles: ser molt fàcil. En castellà diuen «coser y cantar». Nosaltres fem ampolles. 🍾\n\nA qui li has sentit dir i no ho era gens?\n\n#elglopet #encatalà #paraulescatalanes #frasesfetes #llenguacatalana",
    "alt": [
@@ -746,6 +1006,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-01-26",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Com ho dius?",
+   "sonido": "propio",
+   "tema": "D'això, com en dius?",
+   "texto": "Crispetes, de què? 🌽\n\nBlat de moro, moresc, panís, dacsa. I a les Illes, també blat de les Índies.\n\nLa mateixa panotxa i tot un país a dins. Digues d'on ets i com en dius.\n\n#català #parlars #dialectes #paraulescatalanes #elglopet",
+   "alt": [
+    "Vídeo «D'això, com en dius?»: mapa animat. Barcelona: blat de moro. Tarragona: moresc. Lleida: panís. Alacant: dacsa. Eivissa: dacsa. I a casa teva?"
+   ],
+   "historia": "Súbelo a la historia con la pegatina de pregunta: «I tu, com en dius?». Al día siguiente, comparte las mejores respuestas.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-26_1900_reel-mapa-blat-de-moro",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-01-27",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -796,6 +1077,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-01-28",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Traductor català-català",
+   "sonido": "propio",
+   "tema": "Com diu que no un català",
+   "texto": "Hi ha qui diu «no». I hi ha qui diu «ja ho veurem». 🙅\n\nEtiqueta algú a qui deus un sopar des del 2019.\n\n#humorcatalà #català #encatalà #catalunya #elglopet",
+   "alt": [
+    "Vídeo «Com diu que no un català»: Diu: «Ja ho veurem.» És un no: No. Diu: «Ja et diré alguna cosa.» És un no: No, i no et diré res. Diu: «A veure com em va…» És un no: Em va malament. Diu: «Home, com vulguis…» És un no: Ni se t'acudeixi. Diu: «Sí, sí, un dia hem de quedar.» És un no: Fins al pròxim enterrament. Quina fas servir tu?"
+   ],
+   "historia": "Compártelo en la historia con la pegatina de pregunta: «Quina frase hi falta?».",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-28_1900_reel-dir-que-no",
+   "dia": "jueves"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-01-29",
    "hora": "13:30",
    "formato": "Carrusel",
@@ -834,11 +1136,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-01-30",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Endevina la frase",
+   "sonido": "propio",
+   "tema": "Quina frase feta és?",
+   "texto": "Nivell mitjà. O això diuen els que l'han fet. ⏱️\n\nSense mirar els comentaris: quantes n'has encertat?\n\n1. Treure foc pels queixals\n2. Fer campana\n3. Tenir la paella pel mànec\n\n#frasesfetes #català #endevinalles #jocs #elglopet",
+   "alt": [
+    "Vídeo «Quina frase feta és?»: endevinalla amb emojis. Les respostes: treure foc pels queixals, fer campana, tenir la paella pel mànec. Quantes n'has encertat?"
+   ],
+   "historia": "Compártelo en la historia con la pegatina de cuestionario: «Quantes n'has encertat?» 0, 1, 2, 3.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-01-30_1100_reel-endevina-2",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-01-31",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "No ladra. Opina en voz alta.",
    "texto": "No ladra. Opina en voz alta. 🎤\n\nMándaselo a quien discute con su husky y pierde.\n\nQuedan dos semanas para San Valentín. Si la quieres con tu perro, esta es la semana para pedirla.\n\nIlustración a partir de una foto de Leo Bernabé (CC BY 2.0).\n\n#sellamapaco #perros #husky #huskysiberiano",
    "alt": [
@@ -858,6 +1182,7 @@
    "fecha": "2027-01-31",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Tu ets la meva cuca de llum",
    "texto": "cuca de llum f.\n1. Insecte que fa llum a la foscor de les nits d'estiu.\n2. Persona que t'il·lumina les nits més fosques.\n\nEnvia-la a la teva. ✨\n\nI si la vols per Sant Valentí, aquesta és la setmana per demanar-la.\n\n#elglopet #encatalà #paraulescatalanes #paraulesboniques #frasesdamor",
    "alt": [
@@ -922,6 +1247,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-02",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Costums de casa",
+   "sonido": "propio",
+   "tema": "Avui sabrem si s'acaba l'hivern",
+   "texto": "Ells tenen una marmota. Nosaltres, un refrany. 🕯️\n\nSi la Candelera plora, l'hivern és fora. Si la Candelera riu, l'hivern és viu.\n\nMira per la finestra i digues-nos poble i veredicte: plora o riu?\n\n#tradicions #culturapopular #catalunya #català #elglopet",
+   "alt": [
+    "Vídeo «Avui sabrem si s'acaba l'hivern»: pluja i sol. Si la Candelera plora, l'hivern és fora. Si la Candelera riu, l'hivern és viu. Plora vol dir que plou. Riu, que fa sol. No és una marmota, però té segles d'experiència. Al teu poble, plora o riu?"
+   ],
+   "historia": "Compártelo en la historia el mismo día, con una encuesta con la pregunta final del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-02_1900_reel-candelera",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-03",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -958,6 +1304,27 @@
    ],
    "carpeta": "sellamapaco/2027-02-03_2030_frase-basset",
    "dia": "miércoles"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-02-04",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "De menys a més",
+   "sonido": "propio",
+   "tema": "Dijous Gras, en cinc verbs",
+   "texto": "Dijous Gras: botifarra d'ou, truita, coca de llardons i zero remordiments. 🍳\n\nTastar → picar → fer un mos → endrapar → fer-se un tip.\n\nA quin verb has arribat avui? Etiqueta amb qui.\n\n#català #paraulescatalanes #llenguacatalana #vocabulari #elglopet",
+   "alt": [
+    "Vídeo «Dijous Gras, en cinc verbs»: una taula plena de menjar que es va buidant. Tastar: «Només un trosset.» Picar: «Això no compta.» Fer un mos: «Ara sí que he menjat.» Endrapar: Ja no parles. Fer-se un tip: «Demà, amanida.» Tu on t'has aturat?"
+   ],
+   "historia": "Compártelo en la historia con una encuesta de las palabras del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-04_1900_reel-escala-menjar",
+   "dia": "jueves"
   },
   {
    "cuenta": "@elglopet",
@@ -1000,11 +1367,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-02-06",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Embarbussaments",
+   "sonido": "propio",
+   "tema": "Segur que t'encalles",
+   "texto": "Si el dius tres vegades seguides sense encallar-te, ets oficialment un pinxo. 😎\n\nEn Pinxo va dir a en Panxo: «Vols que et punxi amb un punxó?». I en Panxo va dir a en Pinxo: «Punxa'm, però a la panxa no».\n\nRepte per a tota la família: qui s'encalla, para taula.\n\n#embarbussaments #català #repte #llenguacatalana #elglopet",
+   "alt": [
+    "Vídeo «Segur que t'encalles»: un embarbussament per dir en veu alta, primer a poc a poc i després de pressa. En Pinxo va dir a en Panxo: «Vols que et punxi amb un punxó?» I en Panxo va dir a en Pinxo: «Punxa'm, però a la panxa no.» Grava't i etiqueta'ns."
+   ],
+   "historia": "Compártelo en la historia con el texto «Grava't i etiqueta'ns» y comparte los vídeos en que os etiqueten.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-06_1100_reel-pinxo-i-panxo",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-02-07",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Lleva esmoquin. Y ronca con él.",
    "texto": "Lleva esmoquin. Y ronca con él. 🤵\n\nEs Carnaval y él ya venía vestido de casa. ¿Disfrazas al tuyo o te mira y se te quitan las ganas?\n\nIlustración a partir de una foto de Dennis Yang (CC BY 2.0).\n\n#sellamapaco #perros #bostonterrier #carnaval",
    "alt": [
@@ -1024,6 +1413,7 @@
    "fecha": "2027-02-07",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "I tu, què li ets?",
    "texto": "Sis maneres de dir «t'estimo» sense dir-ho. ❤️\n\nQuina li escau a la teva persona? Envia-l'hi i no li expliquis res.\n\nFalta una setmana per Sant Valentí. L'enviament triga de 3 a 7 dies laborables: si la vols per al 14, escriu-nos avui i et direm si hi arriba.\n\n#elglopet #encatalà #paraulescatalanes #santvalentí #frasesdamor",
    "alt": [
@@ -1086,6 +1476,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-09",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Costums de casa",
+   "sonido": "propio",
+   "tema": "Per què aquesta senyora té set cames?",
+   "texto": "El primer compte enrere el van inventar les àvies. 🐟\n\nLa Vella Quaresma té set cames, una per setmana. A la mà, un bacallà, perquè en Quaresma no es menjava carn. Cada setmana se n'hi treu una i, quan s'acaben, és Pasqua.\n\nQui l'havia pintat a l'escola?\n\n#tradicions #culturapopular #catalunya #català #elglopet",
+   "alt": [
+    "Vídeo «Per què aquesta senyora té set cames?»: la Vella Quaresma perd les set cames, una per una. És la Vella Quaresma. Demà comença la Quaresma. Té una cama per setmana fins a Pasqua: set. Cada setmana se n'hi treu una. Quan no n'hi queda cap, ja és Pasqua. La teníeu penjada a l'escola?"
+   ],
+   "historia": "Compártelo en la historia el mismo día, con una encuesta con la pregunta final del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-09_1900_reel-vella-quaresma",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-10",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -1136,6 +1547,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-11",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Com ho dius?",
+   "sonido": "propio",
+   "tema": "D'això, com en dius?",
+   "texto": "Truita de… 🥔\n\nPatata, trumfa, trumfo, creïlla, pataca. Cinc noms i cap de dolent.\n\nDigues d'on ets i com en dius. I, ja que hi som: amb ceba o sense?\n\n#català #parlars #dialectes #paraulescatalanes #elglopet",
+   "alt": [
+    "Vídeo «D'això, com en dius?»: mapa animat. Barcelona: patata. la Cerdanya: trumfa. Vic: trumfo. València: creïlla. Alacant: pataca. I a casa teva?"
+   ],
+   "historia": "Súbelo a la historia con la pegatina de pregunta: «I tu, com en dius?». Al día siguiente, comparte las mejores respuestas.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-11_1900_reel-mapa-patata",
+   "dia": "jueves"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-12",
    "hora": "13:30",
    "formato": "Carrusel",
@@ -1176,9 +1608,31 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-13",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Ho sabies?",
+   "sonido": "propio",
+   "tema": "Una expressió per a tot",
+   "texto": "Com ho tradueixes, «Déu n'hi do»? No ho tradueixes. Ho vius. 🤷\n\nServeix per admirar, per criticar i per no contestar.\n\nEnvia-ho a algú que estigui aprenent català. Déu n'hi do, el que l'espera.\n\n#català #encatalàsisplau #llenguacatalana #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo «Una expressió per a tot»: la resposta sempre és «Déu n'hi do». Situació: Et serveixen un plat enorme. Vol dir: Quina quantitat! Situació: El cosí s'ha fet una casa. Vol dir: I amb quins diners? Situació: —Com ha anat l'examen? Vol dir: No preguntis més. Situació: —T'ha agradat la pel·lícula? Vol dir: M'he adormit. Situació: Fa tres hores que caminem. Vol dir: Prou. I tu, quan ho dius?"
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-13_1100_reel-deu-n-hi-do",
+   "dia": "sábado"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-14",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Tu ets el meu caliu",
    "texto": "caliu m.\n1. Brasa colgada sota la cendra que conserva l'escalfor.\n2. Escalfor afectuosa d'algú que, passi el que passi, no s'apaga.\n\nBon Sant Valentí a qui fa anys que no us apagueu. 🔥\n\n#elglopet #encatalà #paraulescatalanes #santvalentí #paraulesboniques",
    "alt": [
@@ -1198,6 +1652,7 @@
    "fecha": "2027-02-14",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Te sigue a todas partes. Al baño, también.",
    "texto": "Te sigue a todas partes. Al baño, también. ❤️\n\nEso es amor y lo demás, flores. Feliz San Valentín a los que duermen con uno que ronca.\n\nEtiqueta a tu Valentín. El de cuatro patas.\n\nIlustración a partir de una foto de j9sk9s (CC BY 2.0).\n\n#sellamapaco #perros #sanvalentin #carlino",
    "alt": [
@@ -1260,6 +1715,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-16",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Ho sabies?",
+   "sonido": "propio",
+   "tema": "Català o castellanisme?",
+   "texto": "Cinc paraules, dos segons cadascuna. ✅\n\nBústia, vaixell, endoll, vorera i segell. Si n'has fallat alguna, tranquil: aquí ningú no posa nota.\n\nQuina se t'escapa a tu? A nosaltres, «enxufe», cada dia.\n\n#català #encatalàsisplau #llenguacatalana #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo «Català o castellanisme?»: dues paraules i una de bona. Les bones: bústia, vaixell, endoll, vorera, segell. Cinc de cinc?"
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-16_1900_reel-tria-la-bona",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-17",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -1312,6 +1788,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-18",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "De menys a més",
+   "sonido": "propio",
+   "tema": "Quants croissants has menjat?",
+   "texto": "De cap a un fotimer, sense passar per caixa. 🥐\n\nCap · Un parell · Uns quants · Un munt · Un fotimer.\n\nDe què en tens un fotimer, tu?\n\n#català #paraulescatalanes #llenguacatalana #vocabulari #elglopet",
+   "alt": [
+    "Vídeo «Quants croissants has menjat?»: cada vegada cauen més croissants. Cap: Mentida. Un parell: Que poden ser tres. Uns quants: Ja no els comptes. Un munt: Algú t'ha vist. Un fotimer: La fornera et tuteja. Fotimer. Quina gran paraula."
+   ],
+   "historia": "Compártelo en la historia con una encuesta de las palabras del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-18_1900_reel-escala-quantitat",
+   "dia": "jueves"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-19",
    "hora": "13:30",
    "formato": "Carrusel",
@@ -1356,9 +1853,31 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-20",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Traductor català-català",
+   "sonido": "propio",
+   "tema": "Traductor d'excursionista català",
+   "texto": "Demà, a les set, al lloc de sempre. 🥾\n\nEtiqueta qui va dir «és planer» i encara li dura la vergonya. O no.\n\n#humorcatalà #català #encatalà #catalunya #elglopet",
+   "alt": [
+    "Vídeo «Traductor d'excursionista català»: Diu: «És planer.» I vol dir: Porta casc. Diu: «Ja quasi hi som.» I vol dir: Falta una hora i mitja. Diu: «Agafem aquesta drecera.» I vol dir: Ens hem perdut. Diu: «Hi ha una font.» I vol dir: Hi havia una font. Diu: «Només portem un mos.» I vol dir: Tres quilos de fuet. Envia-ho al grup de la muntanya."
+   ],
+   "historia": "Compártelo en la historia con la pegatina de pregunta: «Quina frase hi falta?».",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-20_1100_reel-excursionista",
+   "dia": "sábado"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-21",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Paraules que no volem perdre",
    "texto": "Avui és el Dia Internacional de la Llengua Materna. 💬\n\nUna llengua es manté viva per una raó molt senzilla: la fem servir. Per demanar el pa, per discutir i per dir t'estimo.\n\nQuina paraula no voldries que es perdés mai?\n\n#elglopet #encatalà #paraulescatalanes #llenguamaterna #llenguacatalana",
    "alt": [
@@ -1378,6 +1897,7 @@
    "fecha": "2027-02-21",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Tiene más estudios que toda la casa.",
    "texto": "Tiene más estudios que toda la casa. 🎓\n\nMándaselo a quien tiene un border collie y un máster, y sabe quién es el listo.\n\nIlustración a partir de una foto de Audrey (CC BY 2.0).\n\n#sellamapaco #perros #bordercollie #reelsdeperros",
    "alt": [
@@ -1440,6 +1960,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-23",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Com ho dius?",
+   "sonido": "propio",
+   "tema": "D'això, com en dius?",
+   "texto": "Qui té una granera, agrana. Qui té una escombra, escombra. I qui té germans, discuteix a qui li toca. 🧹\n\nGranera es diu a gairebé tot el territori. Tu en quin equip ets?\n\n#català #parlars #dialectes #paraulescatalanes #elglopet",
+   "alt": [
+    "Vídeo «D'això, com en dius?»: mapa animat. Barcelona: escombra. Lleida: granera. València: granera. Palma: granera. Perpinyà: escombra. Escombres o agranes?"
+   ],
+   "historia": "Súbelo a la historia con la pegatina de pregunta: «I tu, com en dius?». Al día siguiente, comparte las mejores respuestas.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-23_1900_reel-mapa-escombra",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-24",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -1482,6 +2023,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-02-25",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Ho sabies?",
+   "sonido": "propio",
+   "tema": "Quedem per berenar?",
+   "texto": "La mateixa paraula. Vuit hores de diferència. ⏰\n\nA Barcelona, el berenar és a la tarda. A Mallorca i a Menorca, també ho és el primer àpat del dia.\n\nEnvia-ho a la teva amiga mallorquina i pregunteu-vos l'hora abans de quedar.\n\n#català #encatalàsisplau #llenguacatalana #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo «Quedem per berenar?»: conversa per mòbil entre la Laia, de Barcelona, i l'Aina, de Palma. Queden per berenar: l'Aina hi va a les nou del matí i la Laia, a dos quarts de sis de la tarda. A Mallorca i a Menorca, berenar també és esmorzar."
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-25_1900_reel-berenar",
+   "dia": "jueves"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-02-26",
    "hora": "13:30",
    "formato": "Carrusel",
@@ -1520,11 +2082,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-02-27",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Endevina la frase",
+   "sonido": "propio",
+   "tema": "Quina frase feta és?",
+   "texto": "L'última té trampa. O no: potser és que estàs tocat del bolet. 🍄\n\n1. Matar dos pardals d'un tret\n2. Costar un ull de la cara\n3. Estar tocat del bolet\n\nEtiqueta el teu tocat del bolet preferit.\n\n#frasesfetes #català #endevinalles #jocs #elglopet",
+   "alt": [
+    "Vídeo «Quina frase feta és?»: endevinalla amb emojis. Les respostes: matar dos pardals d'un tret, costar un ull de la cara, estar tocat del bolet. Quantes n'has encertat?"
+   ],
+   "historia": "Compártelo en la historia con la pegatina de cuestionario: «Quantes n'has encertat?» 0, 1, 2, 3.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-02-27_1100_reel-endevina-3",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-02-28",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Buscaba ratones. Encontró calcetines.",
    "texto": "Buscaba ratones. Encontró calcetines. 🧦\n\nHoy es el Día de Andalucía y este es de los suyos: el bodeguero andaluz, criado en las bodegas de Jerez.\n\nMándaselo a quien tenga uno y dos calcetines sin pareja.\n\nIlustración a partir de una foto de Carl Milner (CC BY 2.0).\n\n#sellamapaco #perros #bodegueroandaluz #diadeandalucia",
    "alt": [
@@ -1544,6 +2128,7 @@
    "fecha": "2027-02-28",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Què vol dir «fer un pet com un glà»?",
    "texto": "Què vol dir «fer un pet com un glà»? No és el que sembla. 🌰\n\nA, B o C, abans que giri la tassa.\n\nI ara digues: què se t'ha espatllat aquesta setmana?\n\n#elglopet #encatalà #paraulescatalanes #endevina #frasesfetes",
    "alt": [
@@ -1606,6 +2191,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-03-02",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "El temps, en català",
+   "sonido": "propio",
+   "tema": "Quina hora és? En català, eh",
+   "texto": "La quarta separa els que en saben dels que diuen «les set i vint». 🕢\n\nDos quarts d'onze · Tres quarts de cinc · Un quart d'una · Un quart i cinc de vuit.\n\nEl truc és al reel del 19 de gener. Quantes n'has dit bé?\n\n#català #lesquarts #humorcatalà #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo «Quina hora és? En català, eh»: quatre rellotges i la seva resposta. 10.30: dos quarts d'onze. 4.45: tres quarts de cinc. 12.15: un quart d'una. 7.20: un quart i cinc de vuit. Quatre de quatre? Matrícula."
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-02_1900_reel-hores-repte",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-03-03",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -1656,6 +2262,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-03-04",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "De menys a més",
+   "sonido": "propio",
+   "tema": "Com plou, al teu poble?",
+   "texto": "De xim-xim a bots i barrals en quinze segons. 🌧️\n\nUn bot és el sac de cuir on es portava el vi. Un barral, un barril petit. Així que imagina't com plou.\n\nQuina paraula dius tu quan plou poquet? Al teu poble segur que n'hi ha una altra.\n\n#català #paraulescatalanes #llenguacatalana #vocabulari #elglopet",
+   "alt": [
+    "Vídeo «Com plou, al teu poble?»: cada vegada plou més. Fa un xim-xim: No cal paraigua. Sí que en cal. Cau un ruixat: Fort, i se'n va aviat. Quin xàfec: Tothom sota el mateix balcó. Quin aiguat: Sabates noves, és clar. Plou a bots i barrals: La roba era estesa. Un bot és un sac de cuir per al vi. Un barral, un barril petit."
+   ],
+   "historia": "Compártelo en la historia con una encuesta de las palabras del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-04_1900_reel-escala-pluja",
+   "dia": "jueves"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-03-05",
    "hora": "13:30",
    "formato": "Carrusel",
@@ -1694,11 +2321,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-03-06",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Embarbussaments",
+   "sonido": "propio",
+   "tema": "Aquest sembla fàcil",
+   "texto": "Sembla fàcil. Digues-ho de pressa i en parlem. 🥖\n\nDuc pa sec al sac, m'assec on soc i el suco amb suc.\n\nEnvia-ho a qui té la llengua més ràpida de la família i demana-li un àudio.\n\n#embarbussaments #català #repte #llenguacatalana #elglopet",
+   "alt": [
+    "Vídeo «Aquest sembla fàcil»: un embarbussament per dir en veu alta, primer a poc a poc i després de pressa. Duc pa sec al sac, m'assec on soc i el suco amb suc. Grava't i etiqueta'ns."
+   ],
+   "historia": "Compártelo en la historia con el texto «Grava't i etiqueta'ns» y comparte los vídeos en que os etiqueten.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-06_1100_reel-duc-pa-sec",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-03-07",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Se le ven las manchas. La culpa, nunca.",
    "texto": "Se le ven las manchas. La culpa, nunca. 👀\n\nMándaselo a quien se encontró la zapatilla. Media.\n\nIlustración a partir de una foto de Nicolai Bangsgaard (CC BY 2.0).\n\n#sellamapaco #perros #dalmata #reelsdeperros",
    "alt": [
@@ -1718,6 +2367,7 @@
    "fecha": "2027-03-07",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Soc un pinxo",
    "texto": "pinxo m.\n1. Persona que va per la vida com si fos el rei del mambo, encara que ningú li hagi donat la corona.\n2. Més xulo que un vuit.\n\nEtiqueta'l. Li encantarà. 👑\n\n#elglopet #encatalà #paraulescatalanes #humorencatalà",
    "alt": [
@@ -1782,6 +2432,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-03-09",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Com ho dius?",
+   "sonido": "propio",
+   "tema": "Com en dius, d'una criatura?",
+   "texto": "Tots hem estat un nen, un xiquet, un nin o un fiet. 👦\n\nFiet, de Menorca, ve de «fillet». I ja només per això mereix un reel.\n\nCom et deien a casa quan eres petit?\n\n#català #parlars #dialectes #paraulescatalanes #elglopet",
+   "alt": [
+    "Vídeo «Com en dius, d'una criatura?»: mapa animat. Barcelona: nen. Tortosa: xiquet. València: xiquet. Palma: nin. Maó: fiet. I a casa, com et deien?"
+   ],
+   "historia": "Súbelo a la historia con la pegatina de pregunta: «I tu, com en dius?». Al día siguiente, comparte las mejores respuestas.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-09_1900_reel-mapa-nen",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-03-10",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -1820,6 +2491,27 @@
    ],
    "carpeta": "sellamapaco/2027-03-10_2030_frase-ingles",
    "dia": "miércoles"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-03-11",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Traductor català-català",
+   "sonido": "propio",
+   "tema": "Traductor del grup de la colla",
+   "texto": "Set persones al grup. Tres dies per triar una data. En vindran dos. 📱\n\nEnvia-ho a la colla i no hi afegeixis res. Ja s'hi veuran.\n\n#humorcatalà #català #encatalà #catalunya #elglopet",
+   "alt": [
+    "Vídeo «Traductor del grup de la colla»: Escriu: «M'hi apunto!» I vol dir: No vindrà. Escriu: «Estic arribant.» I vol dir: És a la dutxa. Escriu: «Jo m'adapto.» I vol dir: No vol res del que heu dit. Escriu: «Qui porta el gel?» I vol dir: Ell no. Escriu: «Ja farem comptes.» I vol dir: Mai. Envia-ho al grup. Sense dir res."
+   ],
+   "historia": "Compártelo en la historia con la pegatina de pregunta: «Quina frase hi falta?».",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-11_1900_reel-grup-de-whatsapp",
+   "dia": "jueves"
   },
   {
    "cuenta": "@elglopet",
@@ -1866,11 +2558,33 @@
    "dia": "viernes"
   },
   {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
+   "fecha": "2027-03-13",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Endevina la frase",
+   "sonido": "propio",
+   "tema": "Quina frase feta és?",
+   "texto": "Nivell expert: la tercera costa. ⏱️\n\n1. Com peix a l'aigua\n2. Qui no té feina, el gat pentina\n3. Anar amb peus de plom\n\nTens una frase feta per posar en emojis? Escriu-la als comentaris i la resta que endevini.\n\n#frasesfetes #català #endevinalles #jocs #elglopet",
+   "alt": [
+    "Vídeo «Quina frase feta és?»: endevinalla amb emojis. Les respostes: com peix a l'aigua, qui no té feina, el gat pentina, anar amb peus de plom. Quantes n'has encertat?"
+   ],
+   "historia": "Compártelo en la historia con la pegatina de cuestionario: «Quantes n'has encertat?» 0, 1, 2, 3.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-13_1100_reel-endevina-4",
+   "dia": "sábado"
+  },
+  {
    "cuenta": "Se llama Paco",
    "idioma": "castellano",
    "fecha": "2027-03-14",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Le lanzas un palo. Te trae la valla.",
    "texto": "Le lanzas un palo. Te trae la valla. 🪵\n\nMándaselo a quien ya no juega a la pelota por miedo a las farolas.\n\nIlustración a partir de una foto de Adrià Ariste Santacreu (CC BY 2.0).\n\n#sellamapaco #perros #bullterrier #reelsdeperros",
    "alt": [
@@ -1890,6 +2604,7 @@
    "fecha": "2027-03-14",
    "hora": "19:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "S'ha acabat el bròquil",
    "texto": "La diu la mare a les onze de la nit, amb el comandament a la mà. I no hi ha segona part.\n\ns'ha acabat el bròquil: ja n'hi ha prou, fins aquí hem arribat. 🥦\n\nA qui li sents dir més?\n\n#elglopet #encatalà #paraulescatalanes #frasesfetes #llenguacatalana",
    "alt": [
@@ -1952,6 +2667,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-03-16",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Ho sabies?",
+   "sonido": "propio",
+   "tema": "Els gossos catalans no fan «guau»",
+   "texto": "Proveu-ho a casa: si li dius «bub-bub», et mira. 🐶\n\nEl gos borda, el gat miola, el gall canta, el pollet piula i l'ovella bela.\n\nEtiqueta un gos catalanoparlant.\n\n#català #encatalàsisplau #llenguacatalana #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo “Els gossos catalans no fan «guau»”: animals i el so que fan en català. Bub-bub! El gos borda. Mèu! El gat miola. Quiquiriquic! El gall canta. Piu-piu! El pollet piula. Bèèè! L'ovella bela. I el teu, en quin idioma borda?"
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-16_1900_reel-animals",
+   "dia": "martes"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-03-17",
    "hora": "19:00",
    "formato": "Carrusel",
@@ -2002,6 +2738,27 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-03-18",
+   "hora": "19:00",
+   "formato": "Reel",
+   "serie": "Costums de casa",
+   "sonido": "propio",
+   "tema": "Per què demà toca crema?",
+   "texto": "Aquest «crac» hauria de ser patrimoni de la humanitat. 🍮\n\nLa crema catalana és també la crema de Sant Josep: es feia per la festa del 19 de març, quan gairebé a cada casa hi havia algú que se'n deia.\n\nEtiqueta el Josep, la Josepa o el Pep que demà convida.\n\n#tradicions #culturapopular #catalunya #català #elglopet",
+   "alt": [
+    "Vídeo «Per què demà toca crema?»: una crema catalana que es trenca amb la cullera. Demà és Sant Josep, i la crema catalana també es diu crema de Sant Josep. Llet, ous, sucre, llimona i canyella. I paciència. Gairebé a cada casa hi havia un Josep. Calia celebrar-ho. I ara, el millor moment. Qui la fa millor, a casa teva?"
+   ],
+   "historia": "Compártelo en la historia el mismo día, con una encuesta con la pregunta final del vídeo.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-18_1900_reel-crema",
+   "dia": "jueves"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-03-19",
    "hora": "11:00",
    "formato": "Carrusel",
@@ -2042,9 +2799,31 @@
   {
    "cuenta": "@elglopet",
    "idioma": "catalán",
+   "fecha": "2027-03-20",
+   "hora": "11:00",
+   "formato": "Reel",
+   "serie": "Ho sabies?",
+   "sonido": "propio",
+   "tema": "Frases que encongeixen",
+   "texto": "Menys lletres i s'entén igual. 🤏\n\nEn vull tres. Anem-hi. Porta-les-hi. Posa-n'hi.\n\nEls pronoms febles fan por fins que t'adones que fa anys que els dius sense pensar-hi. Envia-ho a qui està a punt d'examinar-se.\n\n#català #encatalàsisplau #llenguacatalana #aprenemcatalà #elglopet",
+   "alt": [
+    "Vídeo «Frases que encongeixen»: frases llargues que es fan curtes. Vull tres croissants. → En vull tres. Anem a la platja. → Anem-hi. Porta les claus al veí. → Porta-les-hi. Posa sucre al cafè. → Posa-n'hi. Els pronoms febles no són tan febles."
+   ],
+   "historia": "Compártelo en la historia al día siguiente por la mañana.",
+   "archivos": [
+    "reel.mp4",
+    "portada.jpg"
+   ],
+   "carpeta": "elglopet/2027-03-20_1100_reel-frases-que-encongeixen",
+   "dia": "sábado"
+  },
+  {
+   "cuenta": "@elglopet",
+   "idioma": "catalán",
    "fecha": "2027-03-21",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Soc un lletraferit",
    "texto": "Avui és el Dia Mundial de la Poesia. 📖\n\nlletraferit m.\n1. Persona molt aficionada a la lectura i a la literatura.\n2. Sempre amb un llibre a la mà i una història al cap.\n\nEtiqueta qui en té una pila a la tauleta i en continua comprant. Falta un mes per Sant Jordi.\n\n#elglopet #encatalà #paraulescatalanes #poesia #llibres",
    "alt": [
@@ -2064,6 +2843,7 @@
    "fecha": "2027-03-21",
    "hora": "11:00",
    "formato": "Reel",
+   "sonido": "añadir",
    "tema": "Largo de cuerpo. Corto de paciencia.",
    "texto": "Largo de cuerpo. Corto de paciencia. 🌭\n\nMándaselo a quien tiene un salchicha metido en el edredón y ya no lo busca.\n\nIlustración a partir de una foto de ClicPhoto Studio (CC BY 2.0).\n\n#sellamapaco #perros #teckel #perrosalchicha",
    "alt": [

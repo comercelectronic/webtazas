@@ -3,6 +3,8 @@
 const { site, esc, BY_SLUG, productUrl } = require('./lib');
 const { breadcrumb, breadcrumbLd, productGrid } = require('./components');
 const articles = require('./articles');
+const VIDEOS = require('../data/videos.json');
+const { jugarCards } = require('./pages-jugar');
 
 const BASE = '/idees-de-regal/';
 const fmtDate = (d) => new Intl.DateTimeFormat('ca-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date(`${d}T12:00:00Z`));
@@ -28,8 +30,19 @@ function wordList(section) {
   }).join('')}</dl>`;
 }
 
+/** Vídeos curts dins d'una guia: no es baixen fins que es toquen (només se'n carrega la portada). */
+function videoList(section) {
+  if (!section.videos) return '';
+  return `<div class="guia-videos">${section.videos.map((n) => {
+    if (!VIDEOS[n]) throw new Error(`Article: vídeo desconegut «${n}»`);
+    return `<figure><video controls playsinline preload="none" width="540" height="960" poster="/videos/${n}.jpg" src="/videos/${n}.mp4" aria-label="Vídeo: ${esc(VIDEOS[n].titol)}"></video><figcaption>${esc(VIDEOS[n].titol)}</figcaption></figure>`;
+  }).join('')}</div>`;
+}
+const videoLd = (a) => a.sections.flatMap((s) => s.videos || []).map((n) => ({ '@type': 'VideoObject', name: VIDEOS[n].titol, description: VIDEOS[n].text, thumbnailUrl: `${site.siteUrl}/videos/${n}.jpg`, contentUrl: `${site.siteUrl}/videos/${n}.mp4`, uploadDate: `${a.published}T09:00:00+01:00`, duration: `PT${VIDEOS[n].segons}S`, inLanguage: 'ca' }));
+
 // Índex per grups. Les guies de llengua es llegeixen tot l'any; les de dates, en ordre de calendari.
 const GRUPS = [
+  ['El català de cada dia', ['les-hores-en-catala', 'com-es-diu-a-cada-lloc', 'com-dir-que-plou-en-catala', 'embarbussaments-en-catala', 'costums-catalans-d-hivern']],
   ['Paraules i expressions', ['paraules-boniques-en-catala', 'paraules-catalanes-que-es-perden', 'insults-en-catala', 'frases-fetes-en-catala', 'refranys-catalans', 'castellanismes-en-catala']],
   ['Què dir i què escriure', ['frases-d-amor-en-catala', 'felicitar-l-aniversari-en-catala']],
   ['Regals segons la data', ['regals-de-reis-en-catala', 'regals-de-sant-valenti-en-catala', 'regals-dia-del-pare-en-catala', 'regals-de-sant-jordi-en-catala', 'regals-dia-de-la-mare-en-catala', 'regals-per-a-mestres-en-catala', 'amic-invisible-en-catala', 'regals-de-nadal-en-catala']],
@@ -74,6 +87,7 @@ function article(a) {
       <h2>${esc(s.h2)}</h2>
       ${s.html || ''}
       ${wordList(s)}
+      ${videoList(s)}
     </div>
     ${prods.length ? `<div class="container">${productGrid(prods, { headingLevel: 3 })}</div>` : ''}
   </section>`;
@@ -106,6 +120,7 @@ function article(a) {
       mainEntityOfPage: site.siteUrl + path,
       author: { '@type': 'Organization', name: site.brand, url: site.siteUrl + '/' },
       publisher: { '@type': 'Organization', name: site.brand, logo: { '@type': 'ImageObject', url: `${site.siteUrl}/assets/brand/el-glopet-mark-512.png` } },
+      ...(videoLd(a).length ? { video: videoLd(a) } : {}),
       mentions: mentioned.map((p) => ({ '@type': 'Product', name: p.name, url: site.siteUrl + productUrl(p) })),
     },
     breadcrumbLd(crumbs),
@@ -130,11 +145,13 @@ function index() {
   <div class="container narrow">
     ${breadcrumb(crumbs)}
     <h1 class="page-title">Idees de regal en català</h1>
-    <p class="page-lead">Guies per encertar el regal segons la data i la persona, i llistes de paraules, insults i frases fetes en català amb el que volen dir.</p>
+    <p class="page-lead">Guies per encertar el regal segons la data i la persona, llistes de paraules, insults i frases fetes amb el que volen dir, i un parell de jocs per passar l'estona en català.</p>
   </div>
 </section>
 <section class="section section--flush">
   <div class="container narrow">
+    <h2 class="article-group">Per jugar</h2>
+    <ul class="article-list">${jugarCards()}</ul>
     ${GRUPS.map(([name, list]) => `<h2 class="article-group">${esc(name)}</h2>
     <ul class="article-list">
       ${list.map(guideCard).join('\n')}

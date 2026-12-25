@@ -1,0 +1,30 @@
+// Imatges de les pàgines per jugar i de les guies de llengua. Execució a mà: node scripts/jugar-imatges.js
+//   images/emoji/*.webp         emojis de «La frase del dia» (Fluent Emoji 3D de Microsoft, MIT). Ruta del paquet: EMOJI=…/assets
+//   images/jugar/*-og.jpg       1200×630, vista prèvia dels enllaços · *-story.jpg 1080×1920 · <joc>.jpg 600×600 per a les targetes
+//   images/guies/<guia>.jpg     1000×1000, retallades de les portades dels reels (data/reels.js)
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { chromium } = require('playwright');
+const { carpetaReel, REELS } = require('./reels-nous'), { esc } = require('./lib'), FRASES = require('../data/frase-del-dia.json'), { resultats } = require('../data/parlars.json');
+const ROOT = path.join(__dirname, '..'), dir = (d) => { fs.mkdirSync(path.join(ROOT, d), { recursive: true }); return path.join(ROOT, d); }, uri = (f, t) => `data:${t};base64,${fs.readFileSync(path.join(ROOT, f)).toString('base64')}`;
+const E = dir('images/emoji'), J = dir('images/jugar'), G = dir('images/guies'), codis = [...new Set(FRASES.flatMap((f) => f[1]))];
+if (process.env.EMOJI) for (const c of codis) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(process.env.EMOJI, `${c}.webp`), '-vf', 'scale=200:200:flags=lanczos', '-c:v', 'libwebp', '-q:v', '82', path.join(E, `${c}.webp`)]);
+const emo = (c, s) => `<img src="${uri(`images/emoji/${c}.webp`, 'image/webp')}" style="width:${s}px;height:${s}px">`, logo = `<img class="logo" src="${uri('assets/brand/el-glopet-logo-light.svg', 'image/svg+xml')}">`;
+const CSS = `@font-face{font-family:Lora;src:url(${uri('assets/fonts/lora.woff2', 'font/woff2')});font-weight:400 700}@font-face{font-family:Lora;src:url(${uri('assets/fonts/lora-ext.woff2', 'font/woff2')});font-weight:400 700;unicode-range:U+0100-02BA}@font-face{font-family:Inter;src:url(${uri('assets/fonts/inter.woff2', 'font/woff2')});font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{overflow:hidden;color:#FFFEFC;font:500 34px/1.35 Inter}.t{font-family:Lora;font-weight:500;letter-spacing:-.018em;line-height:1.05;text-wrap:balance}.logo{position:absolute}
+.f{position:absolute;inset:0;background:#565D4A}.p{position:absolute;inset:0;background:#9C5640}.x{display:flex;flex-wrap:wrap;gap:18px 34px;font-family:Lora}.c{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:26px}`;
+(async () => {
+  const b = await chromium.launch(), pg = await b.newPage(), foto = async (f, w, h, html) => { await pg.setViewportSize({ width: w, height: h }); await pg.setContent(`<!DOCTYPE html><meta charset="utf-8"><style>${CSS}</style>${html}`); await pg.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())])); await pg.screenshot({ path: path.join(J, f), type: 'jpeg', quality: 86 }); };
+  await foto('frase-del-dia-og.jpg', 1200, 630, `<div class="f" style="padding:70px 76px"><p class="t" style="font-size:98px">La frase del dia</p><div style="display:flex;gap:34px;margin:44px 0 40px">${['1f634', '1f4ad', '1f373'].map((c) => emo(c, 180)).join('')}</div><p style="font-size:38px">Quina frase feta és? Cada dia, una de nova.</p>${logo.replace('class="logo"', 'class="logo" style="right:76px;bottom:62px;height:62px"')}</div>`);
+  await foto('frase-del-dia.jpg', 600, 600, `<div class="f"><div class="c"><div style="display:flex;gap:16px">${['1f634', '1f4ad', '1f373'].map((c) => emo(c, 160)).join('')}</div></div></div>`);
+  const mots = ['tomàquet', 'tomata', 'tomaca', 'tomàtiga'];
+  await foto('parlars-og.jpg', 1200, 630, `<div class="p" style="padding:70px 76px"><p class="t" style="font-size:104px;width:900px">D'on és el teu català?</p><div class="x" style="font-size:54px;margin-top:46px;color:#F3D9CB">${mots.map((m) => `<span>${m}</span>`).join('')}</div><p style="font-size:38px;margin-top:44px">Vuit preguntes i t'ho direm.</p>${logo.replace('class="logo"', 'class="logo" style="right:76px;bottom:62px;height:62px"')}</div>`);
+  await foto('parlars.jpg', 600, 600, `<div class="p"><div class="c t" style="font-size:88px;gap:14px">${mots.map((m, i) => `<span style="opacity:${[1, .85, .7, .55][i]}">${m}</span>`).join('')}</div></div>`);
+  for (const [id, r] of Object.entries(resultats)) {
+    const n = r.nom.length > 11 ? .74 : r.nom.length > 9 ? .86 : 1;
+    await foto(`${id}-og.jpg`, 1200, 630, `<div class="p" style="padding:66px 76px"><p style="font-size:40px">El meu català és</p><p class="t" style="font-size:${150 * n}px;margin:6px 0 40px">${esc(r.nom)}</p><div class="x" style="font-size:48px;color:#F3D9CB;width:1000px">${r.mots.map((m) => `<span>${esc(m[0])}</span>`).join('')}</div><p style="position:absolute;left:76px;bottom:62px;font-weight:600;font-size:38px">I el teu?</p>${logo.replace('class="logo"', 'class="logo" style="right:76px;bottom:62px;height:62px"')}</div>`);
+    await foto(`${id}-story.jpg`, 1080, 1920, `<div class="p" style="padding:300px 96px"><p style="font-size:58px">El meu català és</p><p class="t" style="font-size:${188 * n}px;margin:14px 0 64px">${esc(r.nom)}</p><div class="t" style="font-size:84px;color:#F3D9CB;display:grid;gap:18px">${r.mots.map((m) => `<span>${esc(m[0])}</span>`).join('')}</div><p style="position:absolute;left:96px;bottom:352px;font-weight:600;font-size:58px">I el teu?</p><p style="position:absolute;left:96px;bottom:286px;font-size:40px">elglopet.com/d-on-es-el-teu-catala</p></div>`);
+  }
+  await b.close();
+  const talls = { hores: ['hores', 9.2, 700], mapa: ['mapa-tomaquet', 11.5, 560], pluja: ['escala-pluja', 11, 640], embarbussaments: ['setze-jutges', 5, 530], costums: ['tortell-de-reis', 5.5, 640] };
+  for (const [g, [nom, t, y]] of Object.entries(talls)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(t), '-i', path.join(carpetaReel(REELS.find((r) => r.nom === nom)), 'reel.mp4'), '-frames:v', '1', '-vf', `crop=1000:1000:40:${y}`, '-q:v', '4', path.join(G, `${g}.jpg`)]);
+  console.log(`✔ ${codis.length} emojis, ${fs.readdirSync(J).length} imatges de jocs i ${Object.keys(talls).length} de guies`);
+})();

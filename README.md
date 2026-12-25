@@ -65,6 +65,7 @@ Se llama Paco, a `sellamapaco/datos/calendario.js`. Per refer-lo:
 RETALL=1 python scripts/3d/fotos.py <estudi> para-muse/.tasses  # tasses sense fons
 node scripts/calendari.js && node scripts/calendari-reels.js
 (cd sellamapaco && node taller/calendario.js && node taller/calendario-reels.js)
+PYTHON=ruta/python node scripts/reels-nous.js                    # reels divulgatius (cal numpy i scipy)
 node scripts/para-muse.js                                       # textos, taula i calendari visual
 ```
 
@@ -72,6 +73,16 @@ La cua automàtica (`data/instagram.json`) és una altra cosa i està en pausa:
 no facis servir les dues alhora.
 
 **Targeta de regal per imprimir:** `/targeta-de-regal/`.
+
+### Reels divulgatius, jocs i guies de llengua
+
+- `data/reels.js`: els 36 reels de dimarts, dijous i dissabte (guió, text i fonts). El
+  moviment és a `scripts/reels/motor.js` i el so, sintetitzat, a `scripts/reels/so.py`.
+- `data/frase-del-dia.json`: les frases del joc `/frase-del-dia/` (frase, emojis, significat
+  i, si en té, la tassa). Si n'hi afegeixes, executa `EMOJI=…/assets node scripts/jugar-imatges.js`.
+- `data/parlars.json`: preguntes i resultats de `/d-on-es-el-teu-catala/`.
+- `scripts/articles-llengua.js`: les guies amb vídeo. `node scripts/videos-web.js` en fa la
+  versió lleugera a `videos/`.
 
 ## Ordres
 

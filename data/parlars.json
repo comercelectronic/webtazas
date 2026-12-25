@@ -1,0 +1,44 @@
+{
+  "preguntes": [
+    { "q": "Vermell, rodó i boníssim amb pa. Com en dius?", "answers": [{ "text": "Tomàquet", "punts": { "central": 3 } }, { "text": "Tomata", "punts": { "nord-occidental": 2, "rossellones": 2 } }, { "text": "Tomaca", "punts": { "valencia": 3 } }, { "text": "Tomàtiga o domàtiga", "punts": { "balear": 3 } }] },
+    { "q": "El terra és ple de molles. Què toca?", "answers": [{ "text": "Escombrar", "punts": { "central": 2, "rossellones": 2 } }, { "text": "Agranar", "punts": { "nord-occidental": 1, "valencia": 1, "balear": 1 } }, { "text": "Fer veure que no ho he vist", "punts": {} }] },
+    { "q": "Avui canta qui vol. I tu?", "answers": [{ "text": "Jo canto", "punts": { "central": 2, "nord-occidental": 2 } }, { "text": "Jo cante", "punts": { "valencia": 3 } }, { "text": "Jo cant", "punts": { "balear": 3 } }, { "text": "Jo canti", "punts": { "rossellones": 3 } }] },
+    { "q": "Té tres anys i no calla. És…", "answers": [{ "text": "Un nen", "punts": { "central": 3 } }, { "text": "Un xiquet", "punts": { "nord-occidental": 2, "valencia": 2 } }, { "text": "Un nin", "punts": { "balear": 3 } }, { "text": "Un mainatge", "punts": { "rossellones": 3 } }] },
+    { "q": "I el seu germà gran, com li dius?", "answers": [{ "text": "El noi", "punts": { "central": 2, "rossellones": 1 } }, { "text": "Lo xic", "punts": { "nord-occidental": 3 } }, { "text": "El xic", "punts": { "valencia": 2 } }, { "text": "S'al·lot", "punts": { "balear": 3 } }] },
+    { "q": "Al matí et pentines davant…", "answers": [{ "text": "Del mirall", "punts": { "central": 1, "balear": 1, "rossellones": 1 } }, { "text": "De l'espill", "punts": { "valencia": 2, "nord-occidental": 2 } }, { "text": "De ningú. Jo no em pentino", "punts": {} }] },
+    { "q": "El rellotge marca les 8.30. Quina hora és?", "answers": [{ "text": "Dos quarts de nou", "punts": { "central": 2, "nord-occidental": 1 } }, { "text": "Les vuit i mitja", "punts": { "balear": 2, "rossellones": 1, "nord-occidental": 1 } }, { "text": "Les huit i mitja", "punts": { "valencia": 3 } }] },
+    { "q": "Et pregunten una cosa i no en tens ni idea.", "answers": [{ "text": "No ho sé", "punts": { "central": 1, "nord-occidental": 1, "valencia": 1, "balear": 1 } }, { "text": "No ho sé pas", "punts": { "central": 2 } }, { "text": "Ho sé pas", "punts": { "rossellones": 3 } }] }
+  ],
+  "resultats": {
+    "central": {
+      "nom": "central", "on": "Barcelona, Girona, la Catalunya Central i bona part del Camp de Tarragona",
+      "text": "Expliques els quarts a tothom, encara que ningú t'ho hagi demanat. I el pa amb tomàquet, a casa teva, no és un acompanyament: és una religió.",
+      "tret": "Quan no porten la força de la veu, la a i la e et sonen igual, i la o se't torna una u.",
+      "mots": [["noi", "xic, al·lot"], ["mirall", "espill"], ["escombra", "granera"], ["tarda", "vesprada, horabaixa"], ["patata", "creïlla, trumfa"], ["sortir", "eixir"]]
+    },
+    "nord-occidental": {
+      "nom": "nord-occidental", "on": "Lleida, el Pallars, l'Alta Ribagorça, la Franja i les Terres de l'Ebre",
+      "text": "Dius cada vocal pel seu nom i no te'n deixes cap. I si algú se'n riu, de «lo riu», li recordes que lo riu és vida.",
+      "tret": "Conserves l'article «lo» de tota la vida: lo pare, lo tros, lo Segre.",
+      "mots": [["lo", "el"], ["xiquet", "nen, nin"], ["padrí", "avi"], ["llombrígol", "melic"], ["granera", "escombra"], ["panís", "blat de moro, dacsa"]]
+    },
+    "valencia": {
+      "nom": "valencià", "on": "el País Valencià, i també un racó de Múrcia que es diu el Carxe",
+      "text": "Tu no surts: ixes. No tens tardes: tens vesprades. I de les paraules que els altres han perdut pel camí, tu encara en fas servir la meitat cada dia.",
+      "tret": "Dius «jo cante» i, en molts pobles, la erra final de «cantar» se sent tota.",
+      "mots": [["xiquet", "nen, nin"], ["espill", "mirall"], ["creïlla", "patata"], ["vesprada", "tarda"], ["eixir", "sortir"], ["xicotet", "petit"]]
+    },
+    "balear": {
+      "nom": "balear", "on": "Mallorca, Menorca, Eivissa i Formentera",
+      "text": "Amb un «es» i un «sa» ja se sap d'on vens. Has berenat dues vegades abans que els altres es posin a taula, i no tens cap pressa per explicar-ho.",
+      "tret": "Fas servir l'article salat (es, sa, ses) i els verbs t'acaben en sec: jo cant, jo dorm.",
+      "mots": [["al·lot", "noi, xic"], ["ca", "gos"], ["moix", "gat"], ["horabaixa", "tarda, vesprada"], ["nin", "nen, xiquet"], ["tomàtiga", "tomàquet, tomaca"]]
+    },
+    "rossellones": {
+      "nom": "rossellonès", "on": "la Catalunya del Nord: Perpinyà, el Conflent, el Vallespir, el Capcir i l'Alta Cerdanya",
+      "text": "Has guardat la llengua amb el vent de cara, i mai tan ben dit: a casa teva bufa la tramuntana. Per dir que no, amb un «pas» en tens prou.",
+      "tret": "Dius «jo canti» i negues sense «no»: ho sé pas, vull pas.",
+      "mots": [["mainatge", "criatura, canalla"], ["pallago", "noi, xicot"], ["veire", "got"], ["let", "lleig"], ["trumfa", "patata"], ["tomata", "tomàquet"]]
+    }
+  }
+}

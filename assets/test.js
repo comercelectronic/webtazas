@@ -1,5 +1,5 @@
-/* Test «Quina paraula catalana ets?». Les preguntes arriben dins la pàgina
-   (generades des de data/test.json). No es desa ni s'envia cap resposta. */
+/* Tests «Quina paraula catalana ets?» i «D'on és el teu català?». Les preguntes arriben
+   dins la pàgina (generades des de data/). No es desa ni s'envia cap resposta. */
 (function (root) {
   'use strict';
 
@@ -9,9 +9,12 @@
     var last = {};
     picks.forEach(function (pick, i) {
       var a = questions[i].answers[pick];
-      points[a.main] = (points[a.main] || 0) + 2;
-      points[a.also] = (points[a.also] || 0) + 1;
-      last[a.main] = i;
+      var won = a.punts || {};
+      if (a.main) { won = {}; won[a.main] = 2; won[a.also] = 1; }
+      Object.keys(won).forEach(function (k) {
+        points[k] = (points[k] || 0) + won[k];
+        if (won[k] > 1) last[k] = i;
+      });
     });
     return Object.keys(points).sort(function (a, b) {
       var la = a in last ? last[a] : -1;
@@ -28,6 +31,7 @@
 
   // ---------- Preguntes ----------
   var quiz = $('[data-quiz]');
+  var BASE = (quiz || $('[data-result]') || doc.body).getAttribute('data-base') || '/quina-paraula-ets/';
   if (quiz) {
     var questions = JSON.parse($('[data-quiz-data]').textContent);
     var picks = [];
@@ -61,8 +65,9 @@
       picks.push(i);
       if (picks.length < questions.length) { show(); return; }
       var slug = winner(questions, picks);
+      if (!slug) { toIntro(); return; }
       ga('test_complet', { paraula: slug });
-      root.location.href = '/quina-paraula-ets/' + slug + '/#meva';
+      root.location.href = BASE + slug + '/#meva';
     };
 
     var toIntro = function () { picks = []; play.hidden = true; intro.hidden = false; };
@@ -91,7 +96,7 @@
   // «#meva»: acaba de fer el test. Sense, hi arriba per un enllaç compartit.
   if (root.location.hash === '#meva') {
     result.classList.add('is-mine');
-    $('[data-result-eyebrow]').textContent = 'La teva paraula és';
+    $('[data-result-eyebrow]').textContent = result.getAttribute('data-meva') || 'La teva paraula és';
     root.history.replaceState(null, '', root.location.pathname);
   }
 
@@ -103,7 +108,7 @@
     if (root.navigator.canShare && root.fetch) {
       root.fetch(share.getAttribute('data-image')).then(function (r) { return r.ok ? r.blob() : null; }).then(function (blob) {
         if (!blob) return;
-        var f = new File([blob], 'quina-paraula-ets-' + slug + '.jpg', { type: 'image/jpeg' });
+        var f = new File([blob], BASE.replace(/\//g, '') + '-' + slug + '.jpg', { type: 'image/jpeg' });
         if (root.navigator.canShare({ files: [f] })) file = f;
       }).catch(function () { /* es comparteix només l'enllaç */ });
     }
