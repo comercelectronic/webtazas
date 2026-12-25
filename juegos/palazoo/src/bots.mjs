@@ -8,6 +8,7 @@ export class Bot {
   think(m, dt) {
     const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = (.035 + (1 - s) * .1) * (m.men.filter((k) => k.team === b.team).length === 1 && !b.boss ? 1 + (1 - s) * 1.1 : 1);
     Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, power: false });
+    if (m.gym && b.team) { inp.ax = 0; inp.hit = m.phase === 'serve' && m.phaseT > .55 && m.phaseT < .7; return inp; }
     if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = m.rule.type === 'sets' ? .9 + r() * .7 : .55 + r() * .4; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
     this.wait = 0; this.sx = undefined; if (m.phase !== 'play') { this.plan = null; return inp; }
     // Reacción: tarda un poco en leer cada golpe del rival.

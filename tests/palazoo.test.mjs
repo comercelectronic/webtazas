@@ -186,3 +186,38 @@ test('historia: mismas escenas en los tres idiomas y cada una en su momento', as
   const st = []; const seen = []; const told = []; for (let i = 0; i < 30; i++) { for (const k of due(st, seen, i, 1)) { seen.push(k); told.push(k); } st[i] = 1; } told.push(...due(st, seen, 0)); assert.deepEqual(told, ['intro', 'b0', 'f0', 'w1', 'b1', 'f1', 'w2', 'b2', 'f2', 'w3', 'b3', 'f3', 'w4', 'b4', 'f4']); assert.deepEqual(due(st, told, 29, 1), []);
   assert.deepEqual(due(Array(8).fill(1), seenOf(undefined, Array(8).fill(1)), 8, 1), ['intro'], 'quien ya jugaba solo ve el principio'); assert.deepEqual(seenOf(['intro', 'x', 3], []), ['intro']);
 });
+
+/* Golpe con puntería y fuerza: lo que decide la mano de quien juega. */
+import { grade, medal, MEDALS, BALLS } from '../juegos/palazoo/src/tecnica.mjs';
+/** Punto donde bota la bola que golpea una persona con esa fuerza (0 a 1.32) y esa puntería (-1 a 1). */
+const tira = (f, ax, { k = 'hit', seed = 3, cast = ['zorro', 'gorila'], x = 0, ease = 0 } = {}) => {
+  const m = new S.Match({ cast, home: cast.length / 2, items: [], rng: seeded(seed), ease }); Object.assign(m, { phase: 'play', last: 1, lastId: cast.length / 2, bounces: 1, rally: 3, serve: false, hitAt: 0 }); Object.assign(m.ball, { held: 0, team: 1, p: [x + .6, 1, 8], v: [0, 0, 0], n: 0 }); const b = m.men[0]; Object.assign(b, { x, z: 8.2, vx: 0, vz: 0, want: k, charge: f * S.FULL, ax });
+  m.shoot(b, { d: .6 }); const q = { p: m.ball.p.slice(), v: m.ball.v.slice(), n: 0 }; let t = 0, e = ''; const v = Math.hypot(...q.v); while (!/floor|wall|out|net/.test(e) && t < 5) { e = S.ballStep(q, H); t += H; } return { x: q.p[0], z: q.p[2], v, t, e, perf: b.perf, kind: b.swing && b.swing.kind };
+};
+const media = (f, ax, o, g) => { let s = 0; for (let i = 1; i <= 30; i++) s += g(tira(f, ax, { ...o, seed: i * 7 })); return s / 30; };
+test('apuntar: la bola va al lado que se pide, con cualquier fuerza', () => {
+  for (const f of [.15, .5, .93]) { const l = media(f, -1, {}, (r) => r.x), c = media(f, 0, {}, (r) => r.x), r = media(f, 1, {}, (q) => q.x); assert.ok(l < -3 && r > 3 && Math.abs(c) < .6, `${f}: ${l} ${c} ${r}`); const h = media(f, .5, {}, (q) => q.x); assert.ok(h > 1.2 && h < r, 'a medias, a medio camino'); }
+  assert.ok(media(.8, -1, { k: 'lob' }, (r) => r.x) < -3);
+});
+test('fuerza: floja cae cerca y lenta, fuerte va al fondo y rápida, y pasada se va fuera', () => {
+  const z = (f, k) => media(f, 0, { k }, (r) => -r.z), v = (f) => media(f, 0, {}, (r) => r.v); assert.ok(z(.1) < z(.5) - 1 && z(.5) < z(.95) - 1, `${z(.1)} ${z(.5)} ${z(.95)}`); assert.ok(v(.95) > v(.5) * 1.15 && v(.5) > v(.1) * 1.1); assert.ok(z(.1, 'lob') < 5 && z(.9, 'lob') > 8, 'toque de globo: dejada');
+  const fuera = (f) => media(f, 0, {}, (r) => +(r.e !== 'floor' || r.z < -S.L)); assert.ok(fuera(.95) < .05); assert.ok(fuera(1.3) > .8);
+});
+test('soltar en verde es golpe perfecto, y el verde es más ancho en los niveles fáciles y con más control', () => {
+  assert.ok(tira(.95, 0).perf); assert.ok(!tira(.5, 0).perf); assert.ok(!tira(1.2, 0).perf); const m = new S.Match({ cast: FOUR, ease: 0 }), e = new S.Match({ cast: FOUR, ease: 1 }), [a, b] = [...m.men].sort((p, q) => p.control - q.control).flatMap((p, i, l) => (i === 0 || i === l.length - 1 ? [p] : [])); assert.ok(m.sweet(b) < m.sweet(a)); assert.ok(e.sweet(e.men[0]) < m.sweet(m.men[0])); assert.equal(S.easeOf(.35), 0); assert.ok(S.easeOf(.1) > .5);
+});
+test('entreno: las lecciones se superan apuntando y midiendo la fuerza, y a ciegas no', () => {
+  const juega = (bien, balls) => { const m = new S.Match({ cast: ['zorro', 'gorila'], home: 1, items: [], rng: seeded(5), rule: balls ? { type: 'gym', balls } : { type: 'gym', steps: S.LESSON, to: S.LESSON.reduce((a, k) => a + k.n, 0) } }), c = new Bot(1, .5, seeded(9)), g = new Bot(0, .7, seeded(4)), inp = {}; const out = []; let plan = null, at = -1, done = 0;
+    for (let i = 0; i < 200 / H && m.phase !== 'end'; i++) { const b = m.men[0], z = m.gym.zone, st = m.rule.steps && m.rule.steps[Math.min(m.gym.i, m.rule.steps.length - 1)]; Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, power: false, ax: null }); const now = m.t - m.hitAt - m.pathT;
+      if (m.phase === 'play' && m.last === 1) { if (at !== m.hitAt) { at = m.hitAt; done = 0; } plan = g.choose(m, b, null); if (plan) { const dx = plan.x - b.x, dz = plan.z - b.z, d = Math.hypot(dx, dz); if (d > .12) { inp.mx = dx / d * Math.min(1, d); inp.mz = dz / d * Math.min(1, d); } const f = !bien ? .4 : st ? (st.k === 'soft' ? .1 : .93) : Math.max(.05, Math.min(.97, (-z.z - 5) / 6.7)); if (plan.t - now < f * S.FULL + .25 && !done) { inp.hit = true; if (b.want && b.charge >= f * S.FULL) { inp.hit = false; done = 1; } } } inp.ax = bien ? (z ? Math.max(-1, Math.min(1, z.x / (S.W * S.AIM))) : 0) : null; inp.power = !!st && st.k === 'pow' && b.energy >= 100; }
+      m.step(H, [inp, c.think(m, H)]); out.push(...m.events.splice(0).filter((e) => e.type === 'gym')); } return { m, out }; };
+  const a = juega(true), b = juega(false); assert.equal(a.m.phase, 'end'); const mal = (r) => r.out.filter((e) => !e.ok).length; assert.ok(mal(a) <= 4, 'bien: ' + mal(a)); assert.ok(mal(b) > mal(a) + 8, 'a ciegas: ' + mal(b)); assert.equal(b.m.phase, 'end', 'nadie se queda atascado en una lección');
+  const c = juega(true, BALLS), d = juega(false, BALLS); assert.equal(c.m.phase, 'end'); assert.ok(c.m.count > 1000 && c.m.count > d.m.count * 2.5, `${c.m.count} ${d.m.count}`);
+});
+test('técnica: nota según golpes limpios, colocación y excesos, con un consejo', () => {
+  assert.equal(grade({ hits: 3 }), null); const q = (perfect, edge, over = 0) => grade({ hits: 40, perfect, edge, over }); assert.equal(q(0, 0).l, 'D'); assert.equal(q(30, 20).l, 'S'); assert.equal(q(30, 20).tip, 'top'); assert.ok(q(20, 8).n > q(10, 8).n && q(20, 8).n > q(20, 2).n && q(20, 8, 6).n < q(20, 8).n); assert.equal(q(20, 8, 6).tip, 'over'); assert.equal(q(2, 14).tip, 'perf'); assert.equal(q(28, 2).tip, 'edge');
+  assert.equal(medal(0), 0); assert.equal(medal(MEDALS[3][1]), 4); assert.ok(MEDALS.every((m, i) => !i || m[1] > MEDALS[i - 1][1]));
+});
+test('cada poder explica qué hace, cuándo usarlo y cómo defenderse, en los tres idiomas', () => {
+  for (const l of ['es', 'en', 'ca']) { for (const { id } of S.CAST) { const p = TXT[l].pow[id]; assert.equal(p.length, 4, l + id); assert.ok(p[1].length > 25 && p[2].length > 12 && p[3].length > 8 && p[3].length < 44, l + id + p[3]); } for (const k of new Set(S.LESSON.map((s) => s.k))) assert.equal(TXT[l].gym[k.replace(/\d+$/, '')].length, 2, k); }
+});

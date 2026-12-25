@@ -3,7 +3,7 @@
 import * as A from './amigos.mjs';
 import { api, canLive, Live } from './red.js';
 import { portal, inFrame, link, send, room, arrival } from './portal.js';
-const VER = 3, num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+const VER = 4, num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');
 export function pandilla(g) {
   const { $, el, face } = g; let day = A.dayIx(), live = null, foe = null, cfg = null, busy = false, last = null, ask = null;
   const me = () => g.save.ami, card = () => ({ id: me().id, n: me().n, wk: me().wk, p: me().p, ...g.card() }), mine = () => A.total(card(), me().wk), rows = () => A.table(card(), me().f, me().wk), test = () => A.prueba(me().wk, day);

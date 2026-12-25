@@ -46,8 +46,8 @@ export class Live {
   }
   reset() { this.buf = []; this.evs = []; this.inp = null; this.sent = 0; }
   /** Lo que ha pulsado quien entra. Si deja de llegar, se queda quieto. */
-  get remote() { const i = this.inp; return i && performance.now() - i.at < 450 ? { mx: clamp(+i.x || 0, -1, 1), mz: clamp(+i.z || 0, -1, 1), hit: !!i.h, lob: !!i.l, power: !!i.p } : { mx: 0, mz: 0 }; }
-  press(i) { this.fast({ k: 'i', n: ++this.sent, x: Math.round(-i.mx * 100) / 100, z: Math.round(-i.mz * 100) / 100, h: i.hit ? 1 : 0, l: i.lob ? 1 : 0, p: i.power ? 1 : 0 }); }
+  get remote() { const i = this.inp; return i && performance.now() - i.at < 450 ? { mx: clamp(+i.x || 0, -1, 1), mz: clamp(+i.z || 0, -1, 1), hit: !!i.h, lob: !!i.l, power: !!i.p, ax: typeof i.a === 'number' ? clamp(i.a, -1, 1) : null, go: i.g ? 1 : 0, ch: clamp(+i.c || 0, 0, 2) } : { mx: 0, mz: 0, ax: null }; }
+  press(i) { this.fast({ k: 'i', n: ++this.sent, x: Math.round(-i.mx * 100) / 100, z: Math.round(-i.mz * 100) / 100, h: i.hit ? 1 : 0, l: i.lob ? 1 : 0, p: i.power ? 1 : 0, a: i.ax === null || i.ax === undefined ? null : Math.round(-i.ax * 100) / 100, g: i.go ? 1 : 0, c: Math.round((i.ch || 0) * 100) / 100 }); }
   /** Quien calcula: manda sucesos enseguida y el estado unas 30 veces por segundo. */
   cast(M, plan, evs) { const w = performance.now(); if (evs && evs.length) this.say({ k: 'e', w, l: evs.map((e) => turnEvent(e, M)) }); if (w - this.sent > 31 || (evs && evs.length)) { this.sent = w; this.fast({ k: 's', w, ...turn(M, plan) }); } }
   /** Quien entra: deja en M cómo estaba la pista hace un momento y devuelve los sucesos que ya tocan. */

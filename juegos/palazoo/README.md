@@ -7,6 +7,9 @@ Pádel callejero en 3D con ocho bestias, cada una con sus atributos y su poder. 
 - **Liga**: partidos a 5 puntos, trofeos, siete divisiones y estelas para la bola. Salirse a medias cuenta como derrota.
 - **Aventura**: 30 niveles cortos en cinco mundos (reglas raras, dianas, monedas, resistencia y un jefe gigante al final de cada mundo). Cada jefe da un personaje.
 - **Modo Locura**: las reglas cambian cada dos puntos. También está el partido clásico a dos juegos.
+- **Golpe con puntería y fuerza**: mientras se mantiene el botón se apunta (arrastrándolo, con las flechas, el ratón o la palanca derecha) y crece la fuerza. Al soltar en verde el golpe es perfecto; en rojo, la bola se va fuera. Un toque corto deja la bola cerca de la red.
+- **Entreno**: ocho lecciones cortas (la primera vez salen antes de jugar y se pueden saltar) y Dianas, quince bolas con récord y cuatro medallas. Al acabar cada partido hay una nota de técnica, de D a S, con lo que toca mejorar.
+- **Poderes**: una ficha explica qué hace cada uno, cuándo usarlo y cómo se carga. Cuando lo usa un rival, el aviso dice cómo defenderse.
 - **Mejor jugada**: al acabar se puede ver en bucle y guardar como vídeo vertical de 720 por 1280.
 - Cada personaje sube de nivel al jugar con él: al 3 mejora su poder, al 6 lo carga antes y al 10 consigue el aspecto de oro. Con las monedas se compran colores, accesorios y bailes.
 
@@ -14,6 +17,7 @@ Cada mundo tiene lo suyo en la pista: portales en la azotea, olas en la playa, s
 
 - `src/sim.mjs`: reglas y física de la bola, golpes y poderes, sin dibujo. `src/bots.mjs`: rivales y pareja. Pruebas en `tests/palazoo.test.mjs`.
 - `src/niveles.mjs`: los 30 niveles, el modo Locura y el partido de Liga. Cambiar un nivel es cambiar una línea.
+- `src/tecnica.mjs`: cortes de la nota de técnica y de las medallas de Dianas.
 - `src/cuento.mjs`: las escenas y los piques, en los tres idiomas. Cambiar una frase es cambiar una línea; cada escena sale una vez y se puede repetir desde el mapa.
 - `src/amigos.mjs`: pruebas de la semana, puntos, tabla y códigos. `src/pandilla.js`: la pantalla de Amigos. `src/red.js`: conexión con el servidor y partido en directo (WebRTC: calcula quien invita).
 - `../../netlify/functions/palazoo.mjs`: servidor de la liga y de las salas, en `/api/palazoo`. Guarda apodo, puntos y personaje de cada uno en Netlify Blobs y borra a quien lleva 60 días sin entrar. Sin servidor siguen funcionando los retos con código.
