@@ -253,3 +253,17 @@ test('dianas de la semana: las mismas bolas para todos, se juegue como se juegue
   const a = escuela({ type: 'gym', balls: 15 }, bien, { seed: 1, dice: o('zorro').rule.dice }), b = escuela({ type: 'gym', balls: 15 }, () => ({ f: .3, a: 0, k: 'hit' }), { seed: 2, dice: o('toro').rule.dice }); assert.equal(a.zonas.length, 15); assert.deepEqual(a.zonas, b.zonas); assert.notDeepEqual(a.zonas, escuela({ type: 'gym', balls: 15 }, bien, { dice: A.setup(A.prueba(2974, A.RING), 'zorro', 'gorila').rule.dice }).zonas);
   for (const { id } of S.CAST) assert.notEqual(o(id).cast[0], o(id).cast[1]);
 });
+
+// ---------- Partidos sin ayudas y fuerza que se puede rebajar ----------
+test('la fuerza sube sola, se puede rebajar y se queda donde la dejas', () => {
+  const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, pure: 1, rng: A.dice('f') }), H = 1 / 120, b = m.men[0]; m.phase = 'point'; m.phaseT = 99;
+  for (let i = 0; i < 96; i++) m.step(H, [{ hit: true }, {}]); assert.ok(Math.abs(m.force(b) - 1) < .03, `${m.force(b)}`); const at = (f, n) => { for (let i = 0; i < n; i++) m.step(H, [{ hit: true, ch: f * S.FULL, flat: 1 }, {}]); return m.force(b); };
+  assert.ok(Math.abs(at(.4, 60) - .4) < .001); assert.equal(b.flat, true); assert.ok(at(.4, 1) < m.sweet(b)); m.step(H, [{}, {}]); assert.ok(Math.abs(m.force(b) - .4) < .02); // al soltar sale con esa
+  const largo = (f) => { b.want = 'hit'; b.wantT = 0; b.charge = f * S.FULL; b.x = 0; b.z = 8; return -m.shot(b).z; }; assert.ok(largo(.2) < largo(.6) && largo(.6) < largo(1) && largo(1) < S.L);
+});
+
+test('en un partido nadie apunta por ti ni te tira a por la bola; en el tutorial sí hay ayuda y al final se quita', () => {
+  const go = (pure, mx) => { const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, pure, rng: A.dice('g') }), b = m.men[0], c = m.men[1]; m.phase = 'play'; c.x = 4; b.ax = null; b.want = 'hit'; const aim = m.aimX(b); let dive = 0; b.x = 0; b.z = 8; m.last = 1; m.bounces = 1; m.serve = false; m.ball.p = [2.4, 1.1, 6.9]; m.ball.v = [0, -1.5, 5]; m.hitAt = m.t; m.redo(); b.prev.hit = true; b.charge = 1; for (let i = 0; i < 60 && m.phase === 'play'; i++) { m.step(1 / 120, [{ hit: true, mx, mz: 0 }, {}]); for (const e of m.events) if (e.type === 'dive' && !e.id) dive++; m.events.length = 0; } return { aim, dive }; };
+  assert.ok(go(0, 0).aim < 0); assert.equal(Math.abs(go(1, 0).aim), 0); assert.equal(go(0, 0).dive, 1); assert.equal(go(1, 0).dive, 0); assert.equal(go(1, 1).dive, 1);
+  assert.equal(S.LESSON.at(-1).k, 'run'); const m = new S.Match({ cast: ['zorro', 'gorila'], home: 1, items: [], rng: A.dice('h'), rule: { type: 'gym', steps: S.LESSON, to: 12 } }); assert.equal(m.pure, 0); m.gym.i = S.LESSON.length - 1; m.feed(); assert.equal(m.pure, 1); assert.ok(Math.abs(m.gym.x) > 2.5);
+});
