@@ -74,11 +74,11 @@ const pages = {
 
 <h2>2. Quines dades tractem i per a què</h2>
 
-${SHOP ? '' : `<h3>Comandes per Instagram</h3>
-<p><strong>Dades:</strong> les que ens facis arribar per missatge directe a ${IG} per fer una comanda: nom, adreça d'enviament, telèfon, correu electrònic i les tasses que vols (inclòs el text i el dibuix de les personalitzades).<br>
+${SHOP ? '' : `<h3>Comandes</h3>
+<p><strong>Dades:</strong> les que ens facis arribar amb el formulari de comanda d'aquest web o per missatge directe a ${IG}: nom, adreça d'enviament, telèfon, correu electrònic i les tasses que vols (inclòs el text i el dibuix de les personalitzades).<br>
 <strong>Finalitat:</strong> preparar la comanda, enviar-la, cobrar-la i atendre't després.<br>
-<strong>Base legal:</strong> execució del contracte (art. 6.1.b RGPD) i obligacions fiscals i comptables (art. 6.1.c RGPD).<br>
-<strong>Conservació:</strong> el temps que exigeixin les obligacions fiscals i mercantils (amb caràcter general, fins a 6 anys).<br>
+<strong>Base legal:</strong> aplicació de mesures precontractuals i execució del contracte (art. 6.1.b RGPD) i obligacions fiscals i comptables (art. 6.1.c RGPD).<br>
+<strong>Conservació:</strong> si la comanda es fa, el temps que exigeixin les obligacions fiscals i mercantils (amb caràcter general, fins a 6 anys). Si no, com a màxim 1 any.<br>
 Instagram és un servei de Meta Platforms Ireland Limited, que tracta les converses d'acord amb la seva pròpia <a href="https://privacycenter.instagram.com/policy" rel="noopener" target="_blank">política de privacitat</a>.</p>
 `}${SHOP ? `<h3>Comandes</h3>
 <p><strong>Dades:</strong> nom, adreça d'enviament, correu electrònic, telèfon i detall de la comanda (inclòs el text i el dibuix de les tasses personalitzades). Les dades de la targeta les gestiona directament Stripe; nosaltres no les veiem ni les desem.<br>
@@ -125,7 +125,7 @@ Pots donar-te de baixa des de l'enllaç que hi ha a cada correu. Cal tenir almen
 <p>No venem ni cedim les teves dades. Les comuniquem només als proveïdors necessaris, que actuen com a encarregats del tractament:</p>
 <ul>
   ${SHOP ? '<li><strong>Stripe</strong> — pagaments. <a href="https://stripe.com/es/privacy" rel="noopener" target="_blank">Política de privacitat de Stripe</a>.</li>' : ''}
-  <li><strong>Netlify</strong> — allotjament del web, formularis de contacte i de proposta i emmagatzematge de dades de la botiga.</li>
+  <li><strong>Netlify</strong> — allotjament del web, formularis de contacte, de proposta i de comanda i emmagatzematge de dades de la botiga.</li>
   <li><strong>Resend</strong> — enviament dels correus de la newsletter.</li>
   <li><strong>Google Ireland Limited</strong> — correu electrònic (Gmail), si ens escrius, i estadístiques del web amb Google Analytics, només si ho acceptes. <a href="https://policies.google.com/privacy?hl=ca" rel="noopener" target="_blank">Política de privacitat de Google</a>.</li>
   <li><strong>Empresa de transport:</strong> ${value(site.shipping.carrier, 'empresa de transport')} — nom, adreça i telèfon per lliurar la comanda.</li>
@@ -154,6 +154,7 @@ Pots donar-te de baixa des de l'enllaç que hi ha a cada correu. Cal tenir almen
   <tbody>
     ${SHOP ? '<tr><td><code>tdm-cart</code></td><td>Emmagatzematge local (propi)</td><td>Recordar què tens a la cistella.</td><td>Fins que la buidis o acabis la compra</td></tr>' : ''}
     <tr><td><code>tdm-consent</code></td><td>Emmagatzematge local (propi)</td><td>Recordar què has triat a l'avís de cookies.</td><td>12 mesos</td></tr>
+    ${SHOP ? '' : `<tr><td><code>eg-comanda</code></td><td>Emmagatzematge local (propi)</td><td>Recordar les tasses que has triat fins que envies la comanda. No hi desem ni el nom ni l'adreça.</td><td>Fins que envies la comanda o l'esborris</td></tr>`}
     <tr><td><code>eg-frase</code></td><td>Emmagatzematge local (propi)</td><td>Només si jugues a «La frase del dia»: recordar la partida d'avui i el teu marcador. No s'envia enlloc.</td><td>Fins que l'esborris</td></tr>
     <tr><td><code>tdm-admin</code></td><td>Emmagatzematge de sessió (propi)</td><td>Mantenir la sessió a la zona d'administració. Només per al titular de la botiga.</td><td>Fins que tanques la pestanya</td></tr>
     ${SHOP ? '<tr><td>Cookies de Stripe</td><td>De tercers (stripe.com)</td><td>Processar el pagament i prevenir el frau. Només es creen a la pàgina de pagament de Stripe.</td><td>Segons <a href="https://stripe.com/es/cookies-policy/legal" rel="noopener" target="_blank">Stripe</a></td></tr>' : ''}

@@ -17,11 +17,16 @@ function parseJson(event, maxBytes = 20 * 1024) {
   }
 }
 
-// Les Netlify Functions clàssiques no tenen l'entorn de Blobs configurat:
-// cal connectar l'esdeveniment abans de demanar cap magatzem.
+// Les Netlify Functions clàssiques no tenen l'entorn de Blobs configurat: cal connectar
+// l'esdeveniment abans de demanar cap magatzem. connectLambda no hi posa l'adreça sense memòria
+// cau i, sense aquesta adreça, demanar consistència «strong» fa fallar totes les lectures: només
+// la demanem si l'esdeveniment la porta. Si no, un canvi pot trigar fins a un minut a veure's.
 function store(event, name) {
   connectLambda(event);
-  return getStore({ name, consistency: 'strong' });
+  let dades = {};
+  try { dades = JSON.parse(Buffer.from(event.blobs || '', 'base64').toString('utf8')); } catch (e) { /* sense dades de Blobs */ }
+  if (!dades.url_uncached) return getStore({ name });
+  return getStore({ name, consistency: 'strong', siteID: event.headers['x-nf-site-id'], token: dades.token, edgeURL: dades.url, uncachedEdgeURL: dades.url_uncached });
 }
 
 function clientIp(event) {

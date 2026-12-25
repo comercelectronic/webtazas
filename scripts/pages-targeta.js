@@ -1,7 +1,7 @@
 // Targeta de regal per imprimir (/targeta-de-regal/): per a qui ha demanat la
 // tassa i encara no li ha arribat. Es dibuixa al navegador (assets/targeta.js):
 // els noms que s'hi escriuen no surten del dispositiu.
-const { site, catalog, CATEGORIES, esc, icon, igOrderButton, SHOP, productUrl, BY_SLUG } = require('./lib');
+const { site, catalog, CATEGORIES, esc, icon, orderButton, SHOP, productUrl, BY_SLUG } = require('./lib');
 const { breadcrumb, breadcrumbLd } = require('./components');
 
 const PATH = '/targeta-de-regal/';
@@ -46,7 +46,7 @@ function targeta() {
       <div class="giftcard__order">
         <h2 class="h3">Encara no has demanat la tassa?</h2>
         <p>La targeta és gratuïta, però la tassa s'ha de demanar a part.</p>
-        ${SHOP ? `<a class="btn btn--primary" href="${productUrl(BY_SLUG[FIRST])}" data-giftcard-buy>Ves a la tassa ${icon('arrow')}</a>` : `<span data-giftcard-order>${igOrderButton('Demana-la per Instagram', '')}</span><p class="form-note" data-giftcard-soldout hidden>Aquesta tassa està exhaurida ara mateix. Escriu-nos i et direm quan torna.</p>`}
+        ${SHOP ? `<a class="btn btn--primary" href="${productUrl(BY_SLUG[FIRST])}" data-giftcard-buy>Ves a la tassa ${icon('arrow')}</a>` : `<span data-giftcard-order>${orderButton('Demana la tassa', { slug: FIRST })}</span><p class="form-note" data-giftcard-soldout hidden>Aquesta tassa està exhaurida ara mateix. Escriu-nos i et direm quan torna.</p>`}
       </div>
     </form>
     <div class="giftcard__preview"><canvas width="1240" height="1748" role="img" aria-label="Previsualització de la targeta" data-giftcard-canvas></canvas></div>

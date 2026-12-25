@@ -1,6 +1,6 @@
 // Test «Quina paraula catalana ets?» (/quina-paraula-ets/) i una pàgina per
 // resultat, pensada per compartir. El contingut és a data/test.json.
-const { site, BY_SLUG, esc, icon, productUrl, productImg, priceHtml, igOrderButton, SHOP, SHIPPING_LINE, DELIVERY } = require('./lib');
+const { site, BY_SLUG, esc, icon, productUrl, productImg, priceHtml, igOrderButton, orderButton, SHOP, SHIPPING_LINE, DELIVERY } = require('./lib');
 const { breadcrumb, breadcrumbLd, sectionHead, proposalBox } = require('./components');
 const test = require('../data/test.json');
 
@@ -101,7 +101,7 @@ function resultPage(slug) {
       <p class="result__buy-title">Aquesta paraula ja té tassa</p>
       <p class="result__price">${priceHtml(slug, { large: true })} <span>${SHIPPING_LINE} · ${DELIVERY}</span></p>
       <div class="result__buy-row">
-        ${SHOP ? `<a class="btn btn--primary btn--grow" href="${productUrl(p)}">La vull</a>` : igOrderButton('La vull', `Hola! He fet el test de paraules i m'agradaria la tassa «${said}».`, { cls: 'btn--primary btn--grow', soldOut: p.soldOut })}
+        ${SHOP ? `<a class="btn btn--primary btn--grow" href="${productUrl(p)}">La vull</a>` : orderButton('La vull', { slug, cls: 'btn--primary btn--grow', soldOut: p.soldOut })}
         <a class="btn btn--ghost" href="${productUrl(p)}">Tria'n el color</a>
       </div>
     </div>

@@ -51,6 +51,12 @@ function igOrderButton(label, message, { cls = 'btn--primary', withColor = false
   return `<a class="btn ${cls}" href="${IG_DM}" target="_blank" rel="noopener" data-ig-order="${esc(message)}"${withColor ? ' data-ig-color' : ''}>${icon('instagram')}<span>${label}</span>${srText ? `<span class="sr-only"> ${srText}</span>` : ''}</a>`;
 }
 
+/** Botó que porta al formulari de comanda (/demanar/) amb la tassa o el pack ja triat. */
+function orderButton(label, { slug, pack, cls = 'btn--primary', withColor = false, srText = '', soldOut = false } = {}) {
+  if (soldOut) return `<span class="btn ${cls} btn--disabled" aria-disabled="true">Exhaurida${srText ? `<span class="sr-only"> ${srText}</span>` : ''}</span>`;
+  return `<a class="btn ${cls}" href="/demanar/?${pack ? `pack=${pack}` : `tassa=${slug}`}" rel="nofollow"${withColor ? ' data-demana-color' : ''}><span>${label}</span>${srText ? `<span class="sr-only"> ${srText}</span>` : ''}</a>`;
+}
+
 const FREE_SHIPPING = site.shipping.costCents === 0;
 const SHIPPING = FREE_SHIPPING ? 'gratuït' : euro(site.shipping.costCents);
 // Text curt per a llistes: «Enviament gratuït» o «Enviament: 4,95 €».
@@ -130,6 +136,6 @@ module.exports = {
   te3D, hexDe, llenc3D,
   metaDescription,
   site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, value, pendingFields,
-  pricing, priceHtml, offerBadge, SHOP, IG_PROFILE, IG_DM, igOrderButton, COLORS_AVAILABLE, colorStock, LOW_STOCK,
+  pricing, priceHtml, offerBadge, SHOP, IG_PROFILE, IG_DM, igOrderButton, orderButton, COLORS_AVAILABLE, colorStock, LOW_STOCK,
   productUrl, productImg, srcsetFor, jsonLd,
 };

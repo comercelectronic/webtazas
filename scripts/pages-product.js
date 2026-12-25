@@ -1,4 +1,4 @@
-const { site, catalog, BY_SLUG, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, priceHtml, pricing, offerBadge, SHOP, igOrderButton, colorStock, LOW_STOCK, metaDescription, te3D, hexDe, llenc3D } = require('./lib');
+const { site, catalog, BY_SLUG, CATEGORY_BY_ID, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, priceHtml, pricing, offerBadge, SHOP, igOrderButton, orderButton, colorStock, LOW_STOCK, metaDescription, te3D, hexDe, llenc3D } = require('./lib');
 const PARAULES = require('../data/paraules.json');
 const articles = require('./articles');
 const { productGrid, sectionHead, trustList, breadcrumb, breadcrumbLd, proposalBox } = require('./components');
@@ -154,9 +154,10 @@ function product(p) {
     ${definition(p)}
     <p class="stock-note" data-stock-note hidden></p>
     ${SHOP ? '' : `<div class="buybox__actions" data-main-actions>
-      ${igOrderButton('La vull: demana-la per Instagram', `Hola! M'agradaria la tassa «${title}»`, { cls: 'btn--primary btn--lg btn--grow', withColor: true, soldOut: p.soldOut })}
+      ${orderButton('La vull', { slug: p.slug, cls: 'btn--primary btn--lg btn--grow', withColor: true, soldOut: p.soldOut })}
+      ${p.soldOut ? '' : igOrderButton('Per Instagram', `Hola! M'agradaria la tassa «${title}»`, { cls: 'btn--ghost btn--lg', withColor: true })}
     </div>
-    <p class="ig-note">S'obrirà un missatge directe a Instagram. Copiem el text de la comanda (tassa i color) perquè només l'hagis d'enganxar.</p>`}
+    <p class="ig-note">Omples l'adreça i ja està: no pagues res fins que te la confirmem per correu.</p>`}
     ${proposalBox({ variant: 'box', base: title })}
     ${SHOP ? `<div class="buybox__actions" data-main-actions>
       <div class="qty" data-qty>
@@ -215,7 +216,7 @@ ${meaning(p)}
 
 <div class="sticky-buy" data-sticky-buy hidden>
   <div class="sticky-buy__info"><span class="sticky-buy__name">${esc(p.name)}</span>${priceHtml(p.slug)}</div>
-  ${SHOP ? `<button type="button" class="btn btn--primary" data-add="${p.slug}" data-with-qty>Afegeix a la cistella</button>` : igOrderButton('La vull', `Hola! M'agradaria la tassa «${title}»`, { withColor: true, soldOut: p.soldOut })}
+  ${SHOP ? `<button type="button" class="btn btn--primary" data-add="${p.slug}" data-with-qty>Afegeix a la cistella</button>` : orderButton('La vull', { slug: p.slug, withColor: true, soldOut: p.soldOut })}
 </div>`;
 
   const productLd = {

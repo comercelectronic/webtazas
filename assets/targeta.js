@@ -53,10 +53,9 @@
   function draw() {
     var mug = MUGS[form.mug.value];
     var mine = ++turn;
-    var order = $('[data-ig-order]');
-    var said = (mug.intro ? mug.intro + ' ' : '') + mug.word;
+    var order = $('[data-giftcard-order] a');
     if (order) {
-      order.setAttribute('data-ig-order', 'Hola! Vull regalar la tassa «' + said + '».');
+      order.href = '/demanar/?tassa=' + form.mug.value;
       $('[data-giftcard-order]').hidden = mug.soldOut;
       $('[data-giftcard-soldout]').hidden = !mug.soldOut;
     }

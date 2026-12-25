@@ -792,3 +792,33 @@ test('d\'on és el teu català: qui parla d\'una manera obté el seu parlar', ()
   assert.deepStrictEqual(Object.keys(tria).sort(), Object.keys(resultats).sort());
   for (const [k, picks] of Object.entries(tria)) assert.strictEqual(winner(preguntes, picks), k);
 });
+
+test('la teva comanda: línies, total i text que arriba a la botiga', () => {
+  const c = require('../assets/demanar.js');
+  const src = fs.readFileSync(path.join(__dirname, '../assets/catalog.js'), 'utf8');
+  const cat = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
+  const noms = Object.fromEntries(Object.keys(cat.products).map((s) => [s, s]));
+  const L = c.neteja([{ s: 'niu', c: 'inexistent', q: 2 }, { s: 'no-hi-es', q: 1 }, { p: 'casa', q: 1 }, { d: { word: '' }, q: 1 }, null, { d: { intro: 'Bon dia,', word: 'amor', sub: '', def1: 'A', def2: '', color: 'groc', drawingName: 'cor' }, q: 1 }], cat);
+  assert.strictEqual(L.length, 3);
+  assert.strictEqual(L[0].c, cat.products.niu.defaultColor);
+  assert.strictEqual(c.total(L, cat), 2 * cat.products.niu.priceCents + cat.packs.casa.priceCents + cat.customPriceCents + cat.shippingCents);
+  c.afegeix(L, { s: 'niu', c: L[0].c, q: 30 }, cat.maxQty);
+  assert.strictEqual(L[0].q, cat.maxQty);
+  const t = c.text(L, cat, noms);
+  assert.match(t, /Davant: «Bon dia, amor»\n {3}Dibuix: cor\n {3}Color: groc\n {3}Darrere: 1\. A/);
+  assert.match(t, /Total: [\d,]+ €/);
+});
+
+test('Blobs: només es demana consistència «strong» si l\'esdeveniment porta l\'adreça sense memòria cau', () => {
+  const file = require.resolve('../netlify/functions/lib/http.js');
+  const old = Module._load; const seen = [];
+  Module._load = function (req, ...r) { return req === '@netlify/blobs' ? { connectLambda() {}, getStore: (o) => { seen.push(o); return {}; } } : old.call(this, req, ...r); };
+  const cached = require.cache[file]; delete require.cache[file];
+  const { store } = require(file);
+  const e = (d) => ({ headers: { 'x-nf-site-id': 's' }, blobs: Buffer.from(JSON.stringify(d)).toString('base64') });
+  store(e({ url: 'https://a', token: 't' }), 'x'); store(e({ url: 'https://a', url_uncached: 'https://b', token: 't' }), 'x');
+  Module._load = old; if (cached) require.cache[file] = cached; else delete require.cache[file];
+  assert.strictEqual(seen[0].consistency, undefined);
+  assert.strictEqual(seen[1].consistency, 'strong');
+  assert.strictEqual(seen[1].uncachedEdgeURL, 'https://b');
+});

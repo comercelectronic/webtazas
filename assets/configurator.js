@@ -309,6 +309,18 @@
       var colorName = (COLOR[design.color] || {}).name || design.color;
       var drawingName = isEmoji(design.drawing) ? 'Emoticona ' + design.drawing
         : (DATA.drawings.find(function (d) { return d.id === design.drawing; }) || {}).label;
+      if (e.submitter !== igBtn) {
+        // El disseny passa a «La teva comanda» (assets/demanar.js), que el recull d'aquest navegador.
+        design.drawingName = drawingName ? drawingName.toLowerCase() : '';
+        try {
+          var comanda = JSON.parse(localStorage.getItem('eg-comanda')) || [];
+          var igual = JSON.stringify(design);
+          if (!comanda.some(function (l) { return l.d && JSON.stringify(l.d) === igual; })) comanda.push({ d: design, q: 1 });
+          localStorage.setItem('eg-comanda', JSON.stringify(comanda));
+          window.location.href = '/demanar/';
+          return;
+        } catch (err) { /* sense emmagatzematge: segueix per Instagram */ }
+      }
       var lines = ['Hola! M\'agradaria aquesta tassa personalitzada:',
         'Davant: «' + [design.intro, design.word].filter(Boolean).join(' ') + '»' + (design.sub ? ' / «' + design.sub + '»' : ''),
         drawingName ? 'Dibuix: ' + drawingName.toLowerCase() : 'Sense dibuix',

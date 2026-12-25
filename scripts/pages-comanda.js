@@ -1,0 +1,80 @@
+// Pàgina «La teva comanda» (/demanar/): formulari directe amb les tasses que la persona ha triat
+// o la que ha dissenyat al configurador. Arriba per Netlify Forms (formulari «comanda»), com el de
+// contacte. No és un pagament: es confirma després per correu. El comportament és a assets/demanar.js.
+const { site, catalog, esc, SHIPPING_LINE, DELIVERY, icon, IG_DM, IG_PROFILE } = require('./lib');
+const { breadcrumb } = require('./components');
+
+const PATH = '/demanar/';
+const PAISOS = { ES: 'Espanya', AD: 'Andorra', FR: 'França', PT: 'Portugal', IT: 'Itàlia', DE: 'Alemanya' };
+
+function demanar() {
+  const dades = {
+    ig: IG_DM,
+    correu: site.contactEmail,
+    noms: Object.fromEntries(catalog.map((p) => [p.slug, p.intro ? `${p.intro} ${p.name === 'Dr. Lactasa' ? p.name : p.name.toLowerCase()}` : p.name])),
+  };
+  const opcions = catalog.filter((p) => !p.soldOut).map((p) => [dades.noms[p.slug], p.slug]).sort((a, b) => a[0].localeCompare(b[0], 'ca'));
+  const main = `
+<section class="container comanda" data-comanda>
+  ${breadcrumb([{ name: 'Inici', path: '/' }, { name: 'La teva comanda', path: PATH }])}
+  <h1 class="page-title">La teva comanda</h1>
+  <p class="page-lead">Omple les dades i envia-la. Ara no pagues res: t'escrivim per correu per confirmar-la i dir-te com pagar-la.</p>
+  <noscript><p class="form-status is-error">Per fer servir aquesta pàgina cal JavaScript. També pots demanar la tassa per <a href="${IG_PROFILE}">Instagram</a> o a <a href="mailto:${esc(site.contactEmail)}">${esc(site.contactEmail)}</a>.</p></noscript>
+  <form class="comanda__grid" name="comanda" method="POST" action="/contacte-enviat/" data-netlify="true" netlify-honeypot="bot-field" data-comanda-form novalidate>
+    <input type="hidden" name="form-name" value="comanda">
+    <input type="hidden" name="subject" value="Comanda nova a El Glopet">
+    <p class="hp" aria-hidden="true"><label>No omplis aquest camp <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <textarea name="comanda" hidden aria-hidden="true" data-comanda-text></textarea>
+    <input type="hidden" name="total" data-comanda-total-camp>
+    <div class="comanda__tasses">
+      <h2 class="h3" id="tasses-title">Les tasses</h2>
+      <ul class="comanda__llista" aria-labelledby="tasses-title" data-comanda-llista></ul>
+      <p class="comanda__buida" data-comanda-buida hidden>Encara no has triat cap tassa. Tria-la aquí sota, <a href="/tasses/">mira-les totes</a> o <a href="/crea-la-teva-tassa/">crea la teva</a>.</p>
+      <div class="field comanda__afegir"><label for="co-afegir">Afegeix una altra tassa</label><select class="input" id="co-afegir" data-comanda-afegir><option value="">Tria-la…</option>${opcions.map(([n, s]) => `<option value="${s}">${esc(n)}</option>`).join('')}</select></div>
+      <p class="comanda__total" role="status" aria-live="polite"><span>Total</span> <strong data-comanda-total>0,00 €</strong></p>
+      <p class="comanda__nota">${icon('truck')} <span>${esc(SHIPPING_LINE)} · ${DELIVERY} des del pagament</span></p>
+    </div>
+    <div class="form comanda__dades">
+      <h2 class="h3">On te les enviem?</h2>
+      <div class="field"><label for="co-nom">Nom i cognoms</label><input class="input" id="co-nom" name="nom" autocomplete="name" required maxlength="100"></div>
+      <div class="comanda__fila">
+        <div class="field"><label for="co-email">Correu electrònic</label><input class="input" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254"></div>
+        <div class="field"><label for="co-tel">Telèfon <small>(opcional)</small></label><input class="input" id="co-tel" name="telefon" type="tel" autocomplete="tel" maxlength="30"></div>
+      </div>
+      <div class="field"><label for="co-adreca">Adreça</label><input class="input" id="co-adreca" name="adreca" autocomplete="street-address" required maxlength="200" placeholder="Carrer, número, pis i porta"></div>
+      <div class="comanda__fila comanda__fila--3">
+        <div class="field"><label for="co-cp">Codi postal</label><input class="input" id="co-cp" name="codi_postal" autocomplete="postal-code" required maxlength="12"></div>
+        <div class="field"><label for="co-poblacio">Població</label><input class="input" id="co-poblacio" name="poblacio" autocomplete="address-level2" required maxlength="80"></div>
+        <div class="field"><label for="co-pais">País</label><select class="input" id="co-pais" name="pais" autocomplete="country-name">${site.shipping.countries.map((c) => `<option>${PAISOS[c] || c}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label for="co-notes">Vols dir-nos alguna cosa? <small>(opcional)</small></label><textarea class="input" id="co-notes" name="comentaris" rows="3" maxlength="1500" placeholder="Per exemple: és un regal i l'hauria de tenir el dia 14"></textarea></div>
+      <label class="check" for="co-privacitat"><input type="checkbox" id="co-privacitat" name="privacitat" value="si" required><span>He llegit la informació sobre protecció de dades.</span></label>
+      <p class="form-note">Responsable: el titular ${esc(site.brandOf)}. Finalitat: gestionar la teva comanda. Base legal: aplicar les mesures que ens demanes abans del contracte i executar-lo. Les dades es desen a Netlify (allotjament). Drets i més informació a la <a href="/privacitat/">política de privacitat</a>.</p>
+      <button class="btn btn--primary btn--lg" type="submit" data-comanda-envia>Envia la comanda</button>
+      <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+      <div class="comanda__alternativa" data-comanda-alternativa hidden>
+        <p>No s'ha pogut enviar des d'aquí, però no has perdut res. Envia'ns-la així, amb tot el que ja has escrit:</p>
+        <p class="comanda__alternativa-btns"><a class="btn btn--primary" href="mailto:${esc(site.contactEmail)}" data-comanda-correu>${icon('mail')}<span>Per correu</span></a> <a class="btn btn--ghost" href="${IG_DM}" target="_blank" rel="noopener" data-comanda-ig>${icon('instagram')}<span>Per Instagram</span></a></p>
+      </div>
+      <p class="ig-note">Prefereixes parlar-ne? Escriu-nos per <a href="${IG_PROFILE}" target="_blank" rel="noopener">Instagram, @${esc(site.instagram)}</a>.</p>
+    </div>
+  </form>
+  <div class="comanda__feta" data-comanda-feta hidden tabindex="-1">
+    <h2>Rebuda. Moltes gràcies!</h2>
+    <p>T'escriurem a <strong data-comanda-feta-correu></strong> per confirmar-la i dir-te com pagar-la. Si no veus el correu, mira a la carpeta de correu brossa.</p>
+    <pre class="comanda__resum" data-comanda-resum></pre>
+    <p><a class="btn btn--primary" href="/frase-del-dia/">Mentrestant, juga a la frase del dia ${icon('arrow')}</a></p>
+  </div>
+</section>
+<script type="application/json" data-comanda-dades>${JSON.stringify(dades).replace(/</g, '\\u003c')}</script>`;
+  return {
+    path: PATH,
+    title: `La teva comanda · ${site.brand}`,
+    description: 'Envia la comanda de les teves tasses amb paraules catalanes. Sense registre i sense pagar res fins que te la confirmem.',
+    noindex: true,
+    pageScript: 'demanar.js',
+    main,
+  };
+}
+
+module.exports = { demanar, DEMANAR_PATH: PATH };

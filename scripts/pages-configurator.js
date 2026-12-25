@@ -173,9 +173,10 @@ function configurator() {
           </div>
           <button type="submit" class="btn btn--primary btn--lg btn--grow">Afegeix la meva tassa a la cistella</button>
         </div>` : `<div class="buybox__actions">
-          <button type="submit" class="btn btn--primary btn--lg btn--grow" data-ig-submit="${IG_DM}">${icon('instagram')}<span>Demana-la per Instagram</span></button>
+          <button type="submit" class="btn btn--primary btn--lg btn--grow" data-comanda-submit>Demana aquesta tassa</button>
+          <button type="submit" class="btn btn--ghost btn--lg" data-ig-submit="${IG_DM}">${icon('instagram')}<span>Per Instagram</span></button>
         </div>
-        <p class="ig-note">S'obrirà un missatge directe a Instagram. Copiem el disseny (frase, dibuix i color) perquè només l'hagis d'enganxar.</p>`}
+        <p class="ig-note">El disseny passa sol al formulari de comanda: només hi has de posar l'adreça. No pagues res fins que te la confirmem.</p>`}
         <p class="form-status" role="status" aria-live="polite" data-maker-status></p>
         <p class="form-note">${site.customReturns ? '<strong>Devolució en 14 dies</strong>, també per a les tasses personalitzades, i <strong>3 anys de garantia legal</strong>.' : '<strong>Abans de comprar:</strong> com que la tassa es fa a mida amb el teu disseny, no té dret de desistiment (art. 103.c del TRLGDCU). Sí que té la garantia legal de 3 anys si arriba trencada o amb defectes.'} No imprimim textos ofensius ni marques registrades: si el disseny no es pot imprimir tal com és, t'escriurem abans de fer-lo.${SHOP ? ' <a href="/condicions-venda/#personalitzades">Condicions de venda</a>.' : ''}</p>
       </div>

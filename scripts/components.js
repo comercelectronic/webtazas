@@ -1,4 +1,4 @@
-const { site, catalog, CATEGORIES, CATEGORY_BY_ID, esc, PRICE, SHIPPING_LINE, DELIVERY, icon, productUrl, productImg, jsonLd, priceHtml, pricing, offerBadge, SHOP, IG_PROFILE, igOrderButton } = require('./lib');
+const { site, catalog, CATEGORIES, CATEGORY_BY_ID, esc, PRICE, SHIPPING_LINE, DELIVERY, icon, productUrl, productImg, jsonLd, priceHtml, pricing, offerBadge, SHOP, IG_PROFILE, igOrderButton, orderButton } = require('./lib');
 
 // Menú curt: el centre de la venda és l'encàrrec («La teva paraula»). Totes les categories
 // són a /tasses/ (filtres) i al peu de pàgina.
@@ -49,7 +49,7 @@ function header(path) {
 <div class="announce"><div class="container announce__inner">
   <span>Tasses a <strong>${PRICE}</strong> amb <strong>enviament gratuït</strong></span>
   <span class="announce__sep" aria-hidden="true">·</span>
-  <span>${SHOP ? 'Pagament segur amb Stripe' : `Comandes per Instagram: <strong>@${esc(site.instagram)}</strong>`}</span>
+  <span>${SHOP ? 'Pagament segur amb Stripe' : 'Demana-la aquí o per Instagram'}</span>
   <span class="announce__sep" aria-hidden="true">·</span>
   <span>14 dies per retornar-la</span>
 </div></div>
@@ -155,7 +155,7 @@ ${SHOP ? cartDrawer() : '<div class="toast" role="status" aria-live="polite" dat
 
 function trustList(cls = '') {
   return `<ul class="trust ${cls}">
-  <li>${SHOP ? `${icon('lock')}<span>Pagament segur amb Stripe</span>` : `${icon('instagram')}<span>Comanda per missatge directe a Instagram</span>`}</li>
+  <li>${SHOP ? `${icon('lock')}<span>Pagament segur amb Stripe</span>` : `${icon('mail')}<span>Demana-la amb el formulari o per Instagram. No pagues res fins que te la confirmem</span>`}</li>
   <li>${icon('truck')}<span>${SHIPPING_LINE} · ${DELIVERY}</span></li>
   <li>${icon('return')}<span>14 dies per retornar-la i 3 anys de garantia</span></li>
 </ul>`;
@@ -180,7 +180,7 @@ function productCard(p, { eager = false, headingLevel = 3 } = {}) {
     <div class="card__foot">
       ${priceHtml(p.slug)}
       ${SHOP ? `<button type="button" class="btn btn--small" data-add="${p.slug}">Afegeix<span class="sr-only"> «${esc(p.name)}» a la cistella</span></button>`
-    : igOrderButton('La vull', `Hola! M'agradaria la tassa «${p.intro ? `${p.intro} ${p.name.toLowerCase()}` : p.name}».`, { cls: 'btn--small', srText: `«${esc(p.name)}»: demana-la per Instagram`, soldOut: p.soldOut })}
+    : orderButton('La vull', { slug: p.slug, cls: 'btn--small', srText: `«${esc(p.name)}»: demana-la`, soldOut: p.soldOut })}
     </div>
   </div>
 </article>`;

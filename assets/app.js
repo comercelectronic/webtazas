@@ -444,6 +444,13 @@
     gaEvent('generate_lead', { method: 'instagram', item: msg });
   });
 
+  // «La vull» a la fitxa: el formulari de comanda s'obre amb el color que s'ha triat.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-demana-color]');
+    var col = a && $('[data-color-input]:checked');
+    if (col) a.search = a.search.replace(/&color=[^&]*/, '') + '&color=' + col.value;
+  }, true);
+
   // ---------- Promoció de temporada (data/site.json → promos) ----------
   var seasonsData = $('[data-promo-seasons]');
   if (seasonsData) {
