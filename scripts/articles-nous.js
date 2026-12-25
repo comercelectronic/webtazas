@@ -273,7 +273,7 @@ module.exports = [
     image: '/images/tasses/arrel/verd-front.jpg',
     lead: 'El 19 de març, Sant Josep, és el dia d\'encertar-la sense tornar a la corbata, la colònia o el tornavís. Pensa com és el teu pare i busca-li la paraula.',
     sections: [
-      { h2: 'Si és dels que sempre hi són', html: '<p>No ho diu, però et ve a buscar a qualsevol hora. <em>Arrel</em> és d\'on véns; <em>redós</em>, on t\'arrimes quan bufa fort; <em>tros de pa</em>, la persona més bona que coneixes.</p>', products: ['arrel', 'redos', 'soc-un-tros-de-pa'] },
+      { h2: 'Si és dels que sempre hi són', html: '<p>No ho diu, però et ve a buscar a qualsevol hora. <em>Arrel</em> és d\'on vens; <em>redós</em>, on t\'arrimes quan bufa fort; <em>tros de pa</em>, la persona més bona que coneixes.</p>', products: ['arrel', 'redos', 'soc-un-tros-de-pa'] },
       { h2: 'Si té resposta per a tot', html: '<p>No necessita el GPS, ni les instruccions, ni el metge. És un <em>setciències</em>. I si, a sobre, quan ho arregla ho acaba d\'espatllar, també és un <em>pocatraça</em>.</p>', products: ['setciencies', 'pocatraca'] },
       { h2: 'Si s\'adorm al sofà i diu que mirava la tele', html: '<p><em>Apalancat</em>: que s\'ha instal·lat còmodament en un lloc i no hi ha qui el mogui. Li agradarà tant que no s\'aixecarà per agafar-la.</p>', products: ['apalancat', 'fer-el-ronsa'] },
       { h2: 'Si tanca els llums darrere teu', html: '<p>«Que us penseu que som accionistes de la companyia elèctrica?» Hi ha una paraula per a ell, i també té tassa.</p>', products: ['garrepa'] },

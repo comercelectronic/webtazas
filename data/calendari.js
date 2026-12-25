@@ -318,7 +318,7 @@ module.exports = [
     data: '2027-03-08', hora: '11:00', tipus: 'paraula', tassa: 'arrel',
     ganxo: 'Hi ha una paraula catalana per a la dona que t\'ha sostingut tota la vida sense fer soroll.',
     final: 'Avui, digues-li.',
-    text: `Pot ser la mare, l'àvia, una tieta, una mestra o una amiga.\n\narrel f. Persona d'on véns, que et sosté sense fer soroll i et fa créixer.\n\n8 de març. Escriu el seu nom als comentaris. 💜`,
+    text: `Pot ser la mare, l'àvia, una tieta, una mestra o una amiga.\n\narrel f. Persona d'on vens, que et sosté sense fer soroll i et fa créixer.\n\n8 de març. Escriu el seu nom als comentaris. 💜`,
     tags: ['#8m', '#diadeladona'],
   },
   {

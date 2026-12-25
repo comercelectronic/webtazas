@@ -71,7 +71,7 @@ module.exports = [
       },
       {
         h2: 'Per a la mare, el pare o els avis',
-        html: '<p>Per a qui ha fet de casa un lloc on tothom torna: <em>niu</em>, la casa on sempre hi ha lloc per a tu; <em>arrel</em>, d\'on véns i el que et sosté; <em>tros de pa</em>, per a la persona més bona que coneixes.</p>',
+        html: '<p>Per a qui ha fet de casa un lloc on tothom torna: <em>niu</em>, la casa on sempre hi ha lloc per a tu; <em>arrel</em>, d\'on vens i el que et sosté; <em>tros de pa</em>, per a la persona més bona que coneixes.</p>',
         products: ['niu', 'arrel', 'tros-de-pa'],
       },
       {

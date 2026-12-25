@@ -34,8 +34,14 @@ descripció de la línia i a les metadades `personalitzada_N` de la sessió.
 
 **Test «Quina paraula catalana ets?»** (`/quina-paraula-ets/`): preguntes i
 resultats a `data/test.json`. Si canvies les paraules, `npm run test-imatges`
-torna a fer les imatges per compartir. Qui demana una tassa des del test
-escriu «He fet el test…» al missatge d'Instagram.
+torna a fer les imatges per compartir. Des del resultat es va directament
+al formulari de comanda.
+
+**Formulari de comanda** (`/demanar/`, mentre `site.mode` sigui `aparador`):
+`scripts/pages-comanda.js` i `assets/demanar.js`. «La vull» hi porta la tassa i
+el color, i el configurador hi porta el disseny. Arriba a Netlify Forms com a
+formulari `comanda`; si l'enviament falla, la persona ho pot enviar per correu
+o per Instagram amb tot el que ja ha escrit.
 
 **Promoció de la portada:** `promos` a `data/site.json`. Canvia sola segons
 la data de la visita (Nadal, Reis, Sant Valentí, Sant Jordi…), cada any.
@@ -46,6 +52,11 @@ la data de la visita (Nadal, Reis, Sant Valentí, Sant Jordi…), cada any.
 `images/estampes/<tassa>-a.webp` (davant) i `-b.webp` (darrere): transparents,
 10 × 9 cm (1400 × 1260 px). Si una tassa no en té, o el navegador no pot amb
 el 3D, es veuen les fotos.
+
+**Dibuixos i textos dels estampats:** els de paraules són a `scripts/estampes/`
+(`davant.js`, `darrere.js`, `textos.js`) i el text surt de `data/catalog.json`.
+`node scripts/estampes/render.js` els torna a fer; amb `IMPREMTA=<carpeta>` surten
+al doble de mida per imprimir. Les frases fetes són il·lustracions a part.
 
 **Fotos de les tasses:** es fan amb Blender, amb llum i ceràmica d'estudi.
 `scripts/3d/estudi.py` fotografia la tassa en blanc en cada color (només cal
@@ -110,7 +121,7 @@ Variables d'entorn (Site settings → Environment variables):
 | `IG_ACCESS_TOKEN` | Token d'Instagram (API amb inici de sessió d'Instagram) per publicar sol les publicacions aprovades de `data/instagram.json`. Es renova sol. Opcional: `IG_USER_ID`. |
 
 Altres passos:
-- **Formulari de contacte:** activa *Forms → Form detection* a Netlify. Els missatges hi apareixen i pots activar-ne l'avís per correu.
+- **Formularis (comanda, contacte i proposta):** activa *Forms → Form detection* a Netlify i torna a desplegar; sense això no arriba res. Els missatges hi apareixen i pots activar-ne l'avís per correu.
 - **Resend:** cal verificar el domini del remitent (registres DNS) abans d'enviar.
 - **Stripe:** activa els rebuts per correu als clients (Settings → Customer emails) si vols que en rebin.
 - **Netlify Blobs** (estoc, valoracions, newsletter) no necessita configuració.
