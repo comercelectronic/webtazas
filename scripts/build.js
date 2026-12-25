@@ -20,7 +20,7 @@ const { encarrec } = require('./pages-encarrec');
 const { testPages } = require('./pages-test');
 const { jugarPages } = require('./pages-jugar');
 const { targeta } = require('./pages-targeta');
-const { demanar } = require('./pages-comanda');
+const { demanar, impressio } = require('./pages-comanda');
 
 const ROOT = path.join(__dirname, '..');
 const out = (rel, content) => {
@@ -55,7 +55,7 @@ out('assets/catalog.js', `// Generat per scripts/build.js a partir de data/. No 
 
 // 2. Versió dels recursos per invalidar la memòria cau del navegador.
 const assetVersion = crypto.createHash('sha1')
-  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/test.js', 'assets/frase.js', 'assets/demanar.js', 'assets/targeta.js', 'assets/tassa.js', 'assets/tassa3d.js', 'assets/drawings.svg']
+  .update(['assets/styles.css', 'assets/app.js', 'assets/admin.js', 'assets/catalog.js', 'assets/configurator.js', 'assets/test.js', 'assets/frase.js', 'assets/demanar.js', 'assets/targeta.js', 'assets/tassa.js', 'assets/tassa3d.js', 'assets/proposta-motor.js', 'assets/estampa.js', 'assets/bot.js', 'assets/impressio.js', 'assets/drawings.svg']
     .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join(''))
   .digest('hex').slice(0, 10);
 
@@ -70,7 +70,7 @@ const pages = [
   ...testPages(),
   ...jugarPages(),
   targeta(),
-  ...(site.mode === 'aparador' ? [demanar()] : []),
+  ...(site.mode === 'aparador' ? [demanar(), impressio()] : []),
   other.newsletter(),
   other.nlAction('confirm'),
   other.nlAction('unsubscribe'),
@@ -98,6 +98,7 @@ ${indexable.map((p) => `  <url><loc>${site.siteUrl}${p.path}</loc>${p.lastmod ? 
 out('robots.txt', `User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /impressio/
 Disallow: /instagram/
 Disallow: /para-muse/
 Disallow: /newsletter/confirmar/

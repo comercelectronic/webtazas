@@ -45,10 +45,10 @@ window.Tassa3D = function (llenc, { lloc, color = '#B66F54', ombra = true, toc: 
     llum.position.set(gx.x - 7, gy.x + 30, 13); llum.target.position.set(gx.x, gy.x, 0);
     if (espera && (quiet || volta.x > -Math.PI)) { const f = espera; espera = null; f(); }
   };
-  // Canvi de paraula: la tassa fa una volta i, quan és d'esquena, es canvia l'estampat.
+  // Canvi de paraula: la tassa fa una volta i, quan és d'esquena, es canvia l'estampat (sense volta, mentre s'escriu).
   const pinta = (a, b) => { px.clearRect(0, 0, 2940, 1260); px.imageSmoothingQuality = 'high'; if (b) px.drawImage(b, 56, 47, 1288, 1159); if (a) px.drawImage(a, 1596, 47, 1288, 1159); /* al 92 %, amb marge fins a la vora i la base */ tx.needsUpdate = true; };
   let plena = false;
-  const canvia = (a, b, hex) => { const posa = () => { pinta(a, b); if (hex) to.set(hex); }; if (!plena || quiet) { plena = true; posa(); if (hex) tint.color.copy(to); return; } if (!espera) volta.x -= 2 * Math.PI; extra -= Math.round(extra / (2 * Math.PI)) * 2 * Math.PI; espera = posa; };
+  const canvia = (a, b, hex, sensevolta) => { const posa = () => { pinta(a, b); if (hex) to.set(hex); }; if (plena && sensevolta) { espera = null; posa(); return; } if (!plena || quiet) { plena = true; posa(); if (hex) tint.color.copy(to); return; } if (!espera) volta.x -= 2 * Math.PI; extra -= Math.round(extra / (2 * Math.PI)) * 2 * Math.PI; espera = posa; };
   // Arrossegar per girar; un toc ensenya l'altra cara
   llenc.style.touchAction = 'pan-y'; llenc.style.cursor = 'grab';
   llenc.addEventListener('pointerdown', (e) => { agafat = { x: e.clientX, t: performance.now() }; toc = { x: e.clientX, y: e.clientY }; inercia = 0; llenc.setPointerCapture(e.pointerId); llenc.style.cursor = 'grabbing'; });

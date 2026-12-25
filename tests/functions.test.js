@@ -822,3 +822,75 @@ test('Blobs: només es demana consistència «strong» si l\'esdeveniment porta 
   assert.strictEqual(seen[1].consistency, 'strong');
   assert.strictEqual(seen[1].uncachedEdgeURL, 'https://b');
 });
+
+// ---------- Bot de propostes ----------
+const MOTOR = require('../assets/proposta-motor.js');
+const PROPOSTA = require('../data/proposta');
+const CFG = require('../data/configurator.json');
+const DADES = MOTOR.prepara(PROPOSTA, CFG, site.colors.map((c) => c.id));
+const IDS = new Set(DADES.dibuixos.map((d) => d.id));
+
+test('bot: ompli el client tot, una part o res, el que escriu es respecta i la resta surt sempre, amb dibuix', () => {
+  const ple = { intro: 'Tu ets la meva', word: 'marmota', sub: 'cinc minuts més', def1: 'Animal que dorm.', def2: 'Qui no s\'aixeca mai.', dibuix: 'g-somiador', color: 'rosa' };
+  const claus = Object.keys(ple); const persones = ['', 'no para de parlar i arriba tard', 'és infermera', 'habla mucho', 'xyz'];
+  for (let m = 0; m < 2 ** claus.length; m++) {
+    const e = Object.fromEntries(claus.filter((k, i) => m & (2 ** i)).map((k) => [k, ple[k]]));
+    const evita = [];
+    for (let n = 0; n < 3; n++) {
+      const d = MOTOR.proposa({ ...e, com: persones[(m + n) % persones.length], per: ['', 'mare', 'ell'][m % 3], to: ['', 'tendra', 'divertida'][n] }, DADES, { evita, n });
+      for (const k of ['intro', 'word', 'sub', 'def1', 'def2', 'color']) if (e[k]) assert.strictEqual(d[k], e[k], `${k} ha canviat`);
+      if (e.dibuix) assert.strictEqual(d.drawing, e.dibuix);
+      assert.ok(d.word && d.def1 && d.def2, JSON.stringify([e, d]));
+      assert.ok(IDS.has(d.drawing) && d.drawingName, `sense dibuix: ${JSON.stringify(e)}`);
+      assert.ok(d.extres.every((x) => IDS.has(x)) && site.colors.some((c) => c.id === d.color));
+      assert.ok(d.def1.length <= CFG.limits.def && d.def2.length <= CFG.limits.def && d.sub.length <= CFG.limits.sub);
+      if (!e.word) { assert.ok(!evita.includes(d.clau), 'paraula repetida'); evita.push(d.clau); }
+      const { error } = require('../netlify/functions/lib/cart').validateDesign(d);
+      assert.strictEqual(error, undefined, `${error}: ${JSON.stringify(d)}`);
+    }
+  }
+});
+
+test('bot: entén el que li expliquen i en fa la definició', () => {
+  const p = (e, o) => MOTOR.proposa(e, DADES, o);
+  const a = p({ com: 'No para de parlar, sempre arriba tard i li encanta el futbol', per: 'germana' });
+  assert.deepStrictEqual([a.intro, a.word, a.def2, a.extres], ['Soc una', 'xerraire', 'Qui no para de parlar i sempre arriba tard.', ['pilota']]);
+  assert.strictEqual(p({ com: 'habla mucho y siempre llega tarde' }).word, 'xerraire');
+  assert.strictEqual(p({ com: 'parla poc' }).word, 'incomprès');
+  assert.strictEqual(p({ word: 'lletraferida' }).intro, 'Soc una');
+  assert.match(p({ com: 'en Joan no parla gaire però sempre hi és', per: 'pare' }).def2, /^Qui no parla gaire, però sempre hi és\.$/);
+  assert.strictEqual(p({ dibuix: 'una guitarra' }).drawing, 'guitarra');
+  const u = p({ dibuix: 'un unicorn' }); assert.ok(IDS.has(u.drawing)); assert.strictEqual(u.demanat, 'un unicorn');
+  const f = p({ word: 'Bon dia, que avui serà un gran dia' }); assert.strictEqual(`${f.intro} ${f.word}`, 'Bon dia, que avui serà un gran dia');
+  // «encanta» no és «canta», ni «corregeix» és «corre»
+  assert.ok(!MOTOR.llegeix('li encanta el futbol', DADES).trets.musica); assert.ok(!MOTOR.llegeix('corregeix tothom', DADES).trets.esport);
+});
+
+test('bot: les dades són coherents (mides, dibuixos, colors) i cada dibuix gran té els fitxers', () => {
+  const trets = new Set([...Object.keys(PROPOSTA.trets), ...PROPOSTA.relacions.flatMap((r) => r[3].split(' '))]);
+  for (const [w, f, g, m, t, s, a, b, d, c] of PROPOSTA.paraules) {
+    assert.ok(w.length <= 28 && f.length <= 28 && s.length <= CFG.limits.sub && a.length <= CFG.limits.def && b.length <= CFG.limits.def, w);
+    assert.ok('mfx'.includes(g) && 'tce'.includes(m) && IDS.has(d) && site.colors.some((x) => x.id === c) && t.split(' ').every((x) => trets.has(x)), w);
+  }
+  for (const id of Object.keys(PROPOSTA.dibuixos)) for (const c of ['', 'gran/']) assert.ok(fs.existsSync(path.join(__dirname, `../images/dibuixos/${c}${id.slice(2)}.webp`)), id);
+});
+
+test('bot amb IA: apagat per defecte; quan s\'activa respecta el client, valida la resposta i té límit', async () => {
+  stores.clear(); const h = fn('proposta'); const crida = (entrada, ip) => h(ev('POST', { entrada }, { ip }));
+  assert.strictEqual((await crida({ com: 'x' })).statusCode, 503);
+  const abans = global.fetch; const peticions = []; let resposta;
+  global.fetch = async (url, o) => { peticions.push({ url: String(url), ...JSON.parse(o.body) }); return new Response(JSON.stringify(resposta), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  const torna = (d, stop = 'end_turn') => { resposta = { id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: typeof d === 'string' ? d : JSON.stringify(d) }], stop_reason: stop, usage: { input_tokens: 1, output_tokens: 1 } }; };
+  const bona = { intro: 'Soc una', word: 'reina', sub: 'però sense castell', def1: 'Sobirana d\'un regne.', def2: 'Qui mana fins i tot al sofà.', drawing: 'g-pinxo', extres: ['gat', 'no-hi-es'], color: 'vermell', motiu: 'Mana amb elegància.' };
+  Object.assign(process.env, { PROPOSTA_IA: '1', ANTHROPIC_API_KEY: 'prova', ANTHROPIC_BASE_URL: 'https://ia.test' });
+  try {
+    torna(bona); let r = await crida({ com: 'mana molt', sub: 'el meu text', color: 'groc', dibuix: 'un unicorn' }, '9.9.9.9');
+    assert.strictEqual(r.statusCode, 200); let d = parse(r);
+    assert.deepStrictEqual([d.word, d.sub, d.color, d.drawing, d.extres, d.demanat, d.structure], ['reina', 'el meu text', 'groc', 'g-pinxo', ['gat'], 'un unicorn', 'caracter']);
+    assert.match(peticions[0].url, /^https:\/\/ia\.test\/v1\/messages/); assert.match(peticions[0].messages[0].content, /<client>[\s\S]*mana molt[\s\S]*<\/client>/);
+    for (const [x, stop] of [[bona, 'refusal'], ['{"intro":', 'end_turn'], [{ ...bona, word: '' }, 'end_turn'], [{ ...bona, def2: 'Ves a www.casino.com' }, 'end_turn']]) { torna(x, stop); assert.strictEqual((await crida({ com: 'mana molt' })).statusCode, 502); }
+    torna(bona); assert.strictEqual((await crida({ com: 'mira https://spam.example' })).statusCode, 400);
+    for (let i = 0; i < 11; i++) await crida({ com: 'mana' }, '9.9.9.9');
+    assert.strictEqual((await crida({ com: 'mana' }, '9.9.9.9')).statusCode, 429);
+  } finally { global.fetch = abans; ['PROPOSTA_IA', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL'].forEach((k) => delete process.env[k]); }
+});

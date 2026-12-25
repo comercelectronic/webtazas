@@ -19,6 +19,12 @@
     X-Frame-Options = "DENY"
     X-Robots-Tag = "noindex, nofollow"
 
+# Fitxers d'impressió de les tasses personalitzades (l'enllaç arriba amb cada comanda).
+[[headers]]
+  for = "/impressio/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 # Se llama Paco és un projecte a part i encara no està obert: a elglopet.com no s'hi pot veure.
 [[redirects]]
   from = "/sellamapaco/*"

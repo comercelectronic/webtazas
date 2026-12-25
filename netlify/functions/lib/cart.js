@@ -13,7 +13,8 @@ const { check } = require('./moderation');
 const { colorStock } = require('./colors');
 
 const MAX_LINES = 30;
-const DRAWINGS = new Set(configurator.drawings.map((d) => d.id));
+// Els dibuixos petits del configurador i els grans de les tasses de la casa (images/dibuixos/).
+const DRAWINGS = new Set([...configurator.drawings.map((d) => d.id), ...Object.keys(require('../../../data/proposta').dibuixos)]);
 const EMOJIS = new Set(configurator.emojis || []);
 const STRUCTURES = Object.fromEntries(configurator.structures.map((s) => [s.id, s]));
 // Lletres, números, puntuació habitual i emoticones (amb modificadors de to i unions).
@@ -42,6 +43,8 @@ function validateDesign(raw) {
     drawing: DRAWINGS.has(raw.drawing) || EMOJIS.has(raw.drawing) ? raw.drawing : '',
     color: COLORS[raw.color] ? raw.color : site.colors[0].id,
   };
+  const extres = (Array.isArray(raw.extres) ? raw.extres : []).filter((x) => DRAWINGS.has(x) && x !== d.drawing).slice(0, 2);
+  if (extres.length) d.extres = extres;
   if (!d.word) return { error: 'Escriu la paraula o la frase principal de la tassa.' };
   const texts = [d.intro, d.word, d.sub, d.def1, d.def2];
   if (texts.some((t) => !TEXT_RE.test(t))) return { error: 'El text conté caràcters que no podem imprimir.' };
@@ -57,7 +60,7 @@ function describeDesign(d) {
   const front = [d.intro, d.word].filter(Boolean).join(' ');
   const parts = [`Davant: «${front}»`];
   if (d.sub) parts.push(`subtítol: «${d.sub}»`);
-  if (d.drawing) parts.push(`dibuix: ${d.drawing}`);
+  if (d.drawing) parts.push(`dibuix: ${[d.drawing, ...(d.extres || [])].join(' + ')}`);
   if (d.def1 || d.def2) parts.push(`darrere: 1. ${d.def1 || '—'} 2. ${d.def2 || '—'}`);
   parts.push(`interior i nansa: ${colorName(d.color)}`);
   return parts.join(' · ');

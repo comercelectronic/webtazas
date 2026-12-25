@@ -122,7 +122,7 @@ function home() {
       <h1 class="hero__title" id="hero-title">Cada persona té una paraula. <em>Nosaltres la posem en una tassa.</em></h1>
       <p class="hero__lead">Digues-nos com és qui la rebrà i en triem la paraula catalana, la frase, el dibuix i la definició. O tria'n una de les que ja tenim.</p>
       <div class="hero__ctas">
-        <a class="btn btn--light btn--lg" href="/la-teva-paraula/">Demana la teva paraula ${icon('arrow')}</a>
+        <a class="btn btn--light btn--lg" href="/la-teva-paraula/#bot">Demana la teva paraula ${icon('arrow')}</a>
         <a class="btn btn--outline-light btn--lg" href="/tasses/">Mira totes les tasses</a>
       </div>
       <ul class="hero__trust">

@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /impressio/
 Disallow: /instagram/
 Disallow: /para-muse/
 Disallow: /newsletter/confirmar/

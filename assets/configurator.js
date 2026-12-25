@@ -39,7 +39,7 @@
     arcs: { intro: $('[data-arc="intro"]'), word: $('[data-arc="word"]'), sub: $('[data-arc="sub"]') },
     front: $('[data-mug-front]'), back: $('[data-mug-back]'), bword: $('[data-mug-back-word] textPath'),
     barc: $('[data-arc="bword"]'), brule: $('[data-mug-back-rule]'), blines: $('[data-mug-back-lines]'),
-    emoji: $('[data-mug-emoji]'), bdrawing: $('[data-mug-bdrawing]'), bemoji: $('[data-mug-bemoji]'),
+    emoji: $('[data-mug-emoji]'), bdrawing: $('[data-mug-bdrawing]'), gran: $('[data-mug-gran]'), bgran: $('[data-mug-bgran]'), bemoji: $('[data-mug-bemoji]'),
     title: $('[data-mug-title]'),
   };
   var EMOJIS = DATA.emojis || [];
@@ -150,12 +150,14 @@
     var src = '/images/tassa-en-blanc/' + color.id + '.jpg';
     if (mug.photo.getAttribute('src') !== src) mug.photo.setAttribute('src', src);
     var emoji = isEmoji(drawing);
-    if (drawing && !emoji) {
+    var gran = drawing.slice(0, 2) === 'g-';   // els dibuixos grans són imatges; els petits, símbols
+    if (gran) { mug.gran.setAttribute('href', '/images/dibuixos/' + drawing.slice(2) + '.webp'); mug.bgran.setAttribute('href', '/images/dibuixos/' + drawing.slice(2) + '.webp'); }
+    mug.gran.style.display = mug.bgran.style.display = gran ? '' : 'none';
+    if (drawing && !emoji && !gran) {
       mug.drawing.setAttribute('href', '/assets/drawings.svg#d-' + drawing);
       mug.bdrawing.setAttribute('href', '/assets/drawings.svg#d-' + drawing);
     }
-    mug.drawing.style.display = drawing && !emoji ? '' : 'none';
-    mug.bdrawing.style.display = drawing && !emoji ? '' : 'none';
+    mug.drawing.style.display = mug.bdrawing.style.display = drawing && !emoji && !gran ? '' : 'none';
     mug.emoji.style.display = emoji ? '' : 'none';
     mug.bemoji.style.display = emoji ? '' : 'none';
     mug.emoji.textContent = emoji ? drawing : '';
@@ -217,6 +219,7 @@
       mug.blines.appendChild(text);
     });
     mug.bdrawing.setAttribute('y', String(262 + bTop));
+    mug.bgran.setAttribute('y', String(246 + bTop));
     mug.bemoji.setAttribute('y', String(306 + bTop));
 
     mug.title.textContent = 'Vista prèvia: «' + [intro, word].filter(Boolean).join(' ') + '»' + (sub ? ', ' + sub : '') + ', interior ' + color.name.toLowerCase();

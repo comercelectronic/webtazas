@@ -9,13 +9,16 @@ const { breadcrumb, breadcrumbLd } = require('./components');
 
 const cfg = pricing.configurator;
 
+// Els dibuixos grans de les tasses de la casa (images/dibuixos/), els mateixos del bot de propostes.
+const GRANS = Object.entries(require('../data/proposta').dibuixos).map(([id, d]) => ({ id, label: d[0][0].toUpperCase() + d[0].slice(1) }));
+
 function configurator() {
   const price = euro(pricing.customPriceCents());
   const data = {
     limits: cfg.limits,
     structures: cfg.structures,
     lists: cfg.lists,
-    drawings: cfg.drawings,
+    drawings: [...GRANS, ...cfg.drawings],
     emojis: cfg.emojis || [],
     colors: COLORS_AVAILABLE,
     priceCents: pricing.customPriceCents(),
@@ -56,14 +59,16 @@ function configurator() {
               <mask id="mask-back" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="760"><rect x="227" y="0" width="458" height="760" fill="url(#wrap-back)"/></mask>
             </defs>
             <g data-mug-front mask="url(#mask-front)">
-              <use data-mug-drawing href="/assets/drawings.svg#d-paraigua" x="254" y="250" width="100" height="100"/>
+              <use data-mug-drawing href="" x="254" y="250" width="100" height="100" style="display:none"/>
+              <image data-mug-gran href="/images/dibuixos/aixopluc.webp" x="200" y="238" width="208" height="139"/>
               <text data-mug-emoji class="mug-svg__emoji" x="304" y="330" text-anchor="middle" style="display:none"></text>
               <text data-mug-intro text-anchor="middle" class="mug-svg__intro"><textPath href="#arc-intro" startOffset="50%">Tu ets el meu</textPath></text>
               <text data-mug-word text-anchor="middle" class="mug-svg__word"><textPath href="#arc-word" startOffset="50%">aixopluc</textPath></text>
               <text data-mug-sub text-anchor="middle" class="mug-svg__sub"><textPath href="#arc-sub" startOffset="50%"></textPath></text>
             </g>
             <g data-mug-back mask="url(#mask-back)" style="display:none">
-              <use data-mug-bdrawing href="/assets/drawings.svg#d-paraigua" x="431" y="262" width="50" height="50"/>
+              <use data-mug-bdrawing href="" x="431" y="262" width="50" height="50" style="display:none"/>
+              <image data-mug-bgran href="/images/dibuixos/aixopluc.webp" x="402" y="246" width="108" height="72"/>
               <text data-mug-bemoji class="mug-svg__emoji" x="456" y="306" text-anchor="middle" font-size="40" style="display:none"></text>
               <text data-mug-back-word class="mug-svg__bword"><textPath href="#arc-bword" startOffset="3%">aixopluc</textPath></text>
               <path data-mug-back-rule d="" fill="none" stroke="#B66F54" stroke-width="1.5"/>
@@ -138,8 +143,12 @@ function configurator() {
         <legend><span class="maker__n">4</span> El dibuix</legend>
         <div class="maker__drawings">
           <label class="drawing"><input type="radio" name="drawing" value=""><span class="drawing__box drawing__box--none">Sense dibuix</span></label>
+          ${GRANS.map((d) => `<label class="drawing" title="${esc(d.label)}">
+            <input type="radio" name="drawing" value="${d.id}"${d.id === 'g-aixopluc' ? ' checked' : ''}>
+            <span class="drawing__box"><img src="/images/dibuixos/${d.id.slice(2)}.webp" alt="" width="54" height="36" loading="lazy"><span class="sr-only">${esc(d.label)}</span></span>
+          </label>`).join('')}
           ${cfg.drawings.map((d) => `<label class="drawing" title="${esc(d.label)}">
-            <input type="radio" name="drawing" value="${d.id}"${d.id === 'paraigua' ? ' checked' : ''}>
+            <input type="radio" name="drawing" value="${d.id}">
             <span class="drawing__box"><svg aria-hidden="true" width="44" height="44"><use href="/assets/drawings.svg#d-${d.id}"/></svg><span class="sr-only">${esc(d.label)}</span></span>
           </label>`).join('')}
         </div>

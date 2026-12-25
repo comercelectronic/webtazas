@@ -39,7 +39,7 @@ ${jsonld.map(jsonLd).join('\n')}
 <script defer src="/assets/catalog.js?v=${assetVersion}"></script>
 <script defer src="/assets/app.js?v=${assetVersion}"></script>
 ${adminScript ? `<script defer src="/assets/admin.js?v=${assetVersion}"></script>` : ''}
-${pageScript ? `<script defer src="/assets/${pageScript}?v=${assetVersion}"></script>` : ''}
+${[].concat(pageScript || []).map((s) => `<script defer src="/assets/${s}?v=${assetVersion}"></script>`).join('\n')}
 </head>`;
 }
 
@@ -239,26 +239,23 @@ function proposalMailto(base = '') {
   const q = `subject=${encodeURIComponent('Proposta de tassa' + (base ? ` (com «${base}»)` : ''))}&body=${encodeURIComponent(PROPOSAL_DM(base))}`;
   return `mailto:${site.contactEmail}?${q}`;
 }
-function mailButton(base, cls) {
-  return `<a class="btn ${cls}" href="${esc(proposalMailto(base))}">${icon('mail')}<span>Per correu</span></a>`;
-}
-
 function proposalBox({ variant = 'band', base = '' } = {}) {
-  const btn = igOrderButton('Envia\'ns la paraula per Instagram', PROPOSAL_DM(base), { cls: variant === 'band' ? 'btn--primary btn--lg' : 'btn--ghost btn--grow' })
-    + mailButton(base, variant === 'band' ? 'btn--ghost btn--lg' : 'btn--ghost');
-  if (variant === 'box') {
+  const gran = variant === 'band';
+  const btn = `<a class="btn ${gran ? 'btn--primary btn--lg' : 'btn--ghost btn--grow'}" href="/la-teva-paraula/#bot"><span>Fes la proposta ara</span></a>`
+    + igOrderButton('Per Instagram', PROPOSAL_DM(base), { cls: gran ? 'btn--ghost btn--lg' : 'btn--ghost' });
+  if (!gran) {
     return `<div class="proposal-box">
   <p class="proposal-box__title">Vols una altra paraula?</p>
-  <p class="proposal-box__text">Envia'ns per Instagram o per correu la paraula que vols, o com és la persona, i et fem una <strong>proposta gratuïta i sense compromís</strong>: frase, dibuix i definició.</p>
+  <p class="proposal-box__text">Digue'ns com és la persona, o la paraula que vols, i veuràs al moment una <strong>proposta gratuïta i sense compromís</strong>: frase, dibuix i definició.</p>
   <div class="proposal-box__actions">${btn}</div>
 </div>`;
   }
   return `<div class="proposal-band">
   <div>
     <p class="proposal-band__title">No hi trobes la paraula?</p>
-    <p class="proposal-band__text">Envia'ns-la per Instagram o per correu (o explica'ns com és la persona) i et fem una <strong>proposta gratuïta i sense compromís</strong>. Només la fem si t'agrada.</p>
+    <p class="proposal-band__text">Digue'ns com és la persona i veuràs al moment una <strong>proposta gratuïta i sense compromís</strong>, amb la paraula, la frase i el dibuix. Només la fem si t'agrada.</p>
   </div>
-  <div class="proposal-band__actions">${btn}<a class="btn btn--link" href="/la-teva-paraula/">Com funciona</a></div>
+  <div class="proposal-band__actions">${btn}</div>
 </div>`;
 }
 

@@ -12,7 +12,7 @@ la newsletter.
 | `data/site.json` | **Preus** (`unitPriceCents`, `offers`, preu de cada pack, `customPriceCents`), enviament, colors, categories, dades legals i fitxa tècnica. |
 | `data/configurator.json` | Configurador «Crea la teva tassa»: estructures, paraules amb definició i dibuixos. |
 | `images/tasses/<tassa>/<color>-front\|back.jpg` | Fotos de cada tassa en cada color. `images/tassa-en-blanc/` són les bases del configurador. |
-| `assets/drawings.svg` | Dibuixos del configurador. |
+| `assets/drawings.svg` | Dibuixos petits del configurador i del bot. Els grans són a `images/dibuixos/`. |
 | `scripts/` | Generador de pàgines (`npm run build`). |
 | `assets/` | Estils, JavaScript, icones i tipografies (allotjades al propi web, sense Google Fonts). |
 | `netlify/functions/` | Pagament, webhook de Stripe, estoc, valoracions, newsletter i administració. |
@@ -36,6 +36,20 @@ descripció de la línia i a les metadades `personalitzada_N` de la sessió.
 resultats a `data/test.json`. Si canvies les paraules, `npm run test-imatges`
 torna a fer les imatges per compartir. Des del resultat es va directament
 al formulari de comanda.
+
+**Bot de propostes** (`/la-teva-paraula/#bot`): el client omple el que vol (com és
+la persona, la paraula, la frase, les definicions, el dibuix, el color, o res) i el
+bot completa la resta, sempre amb dibuix. El que escriu el client no es toca.
+- Paraules, trets i sinònims dels dibuixos: `data/proposta.js` (una línia per paraula).
+- Motor: `assets/proposta-motor.js`. Treballa al navegador, sense cap cost.
+- Estampat: `assets/estampa.js`. Cada comanda i cada proposta porten un enllaç a
+  `/impressio/`, on es baixen els dos PNG per imprimir (10 × 9 cm, 711 ppp).
+- Dibuixos: `images/dibuixos/`, fets amb `node scripts/estampes/dibuixos.js`.
+- Intel·ligència artificial (opcional, apagada): amb `PROPOSTA_IA=1` a les variables de
+  Netlify i un desplegament nou, la proposta la fa `netlify/functions/proposta.js` amb
+  Netlify AI Gateway. Gasta crèdits del pla (uns 3 cèntims de dòlar per proposta, càlcul
+  aproximat). Topall: `PROPOSTA_MAX_DIA` al dia (60 si no es diu res) i 12 per persona.
+  `PROPOSTA_MODEL` canvia el model. Si falla o s'arriba al topall, segueix el motor de casa.
 
 **Formulari de comanda** (`/demanar/`, mentre `site.mode` sigui `aparador`):
 `scripts/pages-comanda.js` i `assets/demanar.js`. «La vull» hi porta la tassa i
@@ -121,7 +135,7 @@ Variables d'entorn (Site settings → Environment variables):
 | `IG_ACCESS_TOKEN` | Token d'Instagram (API amb inici de sessió d'Instagram) per publicar sol les publicacions aprovades de `data/instagram.json`. Es renova sol. Opcional: `IG_USER_ID`. |
 
 Altres passos:
-- **Formularis (comanda, contacte i proposta):** activa *Forms → Form detection* a Netlify i torna a desplegar; sense això no arriba res. Els missatges hi apareixen i pots activar-ne l'avís per correu.
+- **Formularis (comanda, contacte i proposta):** activa *Forms → Form detection* a Netlify i torna a desplegar; sense això no arriba res. Els missatges hi apareixen. Perquè arribin al correu: *Project configuration → Notifications → Emails and webhooks → Form submission notifications → Add notification → Email notification*, adreça `elglopet@gmail.com` i «Any form». Si aquesta adreça no és d'un membre de l'equip de Netlify, primer hi arriba un correu per confirmar-la: fins que no es confirma, no hi arriben avisos.
 - **Resend:** cal verificar el domini del remitent (registres DNS) abans d'enviar.
 - **Stripe:** activa els rebuts per correu als clients (Settings → Customer emails) si vols que en rebin.
 - **Netlify Blobs** (estoc, valoracions, newsletter) no necessita configuració.

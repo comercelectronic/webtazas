@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "El Glopet — botiga en línia (pàgines generades des de data/ + Netlify Functions).",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@netlify/blobs": "^11.1.6",
     "stripe": "^16.0.0"
   },

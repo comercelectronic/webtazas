@@ -34,7 +34,7 @@
   function nomColor(id, cat) { return (cat.colors.filter(function (c) { return c.id === id; })[0] || { name: id }).name; }
   function detall(d, cat) {
     var L = ['Davant: «' + [d.intro, d.word].filter(Boolean).join(' ') + '»' + (d.sub ? ' / «' + d.sub + '»' : ''),
-      'Dibuix: ' + (d.drawingName || 'sense dibuix'), 'Color: ' + nomColor(d.color, cat).toLowerCase()];
+      'Dibuix: ' + (d.drawingName || 'sense dibuix') + (d.demanat ? ' (demana: «' + d.demanat + '»)' : ''), 'Color: ' + nomColor(d.color, cat).toLowerCase()];
     if (d.def1 || d.def2) L.push('Darrere: ' + [d.def1 && '1. ' + d.def1, d.def2 && '2. ' + d.def2].filter(Boolean).join(' '));
     return L;
   }
@@ -77,15 +77,19 @@
     // El disseny propi, sobre la foto de la tassa en blanc (mateixes mides que el configurador: 760 px).
     function miniatura(d) {
       var t = function (txt, y, mida, cls) { return txt ? '<text x="304" y="' + y + '" text-anchor="middle" class="' + cls + '" font-size="' + Math.min(mida, 620 / txt.length).toFixed(0) + '">' + esc(txt) + '</text>' : ''; };
-      var puja = d.drawing ? 0 : -80, simbol = /^[a-z-]+$/.test(d.drawing || '');
-      return '<svg viewBox="0 0 760 760" aria-hidden="true">' + (simbol ? '<use href="/assets/drawings.svg#d-' + d.drawing + '" x="249" y="262" width="110" height="110"/>' : t(d.drawing, 344, 88, '')) +
+      var puja = d.drawing ? 0 : -80;
+      var dib = function (id, x, y, m) {
+        if (!id) return ''; if (id.slice(0, 2) === 'g-') return '<image href="/images/dibuixos/' + esc(id.slice(2)) + '.webp" x="' + (x - m * .75) + '" y="' + (y - m) + '" width="' + m * 1.5 + '" height="' + m + '"/>';
+        return /^[a-z][a-z0-9-]*$/.test(id) ? '<use href="/assets/drawings.svg#d-' + id + '" x="' + (x - m / 2) + '" y="' + (y - m) + '" width="' + m + '" height="' + m + '"/>' : '<text x="' + x + '" y="' + (y - m * .25) + '" text-anchor="middle" font-size="' + m * .8 + '">' + esc(id) + '</text>';
+      };
+      return '<svg viewBox="0 0 760 760" aria-hidden="true">' + dib(d.drawing, 304, 376, 124) + (d.extres || []).slice(0, 2).map(function (id, i) { return dib(id, i ? 176 : 432, 376, 48); }).join('') +
         t(d.intro, 420 + puja, 34, 'mini-intro') + t(d.word, 484 + puja, 72, 'mini-word') + t(d.sub, 526 + puja, 26, 'mini-intro') + '</svg>';
     }
     function linia(l, i) {
       var nom, img, sota = '';
       if (l.d) {
         nom = 'La teva tassa: «' + [l.d.intro, l.d.word].filter(Boolean).join(' ') + '»'; img = '/images/tassa-en-blanc/' + l.d.color + '.jpg';
-        sota = '<p class="comanda__disseny">' + detall(l.d, cat).map(esc).join('<br>') + '</p><p class="comanda__canvia"><a href="/crea-la-teva-tassa/">Fes-ne una altra</a></p>';
+        sota = '<p class="comanda__disseny">' + detall(l.d, cat).map(esc).join('<br>') + '</p><p class="comanda__canvia"><a href="' + (l.d.extres ? '/la-teva-paraula/#bot' : '/crea-la-teva-tassa/') + '">Fes-ne una altra</a></p>';
       } else if (l.p) {
         var p = cat.packs[l.p]; nom = p.name; img = cat.products[p.slugs[0]].image;
         sota = '<p class="comanda__disseny">' + p.slugs.map(function (s) { return esc(dades.noms[s]); }).join(' · ') + '. En els colors de la foto: si en vols uns altres, digue\'ns-ho al comentari.</p>';
@@ -125,6 +129,8 @@
     });
 
     var diu = function (msg, ok) { estat.textContent = msg; estat.className = 'form-status' + (msg ? (ok ? ' is-ok' : ' is-error') : ''); };
+    // Per a cada tassa personalitzada, l'enllaç als fitxers d'impressió (/impressio/), que només ens arriba a nosaltres.
+    function fitxers() { var E = win.GlopetEstampa; return E ? llista.filter(function (l) { return l.d; }).map(function (l) { return '«' + [l.d.intro, l.d.word].filter(Boolean).join(' ') + '»: ' + E.enllac(l.d); }).join('\n') : ''; }
     function missatge() {
       var v = function (n) { return form.elements[n].value.trim(); };
       return ['Hola! Aquesta és la meva comanda:', '', text(llista, cat, dades.noms), '', 'Nom: ' + v('nom'), 'Correu: ' + v('email'), v('telefon') ? 'Telèfon: ' + v('telefon') : null,
@@ -135,7 +141,7 @@
       if (!llista.length) { diu('Tria almenys una tassa.', false); $('[data-comanda-afegir]').focus(); return; }
       if (!form.checkValidity()) { diu('Revisa els camps que falten.', false); form.reportValidity(); return; }
       var resum = text(llista, cat, dades.noms), envia = $('[data-comanda-envia]');
-      $('[data-comanda-text]').value = resum; $('[data-comanda-total-camp]').value = euro(total(llista, cat));
+      $('[data-comanda-text]').value = resum; $('[data-comanda-total-camp]').value = euro(total(llista, cat)); $('[data-comanda-fitxers]').value = fitxers();
       var fd = new win.FormData(form), cos = new win.URLSearchParams();
       fd.forEach(function (v, k) { if (k.charAt(0) !== '_') cos.append(k, v); });
       envia.disabled = true; diu('Enviant la comanda…', true); $('[data-comanda-alternativa]').hidden = true;
@@ -148,7 +154,7 @@
         llista = []; desa(); form.reset();
       }).catch(function () {
         diu('', false);
-        $('[data-comanda-correu]').href = 'mailto:' + dades.correu + '?subject=' + encodeURIComponent('Comanda a El Glopet') + '&body=' + encodeURIComponent(missatge());
+        $('[data-comanda-correu]').href = 'mailto:' + dades.correu + '?subject=' + encodeURIComponent('Comanda a El Glopet') + '&body=' + encodeURIComponent(missatge() + (fitxers() ? '\n\nFitxers per imprimir:\n' + fitxers() : ''));
         var alt = $('[data-comanda-alternativa]'); alt.hidden = false; alt.scrollIntoView({ block: 'center' });
       }).then(function () { envia.disabled = false; });
     });

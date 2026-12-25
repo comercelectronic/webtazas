@@ -98,6 +98,10 @@ Instagram és un servei de Meta Platforms Ireland Limited, que tracta les conver
 <strong>Base legal:</strong> el teu consentiment en enviar el formulari (art. 6.1.a RGPD) i, si fas la comanda, l'execució del contracte (art. 6.1.b RGPD).<br>
 <strong>Conservació:</strong> si no fas la comanda, com a màxim 1 any després de la proposta.</p>
 
+<h3>Bot de propostes</h3>
+<p>El bot de «La teva paraula» fa la proposta al teu mateix navegador: el que hi escrius no ens arriba fins que ens envies la comanda o el formulari de proposta.${process.env.PROPOSTA_IA === '1' ? ` Per escriure millors propostes, el text que hi poses també es processa amb un servei d'intel·ligència artificial (Anthropic, a través de Netlify), només per respondre't en aquell moment. No el desem ni el fem servir per a res més. Et demanem que no hi posis noms ni dades personals.<br>
+<strong>Base legal:</strong> aplicació de mesures precontractuals a petició teva (art. 6.1.b RGPD).` : ''}</p>
+
 <h3>Newsletter</h3>
 <p><strong>Dades:</strong> correu electrònic i el registre del consentiment (data i hora, formulari d'origen, text acceptat i un identificador xifrat de la connexió).<br>
 <strong>Finalitat:</strong> enviar-te novetats, nous dissenys, ofertes i descomptes de la botiga.<br>

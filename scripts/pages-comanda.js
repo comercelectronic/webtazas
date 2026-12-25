@@ -26,10 +26,11 @@ function demanar() {
     <p class="hp" aria-hidden="true"><label>No omplis aquest camp <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <textarea name="comanda" hidden aria-hidden="true" data-comanda-text></textarea>
     <input type="hidden" name="total" data-comanda-total-camp>
+    <textarea name="fitxers_impressio" hidden aria-hidden="true" data-comanda-fitxers></textarea>
     <div class="comanda__tasses">
       <h2 class="h3" id="tasses-title">Les tasses</h2>
       <ul class="comanda__llista" aria-labelledby="tasses-title" data-comanda-llista></ul>
-      <p class="comanda__buida" data-comanda-buida hidden>Encara no has triat cap tassa. Tria-la aquí sota, <a href="/tasses/">mira-les totes</a> o <a href="/crea-la-teva-tassa/">crea la teva</a>.</p>
+      <p class="comanda__buida" data-comanda-buida hidden>Encara no has triat cap tassa. Tria-la aquí sota, <a href="/tasses/">mira-les totes</a> o <a href="/la-teva-paraula/#bot">fes-ne una amb la teva paraula</a>.</p>
       <div class="field comanda__afegir"><label for="co-afegir">Afegeix una altra tassa</label><select class="input" id="co-afegir" data-comanda-afegir><option value="">Tria-la…</option>${opcions.map(([n, s]) => `<option value="${s}">${esc(n)}</option>`).join('')}</select></div>
       <p class="comanda__total" role="status" aria-live="polite"><span>Total</span> <strong data-comanda-total>0,00 €</strong></p>
       <p class="comanda__nota">${icon('truck')} <span>${esc(SHIPPING_LINE)} · ${DELIVERY} des del pagament</span></p>
@@ -72,9 +73,28 @@ function demanar() {
     title: `La teva comanda · ${site.brand}`,
     description: 'Envia la comanda de les teves tasses amb paraules catalanes. Sense registre i sense pagar res fins que te la confirmem.',
     noindex: true,
-    pageScript: 'demanar.js',
+    pageScript: ['estampa.js', 'demanar.js'],
     main,
   };
 }
 
-module.exports = { demanar, DEMANAR_PATH: PATH };
+// Pàgina de treball: els dos fitxers per imprimir d'una tassa personalitzada. L'enllaç, amb el disseny
+// a dins, arriba amb cada comanda i cada proposta. No envia ni desa res. Comportament: assets/impressio.js.
+function impressio() {
+  const main = `
+<section class="container impressio" data-impressio>
+  <p class="eyebrow">Per al taller</p>
+  <h1 class="page-title">Fitxers per imprimir</h1>
+  <p class="page-lead" data-impressio-titol>Obre l'enllaç que arriba amb cada comanda personalitzada i aquí hi trobaràs els dos costats de la tassa.</p>
+  <div class="impressio__cares" data-impressio-cares hidden>
+    <figure><div class="impressio__full" data-full="a"></div><figcaption><strong>Davant</strong> <button type="button" class="btn btn--primary" data-baixa="a">Baixa el PNG</button></figcaption></figure>
+    <figure><div class="impressio__full" data-full="b"></div><figcaption><strong>Darrere</strong> <button type="button" class="btn btn--primary" data-baixa="b">Baixa el PNG</button></figcaption></figure>
+  </div>
+  <p class="form-status" role="status" aria-live="polite" data-impressio-estat></p>
+  <div data-impressio-text hidden><h2 class="h3">El disseny</h2><pre class="comanda__resum"></pre><p>Mida: 10 × 9 cm cada costat, al 100 %. PNG amb el fons transparent, 2800 × 2520 punts (711 ppp). Repassa'n el text i el dibuix abans d'imprimir.</p></div>
+</section>
+<script type="application/json" data-impressio-colors>${JSON.stringify(Object.fromEntries(site.colors.map((c) => [c.id, c.name])))}</script>`;
+  return { path: '/impressio/', title: `Fitxers per imprimir · ${site.brand}`, description: 'Fitxers d\'impressió de les tasses personalitzades.', noindex: true, pageScript: ['estampa.js', 'impressio.js'], main };
+}
+
+module.exports = { demanar, impressio, DEMANAR_PATH: PATH };
