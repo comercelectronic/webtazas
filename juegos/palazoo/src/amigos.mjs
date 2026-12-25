@@ -28,6 +28,8 @@ export const setup = (t, who, mate) => (t.dianas ? { cast: [who, t.foes.find((k)
 export const nick = (s) => String(s === undefined || s === null ? '' : s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
 const NAMES = ['Turbo', 'Ghost', 'Rocket', 'Volt', 'Ninja', 'Comet', 'Blaze', 'Pixel', 'Storm', 'Jet', 'Spike', 'Echo'];
 export const newNick = (r = Math.random) => NAMES[Math.floor(r() * NAMES.length)] + ' ' + (10 + Math.floor(r() * 90));
+/** ¿Es uno de los nombres que pone el juego? */
+export const auto = (n) => new RegExp(`^(${NAMES.join('|')}) [1-9][0-9]$`).test(n);
 export const newId = (n = 10, r) => { const a = new Uint8Array(n); if (r) for (let i = 0; i < n; i++) a[i] = Math.floor(r() * 256); else crypto.getRandomValues(a); return [...a].map((v) => 'abcdefghjkmnpqrstuvwxyz23456789'[v % 31]).join(''); };
 const int = (v, a, b) => Math.min(b, Math.max(a, Number.isFinite(+v) ? Math.floor(+v) : a));
 /** Deja una ficha limpia o devuelve null si no vale. Lo que llega de fuera pasa siempre por aquí. */

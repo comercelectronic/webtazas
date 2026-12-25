@@ -3,8 +3,9 @@
 Pádel callejero en 3D con ocho bestias, cada una con sus atributos y su poder. Pensado para adolescentes. Para el navegador: ordenador (teclado, ratón o mando) y móvil. Independiente de la tienda.
 
 - **Historia**: Los Cinco se han quedado con las pistas de la ciudad. Se les gana uno a uno y se unen a tu banda. Escenas cortas con los personajes, piques antes de cada partido y elección de personaje al empezar.
-- **Amigos**: siete pruebas por semana, iguales para todos, con tabla de puntos. Se invita con un enlace o un código, y hay liga por código y partidos en directo uno contra uno.
-- **Liga**: partidos a 5 puntos, trofeos, siete divisiones y estelas para la bola. Salirse a medias cuenta como derrota.
+- **Amigos**: siete pruebas por semana, iguales para todos, con tabla de puntos. Se invita con un enlace o un código, y hay liga por código.
+- **En línea**: uno contra uno o dos contra dos con personas de verdad, a 5 puntos y en pista limpia. Se busca partido o se abre una sala con código o enlace para jugar con amigos, y ahí se eligen los sitios. Los huecos los juegan bots. Si alguien se va o pone pausa, un bot ocupa su sitio, y quien llega tarde entra en el siguiente punto. No hay chat, y con desconocidos solo se ven nombres del portal o puestos por el juego.
+- **Liga**: partidos contra bots a 5 puntos en pista limpia, sin cajas, bombas ni reglas raras (eso queda para la Aventura y el modo Locura), trofeos, siete divisiones y estelas para la bola. Salirse a medias cuenta como derrota.
 - **Aventura**: 30 niveles cortos en cinco mundos (reglas raras, dianas, monedas, resistencia y un jefe gigante al final de cada mundo). Cada jefe da un personaje.
 - **Modo Locura**: las reglas cambian cada dos puntos. También está el partido clásico a dos juegos.
 - **Golpe con puntería y fuerza**: mientras se mantiene el botón se apunta (arrastrándolo, con las flechas, el ratón o la palanca derecha) y crece la fuerza. Tirando hacia abajo (dedo, ratón, rueda, flecha abajo o palanca derecha) la fuerza se rebaja y se queda donde se deja; hacia arriba vuelve a subir. Casi al máximo el golpe es perfecto; si se pasa, la bola se va fuera. Un toque corto deja la bola cerca de la red. Con teclado: W A S D para correr, espacio golpe, E globo, Q poder y flechas para apuntar y medir la fuerza.
@@ -21,8 +22,9 @@ Cada mundo tiene lo suyo en la pista: portales en la azotea, olas en la playa, s
 - `src/niveles.mjs`: los 30 niveles, el modo Locura y el partido de Liga. Cambiar un nivel es cambiar una línea.
 - `src/tecnica.mjs`: cortes de la nota de técnica y de las medallas de Dianas.
 - `src/cuento.mjs`: las escenas y los piques, en los tres idiomas. Cambiar una frase es cambiar una línea; cada escena sale una vez y se puede repetir desde el mapa.
-- `src/amigos.mjs`: pruebas de la semana, puntos, tabla y códigos. `src/pandilla.js`: la pantalla de Amigos. `src/red.js`: conexión con el servidor y partido en directo (WebRTC: calcula quien invita).
-- `../../netlify/functions/palazoo.mjs`: servidor de la liga y de las salas, en `/api/palazoo`. Guarda apodo, puntos y personaje de cada uno en Netlify Blobs y borra a quien lleva 60 días sin entrar. Sin servidor siguen funcionando los retos con código.
+- `src/amigos.mjs`: pruebas de la semana, puntos, tabla y códigos. `src/pandilla.js`: la pantalla de Amigos.
+- En línea: `src/enlinea.js` es la pantalla, `src/sala.mjs` las reglas de la sala (sitios, bots, entrar tarde, revancha), `src/estado.mjs` lo que se manda del partido y cómo se ve desde cada sitio, `src/red.js` la conexión directa entre navegadores (WebRTC) y `src/cita.js` cómo se encuentran. El partido lo calcula el navegador de quien tiene la sala; si se va, el partido se acaba.
+- `../../netlify/functions/palazoo.mjs`: servidor de la liga de amigos, en `/api/palazoo`. Guarda apodo, puntos y personaje de cada uno en Netlify Blobs y borra a quien lleva 60 días sin entrar. Sin servidor siguen funcionando los retos con código.
 - `src/portal.js`: lo propio de cada sitio (enlaces, idioma, anuncios y guardado de CrazyGames).
 - `src/liga.mjs`: divisiones, trofeos y niveles de personaje. `src/retos.mjs`: retos del día y racha. `src/guardado.mjs`: convierte las partidas de la primera versión.
 - `src/arcilla.js` y `src/animales.js`: modelado de los personajes y sus colores. `src/anima.js`: animación y los ocho bailes. `src/palas.js`: las seis palas. `src/gorros.js`: los ocho accesorios y su precio.
@@ -31,6 +33,10 @@ Cada mundo tiene lo suyo en la pista: portales en la azotea, olas en la playa, s
 - `game.js`: resultado de `npm install && npm run build` en esta carpeta. Es lo que carga `index.html`.
 - `animales.json`: mallas ya calculadas (`npm run hornear` si se cambia algún personaje; `caras.webp` son sus retratos, en el orden de `CAST`).
 
-Para CrazyGames: `node empaquetar.mjs <carpeta>` deja lista la carpeta que se sube, con su SDK. Va sin servidor de amigos para no gastar el plan de Netlify de la tienda; el propio archivo explica cómo ponerlo. Para otro portal valen `index.html`, `game.js`, `letras.css`, `animales.json`, `caras.webp` y las dos licencias.
+Para CrazyGames: `node empaquetar.mjs <carpeta>` deja lista la carpeta que se sube, con su SDK. Va sin servidor de amigos para no gastar el plan de Netlify de la tienda; el propio archivo explica cómo ponerlo. Para otro portal valen `index.html`, `game.js`, `letras.css`, `animales.json`, `caras.webp` y las licencias.
 
-Personajes, dibujos, sonidos y música son propios, hechos con código. De terceros: three.js (MIT) y las tipografías Anton y Barlow (OFL), incluidas en `letras.css`.
+Al subirlo a CrazyGames hay que marcarlo como multijugador, con salas de 2 a 4 personas, invitación por enlace y sin chat. El juego ya avisa al portal de la sala y de si cabe alguien, entra con la invitación y abre sala directamente si el portal lo pide.
+
+**Cómo se encuentran las personas.** Para no pagar servidor, los avisos de «busco partido» pasan por cinco servidores públicos de Nostr (lista `RELAYS` en `src/cita.js`). Son mensajes que no se guardan, firmados con una clave nueva en cada sesión, y los datos de conexión van cifrados. Después los navegadores hablan directamente, así que cada uno ve la dirección IP del otro, como en cualquier juego entre iguales. Límites: esos servidores son de voluntarios y no dan garantías (basta con que funcione uno), y sin servidor intermedio (TURN) algunas redes de instituto o de móvil no dejan conectar; entonces el juego lo dice. Si llega a haber mucha gente, conviene un servidor propio.
+
+Personajes, dibujos, sonidos y música son propios, hechos con código. De terceros: three.js (MIT), @noble/secp256k1 (MIT) y las tipografías Anton y Barlow (OFL), incluidas en `letras.css`.

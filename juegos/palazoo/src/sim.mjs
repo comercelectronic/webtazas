@@ -76,6 +76,8 @@ export function solve(p, x, z, T, clear = .3) {
 }
 
 const NAMES = [0, 15, 30, 40];
+/** Lo que sabe hacer cada personaje, según si juega con pareja o no. */
+const body = (k, n) => { const c = kindOf(k), [sp, po, re, co, ju] = c.st; return { kind: c.id, speed: 4.3 + sp * .38 + (n === 1 ? 1.3 : 0), power: po, reach: 1.02 + re * .12, control: co, jump: 2.35 + ju * .16 }; };
 export class Match {
   /** cast: lista de personajes, primero los del equipo 0. mod: lo que mejora la pala de quien juega (control, reach o power). */
   constructor({ cast, games = 2, rng = Math.random, mod = '', home = cast.length / 2, rule = { type: 'sets' }, mut = '', items = ['star'], gim = '', pro = 0, ease = 0, pure = 0 } = {}) {
@@ -84,9 +86,11 @@ export class Match {
     Object.assign(this, { rng, need: games, pts: [0, 0], games: [0, 0], events: [], over: false, t: 0, server: 0, rally: 0, longest: 0, played: 0, fx: [], phase: 'intro', phaseT: 0 });
     this.ease = ease; this.pure = pure; // pure: sin ayudas. Ni marcas, ni fuerza en verde, ni personaje que se mueva solo
     this.gym = rule.type === 'gym' ? { i: 0, n: 0, tries: 0, ball: 0, combo: 0, zone: null } : null; this.size = home; this.gim = gim; this.gz = []; this.wave = null; this.gt = 3;
-    this.men = cast.map((k, i) => { const c = kindOf(k), [sp, po, re, co, ju] = c.st; const team = i < home ? 0 : 1; return { id: i, team, slot: team ? i - home : i, sz: 1, sz0: 1, szT: 0, slip: 0, combo: 0, boss: boss && team ? 1 : 0, kind: c.id, speed: 4.3 + sp * .38 + (N[team] === 1 ? 1.3 : 0), power: po, reach: 1.02 + re * .12, control: co, jump: 2.35 + ju * .16, energy: 25, assist: 0, help: 0, wantT: 0, ax: 0, over: 0, perf: 0, stats: { hit: 0, win: 0, smash: 0, fail: 0, pow: 0, best: 0 } }; });
+    this.men = cast.map((k, i) => { const team = i < home ? 0 : 1; return { id: i, team, slot: team ? i - home : i, sz: 1, sz0: 1, szT: 0, slip: 0, combo: 0, boss: boss && team ? 1 : 0, ...body(k, N[team]), energy: 25, assist: 0, help: 0, wantT: 0, ax: 0, over: 0, perf: 0, stats: { hit: 0, win: 0, smash: 0, fail: 0, pow: 0, best: 0 } }; });
     if (mod) this.men[0][mod] += mod === 'reach' ? .12 : 1; this.men[0].pro = pro > 0 ? 1 : 0; this.men[0].quick = pro > 1 ? 1.25 : 1; this.ball = { p: [0, 1, 0], v: [0, 0, 0], held: 0 }; this.order = many ? cast.map((_, i) => i).slice(home) : Array.from({ length: Math.max(...N) * 2 }, (_, i) => (i % 2 ? home + (i >> 1) % N[1] : (i >> 1) % N[0])); this.sv = 0; this.setMut(mut, true); this.setup();
   }
+  /** Cambia quién juega en un sitio con el partido en marcha: en línea, cuando alguien ocupa el lugar de un bot. */
+  sub(id, k) { const b = this.men[id]; Object.assign(b, body(k, this.men.filter((o) => o.team === b.team).length), { bot: false, energy: Math.min(b.energy, 60), want: '', charge: 0, wantT: 0, combo: 0, prev: {} }); }
   emit(type, d) { this.events.push({ type, ...d }); }
   /** Cambia el tamaño: los grandes llegan más lejos y los pequeños corren más. */
   resize(b, k, t = 0) { b.reach *= RF(k) / RF(b.sz); b.speed *= SF(k) / SF(b.sz); b.sz = k; b.szT = t; }

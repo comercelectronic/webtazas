@@ -114,7 +114,7 @@ test('el portal saca la bola por el otro aro, hacia el mismo campo y sin perderl
 test('liga: sube al ganar, baja al perder, no pierde la división y se puede llegar arriba', () => {
   let c = 0, run2 = 0, ups = []; for (let i = 0; i < 200 && G.divOf(c) < 6; i++) { const win = i % 3 !== 2; run2 = win ? run2 + 1 : 0; const r = G.result(c, win, { mine: 5, theirs: 3, run: run2 }), d = G.divOf(c); assert.ok(G.divOf(r.cup) >= d); assert.ok(win ? r.d >= 24 && r.d <= 42 : r.d <= 0); assert.equal(r.cup, c + r.d); if (r.up) ups.push(r.up); c = r.cup; } assert.deepEqual(ups, [1, 2, 3, 4, 5, 6]);
   assert.deepEqual(G.result(0, false), { cup: 0, d: 0, up: 0 }); let last = 0; for (let k = 0; k <= 3000; k += 50) { const s = G.skillOf(k); assert.ok(s >= last && s < 1); last = s; } for (const l of Object.values(TXT)) for (const d of G.DIVS) { assert.ok(l.div[d.id]); if (d.trail) assert.ok(l.trails[d.trail]); }
-  for (const w of N.WORLDS) { const o = N.league(FOUR, w.place, seeded(4)); assert.equal(o.gim, S.GIMS[w.place]); assert.equal(whole(o, .5, 77).m.phase, 'end'); }
+  for (const w of N.WORLDS) { void w; const o = N.league(FOUR); assert.ok(!o.gim && !o.mut && !o.items.length, 'pista limpia'); assert.equal(whole(o, .5, 77).m.phase, 'end'); }
 });
 test('niveles de personaje: crecen con el uso y mejoran el poder', () => {
   assert.equal(G.levelOf(0), 1); assert.equal(G.levelOf(150), 3); assert.equal(G.levelOf(1e6), 10); assert.ok(G.earn(true, { hits: 20, winners: 3 }) > G.earn(false, { hits: 20, winners: 1 })); assert.ok(G.earn(true, { hits: 999 }) <= 95); assert.equal(G.nextPerk(1), 3); assert.equal(G.nextPerk(10), 0);
@@ -157,7 +157,7 @@ test('tabla: orden, empates, semanas viejas y premio al cerrar', () => {
 });
 
 const mem = () => { const m = new Map(); return { m, get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), set: async (k, v, o = {}) => { if (o.onlyIfNew && m.has(k)) return false; m.set(k, JSON.stringify(v)); return true; }, del: async (k) => { m.delete(k); }, list: async (p) => [...m.keys()].filter((k) => k.startsWith(p)) }; };
-const K1 = 'k'.repeat(20), K2 = 'j'.repeat(20), SDP = 'v=0\r\n' + 'a=x\r\n'.repeat(20);
+const K1 = 'k'.repeat(20), K2 = 'j'.repeat(20);
 
 test('servidor: liga de amigos', async () => {
   const s = mem(), a = await handle(s, { a: 'liga', me: yo(), key: K1 }); assert.equal(a.status, 200); assert.match(a.body.code, /^[A-Z2-9]{6}$/); const code = a.body.code, ana = yo({ id: 'bbbbbb22', n: 'Ana', p: [400] });
@@ -169,14 +169,32 @@ test('servidor: liga de amigos', async () => {
   assert.equal((await handle(s, { a: 'salir', code, id: 'bbbbbb22', key: K1 })).status, 403); assert.equal((await handle(s, { a: 'salir', code, id: 'bbbbbb22', key: K2 })).status, 200); assert.equal(s.m.size, 0);
 });
 
-test('servidor: sala para jugar en directo', async () => {
-  const s = mem(), K3 = 'm'.repeat(20), t0 = Date.now(), go = (a, o, t = t0) => handle(s, { a, ...o }, t), code = (await go('abrir', { key: K1 })).body.code; assert.match(code, /^[A-Z2-9]{4}$/);
-  assert.deepEqual((await go('mirar', { code, key: K1 })).body, { sdp: null, n: 0 }); assert.equal((await go('mirar', { code, key: K2 })).status, 403); assert.equal((await go('esperar', { code, key: K2 })).status, 409);
-  assert.equal((await go('entrar', { code, key: K2, sdp: SDP })).body.n, 1); assert.equal((await go('entrar', { code, key: K3, sdp: SDP })).status, 409, 'solo cabe uno'); assert.equal((await go('esperar', { code, key: K2 })).body.sdp, null); assert.equal((await go('mirar', { code, key: K1 })).body.sdp, SDP);
-  assert.equal((await go('contestar', { code, key: K2, sdp: SDP, n: 1 })).status, 403); assert.equal((await go('contestar', { code, key: K1, sdp: SDP + 'r1', n: 1 })).status, 200); assert.equal((await go('esperar', { code: code.toLowerCase(), key: K2 })).body.sdp, SDP + 'r1');
-  assert.equal((await go('entrar', { code, key: K2, sdp: SDP + '2' })).body.n, 2, 'segundo intento'); assert.equal((await go('esperar', { code, key: K2 })).body.sdp, null, 'no vale la respuesta vieja'); assert.equal((await go('entrar', { code, key: K3, sdp: SDP }, t0 + 50e3)).status, 200, 'si el primero se fue, entra otro');
-  assert.equal((await go('mirar', { code, key: K1 }, t0 + 11 * 60e3)).status, 404, 'caduca'); assert.equal((await go('cerrar', { code, key: K1 })).status, 200); assert.equal(s.m.size, 0); assert.equal((await go('entrar', { code, key: K2, sdp: SDP })).status, 404);
-  for (const x of [null, {}, { a: 'x' }, { a: 'abrir', key: 'corta' }, { a: 'liga', me: {}, key: K1 }]) assert.ok((await handle(s, x)).status >= 400);
+test('servidor: rechaza lo que no entiende', async () => { for (const x of [null, {}, { a: 'x' }, { a: 'abrir', key: K1 }, { a: 'liga', me: {}, key: K1 }]) assert.ok((await handle(mem(), x)).status >= 400); });
+
+// ---------- En línea ----------
+import * as E from '../juegos/palazoo/src/estado.mjs';
+import { Sala } from '../juegos/palazoo/src/sala.mjs';
+
+test('en línea: cada sitio ve el mismo partido, desde su lado y con su pareja al lado', () => {
+  for (const n of [2, 4]) for (let k = 1; k <= 3; k++) {
+    const cast = FOUR.slice(0, n), M = new S.Match({ ...N.league(cast), rng: seeded(k) }), B = cast.map((_, i) => new Bot(i, .7, seeded(i + k))); for (let i = 0; i < 120 * 6; i++) { M.step(H, B.map((b) => b.think(M, H))); M.events.length = 0; }
+    const s = JSON.parse(JSON.stringify(E.pack(M, M.men.map((_, i) => ({ mine: true, x: i + 1, z: 9, t: 1 }))))), t = (n === 2 ? [0, 1] : [0, 1, 2, 3]);
+    for (const v of t) { const G2 = new S.Match(N.league(cast.map((_, i) => cast[i ^ v]))), w = E.turn(s, v), d = E.flips(v, n) ? -1 : 1; E.put(G2, w, w, 0); const near = (a, b) => assert.ok(Math.abs(a - b) < .02, `${a} ${b}`); t.forEach((i) => { near(G2.men[i].x, d * M.men[i ^ v].x); near(G2.men[i].z, d * M.men[i ^ v].z); assert.equal(G2.men[i].kind, M.men[i ^ v].kind); }); near(G2.ball.p[0], d * M.ball.p[0]); near(G2.ball.p[2], d * M.ball.p[2]); assert.deepEqual(G2.pts, d < 0 ? [M.pts[1], M.pts[0]] : M.pts); assert.equal(G2.serverId, M.serverId ^ v); near(G2.plan.x, d * (v + 1)); assert.ok(G2.men[0].z > -.01, 'se ve abajo'); }
+  }
+  const e = { type: 'point', team: 1, id: 2, p: [1, 0, -4] }; assert.deepEqual(E.turnEvent(e, 0, 4), e); assert.deepEqual(E.turnEvent(e, 1, 4), { ...e, id: 3 }); const f = E.turnEvent(e, 3, 4); assert.equal(f.id, 1); assert.equal(f.team, 0); assert.deepEqual([f.p[0], f.p[2]], [-1, 4]);
+});
+test('en línea: los botones que llegan se revisan y caducan', () => { const i = E.read({ x: 9, z: 'a', h: 1, a: -7, c: 99, at: performance.now() }); assert.deepEqual([i.mx, i.mz, i.hit, i.ax, i.ch], [1, 0, true, -1, 2]); assert.equal(E.read({ x: 1, at: performance.now() - 900 }).mx, 0); assert.equal(E.read(null).mx, 0); });
+test('en línea: cambiar de personaje a media partida no toca el marcador', () => { const M = new S.Match(N.league(FOUR)); M.pts = [3, 2]; const o = S.CAST.map((c) => c.id).find((k) => !FOUR.includes(k)), b = M.men[3], x = b.x; M.sub(3, o); assert.equal(M.men[3].kind, o); assert.equal(M.men[3].id, 3); assert.equal(M.men[3].team, 1); assert.equal(M.men[3].x, x); assert.deepEqual(M.pts, [3, 2]); for (let i = 0; i < 600; i++) M.step(H, []); });
+test('en línea: sala privada, sitios, bots, quien llega tarde, quien se va y revancha', async () => {
+  const nap = (ms) => new Promise((r) => setTimeout(r, ms)), bus = new Set(), pend = new Map(), had = 'document' in globalThis; if (!had) globalThis.document = { hidden: false }; let ids = 0;
+  class Cita { constructor(on) { this.on = on; this.id = String(1000 + ids++); this.t = new Set(); } open() { bus.add(this); setTimeout(() => this.on.up(), 5); } listen(t) { this.t.add(t); } unlisten(t) { this.t.delete(t); } send(t, m) { const s = JSON.stringify(m); for (const c of bus) if (c !== this && c.t.has(t)) setTimeout(() => bus.has(c) && c.on.msg(t, JSON.parse(s), this.id), 5); } tell(id, m) { const s = JSON.stringify(m); for (const c of bus) if (c.id === id) setTimeout(() => bus.has(c) && c.on.msg('', JSON.parse(s), this.id), 5); } close() { bus.delete(this); } }
+  class Link { constructor(on) { this.on = on; } async offer() { const k = 'k' + ids++; pend.set(k, this); return k; } async answer(k) { this.o = pend.get(k); this.o.o = this; return 'ok'; } async accept() { setTimeout(() => { for (const l of [this.o, this]) { l.up = true; l.on.open(); } }, 5); } say(m) { if (this.up && !this.dead) { const s = JSON.stringify(m), o = this.o; setTimeout(() => o.dead || o.on.msg(JSON.parse(s)), 2); } } fast(m) { this.say(m); } close() { if (this.dead) return; this.dead = true; const o = this.o; if (o && !o.dead) setTimeout(() => { if (!o.dead) { o.close(); o.on.close(); } }, 5); } }
+  const env = { cita: (o) => new Cita(o), link: (c, i, o) => new Link(o) }, mk = (n) => { const p = { log: [] }, on = {}; for (const k of ['draw', 'begin', 'cast', 'news', 'again', 'slow', 'gone', 'fail', 'open']) on[k] = (...a) => { p.log.push(k + ':' + a.join()); if (k === 'begin') setTimeout(() => p.s.here(), 5); }; p.s = new Sala({ n, w: 'zorro', h: '', s: '', pala: '', e: '' }, on, env); return p; }, till = async (f, t) => { for (let i = 0; i < 300 && !f(); i++) await nap(10); assert.ok(f(), t); };
+  const [a, b, c, d, e] = ['Ana', 'Bea', 'Cai', 'Dan', 'Eva'].map(mk); try {
+    a.s.create(2); await till(() => a.s.code, 'código'); b.s.join(a.s.code); await till(() => a.s.people === 2); c.s.join(a.s.code); await till(() => a.s.people === 3 && c.s.seats.filter(Boolean).length === 3, 'tres'); a.s.begin(); await till(() => a.s.ready && c.s.st === 'juega', 'empieza'); assert.equal(a.s.seats.filter((k) => k.bot).length, 1, 'un bot'); for (const p of [a, b, c]) assert.equal(p.s.seat(0).n, { [a.s.me.n]: 'Ana' }[p.s.me.n] || p.s.me.n, 'cada persona se ve la primera');
+    d.s.join(a.s.code); await till(() => d.log.includes('begin:1'), 'entra a medias'); assert.ok(a.s.bot(d.s.v), 'mientras, sigue el bot'); await nap(40); a.s.enterNew(); await till(() => !a.s.bot(d.s.v) && d.s.seat(0).n === 'Dan', 'y luego juega'); e.s.join(a.s.code); await till(() => e.log.includes('fail:full'), 'no cabe nadie más');
+    b.s.close(); await till(() => a.s.seats.filter((k) => k.bot).length === 1, 'un bot en su sitio'); c.s.away(true); await till(() => a.s.bot(c.s.v), 'en pausa juega un bot'); c.s.away(false); await till(() => !a.s.bot(c.s.v)); for (const p of [a, c, d]) p.s.over(); for (const p of [c, d, a]) p.s.again(); await till(() => a.s.round === 2 && c.s.round === 2 && d.s.st === 'juega', 'revancha'); a.s.close(); await till(() => c.log.includes('gone:Ana'), 'si se va quien tiene la sala, se avisa');
+  } finally { for (const p of [a, b, c, d, e]) p.s.close(); if (!had) delete globalThis.document; }
 });
 
 test('historia: mismas escenas en los tres idiomas y cada una en su momento', async () => {

@@ -52,5 +52,5 @@ export function setup(lv, who, mate, pool) {
 }
 /** Modo locura: cada dos puntos cambian las reglas. */
 export const crazy = (cast, place) => ({ cast, rule: { type: 'points', to: 7, wheel: 1 }, items: 1, gim: GIMS[place] || '' });
-/** Partido de Liga: a 5 puntos, en una pista al azar y a veces con una regla rara. */
-export const league = (cast, place, rng = Math.random) => ({ cast, rule: { type: 'points', to: 5 }, mut: rng() < .45 ? MUTS[Math.floor(rng() * MUTS.length)] : '', items: ['star', 'star', 'x2', 'big', 'bomb'], gim: GIMS[place] || '' });
+/** Partido de Liga: a 5 puntos en una pista limpia. Sin cajas, sin reglas raras y sin nada en el suelo: gana quien juega mejor. */
+export const league = (cast) => ({ cast, rule: { type: 'points', to: 5 }, mut: '', items: [], gim: '' });
