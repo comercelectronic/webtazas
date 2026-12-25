@@ -8,7 +8,7 @@ export function wake() {
     const loop = (f, q) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(); return g; }; n.c1 = loop(560, .6); n.c2 = loop(1350, 1.1); n.wind = loop(420, .5);
     setInterval(sched, 90);
   }
-  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  if (ac.state !== 'running') ac.resume().catch(() => {}); // en iPhone puede quedar «interrupted» al volver de otra aplicación
 }
 export function setMute(v) { audio.mute = v; if (ac) n.master.gain.setTargetAtTime(v ? 0 : .9, ac.currentTime, .02); }
 /** Calla todo mientras la página no se ve. */
