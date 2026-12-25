@@ -1,5 +1,6 @@
 /* Lo que se ve de la bola y de los poderes: marcas en el suelo, estelas, tinta, hielo, viento, lengua, estrellas y copa. */
 import * as THREE from 'three';
+import { MESES } from './temporada.mjs';
 import * as S from './sim.mjs';
 import { Sparks, Trail, Confetti, Shock } from './efectos.js';
 import { TEAM } from './pista.js';
@@ -10,7 +11,7 @@ export const ITEMC = { star: '#ffd21f', bomb: '#ff4326', big: '#3ddc72', small: 
 const DROP = { azotea: ['#5b2be0', '#0d0b1e'], playa: ['#7a4522', '#2c1509'], selva: ['#7a4522', '#2c1509'], nieve: ['#ffffff', '#cfe6ff'], feria: ['#ff2f7e', '#1a0a1e'] };
 /** Estelas que se ganan en la Liga: color según el instante. */
 const hsl = new THREE.Color(), two = (a, b, f) => (t) => (Math.sin(t * f) > 0 ? a : b);
-export const TRAILS = { acido: () => '#c6ff1a', hielo: () => '#9ff0ff', lava: two('#ff3a00', '#ffb01f', 22), glitch: two('#19e8ff', '#ff2f9a', 40), arcoiris: (t) => '#' + hsl.setHSL(t * .9 % 1, 1, .55).getHexString(), vacio: two('#ffffff', '#7a2bff', 30), maestro: two('#ffc21f', '#fff6d0', 16) };
+export const TRAILS = { acido: () => '#c6ff1a', hielo: () => '#9ff0ff', lava: two('#ff3a00', '#ffb01f', 22), glitch: two('#19e8ff', '#ff2f9a', 40), arcoiris: (t) => '#' + hsl.setHSL(t * .9 % 1, 1, .55).getHexString(), vacio: two('#ffffff', '#7a2bff', 30), maestro: two('#ffc21f', '#fff6d0', 16), ...Object.fromEntries(MESES.map((k) => [k.id, two(k.t[0], k.t[1], 20)])) };
 const flat = (frag, uni, extra = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uni, vertexShader: 'varying vec2 q; varying vec3 w; void main(){ q=position.xy; vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader: 'varying vec2 q; varying vec3 w; ' + frag, ...extra })); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; return m; };
 const blobTex = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(8,14,50,.62)'); g.addColorStop(.6, 'rgba(8,14,50,.4)'); g.addColorStop(1, 'rgba(8,14,50,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 const star = () => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? .45 : 1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(s, { depth: .3, bevelSize: .1, bevelThickness: .1, bevelSegments: 2 }); };

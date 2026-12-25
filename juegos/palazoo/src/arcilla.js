@@ -1,6 +1,7 @@
 /* Modelado «de arcilla»: formas que se funden (funciones de distancia) convertidas en una malla suave
    con huesos, color y sombreado de contacto. Todo se genera al vuelo; no hay modelos descargados. */
 import * as THREE from 'three';
+import { MESES } from './temporada.mjs';
 
 const hyp = Math.hypot, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; };
@@ -88,6 +89,7 @@ export class Clay {
 /** Material suave con borde de luz; el canal alfa del color dice qué parte lleva el color del equipo. */
 export const SKINS = {
   sombra: ['#04050b', '#14172b', '#35e0ff', .1], toxico: ['#04110a', '#0f6b2f', '#c6ff1a', .12], lava: ['#120306', '#c4161c', '#ffc62e', .2], hielo: ['#0a1c4d', '#3d8bff', '#f2fbff', .08], neon: ['#13063a', '#c01ee0', '#4df3ff', .18], oro: ['#8a4a00', '#f7b41a', '#fff4bd', .16],
+  ...Object.fromEntries(MESES.map((k) => [k.id, k.c])),
 };
 export function clayMat(team, o = {}, skin = '') {
   const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; }

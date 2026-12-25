@@ -2,9 +2,9 @@
    abajo y de azul. Sin dibujo. */
 import { clamp } from './sim.mjs';
 /** Botones que manda quien juega desde fuera. f es -1 si ve la pista girada. */
-export const press = (i, f, n) => ({ k: 'i', n, x: r2(f * i.mx), z: r2(f * i.mz), h: i.hit ? 1 : 0, l: i.lob ? 1 : 0, p: i.power ? 1 : 0, a: i.ax === null || i.ax === undefined ? null : r2(f * i.ax), f: i.flat ? 1 : 0, c: r2(i.ch || 0) });
+export const press = (i, f, n) => ({ k: 'i', n, x: r2(f * i.mx), z: r2(f * i.mz), h: i.hit ? 1 : 0, l: i.lob ? 1 : 0, p: i.power ? 1 : 0, a: i.ax === null || i.ax === undefined ? null : r2(f * i.ax), f: i.flat ? 1 : 0, c: r2(i.ch || 0), s: r3(i.st || 0) });
 /** Lo que llega, revisado. Si deja de llegar, el personaje se queda quieto. */
-export const read = (i) => (i && performance.now() - i.at < 450 ? { mx: clamp(+i.x || 0, -1, 1), mz: clamp(+i.z || 0, -1, 1), hit: !!i.h, lob: !!i.l, power: !!i.p, ax: typeof i.a === 'number' ? clamp(i.a, -1, 1) : null, flat: i.f ? 1 : 0, ch: clamp(+i.c || 0, 0, 2) } : { mx: 0, mz: 0, ax: null });
+export const read = (i) => (i && performance.now() - i.at < 450 ? { mx: clamp(+i.x || 0, -1, 1), mz: clamp(+i.z || 0, -1, 1), hit: !!i.h, lob: !!i.l, power: !!i.p, ax: typeof i.a === 'number' ? clamp(i.a, -1, 1) : null, flat: i.f ? 1 : 0, ch: clamp(+i.c || 0, 0, 2), st: clamp(+i.s || 0, 0, 2) } : { mx: 0, mz: 0, ax: null });
 
 /** El partido visto desde fuera: guarda lo que llega y lo enseña un momento después, para que no dé tirones. */
 export class Flujo {
@@ -35,7 +35,7 @@ export const packEvent = flat;
 export function turnEvent(e, v, n) { const c = { ...e }; if (c.id >= 0) c.id ^= v; if (!flips(v, n)) return c; for (const k of ['team', 'by']) if (k in c) c[k] = tm(c[k]); if (c.side) c.side = -c.side; for (const k of ['p', 'p2']) if (c[k]) c[k] = vec(c[k]); if (typeof c.d === 'number') c.d = -c.d; if (c.type === 'warp') c.i = c.i ? 0 : 1; return c; }
 export function pack(M, plans = []) {
   const q = M.ball, L = M.path && M.path.land, o = { m: M.men.map((b) => { const g = b.hitT < 1.2 && b.swing; return [r2(b.x), r2(b.z), r2(b.y), r2(b.vx), r2(b.vz), WANT.indexOf(b.want), r2(b.charge), r2(Math.min(9, b.hitT)), r2(Math.max(0, b.dive)), r2(b.stun), b.mood, b.sup ? 1 : 0, r2(b.fast), r2(b.sz), r2(b.slip), Math.floor(b.energy), r2(b.ax || 0), r2(b.az || 0), b.stats.win, b.stats.smash, b.stats.pow, g ? [g.kind, g.side, r2(g.y), v3(g.p)] : 0]; }),
-    q: [v3(q.p), q.v.map(r2), q.big, q.hid, q.pow, q.team, q.held, q.out ? 1 : 0, q.n || 0], g: [M.phase, r2(M.phaseT), M.pts, M.serverId, M.mut, M.x2, M.rally, M.last, M.lastId, M.bounces, r3(M.t - (M.hitAt || 0)), r3(M.pathT || 0), r2(M.fuse), M.longest, M.played, M.win, M.boxX || 0, M.over ? 1 : 0] };
+    q: [v3(q.p), q.v.map(r2), q.big, q.hid, q.pow, q.team, q.held, q.out ? 1 : 0, q.n || 0], g: [M.phase, r2(M.phaseT), M.pts, M.serverId, M.mut, M.x2, M.rally, M.last, M.lastId, M.bounces, r3(M.t - (M.hitAt || 0)), r3(M.pathT || 0), r2(M.fuse), M.longest, M.played, M.win, M.boxX || 0, M.over ? 1 : 0, r3(M.toss)] };
   if (L) o.l = [v3(L.p), r3(L.t)]; for (const [k, l] of [['z', M.haz], ['fx', M.fx], ['gz', M.gz]]) if (l.length) o[k] = l.map(flat); if (plans.some((p) => p && p.mine)) o.pl = M.men.map((_, i) => { const p = plans[i]; return p && p.mine ? [r2(p.x), r2(p.z), r3(p.t), p.smash ? 1 : 0] : 0; }); if (M.wave) o.wv = flat(M.wave); if (M.star) o.st = flat(M.star); return o;
 }
 /** El mismo estado, visto desde el sitio v. */
@@ -49,6 +49,6 @@ export function put(M, a, b, f) {
   const far = Math.hypot(a.q[0][0] - b.q[0][0], a.q[0][2] - b.q[0][2]) > 3; const swap = a.g[0] !== b.g[0] || a.g[14] !== b.g[14], F = swap ? 0 : f;
   M.men.forEach((o, i) => { const p = a.m[i], n = b.m[i]; Object.assign(o, { x: mid(p[0], n[0], F), z: mid(p[1], n[1], F), y: mid(p[2], n[2], F), vx: p[3], vz: p[4], want: WANT[p[5]] || '', charge: n[5] === p[5] ? mid(p[6], n[6], F) : p[6], hitT: n[7] >= p[7] ? mid(p[7], n[7], F) : p[7], dive: p[8], stun: p[9], mood: p[10], sup: !!p[11], fast: p[12], sz: p[13], slip: p[14], energy: p[15], ax: p[16], az: p[17] }); Object.assign(o.stats, { win: p[18], smash: p[19], pow: p[20] }); if (p[21]) { const s = p[21]; if (!o.swing || o.swing.w !== s[3][0] + s[3][2]) o.swing = { kind: s[0], side: s[1], y: s[2], p: s[3], w: s[3][0] + s[3][2] }; } });
   const g = a.g, q = a.q; Object.assign(M.ball, { p: far || swap ? q[0].slice() : q[0].map((v, i) => mid(v, b.q[0][i], F)), v: q[1].slice(), big: q[2], hid: q[3], pow: q[4], team: q[5], held: q[6], out: !!q[7], n: q[8] });
-  const since = g[10] + (swap || b.g[10] < g[10] ? 0 : (b.g[10] - g[10]) * F); Object.assign(M, { phase: g[0], phaseT: g[1], pts: g[2].slice(), order: [g[3]], sv: 0, mut: g[4], x2: g[5], rally: g[6], last: g[7], lastId: g[8], bounces: g[9], pathT: g[11], fuse: g[12], longest: g[13], played: g[14], win: g[15], boxX: g[16], over: !!g[17], haz: a.z, fx: a.fx, gz: a.gz, wave: a.wv || null, star: a.st || null });
+  const since = g[10] + (swap || b.g[10] < g[10] ? 0 : (b.g[10] - g[10]) * F); Object.assign(M, { phase: g[0], phaseT: g[1], pts: g[2].slice(), order: [g[3]], sv: 0, mut: g[4], x2: g[5], rally: g[6], last: g[7], lastId: g[8], bounces: g[9], pathT: g[11], fuse: g[12], longest: g[13], played: g[14], win: g[15], boxX: g[16], over: !!g[17], toss: swap || b.g[18] < g[18] ? g[18] : mid(g[18], b.g[18], F), haz: a.z, fx: a.fx, gz: a.gz, wave: a.wv || null, star: a.st || null });
   M.t += 1 / 60; M.hitAt = M.t - since; M.path = a.l ? { land: { p: a.l[0], t: a.l[1] }, pts: [] } : null; M.plan = a.pl ? { mine: true, x: a.pl[0], z: a.pl[1], t: a.pl[2], smash: a.pl[3] } : null;
 }

@@ -6,9 +6,10 @@ export const DIVS = [
 export const divOf = (cup) => { let k = 0; DIVS.forEach((d, i) => { if (cup >= d.at) k = i; }); return k; };
 /** Lo buenos que son los rivales con esos trofeos. */
 export const skillOf = (cup) => Math.min(.98, .08 + .86 * Math.min(1, cup / 1400) ** .8 + Math.max(0, cup - 1400) / 20000);
-/** Trofeos que se ganan o se pierden. No se baja de división, y tres victorias seguidas o más dan extra. */
-export function result(cup, win, { mine = 0, theirs = 0, run = 0 } = {}) {
-  const k = divOf(cup), d = win ? 24 + Math.min(8, Math.max(0, mine - theirs) * 2) + Math.min(10, Math.max(0, run - 1) * 3) : -(6 + k * 3), to = Math.max(DIVS[k].at, cup + d); return { cup: to, d: to - cup, up: divOf(to) > k ? divOf(to) : 0 };
+/** Trofeos que se ganan o se pierden. No se baja de división, y tres victorias seguidas o más dan extra.
+    foe: trofeos de los rivales, si son personas. Ganar a quien va por encima da más, y perder contra quien va por debajo cuesta más. */
+export function result(cup, win, { mine = 0, theirs = 0, run = 0, foe = cup } = {}) {
+  const k = divOf(cup), gap = Math.max(-1, Math.min(1, (foe - cup) / 250)) || 0, d = win ? 24 + Math.min(8, Math.max(0, mine - theirs) * 2) + Math.min(10, Math.max(0, run - 1) * 3) + Math.round(gap * 8) : -(6 + k * 3) + Math.round(gap * (3 + k)), to = Math.max(DIVS[k].at, cup + d); return { cup: to, d: to - cup, up: divOf(to) > k ? divOf(to) : 0 };
 }
 /** Nivel de cada animal: del 1 al 10. */
 export const XP = [0, 60, 150, 270, 420, 600, 810, 1050, 1320, 1620];

@@ -2,9 +2,10 @@
    Lo de cada persona cabe en un código corto que se manda por enlace, así que funciona sin servidor. Sin dibujo. */
 import { CAST, GIMS } from './sim.mjs';
 import { BALLS } from './tecnica.mjs';
+import { MESES } from './temporada.mjs';
 export const DAYS = 7, RING = 3, TIME = 75, PRIZE = [150, 90, 50], MAXS = 99990;
 const PL = ['azotea', 'playa', 'selva', 'nieve', 'feria'], MU = ['giant', 'turbo', 'mini', 'fat', 'moon', 'ice', 'ban', 'coco', 'bomb'];
-export const HATK = ['', 'gorra', 'gorro', 'banda', 'cascos', 'gafas', 'vikingo', 'aureola', 'corona'], SKINK = ['', 'sombra', 'toxico', 'lava', 'hielo', 'neon', 'oro'];
+export const HATK = ['', 'gorra', 'gorro', 'banda', 'cascos', 'gafas', 'vikingo', 'aureola', 'corona'], SKINK = ['', 'sombra', 'toxico', 'lava', 'hielo', 'neon', 'oro', ...MESES.map((k) => k.id)]; // los nuevos, siempre al final: los códigos guardan la posición
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
 /** Números al azar que siempre salen igual con la misma semilla. */
 export const dice = (s) => { let h = hash(s); return () => { h = (h + 0x6d2b79f5) >>> 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
