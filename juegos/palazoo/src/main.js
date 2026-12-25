@@ -251,7 +251,7 @@ function camera(dt, s) {
 // ---------- Bucle ----------
 const BPM = 112 / 60;
 /** Cómo espera cada uno. */
-const STANCE = { zorro: 'hombro', lobo: 'cruz', gorila: 'cruz', toro: 'hombro', rana: 'show', camaleon: 'hombro', pulpo: 'hombro', elefante: 'cruz' };
+const STANCE = { zorro: 'hombro', lobo: 'cruz', gorila: 'show', toro: 'hombro', rana: 'show', camaleon: 'hombro', pulpo: 'hombro', elefante: 'show' };
 const FACE = { x: 0, y: 0, z: 3.5, vx: 0, vz: 0, yaw: 0, want: '', hitT: 9, swing: null, dive: 0, stun: 0, mood: 0, cast: 0, ball: null, phase: 'idle', scale: 1.34 };
 function drawMen(s, dt) {
   const q = s.q.p, pt = M.phase === 'point'; views.forEach((v, i) => {
