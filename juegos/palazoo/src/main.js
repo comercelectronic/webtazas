@@ -108,7 +108,7 @@ function sagaEnd() { const f = saga && saga.next; if (!f) return; saga.next = nu
 /** Va escribiendo la frase, con un sonido por letra según quien habla. */
 const VOICE = { zorro: 330, gorila: 98, rana: 262, elefante: 82, pulpo: 208, lobo: 131, camaleon: 294, toro: 110 };
 function talk(dt) { const g = saga; g.v += dt; if (g.n >= g.t.length || g.v < .22) return; const was = Math.floor(g.n); g.n = Math.min(g.t.length, g.n + dt * 46); const n = Math.floor(g.n); if (n === was) return; $('sP').firstChild.textContent = g.t.slice(0, n); $('sP').lastChild.textContent = g.t.slice(n); if (Math.floor(n / 3) !== Math.floor(was / 3) && g.t[n - 1] !== ' ') tone((g.by ? VOICE[g.by] : 180) * (1 + ((n * 7) % 5) * .05), .05, g.by ? 'square' : 'triangle', g.by ? .05 : .035); if (g.n >= g.t.length) $('sBox').classList.add('ok'); }
-function toPick(k) { kind = k; cur = shP = shH = shD = shS = null; tab = k === 'quick' && (save.games || duo()) ? 4 : 0; go('pick'); mg.hide(); pick(); cam0 = null; music('menu'); }
+function toPick(k) { kind = k; cur = shP = shH = shD = shS = null; tab = k === 'quick' && (save.games || duo()) ? 4 : 0; go('pick'); mg.hide(); pick(); cam0 = null; music('menu'); if (k === 'first' && !touch) $('pGo').focus(); }
 
 /** Mapa de la aventura. */
 function toMap(keep) { kind = 'adv'; M = null; replay = null; paused = false; ending = null; spin = null; mg.hide(); clearKeys(); labels(); $('hud').classList.remove('re'); $('ink').classList.remove('on'); if (!keep) sel = nextUp(); go('map'); music('menu'); drawMap(true); }

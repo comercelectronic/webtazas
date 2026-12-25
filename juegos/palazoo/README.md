@@ -2,6 +2,8 @@
 
 Pádel callejero en 3D con ocho bestias, cada una con sus atributos y su poder. Pensado para adolescentes. Para el navegador: ordenador (teclado, ratón o mando) y móvil. Independiente de la tienda.
 
+- **Historia**: Los Cinco se han quedado con las pistas de la ciudad. Se les gana uno a uno y se unen a tu banda. Escenas cortas con los personajes, piques antes de cada partido y elección de personaje al empezar.
+- **Amigos**: siete pruebas por semana, iguales para todos, con tabla de puntos. Se invita con un enlace o un código, y hay liga por código y partidos en directo uno contra uno.
 - **Liga**: partidos a 5 puntos, trofeos, siete divisiones y estelas para la bola. Salirse a medias cuenta como derrota.
 - **Aventura**: 30 niveles cortos en cinco mundos (reglas raras, dianas, monedas, resistencia y un jefe gigante al final de cada mundo). Cada jefe da un personaje.
 - **Modo Locura**: las reglas cambian cada dos puntos. También está el partido clásico a dos juegos.
@@ -12,6 +14,10 @@ Cada mundo tiene lo suyo en la pista: portales en la azotea, olas en la playa, s
 
 - `src/sim.mjs`: reglas y física de la bola, golpes y poderes, sin dibujo. `src/bots.mjs`: rivales y pareja. Pruebas en `tests/palazoo.test.mjs`.
 - `src/niveles.mjs`: los 30 niveles, el modo Locura y el partido de Liga. Cambiar un nivel es cambiar una línea.
+- `src/cuento.mjs`: las escenas y los piques, en los tres idiomas. Cambiar una frase es cambiar una línea; cada escena sale una vez y se puede repetir desde el mapa.
+- `src/amigos.mjs`: pruebas de la semana, puntos, tabla y códigos. `src/pandilla.js`: la pantalla de Amigos. `src/red.js`: conexión con el servidor y partido en directo (WebRTC: calcula quien invita).
+- `../../netlify/functions/palazoo.mjs`: servidor de la liga y de las salas, en `/api/palazoo`. Guarda apodo, puntos y personaje de cada uno en Netlify Blobs y borra a quien lleva 60 días sin entrar. Sin servidor siguen funcionando los retos con código.
+- `src/portal.js`: lo propio de cada sitio (enlaces, idioma, anuncios y guardado de CrazyGames).
 - `src/liga.mjs`: divisiones, trofeos y niveles de personaje. `src/retos.mjs`: retos del día y racha. `src/guardado.mjs`: convierte las partidas de la primera versión.
 - `src/arcilla.js` y `src/animales.js`: modelado de los personajes y sus colores. `src/anima.js`: animación y los ocho bailes. `src/palas.js`: las seis palas. `src/gorros.js`: los ocho accesorios y su precio.
 - `src/pista.js`: pista, público y los cinco escenarios. `src/magia.js` y `src/efectos.js`: bola, estelas, marcas en el suelo, poderes, cajas sorpresa, bomba, dianas, monedas y lo propio de cada pista.
@@ -19,6 +25,6 @@ Cada mundo tiene lo suyo en la pista: portales en la azotea, olas en la playa, s
 - `game.js`: resultado de `npm install && npm run build` en esta carpeta. Es lo que carga `index.html`.
 - `animales.json`: mallas ya calculadas (`npm run hornear` si se cambia algún personaje; `caras.webp` son sus retratos, en el orden de `CAST`).
 
-Para subirlo a un portal hacen falta `index.html`, `game.js`, `animales.json`, `caras.webp` y `three.LICENSE.txt`.
+Para CrazyGames: `node empaquetar.mjs <carpeta>` deja lista la carpeta que se sube, con su SDK. Va sin servidor de amigos para no gastar el plan de Netlify de la tienda; el propio archivo explica cómo ponerlo. Para otro portal valen `index.html`, `game.js`, `letras.css`, `animales.json`, `caras.webp` y las dos licencias.
 
-Personajes, dibujos, sonidos y música son propios, hechos con código. De terceros: three.js (MIT) y las tipografías Anton y Barlow (OFL) desde Google Fonts.
+Personajes, dibujos, sonidos y música son propios, hechos con código. De terceros: three.js (MIT) y las tipografías Anton y Barlow (OFL), incluidas en `letras.css`.
