@@ -1,3 +1,4 @@
+import { GIMS } from './sim.mjs';
 /* Aventura: cuatro mundos de seis niveles cortos, cada uno con su regla. El sexto es un jefe gigante.
    t: tipo de reto; to: meta; time: segundos; sk: lo buenos que son los rivales; mut: cambio de reglas; solo: juegas sin pareja. */
 export const WORLDS = [
@@ -39,7 +40,7 @@ export const levelAt = (i) => ({ ...WORLDS[Math.floor(i / PER)].lv[i % PER], wor
 /** Lo que hay que pasarle a Match para jugar un nivel. Si un rival es el tuyo o tu pareja, se cambia por otro. */
 export function setup(lv, who, mate, pool) {
   const used = [who, ...(lv.solo ? [] : [mate])], foes = lv.foes.map((k) => { const n = lv.t !== 'boss' && used.includes(k) ? pool.find((m) => !used.includes(m) && !lv.foes.includes(m)) || k : k; used.push(n); return n; });
-  return { cast: [who, ...(lv.solo ? [] : [mate]), ...foes], home: lv.solo ? 1 : 2, rule: { type: lv.t, to: lv.to, time: lv.time, hp: lv.hp, wheel: lv.wheel, move: lv.move }, mut: lv.mut || '', items: lv.items || [] };
+  return { cast: [who, ...(lv.solo ? [] : [mate]), ...foes], home: lv.solo ? 1 : 2, rule: { type: lv.t, to: lv.to, time: lv.time, hp: lv.hp, wheel: lv.wheel, move: lv.move }, mut: lv.mut || '', items: lv.items || [], gim: lv.t === 'boss' || lv.i < 2 ? '' : GIMS[lv.place] || '' };
 }
 /** Modo locura: cada dos puntos cambian las reglas. */
-export const crazy = (cast) => ({ cast, rule: { type: 'points', to: 7, wheel: 1 }, items: 1 });
+export const crazy = (cast, place) => ({ cast, rule: { type: 'points', to: 7, wheel: 1 }, items: 1, gim: GIMS[place] || '' });

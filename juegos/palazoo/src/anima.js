@@ -29,6 +29,27 @@ const POSE = {
 };
 for (const k of ['fh0', 'fh1', 'fh2', 'bh0', 'bh1', 'bh2', 'sm1', 'sm2', 'lb2', 'dv']) POSE[k].nw = 1;
 POSE.show = P([-.62, -.78, .12], [-.86, .42, .3], [.1, 1, -.06], [.45, -.86, .1], [-.42, -.55, .72], { ln: .02 });
+// Bailes: posturas que van cayendo a compás, y lo que hace el cuerpo mientras (b: tiempo en compases)
+Object.assign(POSE, {
+  b1: P([-.75, -.6, .25], [-.85, -.45, .3], [-.3, .5, .8], [-.05, -.85, .55], [-.75, -.5, .45], { rl: .1 }), b2: P([.05, -.85, .55], [.75, -.5, .45], [.3, .5, .8], [.75, -.6, .25], [.85, -.45, .3], { rl: -.1 }),
+  b3: P([-.95, -.05, .2], [.1, -.7, .7], [.2, .5, .8], [.95, -.05, .2], [-.1, -.7, .7], { ln: .12, hp: -.15 }), b4: P([-.8, .4, .1], [-.5, -.75, .35], [-.2, .6, .8], [.8, .4, .1], [.5, -.75, .35], { ln: .22, hp: .15, hy: -.05 }),
+  b5: P([-.62, .78, .1], [-.55, .83, .05], [-.5, .8, .2], [.55, -.8, .1], [-.35, -.55, .75], { tw: -.3, rl: -.12 }), b6: P([.3, -.6, .75], [.75, -.6, .3], [.6, -.5, .6], [.7, -.65, -.1], [-.2, -.5, .85], { tw: .35, rl: .1, hy: -.07 }),
+  b7: P([-1, 0, .05], [-.05, 1, .05], [0, 1, .1], [1, 0, .05], [.05, -1, .05], { nw: 0 }), b8: P([-1, 0, .05], [-.05, -1, .05], [0, -1, .1], [1, 0, .05], [.05, 1, .05], { nw: 0 }), b9: P([-.4, -.5, .8], [-.05, .1, 1], [0, .6, .8], [.4, -.5, .8], [.05, .1, 1], {}),
+  b10: P([-1, .35, .05], [-.95, .2, .1], [-.6, .7, .3], [1, -.35, .05], [.95, -.2, .1], { rl: .16 }), b11: P([-1, -.35, .05], [-.95, -.2, .1], [-.6, .4, .5], [1, .35, .05], [.95, .2, .1], { rl: -.16 }),
+  b12: P([-.98, .1, .1], [-.98, .15, .1], [-.5, .8, .3], [.98, .1, .1], [.98, .15, .1], { ln: -.05 }),
+});
+const TAU = Math.PI * 2, hopy = (b, k = 1) => Math.abs(Math.sin(b * Math.PI)) * .22 * k;
+/** Cada baile: posturas (dos por compás), rapidez con que cambian y movimiento del cuerpo. */
+export const DANCE = {
+  salto: null,
+  vaiven: { p: ['b1', 'b2'], k: 15, m: (b) => ({ x: Math.cos(b * TAU) * -.13, y: hopy(b * 2, .25) }) },
+  aleteo: { p: ['b3', 'b4'], k: 20, m: (b) => ({ y: hopy(b * 2, .7), ry: Math.floor(b / 4) % 2 ? .5 * Math.sin(b * Math.PI) : 0, x: Math.sin(b * Math.PI / 2) * .18 }) },
+  disco: { p: ['b5', 'b6'], k: 13, m: (b) => ({ x: Math.sin(b * TAU) * .12, y: hopy(b * 2, .2), ry: b % 8 > 6 ? (b % 8 - 6) * Math.PI : 0 }) },
+  robot: { p: ['b7', 'b9', 'b8', 'b9'], k: 42, m: (b) => ({ ry: [0, .55, 0, -.55][Math.floor(b * 2) % 4], y: 0 }) },
+  ondas: { p: ['b10', 'b11'], k: 9, m: (b) => ({ x: Math.sin(b * Math.PI) * .22, rz: Math.sin(b * Math.PI) * .09, y: 0 }) },
+  peonza: { p: ['b12', 'b12', 'b12', 'up'], k: 12, m: (b) => ({ ry: b * TAU * .9, y: b % 2 > 1.5 ? Math.sin((b % 2 - 1.5) * TAU) * .5 : 0 }) },
+  estrella: { p: ['b5', 'b6', 'b10', 'b11', 'b3', 'b4', 'b12', 'up'], k: 16, m: (b) => ({ x: Math.sin(b * Math.PI) * .2, y: hopy(b * 2, .8), ry: b % 4 > 3 ? (b % 4 - 3) * TAU : 0 }) },
+};
 const KEYS = ['uR', 'fR', 'pd', 'uL', 'fL'], NUM = ['tw', 'ln', 'rl', 'hy', 'hp', 'nw'];
 const clone = (p) => { const o = { ...p }; for (const k of KEYS) o[k] = p[k].clone(); return o; };
 const blend = (a, b, t) => { for (const k of KEYS) a[k].lerp(b[k], t).normalize(); for (const k of NUM) a[k] = lerp(a[k], b[k], t); };
@@ -60,14 +81,14 @@ export class Puppet {
     if (sw && s.hitT < .5) { const hh = s.hitT, kd = sw.kind, sm = /smash|kick/.test(kd) || (kd === 'super' && sw.y > 1.9), up = kd === 'lob' || kd === 'drop'; if (hh < .05) { p = kd === 'dive' ? POSE.dv : sm ? POSE.sm1 : fh ? POSE.fh1 : POSE.bh1; k = 60; } else if (hh < .4) { p = kd === 'dive' ? POSE.dv : sm ? POSE.sm2 : up ? POSE.lb2 : fh ? POSE.fh2 : POSE.bh2; k = 20; } if (hh < .45) mouth = 'open'; }
     if (s.dive > 0) { p = POSE.dv; k = 24; mouth = 'open'; } if (s.cast > 0) { p = POSE.cast; k = 20; mouth = 'open'; } if (s.stun > 0) { p = s.slip > 0 ? POSE.up : POSE.dz; mouth = s.slip > 0 ? 'open' : 'sad'; }
     if (s.mood > 0) { mouth = 'open'; const w = A.kind; p = w === 'gorila' || w === 'panda' ? POSE.pound : POSE.up; k = 14; } else if (s.mood < 0) { p = POSE.sad; k = 5; mouth = 'sad'; }
-    if (s.pose) { p = POSE[s.pose] || p; } if (s.mouth) mouth = s.mouth; blend(c, p, 1 - Math.exp(-k * dt)); this.setMouth(mouth);
+    const D = s.dance && DANCE[s.dance]; let mv = null; if (D) { const b = (s.beat || 0); mv = D.m(b); p = POSE[D.p[Math.floor(b * 2) % D.p.length]]; k = D.k; mouth = 'open'; } if (s.pose) { p = POSE[s.pose] || p; } if (s.mouth) mouth = s.mouth; blend(c, p, 1 - Math.exp(-k * dt)); this.setMouth(mouth);
     // Muelle vertical: aplasta y estira al saltar, frenar y caer
     this.sqv += (-this.sq * 260 - this.sqv * 15) * dt; this.sq += this.sqv * dt; if (this.air && !air) this.sqv -= 2.6; if (!this.air && air) this.sqv += 2; if (sw && s.hitT < dt * 1.5) this.sqv += 1; this.air = air; const S = clamp(this.sq + (air ? .05 : 0), -.22, .22); A.root.scale.set(1 - S * .5, 1 + S, 1 - S * .5).multiplyScalar(s.scale || SCALE);
-    const joy = s.mood > 0 ? Math.abs(Math.sin(t * 7.5)) * .32 : 0; let dy = Math.atan2(Math.sin(s.yaw - this.yaw), Math.cos(s.yaw - this.yaw)); this.yaw += dy * Math.min(1, dt * 14); const lie = this.lie = lerp(this.lie || 0, s.dive > 0 || s.slip > .12 || (sw && sw.kind === 'dive' && s.hitT < .38) ? 1 : 0, 1 - Math.exp(-16 * dt));
-    A.root.position.set(s.x, s.y + joy + lie * .16, s.z); A.root.rotation.set(0, this.yaw + (s.mood > 0 && (A.kind === 'zorro' || A.kind === 'camaleon') ? Math.sin(t * 3.7) * .9 : 0), 0);
+    const joy = s.mood > 0 && !D ? Math.abs(Math.sin(t * 7.5)) * .32 : 0; let dy = Math.atan2(Math.sin(s.yaw - this.yaw), Math.cos(s.yaw - this.yaw)); this.yaw += dy * Math.min(1, dt * 14); const lie = this.lie = lerp(this.lie || 0, s.dive > 0 || s.slip > .12 || (sw && sw.kind === 'dive' && s.hitT < .38) ? 1 : 0, 1 - Math.exp(-16 * dt));
+    A.root.position.set(s.x, s.y + joy + lie * .16, s.z); A.root.rotation.set(0, this.yaw + (mv ? mv.ry || 0 : s.mood > 0 && (A.kind === 'zorro' || A.kind === 'camaleon') ? Math.sin(t * 3.7) * .9 : 0), 0); if (mv) A.root.position.y += mv.y || 0;
     // Paso
     const run = clamp(sp / 5.5, 0, 1.25), stride = .62 + sp * .13; this.ph += sp * dt / stride * Math.PI * 2 * .72; const bob = air ? 0 : Math.abs(Math.sin(this.ph)) * .05 * run + Math.sin(t * 2.3) * .008 * (1 - run); this.lag.x += (lx - this.lag.x) * Math.min(1, dt * 6); this.lag.z += (lz - this.lag.z) * Math.min(1, dt * 6);
-    const hop = c.hy * this.hipY * 2, leanF = c.ln * .5 + clamp(this.lag.z * .035, -.22, .28), leanS = clamp(-this.lag.x * .04, -.3, .3); B.hips.position.y = this.hipY + hop + bob - run * .03; B.hips.rotation.set(leanF * .45 + lie * 1.15, c.tw * .28, leanS * .7 + (s.stun > 0 ? Math.sin(t * 9) * .12 : 0)); B.chest.rotation.set(leanF * .75 + Math.sin(t * 2.3) * .012, c.tw * .72 + Math.sin(this.ph) * -.13 * run, leanS * .4 + c.rl); if (s.mood > 0 && p === POSE.pound) B.chest.rotation.z += Math.sin(t * 15) * .08;
+    const hop = c.hy * this.hipY * 2, leanF = c.ln * .5 + clamp(this.lag.z * .035, -.22, .28), leanS = clamp(-this.lag.x * .04, -.3, .3); B.hips.position.y = this.hipY + hop + bob - run * .03; B.hips.rotation.set(leanF * .45 + lie * 1.15, c.tw * .28, leanS * .7 + (s.stun > 0 ? Math.sin(t * 9) * .12 : 0)); B.chest.rotation.set(leanF * .75 + Math.sin(t * 2.3) * .012, c.tw * .72 + Math.sin(this.ph) * -.13 * run, leanS * .4 + c.rl); B.hips.position.x = mv ? (mv.x || 0) : 0; if (mv) { B.hips.rotation.z += -(mv.x || 0) * .9 + (mv.rz || 0); B.chest.rotation.z += (mv.x || 0) * .7 + (mv.rz || 0); } if (s.mood > 0 && p === POSE.pound) B.chest.rotation.z += Math.sin(t * 15) * .08;
     // Brazos: al correr se balancean
     const uL = this.uL || (this.uL = V(0, 0, 0)), fL = this.fL || (this.fL = V(0, 0, 0)), uR = this.uR || (this.uR = V(0, 0, 0)), fR = this.fR || (this.fR = V(0, 0, 0)); uL.copy(c.uL); fL.copy(c.fL); uR.copy(c.uR); fR.copy(c.fR); if (p === POSE.run) { const w = Math.sin(this.ph) * .6 * run; uL.z += w; fL.y += w * .4; uR.z -= w * .5; } if (p === POSE.pound) { const w = Math.sin(t * 15) * .28; fL.z += w; fR.z -= w; } if (p === POSE.up) { uL.x += Math.sin(t * 11) * .16; uR.x += Math.sin(t * 11) * .16; } if (s.stun > 0) { uL.z += Math.sin(t * 6) * .3; uR.z -= Math.sin(t * 6) * .3; }
     this.pd.copy(c.pd); this.pL.set(-c.pd.x, c.pd.y, c.pd.z); let w = 0, tg = null; if (sw && sw.p && s.hitT < .16) { tg = sw.p; w = clamp((.16 - s.hitT) / .1, 0, 1); } else if (s.want && s.ball && !s.pose) { const d = Math.hypot(s.ball[0] - s.x, s.ball[1] - s.y - 1.2, s.ball[2] - s.z); tg = s.ball; w = clamp((2.5 - d) / 1.3, 0, 1); w *= w; }

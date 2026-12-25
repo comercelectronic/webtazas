@@ -1,10 +1,13 @@
 /* Teclado, ratón, mando y pantalla táctil, todo convertido en { mx, mz, hit, lob, power }. */
 const $ = (id) => document.getElementById(id), keys = {}, stick = { x: 0, y: 0 }, tin = {};
 const MAP = { hit: ['KeyJ', 'Space', 'Mouse', 'KeyZ', 'Enter'], lob: ['KeyK', 'Mouse2', 'KeyX'], power: ['KeyL', 'ShiftLeft', 'ShiftRight', 'KeyC'] }; let pads = {};
+/** Con dos personas en el mismo teclado, cada una tiene su lado. */
+const DUO = [{ mv: ['KeyA', 'KeyD', 'KeyW', 'KeyS'], hit: ['KeyF', 'Space'], lob: ['KeyG'], power: ['KeyH', 'KeyR'] }, { mv: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], hit: ['KeyJ', 'Comma', 'Numpad1', 'Enter'], lob: ['KeyK', 'Period', 'Numpad2'], power: ['KeyL', 'Slash', 'Numpad3', 'ShiftRight'] }];
+export const gamepads = () => [...((navigator.getGamepads && navigator.getGamepads()) || [])].filter((g) => g && g.connected && g.buttons.length > 9);
 export const clearKeys = () => { for (const k in keys) keys[k] = false; for (const k in tin) tin[k] = false; stick.x = stick.y = 0; $('base').classList.remove('on'); for (const b of document.querySelectorAll('#btns .on')) b.classList.remove('on'); };
 /** cb: { live() ¿se está jugando?, any() tocar algo en una repetición → true si lo consume, esc() } */
 export function initInput(canvas, cb) {
-  addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat && cb.esc()) e.preventDefault(); return; } if (!cb.live()) return; if (/^(Arrow|Space|Key[WASDJKLZXC]|Shift|Enter)/.test(e.code)) { e.preventDefault(); if (e.repeat) return; if (cb.any()) return; keys[e.code] = true; } });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat && cb.esc()) e.preventDefault(); return; } if (!cb.live()) return; if (/^(Arrow|Space|Key[WASDFGHRJKLZXC]|Shift|Enter|Comma|Period|Slash|Numpad[123])/.test(e.code)) { e.preventDefault(); if (e.repeat) return; if (cb.any()) return; keys[e.code] = true; } });
   addEventListener('keyup', (e) => { keys[e.code] = false; }); addEventListener('blur', clearKeys); canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => { if (!cb.live() || cb.any() || e.pointerType !== 'mouse') return; keys[e.button === 2 ? 'Mouse2' : 'Mouse'] = true; }); addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') { keys.Mouse = false; keys.Mouse2 = false; } });
   const z = $('zone'); let id = null, ox = 0, oy = 0; const R = 46, mv = (e) => { let x = e.clientX - ox, y = e.clientY - oy; const l = Math.hypot(x, y); if (l > R * 1.5) { ox += x * (1 - R * 1.5 / l); oy += y * (1 - R * 1.5 / l); x = e.clientX - ox; y = e.clientY - oy; place(); } const m = Math.max(1, Math.hypot(x, y) / R); stick.x = x / m / R; stick.y = y / m / R; $('knob').style.transform = `translate(${stick.x * R}px,${stick.y * R}px)`; }, place = () => { const r = z.getBoundingClientRect(); $('base').style.left = ox - r.left + 'px'; $('base').style.top = oy - r.top + 'px'; };
@@ -15,7 +18,13 @@ export function initInput(canvas, cb) {
 export function readInput(out = {}) {
   let x = 0, z = 0; if (keys.KeyA || keys.ArrowLeft) x--; if (keys.KeyD || keys.ArrowRight) x++; if (keys.KeyW || keys.ArrowUp) z--; if (keys.KeyS || keys.ArrowDown) z++; if (stick.x || stick.y) { const l = Math.hypot(stick.x, stick.y), k = l < .16 ? 0 : 1; x = stick.x * k; z = stick.y * k; }
   const on = {}; for (const k in MAP) on[k] = !!tin[k] || MAP[k].some((c) => keys[c]);
-  for (const g of (navigator.getGamepads && navigator.getGamepads()) || []) if (g && g.connected && g.buttons.length > 9) { const p = (i) => !!(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0; if (Math.hypot(ax, ay) > .22) { x = ax; z = ay; } if (p(14)) x = -1; if (p(15)) x = 1; if (p(12)) z = -1; if (p(13)) z = 1; on.hit = on.hit || p(0) || p(7); on.lob = on.lob || p(1); on.power = on.power || p(2) || p(3); out.start = p(9) && !pads.s; pads.s = p(9); break; }
+  const g = gamepads()[0]; if (g) { const a = pad(g, 0); if (a.mx || a.mz) { x = a.mx; z = a.mz; } for (const k in MAP) on[k] = on[k] || a[k]; out.start = a.start; }
   const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } return Object.assign(out, { mx: x, mz: z }, on);
+}
+/** Lee un mando. */
+function pad(g, i) { const p = (n) => !!(g.buttons[n] && g.buttons[n].pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0, o = { mx: 0, mz: 0 }; if (Math.hypot(ax, ay) > .22) { o.mx = ax; o.mz = ay; } if (p(14)) o.mx = -1; if (p(15)) o.mx = 1; if (p(12)) o.mz = -1; if (p(13)) o.mz = 1; o.hit = p(0) || p(7); o.lob = p(1); o.power = p(2) || p(3); o.start = p(9) && !pads[i]; pads[i] = p(9); return o; }
+/** Con dos jugadores: cada uno, su lado del teclado. Con un mando es para el segundo; con dos, uno cada uno. */
+export function readDuo(i) {
+  const m = DUO[i], o = {}, l = gamepads(), g = l.length > 1 ? l[i] : i ? l[0] : null; let x = (keys[m.mv[1]] ? 1 : 0) - (keys[m.mv[0]] ? 1 : 0), z = (keys[m.mv[3]] ? 1 : 0) - (keys[m.mv[2]] ? 1 : 0); for (const k of ['hit', 'lob', 'power']) o[k] = m[k].some((c) => keys[c]); if (g) { const a = pad(g, i); if (a.mx || a.mz) { x = a.mx; z = a.mz; } for (const k of ['hit', 'lob', 'power']) o[k] = o[k] || a[k]; o.start = a.start; } const n = Math.hypot(x, z); if (n > 1) { x /= n; z /= n; } o.mx = x; o.mz = z; return o;
 }
 export { tin, stick, keys };

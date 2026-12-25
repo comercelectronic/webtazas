@@ -26,7 +26,7 @@ export class Bot {
     } else { this.plan = null; to = this.post(m, b, mate); }
     const dx = to[0] - b.x, dz = to[1] - b.z, d = hyp(dx, dz); if (d > .12) { const k = Math.min(1, d / .55) * (.8 + .2 * s); inp.mx = dx / d * k; inp.mz = dz / d * k; if (inp.ax === undefined) inp.ax = 0; }
     if (inp.az === undefined) inp.az = 0;
-    if (m.haz.length && s > .25 && !b.boss) for (const h of m.haz) { const X = b.x - h.x, Z = b.z - h.z, D = hyp(X, Z); if (h.team === b.team && D < (h.k === 'ban' ? .95 : 1.5) && this.dodge(h, s)) { const k = D || 1; inp.mx = clamp(inp.mx * .4 + (X || .3) / k, -1, 1); inp.mz = clamp(inp.mz * .4 + Z / k, -1, 1); break; } }
+    if (m.haz.length && s > .25 && !b.boss) for (const h of m.haz) { if (h.k === 'bola') { const X = b.x - h.x, Z = b.z - h.z; if (h.team === b.team && Math.abs(Z) < 1.2 && X * h.v > 0 && Math.abs(X) < 4.4 && this.dodge(h, s)) { inp.mx *= .5; inp.mz = Z < 0 ? -1 : 1; break; } continue; } const X = b.x - h.x, Z = b.z - h.z, D = hyp(X, Z); if (h.team === b.team && D < (h.k === 'ban' ? .95 : 1.5) && this.dodge(h, s)) { const k = D || 1; inp.mx = clamp(inp.mx * .4 + (X || .3) / k, -1, 1); inp.mz = clamp(inp.mz * .4 + Z / k, -1, 1); break; } }
     if (b.energy >= 100 && !b.sup) { const incoming = m.last !== b.team && now > .2; if ((S.NEXT[b.kind] ? incoming : b.kind === 'zorro' ? incoming : m.last === b.team && now < .3) && r() < .006 + s * .05) inp.power = true; }
     return inp;
   }

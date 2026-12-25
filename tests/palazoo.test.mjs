@@ -5,6 +5,7 @@ import * as S from '../juegos/palazoo/src/sim.mjs';
 import { Bot } from '../juegos/palazoo/src/bots.mjs';
 import { TXT } from '../juegos/palazoo/src/textos.js';
 import * as N from '../juegos/palazoo/src/niveles.mjs';
+import * as R from '../juegos/palazoo/src/retos.mjs';
 
 const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
 const H = 1 / 120, FOUR = ['zorro', 'panda', 'gorila', 'rana'];
@@ -84,4 +85,24 @@ test('cada caja sorpresa se recoge y hace su efecto', () => {
 });
 test('la bomba da el punto al equipo contrario de donde explota', () => {
   const m = live(FOUR, 0); m.setMut('bomb', true); m.fuse = .02; m.ball.p = [0, 2, -5]; m.ball.v = [0, 2, 0]; const ev = run(m, .1); assert.ok(ev.some((e) => e.type === 'boom')); assert.deepEqual(m.pts, [1, 0]);
+});
+const court = (gim) => { const m = new S.Match({ cast: FOUR, rng: seeded(9), rule: { type: 'points', to: 7 }, items: [], gim }); Object.assign(m, { phase: 'play', last: 0, lastId: 0, bounces: 0, rally: 3, serve: false, hitAt: 0 }); return m; };
+const still = (m, t) => { const ev = []; for (let i = 0; i < t / H; i++) { m.ball.p = [0, 4, 0]; m.ball.v = [0, 0, 0]; m.hitAt = m.t; m.step(H, []); ev.push(...m.events.splice(0)); } return ev; };
+test('cada pista tiene lo suyo, avisa antes y no toca el partido clásico', () => {
+  for (const [place, gim] of Object.entries(S.GIMS)) { assert.equal(N.crazy(FOUR, place).gim, gim); for (const l of Object.values(TXT)) assert.equal(l.gim[gim].length, 2); const { m } = whole(N.crazy(FOUR, place), .5, 12); assert.equal(m.phase, 'end', place); }
+  assert.equal(new S.Match({ cast: FOUR }).gim, ''); assert.equal(N.setup(N.levelAt(0), 'zorro', 'panda', POOL).gim, '', 'el primer nivel va limpio'); assert.equal(N.setup(N.levelAt(5), 'zorro', 'panda', POOL).gim, '', 'los jefes ya tiran cosas');
+});
+test('la ola arrastra, la bola de nieve tira y la seta hace saltar', () => {
+  let m = court('ola'), x = m.men.map((b) => b.x), ev = still(m, 8); assert.ok(ev.some((e) => e.type === 'wave')); assert.ok(ev.filter((e) => e.type === 'splash').length >= 4); assert.ok(m.men.every((b, i) => Math.abs(b.x - x[i]) > .5)); assert.ok(m.men.every((b) => Math.abs(b.x) <= S.W));
+  m = court('bola'); m.haz.push({ k: 'bola', team: 0, x: -7, z: m.men[0].z, v: 6.6, w: .5, t: 9 }); m.gt = 99; ev = still(m, .3); assert.ok(m.men[0].stun === 0, 'antes avisa'); ev = still(m, 2.5); assert.ok(ev.some((e) => e.type === 'crash' && e.id === 0));
+  m = court('seta'); m.gz[0].x = m.men[0].x; m.gz[0].z = m.men[0].z; ev = still(m, .1); assert.ok(ev.some((e) => e.type === 'boing' && e.id === 0)); assert.ok(m.men[0].y > .2);
+});
+test('el tope manda la bola dentro del campo y la seta la levanta', () => {
+  for (let k = 0; k < 20; k++) { const m = court('pin'); m.rng = seeded(k + 1); m.gz[1].x0 = 50; m.gz[0].f = 0; m.gz[0].x0 = 0; m.t = 0; m.ball = { p: [0, 1.8, .7], v: [0, 1, -10], n: 0, held: 0, big: 0, pow: '', team: 0, spin: null }; m.men.forEach((b) => { b.z = Math.sign(b.z) * 12; }); const ev = run(m, 1.6); assert.ok(ev.some((e) => e.type === 'ping'), 'toca'); const b = ev.find((e) => e.type === 'bounce'); assert.ok(b && b.side === 1 && Math.abs(b.p[0]) < S.W && b.p[2] < 0, 'bota en el otro campo'); }
+  const m = court('seta'); m.gz[2].x = 2; m.gz[2].z = -6; m.ball = { p: [2, .5, -6], v: [0, -5, -2], n: 0, held: 0, big: 0, pow: '', team: 0, spin: null }; run(m, .15); assert.ok(m.ball.v[1] > 5);
+});
+test('retos del día: tres distintos por fecha, premio una sola vez y racha', () => {
+  const D = new Date(2026, 11, 25, 9); for (let i = 0; i < 60; i++) { const l = R.pickDay(R.dayOf(D, i)); assert.equal(new Set(l).size, 3); for (const t of Object.values(TXT)) for (const id of l) assert.ok(t.reto[id](R.RETOS[id])); }
+  assert.equal(R.dayOf(D), '2026-12-25'); assert.equal(R.dayOf(D, -25), '2026-11-30'); let day = R.today(null, D); const all = Object.fromEntries(Object.entries(R.RETOS)); let r = R.advance(day, all); assert.equal(r.coins, 3 * R.PAY + R.BONUS); assert.ok(r.all); assert.equal(day.run, 1); r = R.advance(day, all); assert.equal(r.coins, 0); assert.ok(!r.all);
+  day = R.today(day, new Date(2026, 11, 26, 9)); assert.deepEqual(day.n, [0, 0, 0]); assert.equal(day.run, 1); R.advance(day, all); assert.equal(day.run, 2); assert.equal(R.today(day, new Date(2026, 11, 28, 9)).run, 0); assert.equal(R.today({ d: 'x', n: 3 }, D).run, 0);
 });
