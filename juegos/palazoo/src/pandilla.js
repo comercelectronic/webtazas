@@ -11,7 +11,7 @@ export function pandilla(g) {
   // ---------- Aviso con botones, y a veces con un texto para copiar o una casilla ----------
   function msg({ t, p = '', code = '', big = '', input = null, b = [], who = '', esc = null }) {
     $('xT').textContent = t; $('xP').textContent = p; $('xP').hidden = !p; $('xE').hidden = true; $('xF').hidden = !who; if (who) $('xF').replaceChildren(face(who)); $('xK').hidden = !big; $('xK').textContent = big; $('xC').hidden = !code; $('xC').value = code; const i = $('xI'); i.hidden = !input; if (input) { i.value = input.v || ''; i.maxLength = input.max; i.setAttribute('aria-label', t); i.placeholder = input.ph || ''; }
-    $('xB').replaceChildren(...b.map(([label, fn, cls = '']) => { const k = el('button', cls, label); k.onclick = () => { g.click(); fn(k); }; return k; })); $('xB').className = b.length > 1 ? 'two' : 'one'; ask = esc; $('dMsg').hidden = false; if (input && !g.touch) i.focus(); else if (!input) ($('xB').firstChild || $('xT')).focus();
+    $('xB').replaceChildren(...b.map(([label, fn, cls = '']) => { const k = el('button', cls, label); k.onclick = () => { g.click(); fn(k); }; return k; })); $('xB').className = b.length > 1 ? 'two' : 'one'; ask = esc; $('dMsg').hidden = false; if (input && !g.touch) i.focus(); else if (!input) (g.touch ? $('xT') : $('xB').lastChild || $('xT')).focus();
   }
   const shut = () => { $('dMsg').hidden = true; ask = null; }, err = (code) => g.L.err[code] || g.L.err.off, note = (t) => { $('xE').textContent = t; $('xE').hidden = !t; };
   /** Esc o atrás con el aviso abierto. */
@@ -21,7 +21,7 @@ export function pandilla(g) {
   // ---------- Pantalla ----------
   function to(d) { week(); g.store(); if (typeof d === 'number') day = d; g.open('ami'); draw(); sync(); }
   function draw() {
-    const L = g.L, w = me().wk, now = A.dayIx(), t = test(), l = rows(); $('aBack').textContent = L.back; $('aN').querySelector('span').textContent = me().n; $('aN').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aT').textContent = L.amiT; $('aH').textContent = L.leftT(A.hoursLeft());
+    const L = g.L, w = me().wk, now = A.dayIx(), t = test(), l = rows(); $('aBack').textContent = L.back; $('aN').disabled = !!portal.name; $('aN').querySelector('svg').style.display = portal.name ? 'none' : ''; $('aN').querySelector('span').textContent = me().n; $('aN').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aT').textContent = L.amiT; $('aH').textContent = L.leftT(A.hoursLeft());
     $('aD').replaceChildren(...Array.from({ length: 7 }, (_, i) => { const b = el('button', (me().p[i] ? 'ok' : '') + (i > now ? ' lk' : '') + (i === now && !me().p[i] ? ' nx' : '')); b.append(el('b', '', L.dias[i]), el('span', '', me().p[i] ? num(me().p[i]) : i > now ? '' : '–')); b.setAttribute('aria-label', `${L.retoN(L.diaN[i])}. ${i > now ? L.lockD(L.diaN[i]) : me().p[i] ? L.pts(me().p[i]) : ''}`); b.setAttribute('aria-pressed', i === day); b.onclick = () => { g.click(); day = i; draw(); }; return b; }));
     const lock = day > now; $('aG').textContent = `${L.place[t.place]}${t.mut ? '. ' + L.mut[t.mut][0] : ''}. ${lock ? L.lockD(L.diaN[day]) + '.' : L.goal.score(A.TIME)}`; $('aG').classList.toggle('m', lock); $('aP').textContent = L.play; $('aP').disabled = lock; $('aP').style.opacity = lock ? .45 : 1; $('aC').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aC').querySelector('span').textContent = L.change;
     $('aL').replaceChildren(...l.map((f) => { const e = el('div', f.me ? 'me' : ''), r = f.r && (f.r[0] || f.r[1]) ? el('small', '', `${f.r[0]}–${f.r[1]}`) : ''; const n = el('span', 'n', f.n); if (r) n.append(r); e.append(el('b', '', f.t ? f.pos : '–'), face(f.w), n, el('strong', '', num(f.t))); return e; })); $('aO').hidden = l.length > 1; $('aO').textContent = L.alone;
@@ -37,7 +37,9 @@ export function pandilla(g) {
 
   // ---------- Liga e invitaciones ----------
   const absorb = (l) => { for (const f of l) if (f.id !== me().id) me().f = A.merge(me().f, f); g.store(); };
-  async function sync() { const a = me(); if (!a.liga || !portal.api || busy) return; busy = true; try { absorb((await api('liga', { code: a.liga, me: card(), key: a.key })).gente); } catch (e) { if (e.code === 'code') { a.liga = ''; g.store(); } } busy = false; if (g.mode === 'ami') draw(); if (g.mode === 'end' && last) row(); }
+  let said = '', saidAt = -1e9;
+  /** Pone al día la liga. Sin puntos nuevos, como mucho una vez cada 30 segundos. */
+  async function sync() { const a = me(), now = JSON.stringify([a.liga, card()]); if (!a.liga || !portal.api || busy || (now === said && performance.now() - saidAt < 3e4)) return; busy = true; said = now; saidAt = performance.now(); try { absorb((await api('liga', { code: a.liga, me: card(), key: a.key })).gente); } catch (e) { if (e.code === 'code') { a.liga = ''; g.store(); } } busy = false; if (g.mode === 'ami') draw(); if (g.mode === 'end' && last) row(); }
   async function invite() {
     const L = g.L; if (portal.api && !me().liga) { try { me().liga = (await api('liga', { me: card(), key: me().key })).code; g.store(); if (g.mode === 'ami') draw(); } catch (e) { /* sin servidor también se puede retar */ } }
     const url = await link({ l: me().liga, a: A.pack(card()) }), code = me().liga || A.pack(card()); share({ t: L.invT, p: url ? L.invP : L.invC, text: url ? `${L.msgA(mine())}\n${url}` : `${L.msgA(mine())}\n${L.code}: ${code}`, big: me().liga });
@@ -85,7 +87,7 @@ export function pandilla(g) {
   addEventListener('pagehide', () => { if (live) live.close(); });
 
   for (const [i, fn] of [['aBack', () => g.home()], ['aP', () => { if (day <= A.dayIx()) g.reto(); }], ['aC', () => g.pick()], ['aN', rename], ['aS', invite], ['aV', host], ['aJ', typeCode], ['aQ', leave]]) g.on(i, fn);
-  return { to, draw, label, news, arrive, invite, score, row, sync, esc, host, join, drop, again, tally, num, test, get day() { return day; }, get live() { return live && live.up ? live : null; }, get foe() { return foe; }, get cfg() { return cfg; }, get rec() { return last; }, get rows() { return rows(); } };
+  return { canLive, to, draw, label, news, arrive, invite, score, row, sync, esc, host, join, drop, again, tally, num, test, get day() { return day; }, get live() { return live && live.up ? live : null; }, get foe() { return foe; }, get cfg() { return cfg; }, get rec() { return last; }, get rows() { return rows(); } };
 }
 /** Datos de Amigos guardados, revisados; o nuevos. */
 export function amiOf(o) { const c = A.clean({ ...(o || {}), w: 'zorro' }); if (!c || !/^[a-z0-9]{16,40}$/.test(o.key)) return { id: A.newId(), key: A.newId(24), n: A.nick(portal.name) || A.newNick(), wk: A.weekOf(), p: [0, 0, 0, 0, 0, 0, 0], liga: '', f: [] }; return { id: c.id, key: o.key, n: c.n, wk: c.wk, p: c.p, liga: A.short(o.liga, 6), f: (Array.isArray(o.f) ? o.f : []).map((f) => { const k = A.clean(f); if (k && Array.isArray(f.r)) k.r = [f.r[0] | 0, f.r[1] | 0]; return k; }).filter(Boolean).slice(-40) }; }

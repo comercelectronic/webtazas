@@ -1,6 +1,6 @@
 /* Dónde se está jugando: la web propia, una página de Claude o CrazyGames. Idioma, enlaces, anuncios y guardado de cada sitio. */
 const cg = () => (window.CrazyGames && window.CrazyGames.SDK) || null, wait = (p, ms) => Promise.race([p, new Promise((r, j) => setTimeout(() => j(new Error('tarda')), ms))]);
-export const inFrame = !!(window.claude && window.claude.use);
+export const inFrame = !!(window.claude && window.claude.use) || /(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
 export const portal = { sdk: null, lang: '', name: '', mute: false, noChat: false, api: inFrame ? '' : (document.querySelector('meta[name="palazoo:api"]') || {}).content || '' };
 const quiet = (fn) => { try { const r = fn(); if (r && r.catch) r.catch(() => { /* da igual */ }); return r; } catch (e) { return undefined; } };
 /** Arranca el SDK de CrazyGames si la página lo trae. onMute: el portal ha cambiado el sonido. */
@@ -13,8 +13,9 @@ export async function boot(onMute) {
 export const loaded = () => { if (portal.sdk) quiet(() => portal.sdk.game.loadingStop()); };
 let on = false; export function playing(v) { if (!portal.sdk || on === v) return; on = v; quiet(() => (v ? portal.sdk.game.gameplayStart() : portal.sdk.game.gameplayStop())); }
 export const party = () => { if (portal.sdk) quiet(() => portal.sdk.game.happytime()); };
-/** Anuncio entre partidos. El portal decide si toca; el juego sigue pase lo que pase. */
-export function ad(before) { return new Promise((r) => { const s = portal.sdk; if (!s || !s.ad) return r(); let t = setTimeout(r, 4000); const end = () => { clearTimeout(t); r(); }; quiet(() => s.ad.requestAd('midgame', { adStarted: () => { clearTimeout(t); t = setTimeout(r, 9e4); before(); }, adFinished: end, adError: end })); }); }
+/** Anuncio entre partidos. El portal decide si toca; el juego sigue pase lo que pase.
+    on(true) al empezar y on(false) al acabar, aunque llegue cuando ya se está jugando. */
+export function ad(on) { return new Promise((r) => { const s = portal.sdk; if (!s || !s.ad) return r(); let t = setTimeout(r, 6000), seen = false; const end = () => { clearTimeout(t); if (seen) on(false); seen = false; r(); }; quiet(() => s.ad.requestAd('midgame', { adStarted: () => { clearTimeout(t); t = setTimeout(end, 9e4); seen = true; on(true); }, adFinished: end, adError: end })); }); }
 export const kept = () => (portal.sdk && portal.sdk.data ? quiet(() => portal.sdk.data.getItem('palazoo')) : null);
 export const keep = (t) => { if (portal.sdk && portal.sdk.data) quiet(() => portal.sdk.data.setItem('palazoo', t)); };
 /** Sala abierta: enseña el botón de invitar del portal. */

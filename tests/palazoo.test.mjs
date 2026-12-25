@@ -178,3 +178,11 @@ test('servidor: sala para jugar en directo', async () => {
   assert.equal((await go('mirar', { code, key: K1 }, t0 + 11 * 60e3)).status, 404, 'caduca'); assert.equal((await go('cerrar', { code, key: K1 })).status, 200); assert.equal(s.m.size, 0); assert.equal((await go('entrar', { code, key: K2, sdp: SDP })).status, 404);
   for (const x of [null, {}, { a: 'x' }, { a: 'abrir', key: 'corta' }, { a: 'liga', me: {}, key: K1 }]) assert.ok((await handle(s, x)).status >= 400);
 });
+
+test('historia: mismas escenas en los tres idiomas y cada una en su momento', async () => {
+  const { SCENES, CUENTO, PIQUES, due, seenOf } = await import('../juegos/palazoo/src/cuento.mjs'), kinds = S.CAST.map((c) => c.id).sort();
+  for (const l of ['es', 'en', 'ca']) { assert.deepEqual(Object.keys(CUENTO[l]), Object.keys(SCENES)); for (const k in SCENES) { assert.equal(CUENTO[l][k].length, SCENES[k].s.length, l + k); for (const t of CUENTO[l][k]) assert.ok(t.length > 3 && t.length < 150, t); } assert.deepEqual(Object.keys(PIQUES[l]).sort(), kinds); for (const k of kinds) { assert.equal(PIQUES[l][k].length, 4); for (const t of PIQUES[l][k]) assert.ok(t.length < 34, t); } }
+  for (const k in SCENES) for (const s of SCENES[k].s) for (const w of [s.by, ...(s.on || [])]) assert.ok(['', 'yo', 'col', ...kinds].includes(w));
+  const st = []; const seen = []; const told = []; for (let i = 0; i < 30; i++) { for (const k of due(st, seen, i, 1)) { seen.push(k); told.push(k); } st[i] = 1; } told.push(...due(st, seen, 0)); assert.deepEqual(told, ['intro', 'b0', 'f0', 'w1', 'b1', 'f1', 'w2', 'b2', 'f2', 'w3', 'b3', 'f3', 'w4', 'b4', 'f4']); assert.deepEqual(due(st, told, 29, 1), []);
+  assert.deepEqual(due(Array(8).fill(1), seenOf(undefined, Array(8).fill(1)), 8, 1), ['intro'], 'quien ya jugaba solo ve el principio'); assert.deepEqual(seenOf(['intro', 'x', 3], []), ['intro']);
+});
