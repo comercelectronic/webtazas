@@ -124,3 +124,57 @@ test('niveles de personaje: crecen con el uso y mejoran el poder', () => {
 test('las partidas guardadas con la primera versión se conservan', () => {
   const r = update({ who: 'panda', mate: 'pinguino', st: [3, 2, 1], open: 2, hats: ['fiesta', 'gorra', 'mago'], hat: 'mago', pala: 'sandia', coins: 77, place: 'nieve' }); assert.equal(r.who, 'toro'); assert.equal(r.mate, 'lobo'); assert.deepEqual(r.st, [0, 0, 0, 0, 0, 0, 3, 2, 1]); assert.equal(r.open, 3); assert.deepEqual(r.hats, ['gorro', 'gorra', 'aureola']); assert.equal(r.hat, 'aureola'); assert.equal(r.pala, 'calavera'); assert.equal(r.coins, 77); assert.deepEqual(update(r), r); assert.deepEqual(update(null), {}); assert.deepEqual(update([]), {}); assert.ok(!('who' in update({ coins: 3 })));
 });
+
+// ---------- Amigos ----------
+import * as A from '../juegos/palazoo/src/amigos.mjs';
+import { handle } from '../netlify/functions/palazoo.mjs';
+const yo = (o = {}) => ({ id: 'abcdef23', n: 'Marc', w: 'toro', h: 'corona', s: 'lava', wk: 2973, p: [100, 0, 250, 0, 0, 0, 0], cup: 120, lv: 4, ...o });
+
+test('contrarreloj: puntúa, el multiplicador sube y baja, y al acabar el tiempo se termina el último punto', () => {
+  const t = A.prueba(2973, 0), M = new S.Match(A.setup(t, 'zorro', 'gorila')), B = M.men.map((b) => new Bot(b.id, b.team ? t.sk : .7, A.dice('b' + b.id))); let sum = 0, top = 0, last = 0, k = 0;
+  for (; k < 120 * 400 && M.phase !== 'end'; k++) { const m0 = M.mult; M.step(1 / 120, B.map((b) => b.think(M, 1 / 120))); for (const e of M.events) { if (e.type === 'sc') { sum += e.n; top = Math.max(top, e.m); assert.ok(e.n > 0 && e.n % 5 === 0); } if (e.type === 'lastBall') last++; if (e.type === 'point' && e.team === 1) assert.equal(M.mult, 1); void m0; } M.events.length = 0; }
+  assert.equal(M.phase, 'end'); assert.equal(M.win, 0); assert.equal(last, 1); assert.equal(sum, M.count); assert.ok(M.count > 300, `puntos ${M.count}`); assert.ok(top > 1 && top <= 5); assert.equal(M.stars, 0);
+});
+
+test('pruebas de la semana: iguales para todos, distintas cada día y cada semana', () => {
+  const mon = new Date('2026-12-21T00:00:00Z'), sun = new Date('2026-12-27T23:59:59Z'); assert.equal(A.weekOf(mon), A.weekOf(sun)); assert.equal(A.weekOf(new Date('2026-12-28T00:00:00Z')), A.weekOf(mon) + 1); assert.deepEqual([A.dayIx(mon), A.dayIx(sun)], [0, 6]); assert.equal(A.hoursLeft(sun), 1); assert.equal(A.hoursLeft(mon), 168);
+  for (let w = 2960; w < 3040; w++) { const l = Array.from({ length: 7 }, (_, d) => A.prueba(w, d)); assert.deepEqual(l, Array.from({ length: 7 }, (_, d) => A.prueba(w, d))); assert.equal(new Set(l.slice(1).map((t) => t.mut)).size, 6); l.forEach((t, i) => { assert.ok(N.WORLDS.some((k) => k.place === t.place)); assert.ok(!t.mut || S.MUTS.includes(t.mut)); assert.ok(t.foes.length === 2 && t.foes[0] !== t.foes[1]); if (i) assert.notEqual(t.place, l[i - 1].place); }); }
+  assert.notDeepEqual(A.prueba(2973, 2), A.prueba(2974, 2));
+});
+
+test('código de amigo: va y vuelve, se lee dentro de un mensaje y rechaza lo roto', () => {
+  const f = yo({ n: 'Zoë 7' }), c = A.pack(f); assert.deepEqual(A.unpack(c), f); assert.ok(c.length < 130, `${c.length}`); assert.deepEqual(A.unpack(`Te reto! https://x.com/juegos/palazoo/#a=${c} a ver`), f);
+  assert.equal(A.unpack(c.slice(0, -3)), null); assert.equal(A.unpack(c.slice(0, 10) + 'x' + c.slice(11)), null); assert.equal(A.unpack(''), null); assert.equal(A.unpack(null), null); assert.equal(A.unpack('hola que tal'), null);
+  assert.equal(A.nick('<b>Ana</b> María de los Ángeles'), 'bAnab María'); assert.equal(A.clean(yo({ n: '<>' })), null); assert.equal(A.clean(yo({ id: '../x' })), null); assert.deepEqual(A.clean(yo({ p: ['x', -5, 1e9], w: 'nadie', h: 'x', s: 1 })).p, [0, 0, A.MAXS, 0, 0, 0, 0]); assert.equal(A.clean(yo({ w: 'nadie' })).w, S.CAST[0].id);
+  for (let i = 0; i < 50; i++) assert.ok(A.clean(yo({ id: A.newId(), n: A.newNick() })));
+});
+
+test('tabla: orden, empates, semanas viejas y premio al cerrar', () => {
+  const me = yo(), l = A.merge(A.merge(A.merge([], yo({ id: 'bbbbbb22', n: 'Ana', p: [400, 0, 0, 0, 0, 0, 0] })), yo({ id: 'cccccc22', n: 'Leo', wk: 2972, p: [9000, 0, 0, 0, 0, 0, 0] })), yo({ id: 'dddddd22', n: 'Bea', p: [350, 0, 0, 0, 0, 0, 0] }));
+  assert.deepEqual(A.table(me, l, 2973).map((f) => [f.n, f.pos, f.t]), [['Ana', 1, 400], ['Marc', 2, 350], ['Bea', 2, 350], ['Leo', 4, 0]]);
+  assert.deepEqual(A.closeWeek(me, l), { pos: 2, of: 3, coins: 90, top: 'Ana' }); assert.equal(A.closeWeek(me, []), null); assert.equal(A.closeWeek(yo({ p: [] }), l), null);
+  const m = A.merge(l, yo({ id: 'bbbbbb22', n: 'Ana', p: [300, 50, 0, 0, 0, 0, 0] })); assert.deepEqual(m.find((f) => f.id === 'bbbbbb22').p.slice(0, 2), [400, 50]); assert.equal(A.merge(l, yo({ id: 'bbbbbb22', wk: 2970 })), l); assert.equal(A.merge(l, { id: 1 }), l);
+});
+
+const mem = () => { const m = new Map(); return { m, get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), set: async (k, v, o = {}) => { if (o.onlyIfNew && m.has(k)) return false; m.set(k, JSON.stringify(v)); return true; }, del: async (k) => { m.delete(k); }, list: async (p) => [...m.keys()].filter((k) => k.startsWith(p)) }; };
+const K1 = 'k'.repeat(20), K2 = 'j'.repeat(20), SDP = 'v=0\r\n' + 'a=x\r\n'.repeat(20);
+
+test('servidor: liga de amigos', async () => {
+  const s = mem(), a = await handle(s, { a: 'liga', me: yo(), key: K1 }); assert.equal(a.status, 200); assert.match(a.body.code, /^[A-Z2-9]{6}$/); const code = a.body.code, ana = yo({ id: 'bbbbbb22', n: 'Ana', p: [400] });
+  const b = await handle(s, { a: 'liga', code: code.toLowerCase(), me: ana, key: K2 }); assert.deepEqual(b.body.gente.map((f) => f.n).sort(), ['Ana', 'Marc']); assert.ok(!JSON.stringify(b.body).includes('"k"')); assert.ok(![...s.m.values()].join().includes(K1));
+  assert.equal((await handle(s, { a: 'liga', code, me: yo({ p: [1] }), key: K2 })).status, 403, 'nadie escribe en la ficha de otro'); assert.equal((await handle(s, { a: 'liga', code: 'ZZZZZZ', me: ana, key: K2 })).status, 404); assert.equal((await handle(s, { a: 'liga', code: '../../x', me: ana, key: K2 })).status, 404);
+  const c = await handle(s, { a: 'liga', code, me: yo({ p: [50, 70] }), key: K1 }); assert.deepEqual(c.body.gente.find((f) => f.n === 'Marc').p.slice(0, 3), [100, 70, 250], 'se queda lo mejor de cada día');
+  for (let i = 0; i < 18; i++) assert.equal((await handle(s, { a: 'liga', code, me: yo({ id: 'person' + String(i).padStart(2, '0') }), key: K1 })).status, 200); assert.equal((await handle(s, { a: 'liga', code, me: yo({ id: 'sobra222' }), key: K1 })).status, 409);
+  const late = await handle(s, { a: 'liga', code, me: ana, key: K2 }, Date.now() + 61 * 864e5); assert.equal(late.body.gente.length, 1, 'se borra a quien no vuelve');
+  assert.equal((await handle(s, { a: 'salir', code, id: 'bbbbbb22', key: K1 })).status, 403); assert.equal((await handle(s, { a: 'salir', code, id: 'bbbbbb22', key: K2 })).status, 200); assert.equal(s.m.size, 0);
+});
+
+test('servidor: sala para jugar en directo', async () => {
+  const s = mem(), K3 = 'm'.repeat(20), t0 = Date.now(), go = (a, o, t = t0) => handle(s, { a, ...o }, t), code = (await go('abrir', { key: K1 })).body.code; assert.match(code, /^[A-Z2-9]{4}$/);
+  assert.deepEqual((await go('mirar', { code, key: K1 })).body, { sdp: null, n: 0 }); assert.equal((await go('mirar', { code, key: K2 })).status, 403); assert.equal((await go('esperar', { code, key: K2 })).status, 409);
+  assert.equal((await go('entrar', { code, key: K2, sdp: SDP })).body.n, 1); assert.equal((await go('entrar', { code, key: K3, sdp: SDP })).status, 409, 'solo cabe uno'); assert.equal((await go('esperar', { code, key: K2 })).body.sdp, null); assert.equal((await go('mirar', { code, key: K1 })).body.sdp, SDP);
+  assert.equal((await go('contestar', { code, key: K2, sdp: SDP, n: 1 })).status, 403); assert.equal((await go('contestar', { code, key: K1, sdp: SDP + 'r1', n: 1 })).status, 200); assert.equal((await go('esperar', { code: code.toLowerCase(), key: K2 })).body.sdp, SDP + 'r1');
+  assert.equal((await go('entrar', { code, key: K2, sdp: SDP + '2' })).body.n, 2, 'segundo intento'); assert.equal((await go('esperar', { code, key: K2 })).body.sdp, null, 'no vale la respuesta vieja'); assert.equal((await go('entrar', { code, key: K3, sdp: SDP }, t0 + 50e3)).status, 200, 'si el primero se fue, entra otro');
+  assert.equal((await go('mirar', { code, key: K1 }, t0 + 11 * 60e3)).status, 404, 'caduca'); assert.equal((await go('cerrar', { code, key: K1 })).status, 200); assert.equal(s.m.size, 0); assert.equal((await go('entrar', { code, key: K2, sdp: SDP })).status, 404);
+  for (const x of [null, {}, { a: 'x' }, { a: 'abrir', key: 'corta' }, { a: 'liga', me: {}, key: K1 }]) assert.ok((await handle(s, x)).status >= 400);
+});
