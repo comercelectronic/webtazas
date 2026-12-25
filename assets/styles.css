@@ -875,7 +875,8 @@ th { font-weight: 600; background: var(--paper-2); }
 .tassa3d { display: block; }
 .tassa3d[hidden] { display: none; }
 /* Portada: la tassa, gran, davant de la fitxa de diccionari */
-.hero__3d { position: absolute; z-index: 2; right: -8%; bottom: -44px; width: 76%; aspect-ratio: 1; }
+/* El llenç fa 1,4 vegades la tassa d'ample: la nansa hi ha de cabre quan gira */
+.hero__3d { position: absolute; z-index: 2; right: calc(-8% - 15.2%); bottom: -44px; width: calc(76% * 1.4); aspect-ratio: 1.4; }
 .hero__stage.te-3d .hero-word__mug { visibility: hidden; }
 .hero__stage.te-3d .hero-word__card { padding-bottom: clamp(170px, 14.2vw, 218px); }
 .hero__stage.te-3d .hero-word__link { position: relative; z-index: 3; max-width: 74%; }
@@ -888,7 +889,7 @@ th { font-weight: 600; background: var(--paper-2); }
 .gallery__pista { display: none; margin: 0; pointer-events: none; }
 .gallery.te-3d .gallery__pista { display: block; }
 @media (max-width: 900px) {
-  .hero__3d { right: -4%; width: min(82%, 420px); bottom: -30px; }
+  .hero__3d { right: calc(-4% - min(16.4%, 84px)); width: min(114.8%, 588px); bottom: -30px; }
   .hero__stage.te-3d .hero-word__card { padding-bottom: clamp(200px, 48vw, 260px); }
 }
 
@@ -916,7 +917,7 @@ th { font-weight: 600; background: var(--paper-2); }
   .hero-word__defs { gap: 5px; }
   .hero__stage.te-3d .hero-word__card { padding-bottom: 29vw; }
   .hero__stage.te-3d .hero-word__link { max-width: 31%; padding: 0 0 48px; font-size: .86rem; line-height: 1.4; }
-  .hero__3d { right: -9%; width: 82%; bottom: -34px; }
+  .hero__3d { right: calc(-6% - 16.4%); width: calc(82% * 1.4); bottom: -34px; }
 }
 
 /* La frase del dia */

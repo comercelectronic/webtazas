@@ -61,7 +61,7 @@
       }).catch(function () {});
     };
     document.addEventListener('glopet:paraula', function (e) { ara = e.detail; if (th) canvia(); });
-    posa(hero, function () { return slug(ara); }, true, function () { return hex(ara); }, { lloc: function () { return { x: 0.5, y: 0.5, alt: 0.94, ample: 0.98 }; } }, function (t) { th = t; cares(slug((ara + 1) % P.length), true).catch(function () {}); });
+    posa(hero, function () { return slug(ara); }, true, function () { return hex(ara); }, { lloc: function () { return { x: 0.5, y: 0.5, alt: 0.94, ample: 0.7 }; } }, function (t) { th = t; cares(slug((ara + 1) % P.length), true).catch(function () {}); });
   }
 
   // ---------- «Una paraula, dues definicions» ----------
