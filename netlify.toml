@@ -19,7 +19,13 @@
     X-Frame-Options = "DENY"
     X-Robots-Tag = "noindex, nofollow"
 
-# Se llama Paco és un projecte a part: aquí només s'hi pot veure com a prova.
+# Se llama Paco és un projecte a part i encara no està obert: a elglopet.com no s'hi pot veure.
+[[redirects]]
+  from = "/sellamapaco/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 [[headers]]
   for = "/sellamapaco/*"
   [headers.values]

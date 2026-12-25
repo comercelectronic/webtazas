@@ -107,12 +107,12 @@ test('checkout: ofertes i packs es cobren al preu del servidor', async () => {
 
 test('checkout: tassa personalitzada validada al servidor', async () => {
   stores.clear(); stripeSessions = [];
-  const design = { structure: 'caracter', intro: 'Sóc un', word: 'garrepa', sub: 'avui convides tu, oi?', def1: 'Persona que no vol gastar ni un cèntim.', def2: '', drawing: 'regal', color: 'verd' };
+  const design = { structure: 'caracter', intro: 'Soc un', word: 'garrepa', sub: 'avui convides tu, oi?', def1: 'Persona que no vol gastar ni un cèntim.', def2: '', drawing: 'regal', color: 'verd' };
   const res = await fn('create-checkout-session')(ev('POST', { items: [{ type: 'custom', design, qty: 2 }] }));
   assert.strictEqual(res.statusCode, 200);
   const l = stripeSessions[0].line_items[0];
   assert.deepStrictEqual([l.quantity, l.price_data.unit_amount], [2, site.customPriceCents]);
-  assert.match(l.price_data.product_data.name, /Sóc un garrepa/);
+  assert.match(l.price_data.product_data.name, /Soc un garrepa/);
   assert.match(l.price_data.product_data.description, /dibuix: regal · darrere: 1\. Persona/);
   assert.strictEqual(stripeSessions[0].metadata.items, 'c:1:2');
   assert.strictEqual(JSON.parse(stripeSessions[0].metadata.personalitzada_1).word, 'garrepa');

@@ -18,10 +18,10 @@
     },
     {
       "id": "caracter",
-      "label": "Sóc un… / Sóc una…",
+      "label": "Soc un… / Soc una…",
       "help": "Per riure't de les teves manies.",
-      "introM": "Sóc un",
-      "introF": "Sóc una",
+      "introM": "Soc un",
+      "introF": "Soc una",
       "list": "caracter",
       "sub": true,
       "example": "cagadubtes"

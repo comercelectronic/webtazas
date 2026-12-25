@@ -6,7 +6,7 @@
 //  frase    carrusel de 2: la frase para reenviar (con un perro) y «Se llama…»
 //  nombres  carrusel: portada, listas de nombres y final
 //  reel     vídeo vertical: el perro sale de su taza, da la vuelta y enseña su ficha
-const VENTA = 'La tuya la hacemos con su foto, su nombre y su frase: 11,95 €, envío incluido. Enlace en la biografía.';
+const VENTA = 'La tuya la hacemos con su foto, su nombre y su frase: 11,95 €, envío a España incluido. Enlace en la biografía.';
 const TAGS = ['#sellamapaco', '#perros'];
 
 module.exports = [

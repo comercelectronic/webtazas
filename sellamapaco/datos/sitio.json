@@ -13,7 +13,7 @@
  "envio": {
   "min": 3,
   "max": 7,
-  "paises": "España, Andorra, Francia, Portugal, Italia y Alemania",
+  "paises": "España",
   "transportista": null
  },
  "legal": {

@@ -634,13 +634,13 @@
     "name": "Baliga-balaga",
     "category": "caracter",
     "phonetic": "[bə·li·ɣə·βə·'la·ɣə] m. i f. col·loq.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "arribo en cinc minuts… o en mitja hora",
     "def1": "Persona poc seriosa, que no té formalitat.",
     "def2": "Qui diu «arribo en cinc minuts» i arriba en mitja hora.",
     "summary": "Persona poc seriosa, que no té formalitat.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un baliga-balaga»: persona poc seriosa, que no té formalitat. Amb la definició de diccionari al darrere.",
+    "metaDescription": "Tassa «Soc un baliga-balaga»: persona poc seriosa, que no té formalitat. Amb la definició de diccionari al darrere.",
     "related": [
       "cap-de-trons",
       "cagadubtes"
@@ -667,7 +667,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un baliga-balaga»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un baliga-balaga»",
       "back": "Darrere de la tassa, amb la definició de «baliga-balaga»"
     }
   },
@@ -677,13 +677,13 @@
     "category": "caracter",
     "new": false,
     "phonetic": "[bo·kə·ˈmoʎ] m. i f.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "un secret? fins a l'hora del cafè",
     "def1": "Persona que no sap guardar un secret.",
     "def2": "Qui revela la sorpresa abans que arribi l'homenatjat.",
     "summary": "Qui revela la sorpresa abans que arribi l'homenatjat.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un bocamoll»: qui revela la sorpresa abans que arribi l'homenatjat. Paraula catalana amb definició de diccionari.",
+    "metaDescription": "Tassa «Soc un bocamoll»: qui revela la sorpresa abans que arribi l'homenatjat. Paraula catalana amb definició de diccionari.",
     "images": {
       "front": "/images/tasses/bocamoll/groc-front.jpg",
       "back": "/images/tasses/bocamoll/groc-back.jpg",
@@ -691,7 +691,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un bocamoll»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un bocamoll»",
       "back": "Darrere de la tassa, amb la definició de «bocamoll»"
     },
     "related": [
@@ -717,13 +717,13 @@
     "name": "Bufanúvols",
     "category": "caracter",
     "phonetic": "[ˌbu·fə·'nu·βuls] m. i f. col·loq.",
-    "intro": "Sóc un",
-    "tagline": "modèstia a part, sóc genial",
+    "intro": "Soc un",
+    "tagline": "modèstia a part, soc genial",
     "def1": "Persona presumida, que es creu més del que és.",
     "def2": "Qui comença totes les frases amb «doncs jo…».",
     "summary": "Persona presumida, que es creu més del que és.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un bufanúvols»: persona presumida, que es creu més del que és. Amb la definició de diccionari al darrere.",
+    "metaDescription": "Tassa «Soc un bufanúvols»: persona presumida, que es creu més del que és. Amb la definició de diccionari al darrere.",
     "related": [
       "bocamoll",
       "garrepa"
@@ -750,7 +750,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un bufanúvols»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un bufanúvols»",
       "back": "Darrere de la tassa, amb la definició de «bufanúvols»"
     }
   },
@@ -760,13 +760,13 @@
     "category": "caracter",
     "new": false,
     "phonetic": "[ˌka·ɣə·ˈðup·təs] m. i f. col·loq.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "potser sí, potser no, ja t'ho diré",
     "def1": "Persona que no s'acaba de decidir mai.",
     "def2": "Qui triga vint minuts a triar l'entrepà i al final demana el mateix de sempre.",
     "summary": "Qui triga vint minuts a triar l'entrepà i al final demana el mateix de sempre.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un cagadubtes»: qui triga vint minuts a triar l'entrepà i al final demana el mateix de sempre. Paraula catalana amb definició de diccionari.",
+    "metaDescription": "Tassa «Soc un cagadubtes»: qui triga vint minuts a triar l'entrepà i al final demana el mateix de sempre. Paraula catalana amb definició de diccionari.",
     "images": {
       "front": "/images/tasses/cagadubtes/verd-front.jpg",
       "back": "/images/tasses/cagadubtes/verd-back.jpg",
@@ -774,7 +774,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un cagadubtes»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un cagadubtes»",
       "back": "Darrere de la tassa, amb la definició de «cagadubtes»"
     },
     "related": [
@@ -800,13 +800,13 @@
     "name": "Cap de trons",
     "category": "caracter",
     "phonetic": "[ˌkab də 'trons] m. i f. col·loq.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "primer ho faig, després ho penso",
     "def1": "Persona esbojarrada, que fa les coses sense pensar.",
     "def2": "Qui té les idees més brillants a les tres de la matinada.",
     "summary": "Persona esbojarrada, que fa les coses sense pensar.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un cap de trons»: persona esbojarrada, que fa les coses sense pensar. Amb la definició de diccionari al darrere.",
+    "metaDescription": "Tassa «Soc un cap de trons»: persona esbojarrada, que fa les coses sense pensar. Amb la definició de diccionari al darrere.",
     "related": [
       "baliga-balaga",
       "pocatraca"
@@ -833,7 +833,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un cap de trons»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un cap de trons»",
       "back": "Darrere de la tassa, amb la definició de «cap de trons»"
     }
   },
@@ -843,13 +843,13 @@
     "category": "caracter",
     "new": false,
     "phonetic": "[kur·ˈko] m.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "només una preguntetaaa...",
     "def1": "Larva d'insecte que rosega la fusta per dins.",
     "def2": "Persona que insisteix i insisteix fins que aconsegueix el que vol.",
     "summary": "Persona que insisteix i insisteix fins que aconsegueix el que vol.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un corcó»: persona que insisteix i insisteix fins que aconsegueix el que vol. Paraula catalana amb definició de diccionari.",
+    "metaDescription": "Tassa «Soc un corcó»: persona que insisteix i insisteix fins que aconsegueix el que vol. Paraula catalana amb definició de diccionari.",
     "images": {
       "front": "/images/tasses/corco/verd-front.jpg",
       "back": "/images/tasses/corco/verd-back.jpg",
@@ -857,7 +857,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un corcó»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un corcó»",
       "back": "Darrere de la tassa, amb la definició de «corcó»"
     },
     "related": [
@@ -884,13 +884,13 @@
     "category": "caracter",
     "new": false,
     "phonetic": "[əs·ˌkal·fə·kə·ˈði·rəs] m. i f. col·loq.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "de 9 a 5, sense despentinar-se",
     "def1": "Persona que passa hores asseguda sense fer gaire res.",
     "def2": "Col·lega amb un talent especial per semblar molt ocupat davant la pantalla.",
     "summary": "Col·lega amb un talent especial per semblar molt ocupat davant la pantalla.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un escalfacadires»: col·lega amb un talent especial per semblar molt ocupat davant la pantalla. Paraula catalana amb definició de diccionari.",
+    "metaDescription": "Tassa «Soc un escalfacadires»: col·lega amb un talent especial per semblar molt ocupat davant la pantalla. Paraula catalana amb definició de diccionari.",
     "images": {
       "front": "/images/tasses/escalfacadires/groc-front.jpg",
       "back": "/images/tasses/escalfacadires/groc-back.jpg",
@@ -898,7 +898,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un escalfacadires»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un escalfacadires»",
       "back": "Darrere de la tassa, amb la definició de «escalfacadires»"
     },
     "related": [
@@ -924,13 +924,13 @@
     "name": "Garrepa",
     "category": "caracter",
     "phonetic": "[gə·'re·pə] m. i f. col·loq.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "avui convides tu, oi?",
     "def1": "Persona que no vol gastar ni un cèntim.",
     "def2": "Qui sempre es deixa la cartera a casa quan toca pagar els cafès.",
     "summary": "Persona que no vol gastar ni un cèntim.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un garrepa»: persona que no vol gastar ni un cèntim. Amb la definició de diccionari al darrere.",
+    "metaDescription": "Tassa «Soc un garrepa»: persona que no vol gastar ni un cèntim. Amb la definició de diccionari al darrere.",
     "related": [
       "bufanuvols",
       "llepafils"
@@ -957,7 +957,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un garrepa»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un garrepa»",
       "back": "Darrere de la tassa, amb la definició de «garrepa»"
     }
   },
@@ -967,13 +967,13 @@
     "category": "caracter",
     "new": false,
     "phonetic": "[ʎə·pə·ˈfils] m. i f.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "això no, això tampoc",
     "def1": "Persona molt primmirada amb el menjar.",
     "def2": "Qui sempre troba un però, del cafè a l'aire condicionat.",
     "summary": "Qui sempre troba un però, del cafè a l'aire condicionat.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un llepafils»: qui sempre troba un però, del cafè a l'aire condicionat. Paraula catalana amb definició de diccionari.",
+    "metaDescription": "Tassa «Soc un llepafils»: qui sempre troba un però, del cafè a l'aire condicionat. Paraula catalana amb definició de diccionari.",
     "images": {
       "front": "/images/tasses/llepafils/taronja-front.jpg",
       "back": "/images/tasses/llepafils/taronja-back.jpg",
@@ -981,7 +981,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un llepafils»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un llepafils»",
       "back": "Darrere de la tassa, amb la definició de «llepafils»"
     },
     "related": [
@@ -1008,13 +1008,13 @@
     "category": "caracter",
     "new": false,
     "phonetic": "[mə·ˈnɛ·flə] m. i f. col·loq.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "sap el que passa abans que passi",
     "def1": "Persona que es fica en els afers dels altres.",
     "def2": "Col·lega que s'assabenta de tots els xafardeigs de l'oficina abans que ningú.",
     "summary": "Col·lega que s'assabenta de tots els xafardeigs de l'oficina abans que ningú.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un manefla»: col·lega que s'assabenta de tots els xafardeigs de l'oficina abans que ningú. Paraula catalana amb definició de diccionari.",
+    "metaDescription": "Tassa «Soc un manefla»: col·lega que s'assabenta de tots els xafardeigs de l'oficina abans que ningú. Paraula catalana amb definició de diccionari.",
     "images": {
       "front": "/images/tasses/manefla/blau-front.jpg",
       "back": "/images/tasses/manefla/blau-back.jpg",
@@ -1022,7 +1022,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un manefla»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un manefla»",
       "back": "Darrere de la tassa, amb la definició de «manefla»"
     },
     "related": [
@@ -1048,13 +1048,13 @@
     "name": "Pixatinters",
     "category": "caracter",
     "phonetic": "[ˌpi·ʃə·'tin·təs] m. i f. col·loq.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "segell, signatura i a esmorzar",
     "def1": "Oficinista, empleat de despatx de poca categoria.",
     "def2": "Col·lega que té més bolígrafs que ganes de treballar.",
     "summary": "Oficinista, empleat de despatx de poca categoria.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un pixatinters»: oficinista, empleat de despatx de poca categoria. Amb la definició de diccionari al darrere.",
+    "metaDescription": "Tassa «Soc un pixatinters»: oficinista, empleat de despatx de poca categoria. Amb la definició de diccionari al darrere.",
     "related": [
       "escalfacadires",
       "manefla"
@@ -1081,7 +1081,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un pixatinters»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un pixatinters»",
       "back": "Darrere de la tassa, amb la definició de «pixatinters»"
     }
   },
@@ -1091,13 +1091,13 @@
     "category": "caracter",
     "new": false,
     "phonetic": "[ˌpo·kə·ˈtra·sə] m. i f.",
-    "intro": "Sóc un",
+    "intro": "Soc un",
     "tagline": "si es pot vessar, ho vessaré",
     "def1": "Persona que té poca habilitat amb les mans.",
     "def2": "Qui encalla la impressora només de mirar-la.",
     "summary": "Qui encalla la impressora només de mirar-la.",
     "description": null,
-    "metaDescription": "Tassa «Sóc un pocatraça»: qui encalla la impressora només de mirar-la. Paraula catalana amb definició de diccionari.",
+    "metaDescription": "Tassa «Soc un pocatraça»: qui encalla la impressora només de mirar-la. Paraula catalana amb definició de diccionari.",
     "images": {
       "front": "/images/tasses/pocatraca/blau-front.jpg",
       "back": "/images/tasses/pocatraca/blau-back.jpg",
@@ -1105,7 +1105,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sóc un pocatraça»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Soc un pocatraça»",
       "back": "Darrere de la tassa, amb la definició de «pocatraça»"
     },
     "related": [
@@ -1357,7 +1357,7 @@
   },
   {
     "slug": "sense-cafe-no-soc-persona",
-    "name": "Sense cafè no sóc persona",
+    "name": "Sense cafè no soc persona",
     "category": "humor",
     "new": false,
     "sides": 1,
@@ -1366,12 +1366,12 @@
     "tagline": "Amb cafè, tampoc gaire.",
     "def1": null,
     "def2": null,
-    "summary": "Sense cafè no sóc persona. Amb cafè, tampoc gaire.",
+    "summary": "Sense cafè no soc persona. Amb cafè, tampoc gaire.",
     "description": [
       "Dues caretes, abans i després del cafè, i una veritat universal: el cafè ajuda, però no fa miracles.",
       "Per als que necessiten el cafè per arrencar i ho reconeixen sense embuts."
     ],
-    "metaDescription": "Tassa «Sense cafè no sóc persona. Amb cafè, tampoc gaire.»: per als que necessiten el cafè per arrencar.",
+    "metaDescription": "Tassa «Sense cafè no soc persona. Amb cafè, tampoc gaire.»: per als que necessiten el cafè per arrencar.",
     "images": {
       "front": "/images/tasses/sense-cafe-no-soc-persona/negre-front.jpg",
       "back": null,
@@ -1379,7 +1379,7 @@
       "height": 600
     },
     "alt": {
-      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sense cafè no sóc persona»",
+      "front": "Tassa blanca amb interior i nansa de color, amb el missatge «Sense cafè no soc persona»",
       "back": null
     },
     "related": [
