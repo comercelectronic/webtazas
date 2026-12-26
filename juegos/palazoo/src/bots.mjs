@@ -10,9 +10,10 @@ export class Bot {
     Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, power: false });
     if (m.gym && b.team) { inp.ax = 0; inp.hit = m.phase === 'serve' && m.phaseT > .55 && m.phaseT < .7; return inp; }
     if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = m.rule.type === 'sets' ? .7 + r() * .5 : .52 + r() * .2; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
-    this.wait = 0; this.sx = undefined; if (m.phase !== 'play') { this.plan = null; return inp; }
+    this.wait = 0; this.sx = undefined; if (m.phase !== 'play') { this.plan = null; if (this.jug) { this.jug = false; this.quien = ''; this.glo = false; } return inp; } this.jug = true;
     // Reacción: tarda un poco en leer cada golpe del rival.
-    if (this.seen !== m.hitAt) { this.seen = m.hitAt; this.react = m.last === b.team ? .1 : .42 - s * .22 + r() * .14 + (q.hid && m.last !== b.team ? .4 : 0) + (m.dark ? .1 : 0); this.plan = null; this.t = 0; this.off = [(r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .85), (r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .7)]; }
+    if (this.seen !== m.hitAt) { if (m.last === b.team && m.rally > 1) { this.quien = ''; if (m.lastId === b.id) this.glo = false; } this.seen = m.hitAt; // lo pedido vale para una bola
+      this.react = m.last === b.team ? .1 : .42 - s * .22 + r() * .14 + (q.hid && m.last !== b.team ? .4 : 0) + (m.dark ? .1 : 0); this.plan = null; this.t = 0; this.off = [(r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .85), (r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .7)]; }
     const now = m.t - m.hitAt; if (this.path !== m.path) { if (q.cut && this.cutAt !== m.hitAt && m.last !== b.team) { this.cutAt = m.hitAt; this.react = now + .4 - s * .16 + r() * .12; } this.path = m.path; if (m.gim !== 'tren' || !this.plan) this.plan = null; }
     if (q.pow === 'cuervo' && m.last !== b.team && this.fool !== m.hitAt) { this.fool = m.hitAt; const l = m.fx.filter((f) => f.type === 'deco'); this.fk = l.length && r() < .82 - s * .36 ? l[Math.floor(r() * l.length)].k : -1; } let to; const mates = m.men.filter((k) => k.team === b.team), mate = mates.find((k) => k !== b);
     const dc = q.pow === 'cuervo' && this.fk >= 0 && m.last !== b.team ? m.fx.find((f) => f.type === 'deco' && f.k === this.fk) : null;
@@ -29,7 +30,8 @@ export class Bot {
     const dx = to[0] - b.x, dz = to[1] - b.z, d = hyp(dx, dz); if (d > .12) { const k = Math.min(1, d / .55) * (.8 + .2 * s); inp.mx = dx / d * k; inp.mz = dz / d * k; if (inp.ax === undefined) inp.ax = 0; }
     if (inp.az === undefined) inp.az = 0;
     if (m.haz.length && s > .25 && !b.boss) for (const h of m.haz) { if (h.k === 'bola') { const X = b.x - h.x, Z = b.z - h.z; if (h.team === b.team && Math.abs(Z) < 1.2 && X * h.v > 0 && Math.abs(X) < 4.4 && this.dodge(h, s)) { inp.mx *= .5; inp.mz = Z < 0 ? -1 : 1; break; } continue; } const X = b.x - h.x, Z = b.z - h.z, D = hyp(X, Z); if (h.team === b.team && D < (h.k === 'ban' ? .95 : 1.5) && this.dodge(h, s)) { const k = D || 1; inp.mx = clamp(inp.mx * .4 + (X || .3) / k, -1, 1); inp.mz = clamp(inp.mz * .4 + Z / k, -1, 1); break; } }
-    if (b.energy >= 100 && !b.sup) { const incoming = m.last !== b.team && now > .2; if ((S.NEXT[b.kind] ? incoming : b.kind === 'zorro' ? incoming : m.last === b.team && now < .3) && r() < .006 + s * .05) inp.power = true; }
+    this.full = b.energy >= 100 ? (this.full || 0) + dt : 0; if (b.energy < 100) this.pod = false;
+    if (this.pod && !b.sup) inp.power = true; else if (b.energy >= 100 && !b.sup && (!this.mand || this.full > 6)) { const incoming = m.last !== b.team && now > .2; if ((S.NEXT[b.kind] ? incoming : b.kind === 'zorro' ? incoming : m.last === b.team && now < .3) && r() < .006 + s * .05) inp.power = true; }
     return inp;
   }
   /** Cada trampa la ve o no la ve, según lo bueno que sea. */
@@ -47,9 +49,10 @@ export class Bot {
       }
       return c && { ...c, cost: cs };
     };
-    const mine = best(b); let me = !!mine; if (mate) { const o = best(mate); if (o && mine) { const land = pts[Math.min(pts.length - 1, Math.max(0, Math.round(mine.t * 60)))].p[0], bias = (land * b.home > 0 ? -.35 : .35) + (mate.bot ? 0 : land * mate.home > 0 ? .5 : -.1); me = mine.cost + bias < o.cost || (mine.cost + bias === o.cost && b.id < mate.id); } else if (!mine && !o) { const e = pts[pts.length - 1].p; me = hyp(e[0] - b.x, e[2] - b.z) < hyp(e[0] - mate.x, e[2] - mate.z); if (me) return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; } } else if (!mine) { const e = pts[pts.length - 1].p; return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; }
+    const tuya = this.quien === 'tuya'; if (mate && this.quien === 'mia') return null; // «¡Mía!»: se aparta
+    const mine = best(b); let me = !!mine; if (mate) { const o = tuya ? null : best(mate); if (o && mine) { const land = pts[Math.min(pts.length - 1, Math.max(0, Math.round(mine.t * 60)))].p[0], bias = (land * b.home > 0 ? -.35 : .35) + (mate.bot ? 0 : land * mate.home > 0 ? .5 : -.1); me = mine.cost + bias < o.cost || (mine.cost + bias === o.cost && b.id < mate.id); } else if (!mine && !o) { const e = pts[pts.length - 1].p; me = tuya || hyp(e[0] - b.x, e[2] - b.z) < hyp(e[0] - mate.x, e[2] - mate.z); if (me) return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; } } else if (!mine) { const e = pts[pts.length - 1].p; return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; }
     if (!me || !mine) return null; const foes = m.men.filter((k) => k.team !== b.team), up = foes.every((k) => Math.abs(k.z) < 5.6);
-    if (this.lobFor !== m.hitAt) { this.lobFor = m.hitAt; this.lob = this.rng() < (mine.smash ? 0 : up ? .2 + s * .35 : mine.late ? .4 : .07); this.short = this.rng() < (up ? 0 : s * .13); } return { ...mine, mine: true, lob: this.lob || this.short };
+    if (this.lobFor !== m.hitAt) { this.lobFor = m.hitAt; this.lob = this.rng() < (mine.smash ? 0 : up ? .2 + s * .35 : mine.late ? .4 : .07); this.short = this.rng() < (up ? 0 : s * .13); } if (this.glo) this.short = false; return { ...mine, mine: true, lob: this.glo || this.lob || this.short };
   }
   /** Al hueco: tan lejos como se pueda del rival mejor colocado. */
   aim(m, b, p) {
@@ -61,7 +64,7 @@ export class Bot {
     const deep = foes.some((k) => Math.abs(k.z) > 7.6), land = m.path && m.path.land, lobbed = m.last === b.team && land && Math.abs(land.p[2]) > 9.4;
     z = theirs ? (Math.abs(b.z) < 5.2 ? 3.7 : 9) : lobbed || deep ? 3.5 + (1 - this.s) * 1.6 : 8.4; if (this.s < .2) z = Math.max(z, 6);
     if (this.ord) z = this.ord > 0 ? 3.2 : 9; // lo que le ha pedido su pareja: a la red o atrás
-    if (mate) { const own = mate.bot ? b.home : (Math.sign(mate.x - (b.home > 0 ? .8 : -.8)) || 1) * -1; if (!mate.bot) b.home = own; x = own * 3 + clamp(q.p[0], -4, 4) * .28; } else { x = clamp(q.p[0], -5, 5) * .3; z = Math.max(z, theirs ? 7.6 : 5.4); }
+    if (mate) { const own = mate.bot ? b.home : (Math.sign(mate.x - (b.home > 0 ? .8 : -.8)) || 1) * -1; if (!mate.bot) b.home = own; x = own * (this.quien === 'tuya' ? 1.2 : 3) + clamp(q.p[0], -4, 4) * .28; } else { x = clamp(q.p[0], -5, 5) * .3; z = Math.max(z, theirs ? 7.6 : 5.4); }
     return [x, z * sd];
   }
 }

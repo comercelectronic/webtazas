@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as S from '../juegos/palazoo/src/sim.mjs';
 import { Bot } from '../juegos/palazoo/src/bots.mjs';
 import { TXT } from '../juegos/palazoo/src/textos.js';
@@ -137,6 +137,17 @@ test('ranking mundial: mil puestos, siempre los mismos rivales, se sube al ganar
   const v = U.ventana(l); assert.equal(v.length, 2); assert.equal(v[0].length, 10); assert.ok(v[1].some((k) => k.me)); assert.equal(U.ventana(U.tabla(yo(2500), { d: 20000 })).length, 1); const pa = U.pasados(l, 270, 300); assert.ok(pa.mas > 5 && MIL.includes(pa.n)); assert.equal(U.pasados(l, 300, 300), null);
   const r = seeded(5); for (let i = 0; i < 60; i++) { const c = i * 30, f = U.cerca(2, { cup: c, d: 20000, skip: ['zorro', 'lobo'], no: ['Kiko07'], r }); assert.equal(f.length, 2); assert.ok(f.every((k) => !/zorro|lobo/.test(k.w) && k.n !== 'Kiko07' && Math.abs(k.cup - c) < (c > 1500 ? 900 : c > 900 ? 330 : 130))); assert.notEqual(f[0].w, f[1].w); }
   const q = U.quien(MIL[5], 20000), e = apuntaRival([], [q], true), e2 = apuntaRival(e, [q], true); assert.equal(e2[0].dt, -16); assert.ok(U.quien(MIL[5], 20000, conocidos(e2)).cup <= q.cup);
+});
+test('ningún comentario de línea se come el código que le sigue', () => {
+  const dir = new URL('../juegos/palazoo/src/', import.meta.url); for (const f of readdirSync(dir)) readFileSync(new URL(f, dir), 'utf8').split('\n').forEach((l, i) => { const k = l.match(/[;{}] \/\/ (.*)$/); assert.ok(!k || !/\b(else|if|for|const|return) ?[({]|=> |; [a-z$]+[.(]/i.test(k[1]), `${f}:${i + 1} ${k && k[1].slice(0, 80)}`); });
+});
+test('la pareja hace caso: mía, tuya, globo y poder', () => {
+  const juega = (pon, quieta) => { const c = { yo: 0, el: 0, lob: 0, n: 0, van: 0 }; for (let s = 1; s < 5; s++) { const r = seeded(s * 31), m = new S.Match({ cast: FOUR, rng: r, rule: { type: 'points', to: 9 }, pure: 1 }), B = m.men.map((b) => new Bot(b.id, .55, r)); B[1].mand = true;
+    for (let t = 0; t < 60 * 120 && !m.over; t++) { pon(B[1]); if (quieta) B[0].quien = 'mia'; m.step(1 / 120, B.map((b) => b.think(m, 1 / 120))); for (const e of m.events) if (e.type === 'hit' && e.team === 1) c.van++; else if (e.type === 'hit' && m.rally > 1) { c[e.id ? 'el' : 'yo']++; if (e.id) { c.n++; if (/lob/.test(e.kind)) c.lob++; } } m.events.length = 0; } } return c; };
+  const nada = juega(() => {}), mia = juega((b) => { b.quien = 'mia'; }), tuya = juega((b) => { b.quien = 'tuya'; }, true), sola = juega(() => {}, true), glo = juega((b) => { b.glo = true; }); const q = (c) => c.el / c.van;
+  assert.equal(mia.el, 0, 'con «mía» no toca la bola'); assert.ok(mia.yo > 10); assert.ok(q(tuya) > q(sola) + .1 && q(tuya) > .6, `si la persona se aparta, con «tuya» devuelve ${q(tuya).toFixed(2)}, y sin pedírselo ${q(sola).toFixed(2)}`); assert.ok(glo.lob / glo.n > .75 && nada.lob / nada.n < .35, `globos ${glo.lob}/${glo.n} contra ${nada.lob}/${nada.n}`);
+  const poder = (pod) => { const r = seeded(9), m = new S.Match({ cast: FOUR, rng: r, rule: { type: 'points', to: 9 } }), B = m.men.map((b) => new Bot(b.id, .55, r)); B[1].mand = true; let t0 = 0; for (let t = 0; t < 40 * 120; t++) { if (m.phase !== 'play' && !t0) { m.men[1].energy = 100; } if (m.phase === 'play') { t0 += 1 / 120; if (pod) B[1].pod = true; } m.step(1 / 120, B.map((b) => b.think(m, 1 / 120))); if (m.events.some((e) => e.type === 'power' && e.id === 1)) return t0; m.events.length = 0; } return 99; };
+  assert.ok(poder(true) < .3, `lo usa al momento (${poder(true)})`); assert.ok(poder(false) > 3, `si no se le pide, espera (${poder(false)})`);
 });
 test('apodos: fuera insultos, dentro los nombres normales, y la ficha de un amigo no se pierde', () => {
   for (const n of ['FuCk_you', 'f.u.c.k', 'sh1t', 'p u t a', 'h1tler', 'cabrón', 'GILIPOLLAS']) assert.equal(A.nick(n), '', n); for (const n of ['Cassandra', 'Dickson', 'Computer', 'Amputado', 'Pollastre', 'Peacock', 'Zorrito', 'Àlex', 'Class 5', 'CoolPlayer99']) assert.equal(A.nick(n), n); for (let i = 0; i < 300; i++) { const n = A.newNick(); assert.equal(A.nick(n), n); }
