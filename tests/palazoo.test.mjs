@@ -539,3 +539,8 @@ test('mejoras: un punto por nivel, tres opciones distintas, y las partidas de an
   for (const c of S.CAST) { const m = [0, 0, 0, 0, 0]; let n = 0; for (let l = 1; l <= 10; l++) while (V.libres(l, m)) { const o = V.opciones(c.id, m); assert.equal(new Set(o).size, 3); assert.equal(o[0], V.consejo(c.id, m)); assert.ok(V.gasta(m, o[0], l)); n++; } assert.equal(n, V.puntos(10)); assert.equal(V.gasta(m, 0, 10), false); assert.deepEqual(V.sumaPuntos(m, 2), V.mejoras(c.id, 10, 2)); const v = V.limpiaPuntos(null, [c.id], () => 6); assert.deepEqual(V.sumaPuntos(v[c.id], 1), V.mejoras(c.id, 6, 1)); }
   assert.deepEqual(V.limpiaPuntos({ zorro: [9, 9, 9, 9, 9] }, ['zorro'], () => 2).zorro.reduce((a, b) => a + b, 0), 1);
 });
+import { limpiaAj, CAL, ZOOM, LENGUAS } from '../juegos/palazoo/src/ajustes.js';
+test('ajustes: lo guardado roto vuelve a lo normal, quien jugaba sin sonido sigue sin sonido, y todo está en los tres idiomas', async () => {
+  const { TXT } = await import('../juegos/palazoo/src/textos.js'), n = limpiaAj(null); assert.deepEqual(limpiaAj({ mu: 'x', so: 99, zur: -3, cam: 1.4, cal: NaN }), { ...n, so: 10, zur: 0 }); assert.deepEqual([limpiaAj(null, true).mu, limpiaAj(null, true).so], [0, 0]); assert.equal(limpiaAj({ mu: 4 }, true).mu, 4);
+  for (const l of Object.keys(LENGUAS)) { const t = TXT[l].aj; assert.deepEqual([t.zurV.length, t.camV.length, t.calV.length, t.btsV.length], [2, ZOOM.length, CAL.length, 2]); assert.deepEqual(Object.keys(t), Object.keys(TXT.es.aj)); }
+});
