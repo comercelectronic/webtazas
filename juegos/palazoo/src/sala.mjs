@@ -6,7 +6,7 @@ import * as A from './amigos.mjs';
 import { divOf } from './liga.mjs';
 import { rivales } from './gente.mjs';
 import { Flujo, pack, packEvent, press, read, flips } from './estado.mjs';
-export const VER = 8, ALONE = 12, SOME = 8, FULL = 3, AGAIN = 15, TOS = [3, 5, 9], TURN = 8000;
+export const VER = 9, ALONE = 12, SOME = 8, FULL = 3, AGAIN = 15, TOS = [3, 5, 9], TURN = 8000;
 const nap = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => performance.now(), zone = () => Math.round(new Date().getTimezoneOffset() / 180), PL = ['azotea', 'playa', 'selva', 'nieve', 'feria'], word = (v) => (/^[a-z]{1,16}$/.test(v) ? v : '');
 /** Deja limpia la ficha de alguien. Lo que llega de fuera pasa siempre por aquí. */
 export const person = (o) => { const c = o && A.clean({ ...o, id: 'aaaaaa' }); return c ? { n: c.n, a: A.nick(o.a), w: c.w, h: c.h, s: c.s, pala: word(o.pala), e: word(o.e), d: word(o.d), cup: c.cup, lv: c.lv, g: Math.min(999, Math.max(0, o.g | 0)), u: /^[a-z0-9]{8}$/.test(o.u) ? o.u : '', bot: o.bot ? 1 : 0, c: typeof o.c === 'string' ? o.c.slice(0, 400) : '' } : null; };

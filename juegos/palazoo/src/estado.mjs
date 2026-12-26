@@ -2,9 +2,9 @@
    abajo y de azul. Sin dibujo. */
 import { clamp } from './sim.mjs';
 /** Botones que manda quien juega desde fuera. f es -1 si ve la pista girada. */
-export const press = (i, f, n) => ({ k: 'i', n, x: r2(f * i.mx), z: r2(f * i.mz), h: i.hit ? 1 : 0, l: i.lob ? 1 : 0, p: i.power ? 1 : 0, a: i.ax === null || i.ax === undefined ? null : r2(f * i.ax), f: i.flat ? 1 : 0, c: r2(i.ch || 0), s: r3(i.st || 0) });
+export const press = (i, f, n) => ({ k: 'i', n, x: r2(f * i.mx), z: r2(f * i.mz), h: i.hit ? 1 : 0, l: i.lob ? 1 : 0, m: i.smash ? 1 : 0, p: i.power ? 1 : 0, a: i.ax === null || i.ax === undefined ? null : r2(f * i.ax), f: i.flat ? 1 : 0, c: r2(i.ch || 0), s: r3(i.st || 0) });
 /** Lo que llega, revisado. Si deja de llegar, el personaje se queda quieto. */
-export const read = (i) => (i && performance.now() - i.at < 450 ? { mx: clamp(+i.x || 0, -1, 1), mz: clamp(+i.z || 0, -1, 1), hit: !!i.h, lob: !!i.l, power: !!i.p, ax: typeof i.a === 'number' ? clamp(i.a, -1, 1) : null, flat: i.f ? 1 : 0, ch: clamp(+i.c || 0, 0, 2), st: clamp(+i.s || 0, 0, 2) } : { mx: 0, mz: 0, ax: null });
+export const read = (i) => (i && performance.now() - i.at < 450 ? { mx: clamp(+i.x || 0, -1, 1), mz: clamp(+i.z || 0, -1, 1), hit: !!i.h, lob: !!i.l, smash: !!i.m, power: !!i.p, ax: typeof i.a === 'number' ? clamp(i.a, -1, 1) : null, flat: i.f ? 1 : 0, ch: clamp(+i.c || 0, 0, 2), st: clamp(+i.s || 0, 0, 2) } : { mx: 0, mz: 0, ax: null });
 
 /** El partido visto desde fuera: guarda lo que llega y lo enseña un momento después, para que no dé tirones. */
 export class Flujo {
@@ -27,7 +27,7 @@ export class Flujo {
 // ---------- Estado del partido ----------
 /* Quien abre la sala es el 0. El sitio v ve a la persona i donde él tiene a la i ^ v: así cada uno se ve el primero, con su pareja al
    lado. Quien está en el otro equipo ve además la pista girada media vuelta. */
-const r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000, WANT = ['', 'hit', 'lob'], tm = (t) => (t === 0 || t === 1 ? 1 - t : t), vec = (p) => [-p[0], p[1], -p[2]], v3 = (p) => p.map(r3);
+const r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000, WANT = ['', 'hit', 'lob', 'smash'], tm = (t) => (t === 0 || t === 1 ? 1 - t : t), vec = (p) => [-p[0], p[1], -p[2]], v3 = (p) => p.map(r3);
 export const flips = (v, n) => v >= n / 2;
 const flat = (o) => { const c = {}; for (const [k, v] of Object.entries(o)) if (k !== 'see' && k !== 'wet') c[k] = typeof v === 'number' ? r3(v) : Array.isArray(v) && v.every((x) => typeof x === 'number') ? v3(v) : v; return c; };
 const spun = (o) => { const c = { ...o }; for (const k of ['x', 'z', 'x0', 'v', 'd']) if (typeof c[k] === 'number') c[k] = -c[k]; if ('team' in c) c.team = tm(c.team); return c; };

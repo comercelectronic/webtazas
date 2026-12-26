@@ -269,8 +269,8 @@ test('soltar en verde es golpe perfecto, y el verde es más ancho en los niveles
 });
 test('entreno: las lecciones se superan apuntando y midiendo la fuerza, y a ciegas no', () => {
   const juega = (bien, balls) => { const m = new S.Match({ cast: ['zorro', 'gorila'], home: 1, items: [], rng: seeded(5), rule: balls ? { type: 'gym', balls } : { type: 'gym', steps: S.LESSON, to: S.LESSON.reduce((a, k) => a + k.n, 0) } }), c = new Bot(1, .5, seeded(9)), g = new Bot(0, .7, seeded(4)), inp = {}; const out = []; let plan = null, at = -1, done = 0;
-    for (let i = 0; i < 200 / H && m.phase !== 'end'; i++) { const b = m.men[0], z = m.gym.zone, st = m.rule.steps && m.rule.steps[Math.min(m.gym.i, m.rule.steps.length - 1)]; Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, power: false, ax: null }); const now = m.t - m.hitAt - m.pathT;
-      if (m.phase === 'play' && m.last === 1) { if (at !== m.hitAt) { at = m.hitAt; done = 0; } plan = g.choose(m, b, null); if (plan) { const dx = plan.x - b.x, dz = plan.z - b.z, d = Math.hypot(dx, dz); if (d > .12) { inp.mx = dx / d * Math.min(1, d); inp.mz = dz / d * Math.min(1, d); } const f = !bien ? .4 : st ? (st.k === 'soft' ? .1 : .93) : Math.max(.05, Math.min(.97, (-z.z - 5) / 6.7)); if (plan.t - now < f * S.FULL + .25 && !done) { inp.hit = true; if (b.want && b.charge >= f * S.FULL) { inp.hit = false; done = 1; } } } inp.ax = bien ? (z ? Math.max(-1, Math.min(1, z.x / (S.W * S.AIM))) : 0) : null; inp.power = !!st && st.k === 'pow' && b.energy >= 100; }
+    for (let i = 0; i < 200 / H && m.phase !== 'end'; i++) { const b = m.men[0], z = m.gym.zone, st = m.rule.steps && m.rule.steps[Math.min(m.gym.i, m.rule.steps.length - 1)]; Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, smash: false, power: false, ax: null }); const now = m.t - m.hitAt - m.pathT;
+      if (m.phase === 'play' && m.last === 1) { if (at !== m.hitAt) { at = m.hitAt; done = 0; } plan = g.choose(m, b, null); if (plan) { const dx = plan.x - b.x, dz = plan.z - b.z, d = Math.hypot(dx, dz); if (d > .12) { inp.mx = dx / d * Math.min(1, d); inp.mz = dz / d * Math.min(1, d); } const f = !bien ? .4 : st ? (st.k === 'soft' ? .1 : .93) : Math.max(.05, Math.min(.97, (-z.z - 5) / 6.7)); { const key = bien && st && st.k === 'smash' ? 'smash' : 'hit'; if (plan.t - now < f * S.FULL + .25 && !done) { inp[key] = true; if (b.want && b.charge >= f * S.FULL) { inp[key] = false; done = 1; } } } } inp.ax = bien ? (z ? Math.max(-1, Math.min(1, z.x / (S.W * S.AIM))) : 0) : null; inp.power = !!st && st.k === 'pow' && b.energy >= 100; }
       if (m.phase === 'serve' && m.serverId === 0) { inp.ax = 0; inp.hit = m.toss < 0 ? m.phaseT > .6 && !(b.want && b.charge > .6) : m.toss > (bien ? S.TOSS.peak : .95); }
       m.step(H, [inp, c.think(m, H)]); out.push(...m.events.splice(0).filter((e) => e.type === 'gym')); } return { m, out }; };
   const a = juega(true), b = juega(false); assert.equal(a.m.phase, 'end'); const mal = (r) => r.out.filter((e) => !e.ok).length; assert.ok(mal(a) <= 4, 'bien: ' + mal(a)); assert.ok(mal(b) > mal(a) + 8, 'a ciegas: ' + mal(b)); assert.equal(b.m.phase, 'end', 'nadie se queda atascado en una lección');
@@ -289,7 +289,7 @@ test('cada poder explica qué hace, cuándo usarlo y cómo defenderse, en los tr
 function escuela(rule, how, { seed = 5, dice = null } = {}) {
   const r = A.dice('esc' + seed), m = new S.Match({ cast: ['zorro', 'toro'], items: [], home: 1, rule: dice ? { ...rule, dice } : rule, rng: r, ease: .3 }), g = new Bot(0, .72, r), c = new Bot(1, .1, r), ev = [], zonas = [], H = 1 / 120, i = {}; let ball = -1, plan = null, path = null, done = 0, at = 0, q = null;
   for (let n = 0; n < 260 / H && m.phase !== 'end'; n++) {
-    const b = m.men[0], now = m.t - m.hitAt - m.pathT; Object.assign(i, { mx: 0, mz: 0, hit: false, lob: false, power: false, ax: null }); if (path !== m.path) { path = m.path; plan = null; done = 0; at = 0; q = null; }
+    const b = m.men[0], now = m.t - m.hitAt - m.pathT; Object.assign(i, { mx: 0, mz: 0, hit: false, lob: false, smash: false, power: false, ax: null }); if (path !== m.path) { path = m.path; plan = null; done = 0; at = 0; q = null; }
     if (m.phase === 'play' && m.last === 1 && now > .2) {
       if (!plan || now > plan.t + .05 || (!plan.mine && now > at)) { plan = g.choose(m, b, null) || { mine: false }; at = now + .15; }
       if (plan.mine) { q = q || how(m); const d = Math.hypot(plan.x - b.x, plan.z - b.z); if (d > .12) { i.mx = (plan.x - b.x) / d * Math.min(1, d / .5); i.mz = (plan.z - b.z) / d * Math.min(1, d / .5); } i.ax = q.a; if (!done && plan.t - now < q.f * S.FULL + .24) { if (b.want && b.charge >= q.f * S.FULL) done = 1; else i[q.k] = true; } }
@@ -299,7 +299,7 @@ function escuela(rule, how, { seed = 5, dice = null } = {}) {
   }
   return { m, ev, zonas };
 }
-const bien = (m) => (m.rule.pack === 'saque' ? { f: (-m.gym.zone.z - 4.9) / 2.9, a: Math.max(-1, Math.min(1, (m.gym.zone.x + 3) / 2.1)) } : { f: m.rule.pack === 'globo' ? (m.gym.zone.z > -5 ? .13 : .85) : .93, a: m.gym.zone ? Math.max(-1, Math.min(1, m.gym.zone.x / (S.W * .87))) : 0, k: m.rule.pack === 'globo' ? 'lob' : 'hit' });
+const bien = (m) => (m.rule.pack === 'saque' ? { f: (-m.gym.zone.z - 4.9) / 2.9, a: Math.max(-1, Math.min(1, (m.gym.zone.x + 3) / 2.1)) } : { f: m.rule.pack === 'globo' ? (m.gym.zone.z > -5 ? .13 : .85) : .93, a: m.gym.zone ? Math.max(-1, Math.min(1, m.gym.zone.x / (S.W * .87))) : 0, k: m.rule.pack === 'globo' ? 'lob' : m.rule.pack === 'remate' ? 'smash' : 'hit' });
 
 test('escuela: cada ejercicio tiene diez bolas y quien hace bien el golpe saca estrellas', () => {
   assert.deepEqual([0, 4, 5, 7, 9, 10].map(S.drillStars), [0, 0, 1, 2, 3, 3]);
@@ -376,4 +376,21 @@ test('regalo diario: uno al día, sube toda la semana, saltarse un día no quita
   const o = Reg.revisa(null); assert.deepEqual(o, { d: '', n: 0 }); assert.equal(Reg.toca(o, '2026-12-25', 0), false, 'quien acaba de llegar juega antes'); assert.ok(Reg.toca(o, '2026-12-25', 1));
   const got = []; for (const d of [1, 2, 3, 5, 9, 10, 30]) { const day = `2027-01-${String(d).padStart(2, '0')}`; assert.ok(Reg.toca(o, day, 4)); const r = Reg.cobra(o, day); got.push(r.coins); assert.equal(r.pala, got.length === 7); assert.equal(Reg.toca(o, day, 4), false); } assert.deepEqual(got, Reg.SEMANA); assert.ok(got.every((v, i) => !i || v > got[i - 1]));
   assert.equal(Reg.casilla(o), 0); assert.deepEqual(Reg.cobra(o, '2027-02-01'), { coins: 20, i: 0, pala: false }); assert.deepEqual(Reg.revisa({ d: 7, n: -3 }), { d: '', n: 0 }); assert.deepEqual(Reg.revisa(JSON.parse(JSON.stringify(o))), o);
+});
+
+// ---------- Botón de remate ----------
+/** Una bola que cae desde alto sobre quien juega, con el botón key. */
+function caer(key, { y = 3.4, x = 0, pure = 1, f = .7, mx = 0, vy = 0 } = {}) {
+  const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, pure, items: [], rng: seeded(3) }), b = m.men[0], out = []; m.phase = 'play'; m.last = 1; m.lastId = 1; m.serve = false; m.bounces = 0; Object.assign(b, { x: 0, z: 5 }); m.men[1].z = -11; m.ball.held = 0; m.ball.p = [x, y, 2.2]; m.ball.v = [0, vy, 5]; m.hitAt = m.t; m.redo(); let jump = 0;
+  for (let i = 0; i < 1.6 / H && !out.length && m.phase === 'play'; i++) { m.step(H, [{ [key]: b.charge < f * S.FULL || !b.want, mx, mz: 0, ax: .3 }, {}]); for (const e of m.events.splice(0)) { if (e.type === 'jump' && !e.id) jump++; if (e.type === 'hit' && !e.id) out.push(e); } } return { m, b, hit: out[0], jump, y: out[0] && out[0].p[1] };
+}
+test('remate: es un botón aparte, salta a por la bola alta y va más fuerte que Golpe', () => {
+  const r = caer('smash'), g = caer('hit'); assert.ok(r.hit && /smash|kick/.test(r.hit.kind), r.hit && r.hit.kind); assert.equal(r.jump, 1); assert.ok(r.y > 1.95); assert.equal(g.jump, 0, 'con Golpe no salta solo'); assert.ok(g.hit && !/smash|kick/.test(g.hit.kind), g.hit && g.hit.kind); assert.ok(r.hit.v > g.hit.v * 1.15, `${r.hit.v} ${g.hit.v}`); assert.equal(r.b.stats.smash, 1); assert.equal(g.b.stats.smash, 0);
+});
+test('remate: con la bola baja sale mal, y si está muy baja acaba en la red', () => {
+  const l = caer('smash', { y: 1.5, vy: 1.4 }); assert.equal(l.hit.kind, 'flub'); assert.ok(!l.hit.perfect); assert.equal(l.b.stats.smash, 0);
+  const n = caer('smash', { y: .9, vy: .6 }); assert.equal(n.hit.kind, 'flub'); let red = 0; for (let i = 0; i < 2 / H && n.m.phase === 'play'; i++) { n.m.step(H, [{}, {}]); red += n.m.events.splice(0).filter((e) => e.type === 'point' && e.team === 1).length; } assert.equal(red, 1, 'el punto es del rival');
+});
+test('remate: viaja por la red y lo ve quien juega contigo', () => {
+  const o = E.read({ ...E.press({ mx: 0, mz: 0, smash: true, ax: .2 }, 1, 1), at: performance.now() }); assert.equal(o.smash, true); assert.equal(o.hit, false); const m = new S.Match({ cast: FOUR, items: [], rng: seeded(2) }), c = new S.Match({ cast: FOUR, items: [], rng: seeded(2) }); m.men[2].want = 'smash'; const s = E.turn(E.pack(m), 2); E.put(c, s, s, 0); assert.equal(c.men[0].want, 'smash');
 });
