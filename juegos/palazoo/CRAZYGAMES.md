@@ -1,13 +1,12 @@
 # Subir Palazoo a CrazyGames
 
-1. Entra en https://developer.crazygames.com/games y crea tu cuenta de desarrollador, o entra si ya la tienes.
-2. Ve a **Account → Billing** y rellena tus datos (nombre o empresa, dirección, país e impuestos). [Sin esto no deja enviar el juego](https://docs.crazygames.com/payouts/). Si no quieres poner aún el banco o PayPal, elige «hold payments» en el paso 2. Pagan a partir de 100 € acumulados.
-3. Vuelve a **Games** y pulsa para enviar un juego nuevo, de tipo HTML5.
-4. Sube `palazoo-crazygames.zip` tal cual, sin descomprimir. Es el resultado de `node empaquetar.mjs <carpeta>` comprimido.
-5. Sube las tres portadas (1920x1080, 800x1200 y 800x800) y los dos vídeos (horizontal y vertical).
-6. Copia los textos de abajo. Van en inglés porque el portal lo pide.
-7. Marca: multijugador en línea, de 1 a 4 personas, con salas para amigos y sin chat. Funciona en ordenador, tableta y móvil, en vertical y en horizontal.
-8. Mira la vista previa, juega un punto y envía. Avisan por correo de si lo aceptan.
+1. Entra en https://developer.crazygames.com/games con tu cuenta. En **Account → Billing** tienen que estar tus datos: [sin esto no deja enviar el juego](https://docs.crazygames.com/payouts/). Pagan a partir de 100 € acumulados.
+2. Pulsa para enviar un juego nuevo. Lo primero son seis casillas que solo puedes marcar tú, y una dice que **alguien que no eres tú lo ha jugado de principio a fin**. Pásale antes el juego a alguien y mira, sin ayudarle, dónde se atasca.
+3. Motor: HTML5. En la subida elige **Select folder** y la carpeta `1_juego_palazoo` (dentro está `index.html`). El zip de al lado lleva lo mismo.
+4. ¿Guarda la partida? **Sí, con el Data Module del SDK**. Móvil: sí, en vertical y en horizontal (BOTH). Multijugador en línea: de 1 a 4 personas, con salas para amigos y sin chat.
+5. Juega un poco en la vista previa hasta que la lista se ponga en verde y pulsa Continue. Contesta la lista de control tal como lo veas.
+6. Sube las tres portadas (1920x1080, 800x1200 y 800x800) y los dos vídeos (1920x1080 y 1080x1620), y copia los textos: están más abajo, en inglés porque el portal lo pide.
+7. Repásalo todo. Las casillas de condiciones y de PEGI 12 y el botón **Submit for approval** son tuyos.
 
 Hasta tener historial solo se puede tener un juego en revisión, y tres rechazos seguidos obligan a esperar 14 días ([preguntas frecuentes](https://docs.crazygames.com/faq/)). Si lo rechazan, no lo reenvíes igual: arregla antes lo que digan.
 
@@ -15,12 +14,29 @@ Hasta tener historial solo se puede tener un juego en revisión, y tres rechazos
 
 El Basic Launch es la prueba: el juego está publicado, sin anuncios ni dinero. Dura al menos 7 días y necesita 500 partidas; si no llega, se cierra a los 21 días. Si los números son buenos, te proponen el Full Launch, que es cuando se reparten los ingresos de los anuncios.
 
-CrazyGames no publica una nota mínima. Lo que sí dice en [su guía de métricas](https://docs.crazygames.com/resources/basic-launch-metrics/) es dónde están los juegos que funcionan:
+### Lo que pasó con Last Spot
+
+Lo rechazaron el 8 de diciembre de 2026 por no llegar a la nota del Basic Launch. No fue por fallos ni por la portada:
+
+- La nota es de **14 puntos sobre 20, por separado para ordenador y para móvil y tableta**. Cuentan cuatro cosas, de 1 a 5 puntos cada una: clics en la portada, visitas que juegan un minuto, tiempo medio y cuántos vuelven al día siguiente. Los umbrales dependen de la categoría. Last Spot sacó 9 en ordenador y 10 en móvil.
+- La portada iba bien, sobre todo en móvil (5 de 5). Fallaron el tiempo de juego (2 min 35 s y 2 min 8 s, 1 de 5), la vuelta al día siguiente (1,6 %, 2 de 5) y el primer minuto (57 % y 31 %, 2 de 5).
+- La mejora grande se subió el octavo día. **Solo cuentan los últimos 7 días**, así que casi no puntuó.
+
+### Plan para los 7 días
+
+1. **Día 0**: que lo juegue alguien nuevo antes de enviarlo.
+2. **Días 2 y 3**: mira las cuatro notas del panel, en ordenador y en móvil. Si alguna está en 1 o 2, se arregla ese mismo día. Las versiones nuevas entran al momento.
+3. **Antes del día 7**: si aún no llega a 14, decide si usar **Restart Basic Launch**. Solo existe una vez por juego y solo en los 7 primeros días, así que úsalo después de subir la mejora, no antes.
+4. Un juego rechazado solo puede volver como juego nuevo y con cambios importantes.
+
+### Dónde están los juegos que funcionan
+
+Lo que dice CrazyGames en [su guía de métricas](https://docs.crazygames.com/resources/basic-launch-metrics/):
 
 | Métrica | Un juego fuerte | Qué hay en Palazoo para eso |
 |---|---|---|
 | Clics en la portada (CTR) | Entre el 20 % mejor de su categoría | Portada con un solo personaje grande y el título. El vídeo empieza con la portada y enseña una evolución |
-| Conversión: visitas que juegan 1 minuto o más | 80 % o más, carga de menos de 10 s y menos de 20 MB | 7,6 MB hasta poder jugar (5,5 MB comprimidos); la música se baja después. Un toque para elegir personaje y ya se está jugando |
+| Conversión: visitas que juegan 1 minuto o más | 80 % o más, carga de menos de 10 s y menos de 20 MB | 1,75 MB hasta el menú y el resto se baja jugando. Un toque para elegir personaje, un tutorial de menos de un minuto que se puede saltar y el primer partido. Los trucos se enseñan después, antes del tercer partido |
 | Tiempo medio por partida | 10 minutos o más | Partidos cortos encadenados, 54 niveles, evoluciones, 69 logros, botes de premio y ranking con el siguiente rival a la vista |
 | Vuelven al día siguiente | Entre el 10 y el 15 % | Regalo diario que crece, tres retos, copa nueva, dos eventos por semana con cuenta atrás, y el aviso «Mañana te espera» |
 
@@ -39,8 +55,8 @@ Comprobado con los documentos de [requisitos](https://docs.crazygames.com/requir
 
 | Requisito | Fase | Estado |
 |---|---|---|
-| Descarga inicial de 50 MB como mucho (20 MB para la portada del móvil) | Basic | Sí, 7,6 MB. El paquete entero, con la música, ocupa 14,5 MB |
-| 1.500 archivos como mucho y rutas relativas | Basic | Sí, 39 |
+| Descarga inicial de 50 MB como mucho (20 MB para la portada del móvil) | Basic | Sí, 1,75 MB hasta el menú. El paquete entero, con la música, ocupa 14,9 MB |
+| 1.500 archivos como mucho y rutas relativas | Basic | Sí, 42 |
 | Inglés, e idioma según el portal | Basic | Sí; también español y catalán |
 | Letra de 11 px o más a 800x450 | Basic | Sí |
 | Misma física en pantallas de 60, 144 y 165 Hz | Basic | Sí, paso fijo |

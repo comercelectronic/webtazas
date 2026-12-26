@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 let tex = null;
 export async function loadPublic(url) { try { tex = await new Promise((ok, no) => new THREE.TextureLoader().load(url, ok, undefined, no)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 2; tex.minFilter = THREE.LinearMipmapLinearFilter; } catch (e) { tex = null; } }
+/** Cambia las fotos por las grandes, sin tocar lo que ya está puesto. */
+export async function mejorPublico(url, antes) { if (!tex) return; try { const t = await new Promise((ok, no) => new THREE.TextureLoader().load(url, ok, undefined, no)); await antes(); tex.dispose(); tex.image = t.image; tex.needsUpdate = true; } catch (e) { /* se quedan las pequeñas */ } }
 /** seats: [x, y, z, lado]; light: color de la luz ambiente; k: 1 normal, 0 apagado (pistas limpias). */
 export function makePublic(seats, r, teams, light, k) {
   const n = seats.length, g = new THREE.InstancedBufferGeometry(), P = new Float32Array(n * 4), A = new Float32Array(n * 4), C = new Float32Array(n * 3), c = new THREE.Color(), pal = ['#20233c', '#e9ecf6', '#4a4f72', '#7a4cf0', '#ffb01f', '#20233c', '#c6d0ea', '#2f8f7a'];

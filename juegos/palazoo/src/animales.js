@@ -208,21 +208,23 @@ function eyeTex(o) {
   x.fillStyle = '#120d16'; x.beginPath(); if (o.slit) x.ellipse(X, Y, R * .7, R * .34, 0, 0, 7); else x.arc(X, Y, R * .6, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(X + R * .34, Y - R * .4, R * .3, 0, 7); x.fill(); x.beginPath(); x.arc(X - R * .34, Y + R * .4, R * .13, 0, 7); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (texCache[key] = t);
 }
-const geoCache = {}; let baked = null;
-/** Carga las mallas precalculadas; si algo falla, se modelan en el momento. */
+const geoCache = {}, baked = {};
+/** Carga mallas precalculadas (animales.json trae los tres primeros; animales2.json, el resto); si algo falla, se modelan en el momento. */
 export async function loadBaked(url) {
   try {
     const r = await fetch(url); if (!r.ok) return; const { head, gz } = await r.json(), t = atob(gz), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
-    baked = { head, b: await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() };
-  } catch (e) { baked = null; }
+    const b = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); for (const k in head) baked[k] = { ...head[k], buf: b };
+  } catch (e) { /* se modelan en el momento */ }
 }
+/** Si la malla de un personaje ya está. */
+export const hay = (k) => !!baked[k];
 function fromBaked(kind) {
-  const e = baked.head[kind], n = e.n, g = new THREE.BufferGeometry();
-  const un = (T, off, s, f, Out = Float32Array, len = n) => { const a = new T(baked.b, off, len * s), v = new T(1), o = new Out(len * s); for (let k = 0; k < s; k++) { v[0] = 0; for (let i = 0; i < len; i++) { v[0] += a[k * len + i]; o[i * s + k] = f ? f(v[0]) : v[0]; } } return new THREE.BufferAttribute(o, s); };
+  const e = baked[kind], n = e.n, g = new THREE.BufferGeometry();
+  const un = (T, off, s, f, Out = Float32Array, len = n) => { const a = new T(e.buf, off, len * s), v = new T(1), o = new Out(len * s); for (let k = 0; k < s; k++) { v[0] = 0; for (let i = 0; i < len; i++) { v[0] += a[k * len + i]; o[i * s + k] = f ? f(v[0]) : v[0]; } } return new THREE.BufferAttribute(o, s); };
   g.setAttribute('position', un(Int16Array, e.p, 3, (v) => v / 8000)); g.setAttribute('normal', un(Int8Array, e.m, 3, (v) => v / 120)); g.setAttribute('color', un(Uint8Array, e.c, 4, (v) => (v / 255) ** 2)); g.setAttribute('skinIndex', un(Uint8Array, e.b, 4, null, Uint16Array)); g.setAttribute('skinWeight', un(Uint8Array, e.w, 4, (v) => v / 255)); g.setAttribute('mt', un(Uint8Array, e.a, 4, (v) => v / 100)); g.setAttribute('cb', un(Int8Array, e.h, 3, (v) => v / 60)); g.setIndex(un(Int32Array, e.i, 1, null, Uint32Array, e.t)); return g;
 }
 /** Prepara (y guarda) la geometría de un personaje. */
-export function sculpt(kind, cell) { const key = kind + cell; if (geoCache[key]) return geoCache[key]; const C = new Clay(); LOOK[kind](C); if (!baked) dress(C, kind); return (geoCache[key] = { C, geo: baked ? fromBaked(kind) : C.mesh(cell) }); }
+export function sculpt(kind, cell) { const key = kind + cell; if (geoCache[key]) return geoCache[key]; const C = new Clay(); LOOK[kind](C); if (!baked[kind]) dress(C, kind); return (geoCache[key] = { C, geo: baked[kind] ? fromBaked(kind) : C.mesh(cell) }); }
 export function makeAnimal(kind, team, cell = .024, pala = 'carbono', skin = '') {
   const { C, geo } = sculpt(kind, cell), bones = C.bones.map((b) => { const k = new THREE.Bone(); k.name = b.name; return k; }), root = new THREE.Group(), B = {}; C.bones.forEach((b, i) => { const p = b.parent < 0 ? [0, 0, 0] : C.bones[b.parent].pos; bones[i].position.set(b.pos[0] - p[0], b.pos[1] - p[1], b.pos[2] - p[2]); if (b.parent < 0) root.add(bones[i]); else bones[b.parent].add(bones[i]); B[b.name] = bones[i]; });
   const mat = clayMat(team, {}, skin, kind), mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; root.add(mesh); root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones)); const fur = furMesh(mesh, team, skin, kind); if (fur) { fur.material.userData.u.fl = mat.userData.u.fl; root.add(fur); } const pos = (n) => C.bones[C.map[n]].pos, H = pos('head'), local = (p, h = H) => [p[0] - h[0], p[1] - h[1], p[2] - h[2]];

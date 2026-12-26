@@ -54,8 +54,9 @@ test('los tres idiomas tienen los mismos textos', () => {
   const shape = (o) => (Array.isArray(o) ? o.map(shape) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map((k) => [k, shape(o[k])])) : typeof o); assert.deepEqual(shape(TXT.en), shape(TXT.es)); assert.deepEqual(shape(TXT.ca), shape(TXT.es));
 });
 test('la página carga lo que hay en la carpeta', () => {
-  const dir = new URL('../juegos/palazoo/', import.meta.url), html = readFileSync(new URL('index.html', dir), 'utf8'); assert.match(html, /<script src="game\.js">/); for (const f of ['game.js', 'caras.webp', 'animales.json', 'three.LICENSE.txt']) assert.ok(readFileSync(new URL(f, dir)).length > 500, f);
-  const { head } = JSON.parse(readFileSync(new URL('animales.json', dir), 'utf8')); assert.deepEqual(Object.keys(head).sort(), S.CAST.map((c) => c.id).sort());
+  const dir = new URL('../juegos/palazoo/', import.meta.url), html = readFileSync(new URL('index.html', dir), 'utf8'); assert.match(html, /<script src="game\.js">/); for (const f of ['game.js', 'caras.webp', 'animales.json', 'animales2.json', 'materiales-m.webp', 'publico-m.webp', 'three.LICENSE.txt']) assert.ok(readFileSync(new URL(f, dir)).length > 500, f);
+  const de = (f) => Object.keys(JSON.parse(readFileSync(new URL(f, dir), 'utf8')).head), uno = de('animales.json'); assert.deepEqual([...uno, ...de('animales2.json')].sort(), S.CAST.map((c) => c.id).sort());
+  assert.deepEqual(uno.sort(), [...Q.INI].sort(), 'la primera descarga trae justo los tres que se pueden elegir'); const peso = ['index.html', 'letras.css', 'animales.json', 'materiales-m.webp', 'publico-m.webp', 'cielo-azotea.webp'].reduce((a, f) => a + readFileSync(new URL(f, dir)).length, 0); assert.ok(peso < 2e6, `antes de jugar: ${peso}`);
 });
 test('la estrella llena media barra a quien pasa la bola por ella y caduca si nadie la toca', () => {
   let m = live(FOUR, 0); m.men[0].energy = 20; m.star = { x: 0, y: 2, z: 0, t: 9 }; m.ball.p = [0, 2, .1]; m.ball.v = [0, 0, -6]; let ev = run(m, H);
@@ -324,7 +325,8 @@ test('soltar en verde es golpe perfecto, y el verde es más ancho en los niveles
   assert.ok(tira(.95, 0).perf); assert.ok(!tira(.5, 0).perf); assert.ok(!tira(1.2, 0).perf); const m = new S.Match({ cast: FOUR, ease: 0 }), e = new S.Match({ cast: FOUR, ease: 1 }), [a, b] = [...m.men].sort((p, q) => p.control - q.control).flatMap((p, i, l) => (i === 0 || i === l.length - 1 ? [p] : [])); assert.ok(m.sweet(b) < m.sweet(a)); assert.ok(e.sweet(e.men[0]) < m.sweet(m.men[0])); assert.equal(S.easeOf(.35), 0); assert.ok(S.easeOf(.1) > .5);
 });
 test('entreno: las lecciones se superan apuntando y midiendo la fuerza, y a ciegas no', () => {
-  const juega = (bien, balls) => { const m = new S.Match({ cast: ['zorro', 'gorila'], home: 1, items: [], rng: seeded(5), rule: balls ? { type: 'gym', balls } : { type: 'gym', steps: S.LESSON, to: S.LESSON.reduce((a, k) => a + k.n, 0) } }), c = new Bot(1, .5, seeded(9)), g = new Bot(0, .7, seeded(4)), inp = {}; const out = []; let plan = null, at = -1, done = 0;
+  const TODO = [...S.LESSON, ...S.TRUCOS]; assert.ok(S.LESSON.length <= 6 && S.TRUCOS.length <= 4, 'cada parte, corta');
+  const juega = (bien, balls) => { const m = new S.Match({ cast: ['zorro', 'gorila'], home: 1, items: [], rng: seeded(5), rule: balls ? { type: 'gym', balls } : { type: 'gym', steps: TODO, to: TODO.reduce((a, k) => a + k.n, 0) } }), c = new Bot(1, .5, seeded(9)), g = new Bot(0, .7, seeded(4)), inp = {}; const out = []; let plan = null, at = -1, done = 0;
     for (let i = 0; i < 200 / H && m.phase !== 'end'; i++) { const b = m.men[0], z = m.gym.zone, st = m.rule.steps && m.rule.steps[Math.min(m.gym.i, m.rule.steps.length - 1)]; Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, smash: false, power: false, ax: null }); const now = m.t - m.hitAt - m.pathT;
       if (m.phase === 'play' && m.last === 1) { if (at !== m.hitAt) { at = m.hitAt; done = 0; } plan = g.choose(m, b, null); if (plan) { const dx = plan.x - b.x, dz = plan.z - b.z, d = Math.hypot(dx, dz); if (d > .12) { inp.mx = dx / d * Math.min(1, d); inp.mz = dz / d * Math.min(1, d); } const f = !bien ? .4 : st ? (st.k === 'lob' ? .7 : .93) : Math.max(.05, Math.min(.97, (-z.z - 5) / 6.7)); { const key = bien && st ? ({ smash: 'smash', pared: 'smash', lob: 'lob' })[st.k] || 'hit' : 'hit'; if (plan.t - now < f * S.FULL + .25 && !done) { inp[key] = true; if (b.want && b.charge >= f * S.FULL) { inp[key] = false; done = 1; } } } } inp.ax = bien ? (z ? Math.max(-1, Math.min(1, z.x / (S.W * S.AIM))) : 0) : null; inp.power = !!st && st.k === 'pow' && b.energy >= 100; }
       if (m.phase === 'serve' && m.serverId === 0) { inp.ax = 0; inp.hit = m.toss < 0 ? m.phaseT > .6 && !(b.want && b.charge > .6) : m.toss > (bien ? S.TOSS.peak : .95); }
@@ -337,7 +339,7 @@ test('técnica: nota según golpes limpios, colocación y excesos, con un consej
   assert.equal(medal(0), 0); assert.equal(medal(MEDALS[3][1]), 4); assert.ok(MEDALS.every((m, i) => !i || m[1] > MEDALS[i - 1][1]));
 });
 test('cada poder explica qué hace, cuándo usarlo y cómo defenderse, en los tres idiomas', () => {
-  for (const l of ['es', 'en', 'ca']) { for (const { id } of S.CAST) { const p = TXT[l].pow[id]; assert.equal(p.length, 4, l + id); assert.ok(p[1].length > 25 && p[2].length > 12 && p[3].length > 8 && p[3].length < 44, l + id + p[3]); } for (const k of new Set(S.LESSON.map((s) => s.k))) assert.equal(TXT[l].gym[k.replace(/\d+$/, '')].length, 2, k); }
+  for (const l of ['es', 'en', 'ca']) { for (const { id } of S.CAST) { const p = TXT[l].pow[id]; assert.equal(p.length, 4, l + id); assert.ok(p[1].length > 25 && p[2].length > 12 && p[3].length > 8 && p[3].length < 44, l + id + p[3]); } for (const k of new Set([...S.LESSON, ...S.TRUCOS].map((s) => s.k))) assert.equal(TXT[l].gym[k.replace(/\d+$/, '')].length, 2, k); }
 });
 
 // ---------- Escuela de golpes y dianas para todos ----------

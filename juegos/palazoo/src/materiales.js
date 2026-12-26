@@ -8,10 +8,10 @@ const MT = { value: null }, flat = () => { const d = new Uint8Array(36); for (le
 const pack = (d, n) => { const t = new THREE.DataArrayTexture(d, n, n, 9); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
 const bitmap = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return createImageBitmap(await r.blob()); };
 MT.value = flat();
-/** Carga las nueve texturas; si falla, todo queda de color liso. */
-export async function loadMats(url, n = 512) {
-  try { const b = await bitmap(url), c = document.createElement('canvas'); c.width = n * 6; c.height = n * 3; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0, n * 6, n * 3); const s = x.getImageData(0, 0, n * 6, n * 3).data, d = new Uint8Array(n * n * 36);
-    for (let l = 0; l < 9; l++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = ((Math.floor(l / 3) * n + j) * n * 6 + (l % 3) * n + i) * 4, o = (l * n * n + (n - 1 - j) * n + i) * 4; d[o] = s[a]; d[o + 1] = s[a + 1]; d[o + 2] = s[a + 2]; d[o + 3] = s[a + n * 12]; } MT.value = pack(d, n); if (b.close) b.close(); } catch (e) { /* sin fotos */ }
+/** Carga las nueve texturas; si falla, se queda lo que hubiera. `antes` espera a un buen momento para cambiarlas. */
+export async function loadMats(url, n = 512, antes = null) {
+  try { const b = await bitmap(url); if (antes) await antes(); const c = document.createElement('canvas'); c.width = n * 6; c.height = n * 3; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0, n * 6, n * 3); const s = x.getImageData(0, 0, n * 6, n * 3).data, d = new Uint8Array(n * n * 36);
+    for (let l = 0; l < 9; l++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = ((Math.floor(l / 3) * n + j) * n * 6 + (l % 3) * n + i) * 4, o = (l * n * n + (n - 1 - j) * n + i) * 4; d[o] = s[a]; d[o + 1] = s[a + 1]; d[o + 2] = s[a + 2]; d[o + 3] = s[a + n * 12]; } const v = MT.value; MT.value = pack(d, n); if (v) v.dispose(); if (b.close) b.close(); } catch (e) { /* sin fotos */ }
 }
 const MATS = `uniform sampler2DArray mt; const float ES[10]=float[10](1.,.3,.42,.16,.3,.16,.7,.3,.24,.17); const float BU[10]=float[10](0.,.03,.03,.3,.07,.09,.05,.05,.09,.03); const float RO[10]=float[10](.62,.86,.72,.88,.95,.62,.92,.95,.86,.8);
 vec2 cara(vec3 p,vec3 n){ vec3 a=abs(n); return a.y>.62?p.xz:a.x>a.z?p.zy:p.xy; }

@@ -5,19 +5,19 @@ import { GIMS, MUTS } from './sim.mjs';
 export const WORLDS = [
   { place: 'azotea', prize: 'toro', lv: [
     { t: 'points', to: 3, sk: .02, foes: ['rana', 'gorila'], items: ['big', 'ban', 'star'] },
-    { t: 'target', to: 6, time: 70, sk: .2, foes: ['toro', 'gorila'] },
-    { t: 'points', to: 4, sk: .1, foes: ['lobo', 'rana'], items: ['big', 'small', 'star', 'ban'] },
-    { t: 'points', to: 4, sk: .14, foes: ['gorila', 'camaleon'], mut: 'bomb' },
+    { t: 'target', to: 5, time: 80, sk: .06, foes: ['toro', 'gorila'] },
+    { t: 'points', to: 3, sk: .08, foes: ['lobo', 'rana'], items: ['big', 'small', 'star', 'ban'] },
+    { t: 'points', to: 4, sk: .11, foes: ['gorila', 'camaleon'], mut: 'bomb' },
     { t: 'points', to: 3, sk: .18, foes: ['pulpo', 'rana'], mut: 'giant', items: ['star'] },
-    { t: 'boss', hp: 5, sk: .2, foes: ['toro'] },
+    { t: 'boss', hp: 4, sk: .13, foes: ['toro'] },
   ] },
   { place: 'playa', prize: 'pulpo', lv: [
-    { t: 'points', to: 4, sk: .24, foes: ['camaleon', 'gorila'], mut: 'coco', items: ['star', 'big'] },
+    { t: 'points', to: 4, sk: .2, foes: ['camaleon', 'gorila'], mut: 'coco', items: ['star', 'big'] },
     { t: 'coins', to: 12, time: 45, sk: .28, foes: ['rana', 'lobo'] },
-    { t: 'points', to: 4, sk: .3, foes: ['zorro', 'toro'], mut: 'mini', items: ['star', 'small', 'x2'] },
-    { t: 'rally', to: 12, sk: .38, foes: ['pulpo', 'elefante'] },
-    { t: 'points', to: 4, sk: .34, foes: ['gorila', 'lobo'], mut: 'fat', items: ['star', 'ban'] },
-    { t: 'boss', hp: 5, sk: .36, foes: ['pulpo'] },
+    { t: 'points', to: 4, sk: .24, foes: ['zorro', 'toro'], mut: 'mini', items: ['star', 'small', 'x2'] },
+    { t: 'rally', to: 12, sk: .34, foes: ['pulpo', 'elefante'] },
+    { t: 'points', to: 4, sk: .29, foes: ['gorila', 'lobo'], mut: 'fat', items: ['star', 'ban'] },
+    { t: 'boss', hp: 5, sk: .3, foes: ['pulpo'] },
   ] },
   { place: 'selva', prize: 'camaleon', lv: [
     { t: 'coins', to: 15, time: 45, sk: .36, foes: ['toro', 'pulpo'] },
