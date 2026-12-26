@@ -576,3 +576,16 @@ test('el mapa de la aventura tiene foto de cada pista y un dibujo para cada nive
   }
   assert.ok(peso < 600000, `las fotos pesan ${peso}`); assert.ok(usados.size > 12, 'hay poca variedad de dibujos'); for (const k in SIGNOS) assert.ok(!/NaN|undefined/.test(SIGNOS[k]), k);
 });
+
+test('en teclados de otros países se enseñan las letras que llevan pintadas', async () => {
+  const { planoDe, planoPor, pon, tecla, conTeclas, teclado } = await import('../juegos/palazoo/src/teclas.js'), { TXT } = await import('../juegos/palazoo/src/textos.js');
+  assert.deepEqual(['fr-FR', 'fr', 'fr-BE', 'fr-CA', 'fr-CH', 'de-DE', 'es-ES', 'ca', 'en-US', ''].map(planoDe), ['azerty', 'azerty', 'azerty', 'qwerty', 'qwertz', 'qwertz', 'qwerty', 'qwerty', 'qwerty', 'qwerty']);
+  assert.equal(planoPor('KeyQ', 'a'), 'azerty'); assert.equal(planoPor('KeyW', 'z'), 'azerty'); assert.equal(planoPor('KeyY', 'z'), 'qwertz'); assert.equal(planoPor('KeyQ', 'q'), 'noazerty'); assert.equal(planoPor('KeyY', 'Y'), 'noqwertz'); assert.equal(planoPor('Space', ' '), ''); assert.equal(planoPor('KeyE', 'e'), ''); assert.equal(planoPor('KeyQ', 'й'), '');
+  const claves = (o) => (o && typeof o === 'object' ? Object.keys(o).map((k) => k + '{' + claves(o[k]) + '}').join() : typeof o), todo = (o) => (typeof o === 'string' ? o : o && typeof o === 'object' ? Object.values(o).map(todo).join('\n') : '');
+  try {
+    for (const l in TXT) {
+      pon('qwerty'); assert.equal(conTeclas(TXT[l]), TXT[l]); pon('azerty'); const f = conTeclas(TXT[l]); assert.equal(claves(f), claves(TXT[l])); assert.ok(!/\bQ\b|W A S D/.test(todo(f).replaceAll('Z Q S D', '')), l); assert.ok(todo(f).includes('Z Q S D')); assert.equal(f.lvl(3), TXT[l].lvl(3)); assert.equal(tecla('Q'), 'A'); assert.equal(tecla('E'), 'E');
+      pon('qwertz'); assert.equal(tecla('Y'), 'Z'); const g = conTeclas(TXT[l]); assert.ok(todo(g).includes('W A S D')); assert.equal(todo(g).split('\n').filter((s, i) => s !== todo(TXT[l]).split('\n')[i] && !/\bZ:/.test(s)).length, 0);
+    }
+  } finally { pon('qwerty'); } assert.equal(teclado(), 'qwerty');
+});
