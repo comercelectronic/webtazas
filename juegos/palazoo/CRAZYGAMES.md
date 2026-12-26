@@ -24,11 +24,13 @@ Street padel with attitude. Bounce, aim, smash it out of the glass cage and clim
 
 ## Description
 
-Palazoo is a 3D street padel game: fast 2 vs 2 rallies inside a glass court where the ball stays alive off the walls. Pick one of eight beasts, each with its own stats and power, and play for the courts of the city.
+Palazoo is a 3D street padel game: fast 2 vs 2 rallies inside a glass court where the ball stays alive off the walls. Pick your first player out of three, win over the rest and build a crew of twelve beasts, each with its own stats, power and missions.
 
 Every shot is yours. Hold to charge, aim while you hold, and let go at the right moment. Too soft and it sits up, too hard and it flies out. The serve takes two taps: one to bounce the ball, one to hit it. Catch it at the very top for your fastest serve. You call the tactics too: send your partner to the net to press, or back to defend. When the ball hangs high, jump and smash it, but pick your moment: smash a low ball and it ends in the net.
 
-- Adventure: 30 levels in five worlds, with a giant boss at the end of each one and a story about who cut the lights
+- Adventure: 54 levels in nine worlds, with a giant boss at the end of each one and a story about who cut the lights
+- Nine courts with their own twist: portals, waves, conveyor belts, a dust devil, a passing train and blackouts
+- Character missions: three for each beast, with a Chrome look for finishing them
 - League: seven divisions, monthly seasons and rivals who remember you and come back for a rematch
 - Cup of the day: eight pairs, three matches, a new bracket every day
 - Online: 1 vs 1 or 2 vs 2 against real players, or a private room with friends

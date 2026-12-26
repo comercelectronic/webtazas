@@ -12,10 +12,11 @@ export class Bot {
     if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = m.rule.type === 'sets' ? .7 + r() * .5 : .52 + r() * .2; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
     this.wait = 0; this.sx = undefined; if (m.phase !== 'play') { this.plan = null; return inp; }
     // Reacción: tarda un poco en leer cada golpe del rival.
-    if (this.seen !== m.hitAt) { this.seen = m.hitAt; this.react = m.last === b.team ? .1 : .42 - s * .22 + r() * .14 + (q.hid && m.last !== b.team ? .4 : 0); this.plan = null; this.t = 0; this.off = [(r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .85), (r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .7)]; }
-    if (this.path !== m.path) { this.path = m.path; this.plan = null; }
-    const now = m.t - m.hitAt; let to; const mates = m.men.filter((k) => k.team === b.team), mate = mates.find((k) => k !== b);
-    if (now < this.react) to = [b.x + b.vx * .1, b.z];
+    if (this.seen !== m.hitAt) { this.seen = m.hitAt; this.react = m.last === b.team ? .1 : .42 - s * .22 + r() * .14 + (q.hid && m.last !== b.team ? .4 : 0) + (m.dark ? .1 : 0); this.plan = null; this.t = 0; this.off = [(r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .85), (r() - .5) * 2 * (1 - s) * (q.hid ? 1.9 : .7)]; }
+    const now = m.t - m.hitAt; if (this.path !== m.path) { if (q.cut && this.cutAt !== m.hitAt && m.last !== b.team) { this.cutAt = m.hitAt; this.react = now + .4 - s * .16 + r() * .12; } this.path = m.path; if (m.gim !== 'tren' || !this.plan) this.plan = null; }
+    if (q.pow === 'cuervo' && m.last !== b.team && this.fool !== m.hitAt) { this.fool = m.hitAt; const l = m.fx.filter((f) => f.type === 'deco'); this.fk = l.length && r() < .82 - s * .36 ? l[Math.floor(r() * l.length)].k : -1; } let to; const mates = m.men.filter((k) => k.team === b.team), mate = mates.find((k) => k !== b);
+    const dc = q.pow === 'cuervo' && this.fk >= 0 && m.last !== b.team ? m.fx.find((f) => f.type === 'deco' && f.k === this.fk) : null;
+    if (now < this.react) to = [b.x + b.vx * .1, b.z]; else if (dc) { this.plan = null; to = [clamp(dc.x + dc.vx * .7, -W + .8, W - .8), clamp((dc.z + dc.vz * .7) * sd, 2, L - 1.4) * sd]; }
     else if (m.last !== b.team) {
       this.t -= dt; if (!this.plan || this.t <= 0) { this.t = .12; this.plan = this.choose(m, b, mate); }
       const p = this.plan;

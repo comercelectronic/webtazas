@@ -42,5 +42,5 @@ export class Stage {
   }
   fit() { const k = this.court, lv = this.lv; LOOKS.n.value = lv.fur; LOOKS.det.value = lv.det; if (!k) return; for (const c of k.crowd) c.m.count = Math.floor(c.n * lv.crowd); const s = k.sun; s.castShadow = lv.shadow > 0; if (lv.shadow && s.shadow.mapSize.x !== lv.shadow) { s.shadow.mapSize.set(lv.shadow, lv.shadow); if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } } }
   setCourt(k) { if (this.court) { this.scene.remove(this.court.g); this.court.dispose(); this.scene.environment = null; } this.court = k; this.scene.environmentIntensity = k.ei; this.scene.add(k.g); this.scene.fog = k.fog; this.fit(); }
-  render(dt) { this.R.info.reset(); const k = this.court; if (k && this.scene.environment !== (this.lv.lite ? null : k.env)) this.scene.environment = this.lv.lite ? null : k.env; this.comp.render(dt); }
+  render(dt) { this.R.info.reset(); const k = this.court; if (k && k.ei2 !== undefined) this.scene.environmentIntensity = k.ei2; if (k && this.scene.environment !== (this.lv.lite ? null : k.env)) this.scene.environment = this.lv.lite ? null : k.env; this.comp.render(dt); }
 }

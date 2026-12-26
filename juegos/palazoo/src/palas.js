@@ -6,7 +6,7 @@ export const PALAS = [
 ];
 export const palaOf = (id) => PALAS.find((p) => p.id === id) || PALAS[0];
 /** La que lleva cada animal cuando no lo manejas tú. */
-export const OWN = { gorila: 'volcan', rana: 'carbono', zorro: 'volcan', elefante: 'oro', pulpo: 'galaxia', lobo: 'rayo', camaleon: 'galaxia', toro: 'calavera' };
+export const OWN = { gorila: 'volcan', rana: 'carbono', zorro: 'volcan', elefante: 'oro', pulpo: 'galaxia', lobo: 'rayo', camaleon: 'galaxia', toro: 'calavera', tiburon: 'rayo', hiena: 'carbono', cocodrilo: 'oro', cuervo: 'calavera' };
 const F = { r: [.182, .365, .125, .1, .56], l: [.176, .41, .1, .095, .58], d: [.176, .47, .075, .135, .585] };
 const outline = (o, f) => { const [w, m, k, b, t] = F[f]; o.moveTo(-.024, .13); o.bezierCurveTo(-.06, .2, -w, m - .13, -w, m); o.bezierCurveTo(-w, m + k, -b, t, 0, t); o.bezierCurveTo(b, t, w, m + k, w, m); o.bezierCurveTo(w, m - .13, .06, .2, .024, .13); o.closePath(); };
 const holes = (f) => { const y = F[f][1] + (f === 'd' ? -.03 : .005), l = []; for (const [r, n] of [[0, 1], [.052, 6], [.102, 11]]) for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r * 9; l.push([Math.cos(a) * r, y + Math.sin(a) * r]); } return l; };

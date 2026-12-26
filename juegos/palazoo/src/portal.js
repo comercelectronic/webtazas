@@ -18,7 +18,7 @@ export const party = () => { if (portal.sdk) quiet(() => portal.sdk.game.happyti
     on(true) al empezar y on(false) al acabar, aunque llegue cuando ya se está jugando. */
 export function ad(on) { return new Promise((r) => { const s = portal.sdk; if (!s || !s.ad) return r(); let t = setTimeout(r, 6000), seen = false; const end = () => { clearTimeout(t); if (seen) on(false); seen = false; r(); }; quiet(() => s.ad.requestAd('midgame', { adStarted: () => { clearTimeout(t); t = setTimeout(end, 9e4); seen = true; on(true); }, adFinished: end, adError: end })); }); }
 export const kept = () => (portal.sdk && portal.sdk.data ? quiet(() => portal.sdk.data.getItem('palazoo')) : null);
-export const keep = (t) => { if (portal.sdk && portal.sdk.data) quiet(() => portal.sdk.data.setItem('palazoo', t)); };
+export const keep = (t) => { if (!portal.sdk || !portal.sdk.data) return false; let ok = false; quiet(() => { portal.sdk.data.setItem('palazoo', t); ok = true; }); return ok; };
 /** Sala abierta: el portal enseña el botón de invitar mientras cabe alguien y deja entrar a los amigos. */
 let inRoom = ''; export function room(code, free) { const g = portal.sdk && portal.sdk.game, k = code + (free ? '+' : ''); if (!g || k === inRoom) return; inRoom = k; if (code) { quiet(() => (free ? g.showInviteButton && g.showInviteButton({ s: code }) : g.hideInviteButton && g.hideInviteButton())); quiet(() => g.updateRoom && g.updateRoom({ roomId: code, isJoinable: free, inviteParams: { s: code } })); } else { quiet(() => g.hideInviteButton && g.hideInviteButton()); quiet(() => g.leftRoom && g.leftRoom()); } }
 /** Lo que trae el enlace con el que se ha entrado: a (ficha de un amigo), l (liga) y s (sala). */

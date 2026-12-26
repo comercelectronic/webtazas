@@ -35,7 +35,7 @@ test('marcador 15, 30, 40, punto de oro y fin a dos juegos', () => {
 test('cada poder hace algo y solo con la barra llena', () => {
   for (const { id } of S.CAST) {
     const m = live([id, 'toro', 'gorila', 'rana']), b = m.men[0]; b.energy = 99; assert.equal(m.power(b), false); b.energy = 100; assert.equal(m.power(b), true); assert.equal(b.energy, 0);
-    assert.ok(b.sup || b.fast > 0 || m.fx.length > 0, id); if (m.fx.length) assert.ok(m.fx.every((f) => f.team === 1));
+    assert.ok(b.sup || b.fast > 0 || m.fx.length > 0, id); if (m.fx.length) assert.ok(m.fx.every((f) => f.team === (f.type === 'shell' ? 0 : 1)));
   }
 });
 test('la pala mejora solo a quien juega', () => {
@@ -63,19 +63,19 @@ test('la estrella llena media barra a quien pasa la bola por ella y caduca si na
   m = live(FOUR, 0); m.star = { x: 4, y: 2, z: 0, t: H / 2 }; m.ball.p = [-4, 3, 6]; m.ball.v = [0, 0, 0]; ev = run(m, H); assert.equal(m.star, null); assert.ok(!ev.some((e) => e.type === 'star'));
 });
 
-const POOL = ['gorila', 'rana', 'zorro', 'toro', 'pulpo', 'camaleon', 'lobo', 'elefante'];
+const POOL = S.CAST.map((c) => c.id);
 /** Juega un partido entero con bots en los dos lados. */
 const whole = (o, sk, seed, max = 400) => {
   const r = seeded(seed), m = new S.Match({ ...o, rng: r }), bots = m.men.map((b) => new Bot(b.id, b.team ? sk : .7, r)), ev = []; let t = 0;
   while (m.phase !== 'end' && t < max) { m.step(H, bots.map((b) => b.think(m, H))); ev.push(...m.events.splice(0)); t += H; for (const b of m.men) assert.ok(Number.isFinite(b.x + b.z + b.energy + b.sz), 'posición'); assert.ok(m.ball.p.every(Number.isFinite), 'bola'); }
   return { m, ev, t };
 };
-test('aventura: 30 niveles con rivales, regla y textos propios', () => {
-  assert.equal(N.TOTAL, 30); assert.equal(new Set(N.WORLDS.map((w) => w.prize)).size, 5);
+test('aventura: 54 niveles con rivales, regla y textos propios', () => {
+  assert.equal(N.TOTAL, 54); assert.equal(POOL.length, 12); assert.equal(new Set(N.WORLDS.map((w) => w.prize)).size, 9);
   for (let i = 0; i < N.TOTAL; i++) { const lv = N.levelAt(i); assert.equal(lv.t === 'boss', i % N.PER === N.PER - 1, `jefe en ${i}`); for (const l of Object.values(TXT)) { assert.ok(l.goal[lv.t] && l.type[lv.t] && l.place[lv.place]); if (lv.mut) assert.equal(l.mut[lv.mut].length, 2); }
-    for (const who of POOL) { const mate = POOL[(POOL.indexOf(who) + 1) % 8], o = N.setup(lv, who, mate, POOL); if (lv.t !== 'boss') assert.equal(new Set(o.cast).size, o.cast.length, `repetidos en ${i} con ${who}`); assert.ok(o.cast.every((k) => POOL.includes(k))); } }
+    for (const who of POOL) { const mate = POOL[(POOL.indexOf(who) + 1) % POOL.length], o = N.setup(lv, who, mate, POOL); if (lv.t !== 'boss') assert.equal(new Set(o.cast).size, o.cast.length, `repetidos en ${i} con ${who}`); assert.ok(o.cast.every((k) => POOL.includes(k))); } }
 });
-for (const w of [0, 1, 2, 3, 4]) test(`mundo ${w + 1}: todos los niveles terminan y sin valores raros`, () => {
+for (const w of N.WORLDS.keys()) test(`mundo ${w + 1}: todos los niveles terminan y sin valores raros`, () => {
   for (let i = w * N.PER; i < (w + 1) * N.PER; i++) { const lv = N.levelAt(i), { m, t } = whole(N.setup(lv, 'zorro', 'toro', POOL), lv.sk, 31 + i); assert.equal(m.phase, 'end', `nivel ${i + 1} no acaba en ${Math.round(t)} s`); assert.ok(m.win === 0 || m.win === 1); assert.ok(m.stars >= 0 && m.stars <= 3); }
 });
 test('modo locura: cambia de regla cada dos puntos y sin repetir la anterior', () => {
@@ -242,8 +242,10 @@ test('historia: mismas escenas en los tres idiomas y cada una en su momento', as
   const { SCENES, CAPS, CUENTO, TITULOS, APUROS, PIQUES, due, dueLiga, seenOf } = await import('../juegos/palazoo/src/cuento.mjs'), kinds = S.CAST.map((c) => c.id).sort(), all = Object.keys(SCENES);
   for (const l of ['es', 'en', 'ca']) { assert.deepEqual(Object.keys(CUENTO[l]).sort(), [...all].sort()); for (const k of all) { assert.equal(CUENTO[l][k].length, SCENES[k].s.length, l + k); for (const t of CUENTO[l][k]) assert.ok(t.length > 3 && t.length < 150, t); } assert.deepEqual(Object.keys(PIQUES[l]).sort(), kinds); for (const k of kinds) { assert.equal(PIQUES[l][k].length, 4); for (const t of PIQUES[l][k]) assert.ok(t.length < 34, t); } assert.equal(TITULOS[l].length, CAPS.length, l); assert.deepEqual(Object.keys(APUROS[l]).sort(), Object.keys(APUROS.es).sort()); }
   assert.deepEqual(CAPS.flat().sort(), [...all].sort(), 'todas las escenas se pueden volver a ver');
-  for (const k of all) for (const s of SCENES[k].s) for (const w of [s.by, ...(s.on || [])]) assert.ok(['', 'yo', 'col', ...kinds].includes(w));
-  const st = [], seen = [], told = []; for (let i = 0; i < 30; i++) { for (const k of due(st, seen, i, 1)) { seen.push(k); told.push(k); } st[i] = 1; } told.push(...due(st, seen, 0)); assert.deepEqual(told.filter((k, i) => told.indexOf(k) !== i), [], 'ninguna se repite'); assert.deepEqual(told, ['m0', 'intro', 'b0', 'f0', 'w1', 'm1', 'b1', 'f1', 'w2', 'm2', 'b2', 'f2', 'w3', 'm3', 'b3', 'f3', 'w4', 'm4', 'b4', 'f4'].sort((a, b) => (a === 'intro' ? -1 : b === 'intro' ? 1 : 0))); assert.deepEqual(due(st, told, 29, 1), []);
+  for (const k of all) for (const s of SCENES[k].s) for (const w of [s.by, ...(s.on || [])]) assert.ok(['', 'yo', 'col', 'riv', ...kinds].includes(w));
+  const cuenta = (riv) => { const st = [], seen = [], told = []; for (let i = 0; i < N.TOTAL; i++) { for (const k of due(st, seen, i, 1, riv)) { seen.push(k); told.push(k); } st[i] = 1; } told.push(...due(st, seen, 0, 0, riv)); return { st, told }; }, mundos = N.WORLDS.flatMap((_, w) => [...(w ? ['w' + w] : []), 'm' + w, 'b' + w, 'f' + w]), { st, told } = cuenta('');
+  assert.deepEqual(told.filter((k, i) => told.indexOf(k) !== i), [], 'ninguna se repite'); assert.deepEqual([...told].sort(), ['intro', ...mundos].sort()); assert.deepEqual(told.filter((k) => /^[wbf]/.test(k)), mundos.filter((k) => k[0] !== 'm')); assert.deepEqual(due(st, told, N.TOTAL - 1, 1), []);
+  const con = cuenta('zorro').told; assert.equal(con[0], 'w0', 'el primer rival se presenta antes del primer partido'); assert.ok(con.indexOf('d0') > con.indexOf('intro') && con.indexOf('d0') < con.indexOf('m0'), 'y se une al pasar el nivel 3'); assert.deepEqual(con.filter((k) => !/^[wd]0$/.test(k)).sort(), [...told].sort());
   const vis = []; for (const d of [0, 1, 2, 3, 4, 5, 6]) vis.push(...dueLiga(vis, d).map((k) => { return k; })); assert.deepEqual(vis, ['l0', 'l3', 'l6']);
   assert.deepEqual(due(Array(8).fill(1), seenOf(undefined, Array(8).fill(1)), 8, 1), ['intro'], 'quien ya jugaba solo ve el principio'); assert.deepEqual(seenOf(['intro', 'x', 3], []), ['intro']);
 });
@@ -412,5 +414,35 @@ test('cada personaje tiene su manera de correr, de esperar, de celebrar y de enf
     assert.ok(ESTILO[k], k); for (const [t, set] of [['fiesta', FIESTA], ['enfado', ENFADO]]) { assert.equal(set[k].length, 2); for (const f of set[k]) for (let u = 0; u < 2.4; u += .05) { const o = f(u); assert.ok(poses.has(o.p), `${k} ${t} ${o.p}`); for (const v of Object.values(o)) if (typeof v === 'number') assert.ok(Number.isFinite(v)); assert.ok((o.y || 0) >= -.001 && (o.y || 0) < 1.4); } assert.ok(!seen.has(set[k]), k); seen.add(set[k]); }
     for (const g of ESPERA[k]) for (let u = 0; u <= 1; u += .1) { const o = g.f(u); assert.ok(!o.p || poses.has(o.p), `${k} ${o.p}`); }
   }
-  assert.equal(new Set(kinds.map((k) => JSON.stringify(ESTILO[k]))).size, 8, 'ninguno corre igual que otro');
+  assert.equal(new Set(kinds.map((k) => JSON.stringify(ESTILO[k]))).size, 12, 'ninguno corre igual que otro');
+});
+
+import * as Q from '../juegos/palazoo/src/misiones.mjs';
+import { mejor } from '../juegos/palazoo/src/guardado.mjs';
+test('primera vez: se elige entre tres, otro es la pareja y el tercero, el rival que se une al pasar el nivel 3', () => {
+  for (const k of Q.INI) { const p = Q.PAREJA[k], r = Q.rivalDe(k); assert.deepEqual([k, p, r].sort(), [...Q.INI].sort()); assert.equal(Q.unido(k, []), false); assert.equal(Q.unido(k, [1, 1, 1]), true);
+    for (const i of [0, 2]) { const o = N.setup(N.levelAt(i), k, p, POOL, r); assert.equal(o.cast[2], r, `rival del nivel ${i + 1}`); assert.equal(new Set(o.cast).size, o.cast.length); } assert.ok(!N.setup(N.levelAt(5), k, p, POOL, r).cast.includes(r), 'en el jefe no sale'); }
+  assert.equal(Q.rivalDe(''), ''); assert.equal(Q.unido('', []), true, 'quien ya jugaba conserva a los tres'); const vacia = { ini: '', games: 0, st: [], tips: {} }; assert.equal(Q.nuevo(vacia), true); for (const o of [{ ini: 'rana' }, { games: 2 }, { st: [0, 1] }, { tips: { gym: 1 } }]) assert.equal(Q.nuevo({ ...vacia, ...o }), false);
+  for (const l of Object.values(TXT)) { assert.deepEqual(Object.keys(l.ini.k).sort(), [...Q.INI].sort()); for (const id of ['hCup', 'hLiga', 'hNet', 'hAmi', 'hQuick', 'hGym', 'hDay']) assert.ok(l.que[id].length > 10 && l.que[id].length < 130, id); }
+});
+test('misiones: tres por personaje, avanzan, pagan una vez y las tres dan el color Cromo', () => {
+  assert.deepEqual(Object.keys(Q.MIS).sort(), [...POOL].sort()); for (const [k, o] of Object.entries(Q.MIS)) { assert.equal(Object.keys(o).length, 3, k); for (const id of Object.keys(o)) for (const l of Object.values(TXT)) assert.match((l.mis[id] || l.reto[id])(12), /12/, id); }
+  const m = Q.limpia({ zorro: [3, 'x', 1e9], otro: [1], gorila: 7 }); assert.deepEqual(m.zorro, [3, 0, Q.MIS.zorro.win]); assert.deepEqual(m.gorila, [0, 0, 0]); assert.equal(Object.keys(m).length, 12); assert.deepEqual(Q.limpia(m), m); assert.equal(Q.hechas(m, 'zorro'), 1);
+  let r = Q.suma(m, 'zorro', { edge: 5, win: 1 }); assert.deepEqual(r, { moved: [{ id: 'edge', n: 8, goal: 25, done: false }], coins: 0, all: false }); r = Q.suma(m, 'zorro', { edge: 99, powpt: 99 }); assert.equal(r.coins, 2 * Q.PAGA); assert.equal(r.all, true); assert.equal(Q.hechas(m, 'zorro'), 3); assert.deepEqual(Q.suma(m, 'zorro', { edge: 9, win: 1 }), { moved: [], coins: 0, all: false }); assert.deepEqual(m.rana, [0, 0, 0], 'las de los demás no se tocan');
+});
+test('partida guardada: entre la del portal y la del aparato gana la que lleva más jugado', () => {
+  const a = JSON.stringify({ games: 4, st: [3, 2] }), b = JSON.stringify({ games: 4, st: [3, 3] }); assert.equal(mejor(a, b), b); assert.equal(mejor(b, a), b); assert.equal(mejor(a, ''), a); assert.equal(mejor(null, a), a); assert.equal(mejor('{roto', a), a); assert.equal(mejor(null, ''), ''); assert.equal(mejor('[]', '3'), '[]');
+});
+/** Partido con una regla concreta y ya en juego. */
+const regla = (rule, cast = FOUR) => new S.Match({ cast, rule, rng: seeded(3) }), juega = (m, last = 0) => { Object.assign(m, { phase: 'play', last, lastId: last ? 2 : 0, bounces: 0, rally: 1, serve: false, hitAt: m.t }); Object.assign(m.ball, { held: 0, team: last }); };
+test('pintar el campo, racha y golpes perfectos: se cuentan y se ganan', () => {
+  let m = regla({ type: 'paint', to: 2, time: 60 }); const bota = (x, z) => { juega(m); m.ball.p = [x, .15, z]; m.ball.v = [0, -4, 0]; run(m, .05); }; bota(-3, -4); assert.equal(m.count, 1); bota(-3.1, -4); assert.equal(m.count, 1, 'la misma casilla cuenta una vez'); juega(m, 0); m.point(1, 'net'); assert.equal(m.count, 0, 'perder el punto borra una'); bota(-3, -4); bota(3, -8); assert.equal(m.count, 2); assert.ok(m.over && m.win === 0);
+  m = regla({ type: 'streak', to: 3, time: 90 }); for (const t of [0, 0, 1]) { juega(m, 0); m.point(t, 'double'); } assert.equal(m.count, 0, 'un punto perdido y se vuelve a empezar'); for (let i = 0; i < 3; i++) { assert.ok(!m.over); juega(m, 0); m.point(0, 'double'); } assert.ok(m.over && m.win === 0);
+  m = regla({ type: 'perf', to: 2, time: 80 }); for (const [ok, n] of [[true, 1], [false, 1], [true, 2]]) { juega(m, 1); m.launch(m.men[0], [0, 5, -9], [.7, .8], 'drive', '', ok, 1); assert.equal(m.count, n); } assert.ok(m.over && m.win === 0);
+});
+test('poderes nuevos: el remolino arrastra, el caparazón salva un punto, la bola de la hiena tuerce y la bandada deja bolas falsas', () => {
+  let m = live(['tiburon', 'toro', 'gorila', 'rana'], 0); m.men[0].energy = 100; m.power(m.men[0]); m.ball.p = [0, 6, -2]; m.ball.v = [0, 3, 0]; const f = m.fx.find((k) => k.type === 'vortex'), b = m.men[2]; b.x = f.x + 4; b.z = f.z; const d = () => Math.hypot(b.x - f.x, b.z - f.z), d0 = d(); run(m, .5); assert.ok(d() < d0 - .3, `arrastra a quien está cerca: ${d0} -> ${d()}`);
+  m = live(['cocodrilo', 'toro', 'gorila', 'rana'], 1); m.men[0].energy = 100; m.power(m.men[0]); m.bounces = 1; m.ball.p = [0, .2, 6]; m.ball.v = [0, -4, 1]; const ev = run(m, .1); assert.ok(ev.some((e) => e.type === 'shell'), 'devuelve la bola que iba a botar dos veces'); assert.ok(!ev.some((e) => e.type === 'point')); assert.equal(m.fx.filter((k) => k.type === 'shell').length, 0, 'y se gasta'); assert.ok(m.ball.v[2] < 0);
+  m = live(['hiena', 'toro', 'gorila', 'rana'], 0); m.ball.p = [2, 1.6, 0]; m.ball.v = [3, 2, -9]; m.ball.pow = 'hiena'; run(m, .15); assert.ok(m.ball.cut && m.ball.v[0] < 0, 'cambia de lado al pasar la red');
+  m = live(['cuervo', 'toro', 'gorila', 'rana'], 0); m.flock([0, 1, 6], 0, -8, 1, .3); const deco = m.fx.filter((k) => k.type === 'deco'); assert.equal(deco.length, 2); assert.equal(new Set(deco.map((k) => Math.sign(k.vx))).size, 2, 'una a cada lado');
 });

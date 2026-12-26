@@ -3,7 +3,7 @@
 import { CAST } from './sim.mjs';
 import { NICKS, vestir } from './gente.mjs';
 import { skillOf } from './liga.mjs';
-export const RONDAS = 3, PREMIO = [10, 20, 60], PUNTOS = 5, PISTAS = ['playa', 'feria', 'azotea'];
+export const RONDAS = 3, PREMIO = [10, 20, 60], PUNTOS = 5, PISTAS = ['playa', 'feria', 'torre'];
 const semilla = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return () => { h = (h + 0x6d2b79f5) >>> 0; let x = Math.imul(h ^ (h >>> 15), 1 | h); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 2 ** 32; }; };
 /** Cuadro de un día. La pareja 0 es la de quien juega y las otras siete, rivales. rondas[r]: los cruces, con quién pasa y el resultado;
     el primero de cada ronda es el tuyo y su rival ya se sabe. cup: tus trofeos, para que el nivel vaya contigo. */

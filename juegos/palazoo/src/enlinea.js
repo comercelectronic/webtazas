@@ -7,7 +7,7 @@ import { Nostr, Tablon, Hilo } from './cita.js';
 import { canLive, Enlace } from './red.js';
 import { portal, link, room, onJoin, instant } from './portal.js';
 export function enlinea(g, F) {
-  const { $, el, face } = g; let sala = null, slow = false, news = '', newsT = 0, want = null; const size = () => (g.save.tips.net === 1 ? 1 : 2), PL = ['', 'azotea', 'playa', 'selva', 'nieve', 'feria'];
+  const { $, el, face } = g; let sala = null, slow = false, news = '', newsT = 0, want = null; const size = () => (g.save.tips.net === 1 ? 1 : 2), PL = ['', 'azotea', 'playa', 'selva', 'nieve', 'feria', 'puerto', 'canon', 'metro', 'torre'];
   /** Con desconocidos solo se enseña un nombre que no haya escrito nadie a mano: el del portal o uno de los que pone el juego. */
   const alias = () => (portal.name || A.auto(g.save.ami.n) ? g.save.ami.n : (alias.n = alias.n || A.newNick())), me = (open) => ({ ...g.card(), n: open ? alias() : g.save.ami.n, a: alias(), pala: g.save.pala, e: g.save.trail, d: g.save.dance, c: open ? '' : F.pack() });
   const tell = (t, ms = 3600) => { news = t; newsT = performance.now() + ms; };

@@ -43,7 +43,7 @@ const cache = {};
 /** Uniformes del cielo de una pista. La foto llega después y aparece poco a poco; `ready` avisa cuando está. */
 export function skyOf(name, cols, ready, lz = 1) {
   const u = { sky: { value: null }, has: { value: 0 }, lz: { value: lz }, sa: { value: new THREE.Color(cols[0]) }, sb: { value: new THREE.Color(cols[1]) }, sc: { value: new THREE.Color(cols[2]) } }, put = (c) => { u.sky.value = c.t; u.has.value = 1; ready(c.f); };
-  if (cache[name]) put(cache[name]); else { u.sky.value = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); u.sky.value.needsUpdate = true; fetchSky(name).then((c) => c && put(c)); } return u;
+  if (!name) { u.sky.value = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); u.sky.value.needsUpdate = true; } else if (cache[name]) put(cache[name]); else { u.sky.value = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); u.sky.value.needsUpdate = true; fetchSky(name).then((c) => c && put(c)); } return u;
 }
 export async function fetchSky(name) {
   if (cache[name]) return cache[name]; try { const t = await new Promise((ok, no) => new THREE.TextureLoader().load(`cielo-${name}.webp`, ok, undefined, no)); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

@@ -27,6 +27,11 @@ export class Clay {
     let m = null; if (rot) { const e = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)).elements; m = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; } const [A, B] = R;
     return this._p({ d(x, y, z) { let a = x - c[0], b = y - c[1], d = z - c[2]; if (m) { const p = a * m[0] + b * m[1] + d * m[2], q = a * m[3] + b * m[4] + d * m[5], s = a * m[6] + b * m[7] + d * m[8]; a = p; b = q; d = s; } const l = hyp(a / A, d / B) || 1e-6, g = hyp(a / A / A, d / B / B) || 1e-6; return hyp(l * (l - 1) / g, b) - r; } }, bone, col, k, tag);
   }
+  /** Lámina triangular de canto redondo: aletas, plumas y crestas. */
+  tri(bone, col, a, b, c, r, k, tag) {
+    const S = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], D = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], X = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], ab = S(b, a), bc = S(c, b), ca = S(a, c), n = X(ab, ca), e1 = X(ab, n), e2 = X(bc, n), e3 = X(ca, n), nn = D(n, n) || 1e-9, l1 = D(ab, ab), l2 = D(bc, bc), l3 = D(ca, ca), sg = (p, o, e, l) => { const t = clamp(D(e, S(p, o)) / l, 0, 1); return hyp(p[0] - o[0] - e[0] * t, p[1] - o[1] - e[1] * t, p[2] - o[2] - e[2] * t); };
+    return this._p({ d(x, y, z) { const p = [x, y, z], pa = S(p, a); if (Math.sign(D(e1, pa)) + Math.sign(D(e2, S(p, b))) + Math.sign(D(e3, S(p, c))) >= 2) return Math.abs(D(n, pa)) / Math.sqrt(nn) - r; return Math.min(sg(p, a, ab, l1), sg(p, b, bc, l2), sg(p, c, ca, l3)) - r; }, ax: S(c, a) }, bone, col, k, tag);
+  }
   /** Marca la última forma como hueco: se resta de lo que haya hasta ese momento. */
   cut() { this.prims[this.prims.length - 1].cut = 1; return this; }
   /** Cadena de cápsulas por varios puntos [x,y,z,r]; bones: hueso de cada tramo. */
@@ -90,7 +95,7 @@ export class Clay {
 
 /** Material con borde de luz; el canal alfa del color dice qué parte lleva el color del equipo. */
 export const SKINS = {
-  sombra: ['#04050b', '#14172b', '#35e0ff', .1], toxico: ['#04110a', '#0f6b2f', '#c6ff1a', .12], lava: ['#120306', '#c4161c', '#ffc62e', .2], hielo: ['#0a1c4d', '#3d8bff', '#f2fbff', .08], neon: ['#13063a', '#c01ee0', '#4df3ff', .18], oro: ['#8a4a00', '#f7b41a', '#fff4bd', .16],
+  sombra: ['#04050b', '#14172b', '#35e0ff', .1], toxico: ['#04110a', '#0f6b2f', '#c6ff1a', .12], lava: ['#120306', '#c4161c', '#ffc62e', .2], hielo: ['#0a1c4d', '#3d8bff', '#f2fbff', .08], neon: ['#13063a', '#c01ee0', '#4df3ff', .18], oro: ['#8a4a00', '#f7b41a', '#fff4bd', .16], cromo: ['#151b2b', '#93a6c4', '#f2f8ff', .06],
   ...Object.fromEntries(MESES.map((k) => [k.id, k.c])),
 };
 /** Textura de detalle repetible: R punto de la tela, G arrugas, B pelos, A escamas y poros. Se calcula al cargar. */
@@ -106,8 +111,8 @@ export function detail() {
 }
 /** Ajustes comunes a todos los personajes: luz de borde de la pista y nivel de detalle. */
 export const LOOKS = { rc: { value: new THREE.Color('#dfe8ff') }, det: { value: 1 }, n: { value: 12 } };
-const BUMP = { rana: .75, pulpo: .6, camaleon: 1, elefante: .16, gorila: .22, toro: .22 };
-const WET = { rana: .34, pulpo: .3, camaleon: .5, elefante: .72 }, FUR = { zorro: .056, lobo: .062, gorila: .034, toro: .024 };
+const BUMP = { rana: .75, pulpo: .6, camaleon: 1, elefante: .16, gorila: .22, toro: .22, tiburon: .02, cocodrilo: 1.15, cuervo: .5 };
+const WET = { rana: .34, pulpo: .3, camaleon: .5, elefante: .72, tiburon: .7, cocodrilo: .5, cuervo: .46 }, FUR = { zorro: .056, lobo: .062, gorila: .034, toro: .024, hiena: .04 };
 const VERT = `attribute vec4 mt; attribute vec3 cb; varying vec3 vO,vNo,vH; varying vec4 vM;
 #ifdef SHELL
 uniform float uN,uL,uT; varying float vS;
@@ -125,7 +130,7 @@ vec2 plano(vec3 p){ vec3 a=abs(vNo); return a.x>a.y&&a.x>a.z?p.zy:a.y>a.z?p.xz:p
 vec3 bulto(vec3 N,vec2 dH,float fd){ vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),R1=cross(sy,N),R2=cross(N,sx); float q=dot(sx,R1)*fd; return normalize(abs(q)*N-sign(q)*(dH.x*R1+dH.y*R2)); }
 `;
 export function clayMat(team, o = {}, skin = '', kind = '', shell = false) {
-  const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 }, dt: { value: detail() }, rc: LOOKS.rc, det: LOOKS.det, wet: { value: WET[kind] || .6 }, wb: { value: BUMP[kind] || .3 }, uN: LOOKS.n, uL: { value: FUR[kind] || 0 }, uT: { value: 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; }
+  const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 }, dt: { value: detail() }, rc: LOOKS.rc, det: LOOKS.det, wet: { value: WET[kind] || .6 }, wb: { value: BUMP[kind] || .3 }, uN: LOOKS.n, uL: { value: FUR[kind] || 0 }, uT: { value: 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; } if (skin === 'cromo') { m.roughness = .16; m.metalness = .8; }
   if (shell) m.defines = { ...m.defines, SHELL: 1 };
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\nvO=position; vNo=normal; vM=mt; vH=normalMatrix*(skinMatrix*vec4(cb,0.)).xyz;')

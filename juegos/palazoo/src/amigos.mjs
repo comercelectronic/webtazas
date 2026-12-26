@@ -4,8 +4,8 @@ import { CAST, GIMS } from './sim.mjs';
 import { BALLS } from './tecnica.mjs';
 import { MESES } from './temporada.mjs';
 export const DAYS = 7, RING = 3, TIME = 75, PRIZE = [150, 90, 50], MAXS = 99990;
-const PL = ['azotea', 'playa', 'selva', 'nieve', 'feria'], MU = ['giant', 'turbo', 'mini', 'fat', 'moon', 'ice', 'ban', 'coco', 'bomb'];
-export const HATK = ['', 'gorra', 'gorro', 'banda', 'cascos', 'gafas', 'vikingo', 'aureola', 'corona'], SKINK = ['', 'sombra', 'toxico', 'lava', 'hielo', 'neon', 'oro', ...MESES.map((k) => k.id)]; // los nuevos, siempre al final: los códigos guardan la posición
+const PL = ['azotea', 'playa', 'selva', 'nieve', 'feria', 'puerto', 'canon', 'metro', 'torre'], MU = ['giant', 'turbo', 'mini', 'fat', 'moon', 'ice', 'ban', 'coco', 'bomb'];
+export const HATK = ['', 'gorra', 'gorro', 'banda', 'cascos', 'gafas', 'vikingo', 'aureola', 'corona'], SKINK = ['', 'sombra', 'toxico', 'lava', 'hielo', 'neon', 'oro', ...MESES.map((k) => k.id), 'cromo']; // los nuevos, siempre al final: los códigos guardan la posición
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
 /** Números al azar que siempre salen igual con la misma semilla. */
 export const dice = (s) => { let h = hash(s); return () => { h = (h + 0x6d2b79f5) >>> 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -19,7 +19,7 @@ export const dayIx = (d = new Date()) => (Math.floor(d.getTime() / 864e5) + 3) %
 export const hoursLeft = (d = new Date()) => Math.ceil(((weekOf(d) + 1) * 7 - 3) * 24 - d.getTime() / 36e5);
 /** La prueba de un día: pista, regla y rivales. Cada día aprieta un poco más. */
 export function prueba(week, day) {
-  const r = dice(`palazoo ${week}`), a = mixed(PL, r), b = mixed(PL, r), mu = mixed(MU, r), foes = Array.from({ length: DAYS }, () => mixed(CAST.map((c) => c.id), r).slice(0, 2)); let pl = [...a, ...b]; if (a[4] === b[0]) pl = [...a, ...b.slice(1)];
+  const r = dice(`palazoo ${week}`), a = mixed(PL, r), b = mixed(PL, r), mu = mixed(MU, r), foes = Array.from({ length: DAYS }, () => mixed(CAST.map((c) => c.id), r).slice(0, 2)); let pl = [...a, ...b]; if (a[a.length - 1] === b[0]) pl = [...a, ...b.slice(1)];
   return { week, day, place: pl[day], mut: day === 0 || day === RING ? '' : mu[day], dianas: day === RING ? 1 : 0, foes: foes[day], sk: .2 + day * .045 };
 }
 /** Lo que hay que pasarle a Match. El jueves son dianas: las mismas quince bolas para todos. Aquí no cuentan ni la pala ni el nivel del personaje: gana quien juega mejor. */

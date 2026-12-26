@@ -47,5 +47,11 @@ def nieve():
     p, v = pano('kloofendal_48d_partly_cloudy_puresky', .4); q = v[:, None, None]; return sat(p, 1.12) * np.array([.98, 1.0, 1.06]) + hexa('#ffd0c0') * step(.12, 0, q) * .12
 def feria():
     p, v = pano('belfast_sunset_puresky', .62); d = np.clip(detail(p), .3, 3)[..., None]; q = v[:, None, None]; return grad(['#0b0a2b', '#4a1f86', '#f2568c'], v) * d ** 1.3 + sat(p, 1.6) * np.array([1.1, .45, .75]) * step(.3, 0, q) * .4
-for f in (azotea, playa, selva, nieve, feria):
+def puerto():
+    p, v = pano('kloofendal_overcast_puresky', .3); d = np.clip(detail(p, 1 / 16), .3, 3)[..., None]; q = v[:, None, None]; return grad(['#0b1420', '#27405a', '#b06a3c'], v) * d ** 1.6 + hexa('#ffb060') * np.clip(d - 1.15, 0, 1) * .35 * step(.35, 0, q)
+def canon():
+    p, v = pano('wasteland_clouds_puresky', .2); q = v[:, None, None]; return sat(p, 1.35) * np.array([1.0, 1.02, 1.1]) * (1 + .15 * q) + hexa('#ffb48a') * np.exp(-(q / .16) ** 2) * .22
+def torre():
+    p, v = pano('kloppenheim_07_puresky', .6); d = np.clip(detail(p, 1 / 18), .15, 3.4)[..., None]; q = v[:, None, None]; return grad(['#04060e', '#101a34', '#1e3158'], v) * d ** 1.7 * (1 + .7 * step(.05, .5, q)) + hexa('#bcd4ff') * np.clip(d - 1.2, 0, 1.4) * .16 * step(0, .2, q)
+for f in (azotea, playa, selva, nieve, feria, puerto, canon, torre):
     if not only or f.__name__ in only: save(f.__name__, f())
