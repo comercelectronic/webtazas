@@ -45,7 +45,7 @@ test('los rivales terminan los partidos, sin valores raros, y el mejor gana más
   let good = 0; const N = 12, ids = S.CAST.map((c) => c.id), rng = seeded(21);
   for (let i = 0; i < N; i++) {
     const per = i % 3 ? 2 : 1, cast = Array.from({ length: per * 2 }, (_, k) => ids[(i * 3 + k) % 8]), m = new S.Match({ cast, rng }), bots = m.men.map((b) => new Bot(b.id, b.team ? .15 : .9, rng)); let t = 0;
-    while (m.phase !== 'end' && t < 1200) { m.step(H, bots.map((b) => b.think(m, H))); m.events.length = 0; t += H; for (const b of m.men) assert.ok(Math.abs(b.x) <= S.W && Math.abs(b.z) <= S.L && b.z * S.side(b.team) > 0); }
+    while (m.phase !== 'end' && t < 1200) { m.step(H, bots.map((b) => b.think(m, H))); m.events.length = 0; t += H; for (const b of m.men) assert.ok(Math.abs(b.x) <= S.W + S.OUTW && Math.abs(b.z) <= S.L && b.z * S.side(b.team) > 0); }
     assert.equal(m.phase, 'end'); assert.ok(m.ball.p.every(Number.isFinite)); good += m.games[0] > m.games[1];
   }
   assert.ok(good >= N * .7, `gana ${good} de ${N}`);
@@ -425,9 +425,34 @@ function caer(key, { y = 3.4, x = 0, pure = 1, f = .7, mx = 0, vy = 0 } = {}) {
 test('remate: es un botón aparte, salta a por la bola alta y va más fuerte que Golpe', () => {
   const r = caer('smash'), g = caer('hit'); assert.ok(r.hit && /smash|kick/.test(r.hit.kind), r.hit && r.hit.kind); assert.equal(r.jump, 1); assert.ok(r.y > 1.95); assert.equal(g.jump, 0, 'con Golpe no salta solo'); assert.ok(g.hit && !/smash|kick/.test(g.hit.kind), g.hit && g.hit.kind); assert.ok(r.hit.v > g.hit.v * 1.15, `${r.hit.v} ${g.hit.v}`); assert.equal(r.b.stats.smash, 1); assert.equal(g.b.stats.smash, 0);
 });
-test('remate: con la bola baja sale mal, y si está muy baja acaba en la red', () => {
-  const l = caer('smash', { y: 1.5, vy: 1.4 }); assert.equal(l.hit.kind, 'flub'); assert.ok(!l.hit.perfect); assert.equal(l.b.stats.smash, 0);
-  const n = caer('smash', { y: .9, vy: .6 }); assert.equal(n.hit.kind, 'flub'); let red = 0; for (let i = 0; i < 2 / H && n.m.phase === 'play'; i++) { n.m.step(H, [{}, {}]); red += n.m.events.splice(0).filter((e) => e.type === 'point' && e.team === 1).length; } assert.equal(red, 1, 'el punto es del rival');
+test('remate con la bola baja: dejada en la pista y, pegado al cristal, contra tu propia pared', () => {
+  const l = caer('smash', { y: 1.5, vy: 1.4 }); assert.equal(l.hit.kind, 'drop'); assert.ok(!l.hit.perfect); assert.equal(l.b.stats.smash, 0);
+  // Desde muchos sitios del fondo: la bola va a tu cristal, pasa la red y bota en el campo rival
+  const r = seeded(5); for (let k = 0; k < 60; k++) {
+    const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, pure: 1, items: [], rng: r }), b = m.men[0]; m.phase = 'play'; m.last = 1; m.lastId = 1; m.serve = false; m.bounces = 1; Object.assign(b, { x: (r() - .5) * 9, z: S.GLASS + .2 + r() * 2.4 }); m.men[1].z = -11; Object.assign(m.ball, { p: [b.x + .5, .5 + r() * 1.2, b.z - .2], v: [0, 1, 1], held: 0, n: 1 }); m.hitAt = m.t; m.redo(); const ev = [];
+    for (let i = 0; i < 4 / H && !ev.some((e) => e.type === 'bounce'); i++) { m.step(H, [{ smash: i < 30 + r() * 60, ax: r() * 2 - 1 }, {}]); ev.push(...m.events.splice(0)); }
+    const h = ev.find((e) => e.type === 'hit'), n = ev.findIndex((e) => e.type === 'hit'), w = ev.findIndex((e, i) => i > n && e.type === 'wall'), o = ev.find((e) => e.type === 'bounce'); assert.equal(h && h.kind, 'pared', JSON.stringify(ev)); assert.ok(w > 0 && ev[w].p[2] > 12, 'toca su cristal'); assert.ok(o && o.side === 1, 'bota en el otro campo'); assert.ok(!ev.some((e) => e.type === 'point'));
+  }
+});
+test('un golpe se cambia por otro sin soltar y conserva la fuerza', () => {
+  const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, pure: 1, items: [], rng: seeded(3) }), b = m.men[0]; m.phase = 'play'; m.last = 1; m.ball.held = 0; m.ball.p = [0, 3, -9]; m.ball.v = [0, 0, 0]; m.redo(); for (let i = 0; i < 60; i++) { m.ball.p = [0, 3, -9]; m.ball.v = [0, 0, 0]; m.step(H, [{ hit: true }, {}]); } const c = b.charge; assert.ok(c > .4); m.step(H, [{ lob: true }, {}]); assert.equal(b.want, 'lob'); assert.ok(b.charge >= c); m.step(H, [{}, {}]); m.step(H, [{}, {}]); m.step(H, [{ hit: true }, {}]); assert.ok(b.charge < .05, 'si se suelta y se vuelve a pulsar, empieza de cero');
+});
+/** Una bola que ya ha botado en el campo de quien juega y se va por el lado sx. */
+function salida(o = {}, sx = 1) {
+  const m = new S.Match({ cast: FOUR, pure: 1, items: [], rng: seeded(8), rule: { type: 'points', to: 9 }, ...o }); m.phase = 'play'; m.last = 1; m.lastId = 2; m.serve = false; m.rally = 4; m.bounces = 1; Object.assign(m.ball, { p: [sx * 5.8, 3.7, 6], v: [sx * 8, 4, 4], held: 0, n: 1 }); Object.assign(m.men[0], { x: sx * 3, z: 7 }); m.men[1].x = -sx * 3; m.hitAt = m.t; m.redo(); return m;
+}
+test('la bola que bota y sale por un lado sigue viva: se sale por la puerta y se devuelve', () => {
+  for (const sx of [1, -1]) {
+    let m = salida({}, sx), ev = []; for (let i = 0; i < 4 / H && m.phase === 'play'; i++) { m.step(H, [{}, {}, {}, {}]); ev.push(...m.events.splice(0)); } assert.ok(ev.some((e) => e.type === 'fuera' && e.team === 0)); const p = ev.find((e) => e.type === 'point'); assert.equal(p.team, 1, 'si nadie sale, el punto es de quien remató'); assert.equal(p.why, 'over');
+    m = salida({}, sx); ev = []; const b = m.men[0]; let paso = null, x0 = b.x; for (let i = 0; i < 6 / H && m.phase === 'play' && !ev.some((e) => e.type === 'bounce'); i++) { const f = Math.abs(b.x) > S.W; m.step(H, [{ mx: f && Math.abs(b.x) > Math.abs(m.ball.p[0]) ? 0 : sx, mz: f ? Math.sign(m.ball.p[2] - b.z) * .8 : 0, hit: f && m.ball.p[1] < 3 }, {}, {}, {}]); if (Math.abs(x0) <= S.W && Math.abs(b.x) > S.W) paso = b.z; x0 = b.x; ev.push(...m.events.splice(0)); }
+    assert.ok(paso !== null && paso >= S.DOOR[0] - .01 && paso <= S.DOOR[1] + .01, `sale por la puerta: ${paso}`); const h = ev.find((e) => e.type === 'hit' && !e.id); assert.equal(h && h.kind, 'fuera'); assert.equal(ev.find((e) => e.type === 'bounce').side, 1, 'cae en el campo rival'); assert.ok(m.phase === 'play');
+    for (let i = 0; i < 4 / H && Math.abs(b.x) > S.W; i++) { m.phase = 'play'; m.phaseT = 9; m.ball.p = [0, 5, -8]; m.ball.v = [0, 0, 0]; m.hitAt = m.t; m.step(H, [{ mx: -sx, mz: 0 }, {}, {}, {}]); } assert.ok(Math.abs(b.x) < S.W, 'y se vuelve a entrar');
+  }
+  const c = salida({ cerrada: 1 }), ev = []; for (let i = 0; i < 2 / H && c.phase === 'play'; i++) { c.step(H, [{}, {}, {}, {}]); ev.push(...c.events.splice(0)); } assert.ok(!ev.some((e) => e.type === 'fuera'), 'en el metro no se sale'); assert.ok(ev.some((e) => e.type === 'point' && e.team === 1));
+  const n = new S.Match({ cast: FOUR, pure: 1, items: [], rng: seeded(8) }); n.phase = 'play'; n.last = 1; n.ball.held = 0; n.ball.p = [0, 5, -8]; n.redo(); n.men[0].x = 5; n.men[0].z = 3; for (let i = 0; i < 1 / H; i++) { n.ball.p = [0, 5, -8]; n.ball.v = [0, 0, 0]; n.hitAt = n.t; n.step(H, [{ mx: 1 }, {}, {}, {}]); } assert.ok(n.men[0].x < S.W, 'sin bola fuera la puerta no deja salir');
+});
+test('los rivales buenos sacan bolas por el lado, salen a por ellas y juegan contra su pared', () => {
+  let fuera = 0, salva = 0, pared = 0; for (let k = 1; k < 7; k++) { const r = seeded(k * 13), m = new S.Match({ cast: FOUR, rng: r, rule: { type: 'points', to: 9 }, pure: 1 }), B = m.men.map((b) => new Bot(b.id, .7, r)); for (let i = 0; i < 200 / H && !m.over; i++) { m.step(H, B.map((b) => b.think(m, H))); for (const e of m.events.splice(0)) { if (e.type === 'fuera') fuera++; if (e.type === 'hit' && e.kind === 'fuera') salva++; if (e.type === 'hit' && e.kind === 'pared') pared++; } for (const b of m.men) assert.ok(Math.abs(b.x) <= S.W + S.OUTW && Math.abs(b.z) < S.L); } } assert.ok(fuera >= 4 && salva >= 1 && salva < fuera && pared >= 4, JSON.stringify({ fuera, salva, pared }));
 });
 test('remate: viaja por la red y lo ve quien juega contigo', () => {
   const o = E.read({ ...E.press({ mx: 0, mz: 0, smash: true, ax: .2 }, 1, 1), at: performance.now() }); assert.equal(o.smash, true); assert.equal(o.hit, false); const m = new S.Match({ cast: FOUR, items: [], rng: seeded(2) }), c = new S.Match({ cast: FOUR, items: [], rng: seeded(2) }); m.men[2].want = 'smash'; const s = E.turn(E.pack(m), 2); E.put(c, s, s, 0); assert.equal(c.men[0].want, 'smash');
