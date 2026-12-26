@@ -45,11 +45,12 @@ function demanar() {
         <div class="field"><label for="co-tel">Telèfon <small>(opcional)</small></label><input class="input" id="co-tel" name="telefon" type="tel" autocomplete="tel" maxlength="30"></div>
       </div>
       <div class="field"><label for="co-adreca">Adreça</label><input class="input" id="co-adreca" name="adreca" autocomplete="street-address" required maxlength="200" placeholder="Carrer, número, pis i porta"></div>
-      <div class="comanda__fila comanda__fila--3">
-        <div class="field"><label for="co-cp">Codi postal</label><input class="input" id="co-cp" name="codi_postal" autocomplete="postal-code" required maxlength="12"></div>
+      <div class="comanda__fila${site.shipping.countries.length > 1 ? ' comanda__fila--3' : ''}">
+        <div class="field"><label for="co-cp">Codi postal</label><input class="input" id="co-cp" name="codi_postal" autocomplete="postal-code" required ${site.shipping.countries.length > 1 ? 'maxlength="12"' : 'maxlength="5" inputmode="numeric" pattern="[0-9]{5}" title="Cinc xifres"'}></div>
         <div class="field"><label for="co-poblacio">Població</label><input class="input" id="co-poblacio" name="poblacio" autocomplete="address-level2" required maxlength="80"></div>
-        <div class="field"><label for="co-pais">País</label><select class="input" id="co-pais" name="pais" autocomplete="country-name">${site.shipping.countries.map((c) => `<option>${PAISOS[c] || c}</option>`).join('')}</select></div>
+${site.shipping.countries.length > 1 ? `        <div class="field"><label for="co-pais">País</label><select class="input" id="co-pais" name="pais" autocomplete="country-name">${site.shipping.countries.map((c) => '<option>' + (PAISOS[c] || c) + '</option>').join('')}</select></div>` : `        <input type="hidden" name="pais" value="${PAISOS[site.shipping.countries[0]]}">`}
       </div>
+      ${site.shipping.countries.length > 1 ? '' : '<p class="form-note">Només enviem a adreces d\'Espanya.</p>'}
       <div class="field"><label for="co-notes">Vols dir-nos alguna cosa? <small>(opcional)</small></label><textarea class="input" id="co-notes" name="comentaris" rows="3" maxlength="1500" placeholder="Per exemple: és un regal i l'hauria de tenir el dia 14"></textarea></div>
       <label class="check" for="co-privacitat"><input type="checkbox" id="co-privacitat" name="privacitat" value="si" required><span>He llegit la informació sobre protecció de dades.</span></label>
       <p class="form-note">Responsable: el titular ${esc(site.brandOf)}. Finalitat: gestionar la teva comanda. Base legal: aplicar les mesures que ens demanes abans del contracte i executar-lo. Les dades es desen a Netlify (allotjament). Drets i més informació a la <a href="/privacitat/">política de privacitat</a>.</p>

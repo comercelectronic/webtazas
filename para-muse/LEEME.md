@@ -72,7 +72,7 @@ Es cuando más se nota responder.
 
 - Contesta a todos los comentarios con una frase, no con un emoji.
 - Si alguien pregunta el precio, el de Paco es siempre el mismo: «11,95 €, con el envío a España incluido. El enlace está en la bio». En El Glopet algunas tazas están de oferta: mira antes el precio de esa taza en la web («11,95 €, amb l'enviament gratuït. L'enllaç és a la bio»).
-- Si alguien escribe desde fuera de España por una taza de Paco: «De momento solo enviamos a España. ¡Gracias por preguntar!».
+- Si alguien escribe desde fuera de España: «De momento solo enviamos a España. ¡Gracias por preguntar!». En El Glopet: «De moment només enviem a Espanya. Gràcies per preguntar!».
 - Si alguien pide una taza por mensaje, pásaselo a la tienda. No confirmes plazos, colores ni encargos por tu cuenta.
 - Si alguien se queja o tiene un problema con un pedido, no lo resuelvas en público: «Escríbenos por mensaje y lo miramos», y avisa a la tienda.
 

@@ -901,3 +901,10 @@ test('devolucions: les personalitzades avisen abans de demanar-les que no es pod
   assert.match(llegeix('tasses/niu/index.html'), /Aquesta tassa la pots tornar: tens 14 dies naturals/);
   assert.match(llegeix('index.html'), /Les personalitzades es fan expressament per a tu i no es poden tornar, tret que/);
 });
+
+test('enviaments: només a Espanya, a tota la web', () => {
+  assert.deepStrictEqual(site.shipping.countries, ['ES']);
+  const llegeix = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  for (const f of ['index.html', 'demanar/index.html', 'tasses/niu/index.html']) assert.doesNotMatch(llegeix(f), /Andorra|Alemanya|"addressCountry":"(?!ES)/, f);
+  assert.match(llegeix('demanar/index.html'), /name="pais" value="Espanya"[\s\S]*Només enviem a adreces d'Espanya/);
+});

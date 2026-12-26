@@ -19,14 +19,9 @@
     "minBusinessDays": 3,
     "maxBusinessDays": 7,
     "countries": [
-      "ES",
-      "FR",
-      "PT",
-      "AD",
-      "IT",
-      "DE"
+      "ES"
     ],
-    "countriesLabel": "Espanya, Andorra, França, Portugal, Itàlia i Alemanya",
+    "countriesLabel": "tot Espanya",
     "carrier": null
   },
   "productSpecs": [
