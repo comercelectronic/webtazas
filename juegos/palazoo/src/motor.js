@@ -33,6 +33,8 @@ export class Stage {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1, .2, 420); this.q = q; this.court = null; this.points = []; this.size();
   }
   get lv() { return LEVEL[this.q]; }
+  /** ¿Pinta el procesador porque no hay tarjeta gráfica disponible? Pasa en ordenadores de escuela y con la aceleración apagada. */
+  get soft() { const g = this.R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software|basic render/i.test(String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER))); }
   size() {
     const { R, cam, lv } = this, px = this.force ? 1 : Math.min(lv.px, devicePixelRatio || 1), W = this.W = this.force ? this.force[0] : innerWidth, H = this.H = this.force ? this.force[1] : innerHeight; R.setPixelRatio(px); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); if (this.comp) { for (const p of this.comp.passes) if (p.dispose) p.dispose(); this.comp.dispose(); }
     const w = Math.max(2, Math.floor(W * px)), h = Math.max(2, Math.floor(H * px)), c = this.comp = new EffectComposer(R, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: lv.msaa, ...(lv.bloom ? { depthTexture: new THREE.DepthTexture(w, h) } : {}) })); c.setPixelRatio(1); c.setSize(w, h); c.addPass(new RenderPass(this.scene, cam));
