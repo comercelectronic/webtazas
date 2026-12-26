@@ -1,10 +1,15 @@
 # Subir Palazoo a CrazyGames
 
-1. Entra en https://developer.crazygames.com/games con tu cuenta y pulsa para enviar un juego nuevo (HTML5).
-2. Sube el archivo `palazoo-crazygames.zip`. Es el resultado de `node empaquetar.mjs <carpeta>` comprimido.
-3. Sube las tres portadas (1920x1080, 800x1200 y 800x800) y los dos vídeos (horizontal y vertical).
-4. Copia los textos de abajo. Van en inglés porque el portal lo pide.
-5. Marca: multijugador en línea, de 1 a 4 personas, con salas para amigos y sin chat. Funciona en ordenador, tableta y móvil, en vertical y en horizontal.
+1. Entra en https://developer.crazygames.com/games y crea tu cuenta de desarrollador, o entra si ya la tienes.
+2. Ve a **Account → Billing** y rellena tus datos (nombre o empresa, dirección, país e impuestos). [Sin esto no deja enviar el juego](https://docs.crazygames.com/payouts/). Si no quieres poner aún el banco o PayPal, elige «hold payments» en el paso 2. Pagan a partir de 100 € acumulados.
+3. Vuelve a **Games** y pulsa para enviar un juego nuevo, de tipo HTML5.
+4. Sube `palazoo-crazygames.zip` tal cual, sin descomprimir. Es el resultado de `node empaquetar.mjs <carpeta>` comprimido.
+5. Sube las tres portadas (1920x1080, 800x1200 y 800x800) y los dos vídeos (horizontal y vertical).
+6. Copia los textos de abajo. Van en inglés porque el portal lo pide.
+7. Marca: multijugador en línea, de 1 a 4 personas, con salas para amigos y sin chat. Funciona en ordenador, tableta y móvil, en vertical y en horizontal.
+8. Mira la vista previa, juega un punto y envía. Avisan por correo de si lo aceptan.
+
+Hasta tener historial solo se puede tener un juego en revisión, y tres rechazos seguidos obligan a esperar 14 días ([preguntas frecuentes](https://docs.crazygames.com/faq/)). Si lo rechazan, no lo reenvíes igual: arregla antes lo que digan.
 
 ## De Basic Launch a Full Launch
 
