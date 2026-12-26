@@ -32,7 +32,7 @@ export const WORLDS = [
     { t: 'points', to: 4, sk: .52, foes: ['camaleon', 'pulpo'], mut: 'mini', items: ['star', 'big', 'x2'] },
     { t: 'points', to: 4, sk: .55, foes: ['gorila', 'elefante'], mut: 'fat', items: ['star', 'bomb', 'ban'] },
     { t: 'points', to: 4, sk: .57, foes: ['zorro', 'rana'], mut: 'bomb', items: ['star', 'small'] },
-    { t: 'boss', hp: 6, sk: .6, foes: ['lobo'] },
+    { t: 'boss', hp: 5, sk: .47, foes: ['lobo'] },
   ] },
   { place: 'feria', prize: 'elefante', lv: [
     { t: 'points', to: 4, sk: .62, foes: ['rana', 'camaleon'], mut: 'moon', items: ['star', 'x2'] },
@@ -40,7 +40,7 @@ export const WORLDS = [
     { t: 'rally', to: 24, sk: .66, foes: ['zorro', 'lobo'] },
     { t: 'points', to: 6, sk: .68, foes: ['zorro', 'gorila'], wheel: 1, items: 1 },
     { t: 'points', to: 4, sk: .58, foes: ['rana', 'toro'], solo: 1, items: ['star', 'big', 'small', 'coco'] },
-    { t: 'boss', hp: 7, sk: .74, foes: ['elefante'] },
+    { t: 'boss', hp: 8, sk: .8, foes: ['elefante'] },
   ] },
 ];
 export const PER = 6, TOTAL = WORLDS.length * PER;
