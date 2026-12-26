@@ -6,6 +6,7 @@
 import { WORLDS } from './niveles.mjs';
 const FIVE = WORLDS.slice(0, 5).map((w) => w.prize), FOUR = WORLDS.slice(5).map((w) => w.prize), CREW = ['zorro', 'gorila', 'rana'];
 export const SCENES = {
+  tuto: { at: 'azotea', s: [{ by: 'col' }, { by: 'col', on: ['yo', 'col'] }] },
   intro: { at: 'azotea', s: [{ by: '', on: CREW }, { by: '', on: CREW, fx: 'off' }, { by: '', on: FIVE, r: 1, fx: 'on' }, { by: '', on: FOUR, r: 1 }, { by: 'toro', r: 1 }, { by: 'elefante', r: 1 }, { by: 'col', on: ['yo', 'col'] }] },
   w0: { at: 'azotea', s: [{ by: 'riv', r: 1 }, { by: 'yo' }, { by: 'riv', r: 1 }] }, d0: { at: 'azotea', s: [{ by: 'riv', r: 1 }, { by: 'riv', on: ['yo', 'riv'] }, { by: '', on: ['yo', 'col', 'riv'] }] },
   m0: { at: 'azotea', s: [{ by: 'col' }, { by: 'yo' }, { by: 'col', on: ['yo', 'col'] }] }, b0: { at: 'azotea', s: [{ by: 'toro', r: 1 }, { by: 'yo' }] }, f0: { at: 'azotea', s: [{ by: 'toro' }, { by: 'toro' }, { by: 'toro', on: ['yo', 'toro'] }] },
@@ -21,7 +22,7 @@ export const SCENES = {
   l0: { at: 'azotea', s: [{ by: '', on: CREW }, { by: 'gorila' }, { by: 'zorro' }] }, l3: { at: 'feria', s: [{ by: 'rana' }] }, l6: { at: 'azotea', s: [{ by: '', on: ['yo', 'col'] }, { by: 'rana' }] },
 };
 /** Capítulos, para volver a ver la historia: el principio, un mundo cada uno y la Liga. */
-export const CAPS = [['intro'], ...WORLDS.map((_, w) => ['w', 'd', 'm', 'b', 'f'].map((k) => k + w).filter((k) => SCENES[k])), ['l0', 'l3', 'l6']];
+export const CAPS = [['intro', 'tuto'], ...WORLDS.map((_, w) => ['w', 'd', 'm', 'b', 'f'].map((k) => k + w).filter((k) => SCENES[k])), ['l0', 'l3', 'l6']];
 /** Escenas que tocan antes de jugar el nivel sel. all: también las de entrada, no solo las que quedan de victorias. riv: hay un primer rival, así que se cuenta cómo aparece y cómo se une. */
 export function due(st, seen, sel, all, riv) {
   const w = Math.floor(sel / 6), q = [], put = (k) => { if (SCENES[k] && !seen.includes(k)) q.push(k); }; if (st[0]) put('intro'); if (riv && st[2]) put('d0'); for (let k = 0; k < WORLDS.length; k++) if (st[k * 6 + 5]) put('f' + k);
@@ -33,6 +34,7 @@ export const dueLiga = (seen, d) => ['l0', 'l3', 'l6'].filter((k) => +k[1] <= d 
 export const seenOf = (o, st) => (Array.isArray(o) ? o.filter((k) => SCENES[k]) : Object.keys(SCENES).filter((k) => /[wmbf]\d/.test(k) && st[+k[1] * 6 + { w: 0, m: 3, b: 5, f: 5 }[k[0]]]));
 export const CUENTO = {
   es: {
+    tuto: ['¿Tu primera vez en una pista? Tranqui, yo te enseño. Un minuto y estás jugando.', 'Antes de cada golpe paro el tiempo. Fíjate en la pantalla, haz lo mismo y dale.'],
     intro: ['Hace dos veranos. Final de La Nocturna, el torneo de las azoteas. Punto de oro, y tu banda a un golpe de ganar.', 'Y se fue la luz.', 'Cuando volvió, ya no estaba la Llave, la que enciende todas las pistas de la ciudad.', 'Hoy está rota en nueve trozos. Cada jefe tiene uno, y en su pista no juega nadie sin permiso.', '¿Esta azotea? Mía. ¿Quieres pista? Gánamela.', 'Y si le ganas a él, quedamos ocho.', 'Nueve jefes, nueve trozos. Y uno de ellos apagó la luz aquella noche. ¿Vamos a por ellos?'],
     w0: ['Mira quién ha vuelto. ¿Y montas una banda sin mí?', 'Te guardaba un sitio.', 'Los sitios no se guardan. Se ganan. A la pista.'], d0: ['Vale, ya lo he visto. Esta vez va en serio.', 'Aquella final también era mía. Me apunto.', 'Ya sois tres. Y en la azotea todavía manda Bravo.'],
     m0: ['He mirado el cuadro de luces. No fue un apagón: alguien bajó la palanca.', 'O sea, que fue uno de ellos.', 'Pues ya tenemos pregunta para cada jefe.'], b0: ['Habéis llegado hasta aquí. Qué ternura.', 'Yo he traído la pala. ¿Tú has traído excusas?'], f0: ['Vale. La azotea es vuestra. Y mi trozo de la Llave, también. Uno de nueve.', 'La luz no la apagué yo: me tocaba sacar. Preguntadle a Tinta. Esa noche tenía las manos manchadas.', 'Y me apunto. Quiero ver la cara de Tinta cuando pierda la playa.'],
@@ -47,6 +49,7 @@ export const CUENTO = {
     l0: ['La Liga es el camino a La Nocturna. Empiezas en Barrio y subes ganando: Bronce, Plata, Oro… hasta Leyenda.', 'Aquí nadie te dice dónde tirar. Ni yo, y mira que me gusta mandar.', 'Y cada mes hay premios que no vuelven. Si los ves puestos en alguien, es que estuvo allí.'], l3: ['Oro. Ya hay gente que cambia de acera cuando te ve con la pala.'], l6: ['Leyenda. Esta noche las azoteas corean tu nombre.', 'Vale, ya está. Ahora viene lo difícil: que no te bajen de aquí.'],
   },
   en: {
+    tuto: ['First time on a padel court? Easy, I’ll teach you. One minute and you’re playing.', 'I stop time before every shot. Watch the screen, copy it and hit.'],
     intro: ['Two summers ago. Final of the Night Open, the rooftop tournament. Golden point, and your crew one shot away.', 'Then the lights went out.', 'When they came back, the Key was gone. It lights up every court in the city.', 'Now it’s in nine pieces. Every boss has one, and nobody plays on their court without asking.', 'This rooftop? Mine. Want the court? Win it.', 'And if you beat him, there are eight of us left.', 'Nine bosses, nine pieces. And one of them cut the lights that night. Shall we go get them?'],
     w0: ['Look who’s back. Starting a crew without me?', 'I was saving you a spot.', 'Spots don’t get saved. They get won. On court, now.'], d0: ['Okay, I’ve seen enough. You mean it this time.', 'That final was mine too. I’m in.', 'That makes three of you. And Bravo still runs the rooftop.'],
     m0: ['I checked the light box. It wasn’t a power cut: somebody pulled the lever.', 'So it was one of them.', 'Then we’ve got a question for every boss.'], b0: ['You made it all the way here. Adorable.', 'I brought my racket. Did you bring excuses?'], f0: ['Fine. The rooftop is yours. So is my piece of the Key. One of nine.', 'I didn’t cut the lights: it was my serve. Ask Inky. Those hands were stained that night.', 'And I’m in. I want to see Inky’s face when the beach goes.'],
@@ -61,6 +64,7 @@ export const CUENTO = {
     l0: ['The League is the road to the Night Open. You start on the Block and climb by winning: Bronze, Silver, Gold… up to Legend.', 'Nobody tells you where to aim here. Not even me, and I love giving orders.', 'And every month there are prizes that never come back. See someone wearing one? They were there.'], l3: ['Gold. People are starting to cross the street when they see you with a racket.'], l6: ['Legend. Tonight the rooftops are chanting your name.', 'OK, that’s it. Now comes the hard part: staying up here.'],
   },
   ca: {
+    tuto: ['La teva primera vegada en una pista? Tranqui, jo t’ensenyo. Un minut i ja jugues.', 'Abans de cada cop paro el temps. Fixa’t en la pantalla, fes el mateix i dona-li.'],
     intro: ['Fa dos estius. Final de La Nocturna, el torneig dels terrats. Punt d’or, i la teva banda a un cop de guanyar.', 'I se’n va anar la llum.', 'Quan va tornar, ja no hi havia la Clau, la que encén totes les pistes de la ciutat.', 'Avui està trencada en nou trossos. Cada cap en té un, i a la seva pista no hi juga ningú sense permís.', 'Aquest terrat? Meu. Vols pista? Guanya-me-la.', 'I si el guanyes a ell, en quedem vuit.', 'Nou caps, nou trossos. I un d’ells va apagar la llum aquella nit. Anem a buscar-los?'],
     w0: ['Mira qui ha tornat. I fas una banda sense mi?', 'Et guardava un lloc.', 'Els llocs no es guarden. Es guanyen. A la pista.'], d0: ['D’acord, ja ho he vist. Aquest cop va de debò.', 'Aquella final també era meva. M’hi apunto.', 'Ja sou tres. I al terrat encara hi mana Bravo.'],
     m0: ['He mirat el quadre de llums. No va ser una apagada: algú va abaixar la palanca.', 'O sigui, que va ser un d’ells.', 'Doncs ja tenim pregunta per a cada cap.'], b0: ['Heu arribat fins aquí. Quina tendresa.', 'Jo he portat la pala. Tu has portat excuses?'], f0: ['D’acord. El terrat és vostre. I el meu tros de la Clau, també. Un de nou.', 'La llum no la vaig apagar jo: em tocava servir. Pregunteu-ho a Tinta. Aquella nit tenia les mans tacades.', 'I m’hi apunto. Vull veure la cara de Tinta quan perdi la platja.'],
