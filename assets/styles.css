@@ -993,6 +993,9 @@ th { font-weight: 600; background: var(--paper-2); }
 .comanda__afegir { border-top: 1px solid var(--line); padding-top: 18px; }
 .comanda__total { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-size: 1.35rem; margin: 22px 0 6px; }
 .comanda__nota { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink-3); margin: 0; }
+.comanda__nota[hidden] { display: none; }
+.comanda__nota--mida { align-items: flex-start; color: var(--ink-2); }
+.comanda__nota--mida svg { flex: none; margin-top: 2px; }
 .comanda__dades { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(18px, 3vw, 32px); }
 .comanda__dades h2 { margin: 0; }
 .comanda__fila { display: grid; gap: 16px; }

@@ -1,7 +1,7 @@
 // Pàgina «La teva paraula»: tasses per encàrrec amb la paraula que defineix cada persona.
 // És el centre de la venda: la persona ens diu com és qui rebrà la tassa (una paraula o dos o tres
 // trets) i nosaltres proposem la paraula, la frase, el dibuix i la definició.
-const { site, catalog, esc, euro, PRICE, COLORS_AVAILABLE, SHIPPING_LINE, icon, igOrderButton, productImg, productUrl } = require('./lib');
+const { NOTA_MIDA, site, catalog, esc, euro, PRICE, COLORS_AVAILABLE, SHIPPING_LINE, icon, igOrderButton, productImg, productUrl } = require('./lib');
 const cfg = require('../data/configurator.json');
 const PROPOSTA = require('../data/proposta');
 const MOTOR = require('../assets/proposta-motor');
@@ -79,8 +79,9 @@ function bot() {
         <button type="button" class="btn btn--ghost btn--lg" data-bot-altra>Una altra proposta</button>
       </div>
       <p class="bot__mes"><button type="button" class="btn--link" data-bot-retoca>Retoca-la</button> <button type="button" class="btn--link" data-bot-genere hidden>Posa-la en femení</button> <a href="#proposta" data-bot-envia>Prefereixo que ho penseu vosaltres</a></p>
-      <p class="bot__feta" data-bot-feta hidden>Aquesta paraula ja la tenim feta: <a href="/tasses/"></a>.</p>
+      <p class="bot__feta" data-bot-feta hidden>Aquesta paraula ja la tenim feta: <a href="/tasses/"></a>.${site.customReturns ? '' : ' Aquella sí que la pots tornar en 14 dies.'}</p>
       <p class="form-note">Ara no pagues res. Quan ens arriba la comanda, la revisem, t'escrivim per confirmar-la i només llavors la fem.</p>
+      <p class="form-note">${NOTA_MIDA}</p>
     </div>
   </div>
   <script type="application/json" data-bot-dades>${JSON.stringify(D).replace(/</g, '\\u003c')}</script>
@@ -180,6 +181,7 @@ function encarrec() {
       <details><summary>I si vull un dibuix que no teniu?</summary><p>Escriu-lo igualment. El bot t'ensenya el que s'hi assembla més dels nostres i a nosaltres ens arriba el que has demanat. Te n'ensenyem el dibuix abans de fer la tassa.</p></details>
       <details><summary>Puc triar el color?</summary><p>Sí: l'interior i la nansa poden ser vermell, taronja, groc, verd llima, verd, blau cel, blau, rosa o negre. Si no ho tens clar, te'n proposem un que combini amb el dibuix.</p></details>
       <details><summary>La paraula ha d'existir al diccionari?</summary><p>No cal. Fem servir paraules i expressions catalanes, però també en podem inventar una per a la persona (com el «Dr. Lactasa»). Això sí: sempre en bon català.</p></details>
+      <details><summary>La puc tornar?</summary><p>${NOTA_MIDA} Per això te l'ensenyem abans de fer-la. Les tasses <a href="/tasses/">que ja tenim a la web</a> sí que les pots tornar en 14 dies.</p></details>
       <details><summary>Prefereixo dissenyar-la jo</summary><p>També pots fer-ho tu mateix amb el <a href="/crea-la-teva-tassa/">configurador «Crea la teva tassa»</a>: hi tries la paraula, la frase, el dibuix i el color i veus el resultat al moment.</p></details>
     </div>
   </div>

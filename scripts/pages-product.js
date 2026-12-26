@@ -189,7 +189,7 @@ function product(p) {
       </details>
       <details>
         <summary>Devolucions i garantia</summary>
-        <p>Tens 14 dies naturals des que reps la comanda per retornar-la. Garantia legal de 3 anys.${SHOP ? ' <a href="/enviaments-i-devolucions/">Com fer una devolució</a>.' : ' Escriu-nos per Instagram i t\'expliquem com fer-ho.'}</p>
+        <p>Aquesta tassa la pots tornar: tens 14 dies naturals des que la reps, sense donar explicacions. Garantia legal de 3 anys.${SHOP ? ' <a href="/enviaments-i-devolucions/">Com fer una devolució</a>.' : ` Escriu-nos a ${esc(site.contactEmail)} o per Instagram i t'expliquem com fer-ho.`}</p>
       </details>
     </div>
   </div>

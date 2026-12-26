@@ -48,14 +48,14 @@ window.Tassa3D = function (llenc, { lloc, color = '#B66F54', ombra = true, toc: 
   // Canvi de paraula: la tassa fa una volta i, quan és d'esquena, es canvia l'estampat (sense volta, mentre s'escriu).
   const pinta = (a, b) => { px.clearRect(0, 0, 2940, 1260); px.imageSmoothingQuality = 'high'; if (b) px.drawImage(b, 56, 47, 1288, 1159); if (a) px.drawImage(a, 1596, 47, 1288, 1159); /* al 92 %, amb marge fins a la vora i la base */ tx.needsUpdate = true; };
   let plena = false;
-  const canvia = (a, b, hex, sensevolta) => { const posa = () => { pinta(a, b); if (hex) to.set(hex); }; if (plena && sensevolta) { espera = null; posa(); return; } if (!plena || quiet) { plena = true; posa(); if (hex) tint.color.copy(to); return; } if (!espera) volta.x -= 2 * Math.PI; extra -= Math.round(extra / (2 * Math.PI)) * 2 * Math.PI; espera = posa; };
+  const canvia = (a, b, hex, sensevolta) => { const posa = () => { pinta(a, b); if (hex) to.set(hex); }; if (plena && sensevolta) { espera = null; posa(); return; } if (!plena || quiet) { plena = true; posa(); if (hex) tint.color.copy(to); return; } if (!espera) volta.x -= 2 * Math.PI; extra -= Math.round(extra / (2 * Math.PI)) * 2 * Math.PI; espera = posa; setTimeout(() => { if (espera === posa) { espera = null; posa(); } }, 900); /* en un aparell lent, no s'espera la mitja volta */ };
   // Arrossegar per girar; un toc ensenya l'altra cara
   llenc.style.touchAction = 'pan-y'; llenc.style.cursor = 'grab';
   llenc.addEventListener('pointerdown', (e) => { agafat = { x: e.clientX, t: performance.now() }; toc = { x: e.clientX, y: e.clientY }; inercia = 0; llenc.setPointerCapture(e.pointerId); llenc.style.cursor = 'grabbing'; });
   llenc.addEventListener('pointermove', (e) => { if (!agafat) return; const d = e.clientX - agafat.x, t = performance.now(); extra += d * .011; inercia = d * .011 / Math.max((t - agafat.t) / 1000, .008); agafat = { x: e.clientX, t }; ult = t; });
   const gira = (c) => { cara = c; extra -= Math.round(extra / (2 * Math.PI)) * 2 * Math.PI; };
   const deixa = (e) => { if (agafat) { if (e.type === 'pointerup' && Math.hypot(e.clientX - toc.x, e.clientY - toc.y) < 6) { if (enTocar) enTocar(); else gira(cara === 'a' ? 'b' : 'a'); } agafat = null; ult = performance.now(); inercia = Math.max(-9, Math.min(9, inercia)); llenc.style.cursor = 'grab'; } }; llenc.addEventListener('pointerup', deixa); llenc.addEventListener('pointercancel', deixa);
-  new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(llenc); new ResizeObserver(mesura).observe(llenc); mesura(); requestAnimationFrame(quadre);
+  new IntersectionObserver((L) => { vis = L[L.length - 1].isIntersecting; /* l'últim avís: n'hi poden arribar uns quants de cop */ }).observe(llenc); new ResizeObserver(mesura).observe(llenc); mesura(); requestAnimationFrame(quadre);
   return {
     canvia, mira: gira, color(h) { to.set(h); },
     avanca(n) { for (let i = 0; i < n * 60; i++) pas(1 / 60); rn.render(s, cam); }, fi() { viva = false; rn.dispose(); },

@@ -31,7 +31,7 @@
   }
   // Mentre no hi ha proposta, la tassa en blanc, que es carrega quan la pantalla hi arriba.
   if (window.IntersectionObserver) {
-    var obs = new IntersectionObserver(function (l) { if (!l[0].isIntersecting) return; obs.disconnect(); carrega().then(function () { if (!ara) tassa.canvia(null, null, hex(teu.color || 'vermell')); }, function () {}); }, { rootMargin: '200px' });
+    var obs = new IntersectionObserver(function (l) { if (!l[l.length - 1].isIntersecting) return; obs.disconnect(); carrega().then(function () { if (!ara) tassa.canvia(null, null, hex(teu.color || 'vermell')); }, function () {}); }, { rootMargin: '200px' });
     var engega = function () { obs.observe(escena); };
     if (document.readyState === 'complete') engega(); else window.addEventListener('load', engega);
   }

@@ -1,7 +1,7 @@
 // Pàgina «La teva comanda» (/demanar/): formulari directe amb les tasses que la persona ha triat
 // o la que ha dissenyat al configurador. Arriba per Netlify Forms (formulari «comanda»), com el de
 // contacte. No és un pagament: es confirma després per correu. El comportament és a assets/demanar.js.
-const { site, catalog, esc, SHIPPING_LINE, DELIVERY, icon, IG_DM, IG_PROFILE } = require('./lib');
+const { NOTA_MIDA, site, catalog, esc, SHIPPING_LINE, DELIVERY, icon, IG_DM, IG_PROFILE } = require('./lib');
 const { breadcrumb } = require('./components');
 
 const PATH = '/demanar/';
@@ -34,6 +34,8 @@ function demanar() {
       <div class="field comanda__afegir"><label for="co-afegir">Afegeix una altra tassa</label><select class="input" id="co-afegir" data-comanda-afegir><option value="">Tria-la…</option>${opcions.map(([n, s]) => `<option value="${s}">${esc(n)}</option>`).join('')}</select></div>
       <p class="comanda__total" role="status" aria-live="polite"><span>Total</span> <strong data-comanda-total>0,00 €</strong></p>
       <p class="comanda__nota">${icon('truck')} <span>${esc(SHIPPING_LINE)} · ${DELIVERY} des del pagament</span></p>
+      <p class="comanda__nota" data-comanda-cataleg hidden>${icon('return')} <span>Les tasses del catàleg les pots tornar en 14 dies</span></p>
+      <p class="comanda__nota comanda__nota--mida" data-comanda-mida hidden>${icon('return')} <span><b>Tassa personalitzada.</b> ${NOTA_MIDA}</span></p>
     </div>
     <div class="form comanda__dades">
       <h2 class="h3">On te les enviem?</h2>

@@ -105,6 +105,9 @@
       ul.innerHTML = llista.map(linia).join('');
       $('[data-comanda-buida]').hidden = llista.length > 0;
       $('[data-comanda-total]').textContent = llista.length ? euro(total(llista, cat)) : euro(0);
+      // Abans d'enviar: què es pot tornar i què no, segons el que hi ha a la llista.
+      $('[data-comanda-mida]').hidden = !llista.some(function (l) { return l.d; });
+      $('[data-comanda-cataleg]').hidden = !llista.some(function (l) { return !l.d; });
       desa();
     }
     ul.addEventListener('click', function (e) {

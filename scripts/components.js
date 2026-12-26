@@ -51,7 +51,7 @@ function header(path) {
   <span class="announce__sep" aria-hidden="true">·</span>
   <span>${SHOP ? 'Pagament segur amb Stripe' : 'Demana-la aquí o per Instagram'}</span>
   <span class="announce__sep" aria-hidden="true">·</span>
-  <span>14 dies per retornar-la</span>
+  <span>${site.customReturns ? '14 dies per retornar-la' : '3 anys de garantia'}</span>
 </div></div>
 <header class="site-header">
   <div class="container site-header__inner">

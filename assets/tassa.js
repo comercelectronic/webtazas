@@ -40,7 +40,7 @@
       }).catch(function () { cv.hidden = true; caixa.classList.remove('te-3d'); });
     };
     var observa = function () {
-      var o = new IntersectionObserver(function (l) { if (l[0].isIntersecting) { o.disconnect(); engega(); } }, { rootMargin: '300px' });
+      var o = new IntersectionObserver(function (l) { if (l[l.length - 1].isIntersecting) { o.disconnect(); engega(); } }, { rootMargin: '300px' });
       o.observe(caixa);
     };
     if (document.readyState === 'complete') observa(); else window.addEventListener('load', observa);

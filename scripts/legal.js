@@ -228,7 +228,7 @@ Per la present us comunico que desisteixo del contracte de venda dels béns seg�
 <h3 id="personalitzades">Tasses personalitzades</h3>
 ${CUSTOM_RETURNS
   ? `<p>La llei permet excloure del dret de desistiment els productes fets a mida (art. 103.c del TRLGDCU). Nosaltres no ho fem: <strong>les tasses que dissenyes amb «Crea la teva tassa» també les pots retornar en 14 dies</strong>, en les mateixes condicions que la resta.</p>`
-  : `<p>Les tasses que dissenyes amb el configurador «Crea la teva tassa» es fabriquen a mida amb el teu text i el teu dibuix. Per això <strong>no tenen dret de desistiment</strong> (art. 103.c del TRLGDCU), i així t'ho indiquem abans de comprar-les. Sí que tenen tota la garantia legal.</p>`}
+  : `<p>Les tasses personalitzades (les del bot de «La teva paraula», les del configurador «Crea la teva tassa» i les propostes per encàrrec) es fabriquen a mida per a tu. Per això <strong>no tenen dret de desistiment</strong> (art. 103.c del TRLGDCU), i així t'ho indiquem abans de demanar-les. Sí que tenen tota la garantia legal: si arriben trencades, amb algun defecte o diferents de com les vas confirmar, te'n fem una altra o et retornem l'import, sense cap cost.</p>`}
 <p>Revisem cada disseny abans d'imprimir-lo. Si conté textos ofensius, marques registrades o no es pot imprimir bé, t'escriurem abans de fabricar-lo i, si no ho podem resoldre, et retornarem l'import.</p>
 
 <h2>8. Garanties legals</h2>
@@ -276,7 +276,7 @@ ${CUSTOM_RETURNS
   <li>Envia les tasses a l'adreça que t'indicarem en un màxim de 14 dies. El cost del retorn va a càrrec teu.</li>
   <li>Et retornem tot l'import, incloses les despeses d'enviament inicials si n'hi havia, en un màxim de 14 dies.</li>
 </ol>
-<p>${CUSTOM_RETURNS ? 'Això també val per a les tasses personalitzades (fetes amb «Crea la teva tassa»).' : 'Les tasses personalitzades (fetes amb «Crea la teva tassa») no es poden retornar per desistiment perquè es fan a mida, però sí que les canviem o te\'n retornem l\'import si arriben amb defectes.'}</p>
+<p>${CUSTOM_RETURNS ? 'Això també val per a les tasses personalitzades (fetes amb «Crea la teva tassa»).' : 'Les tasses personalitzades no es poden retornar per desistiment perquè es fan a mida per a tu. Si arriben trencades, amb algun defecte o diferents de com les vas confirmar, te\'n fem una altra o et retornem l\'import, sense cap cost.'}</p>
 <p>Tots els detalls són a les <a href="/condicions-venda/">condicions de venda</a>.</p>
 
 <h2>Garanties</h2>

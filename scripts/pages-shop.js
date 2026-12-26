@@ -11,7 +11,7 @@ const FAQ = [
   ['Quant costa cada tassa?', `${PRICE}, amb l'enviament inclòs. Algunes tasses tenen preu d'oferta, i els packs surten més barats que comprar les tasses per separat. La tassa personalitzada també costa ${PRICE}.`],
   ['Quant costa l\'enviament?', FREE_SHIPPING ? 'Res: l\'enviament és gratuït, tant si compres una tassa com si en compres deu.' : `${SHIPPING} per comanda, tant si compres una tassa com si en compres deu.`],
   ['Quant triga a arribar?', `El termini estimat és de ${DELIVERY} des del pagament. Enviem a ${site.shipping.countriesLabel}.`],
-  ['Puc tornar una tassa?', `Sí. Tens 14 dies naturals des que la reps per desistir de la compra, sense haver de donar explicacions. ${site.customReturns ? 'També les tasses personalitzades. ' : 'L\'única excepció són les tasses personalitzades, que es fan a mida: no tenen desistiment, però sí la garantia legal si arriben amb defectes. '}${SHOP ? 'A la pàgina d\'enviaments i devolucions t\'expliquem com fer-ho.' : 'Escriu-nos per Instagram i t\'expliquem com fer-ho.'}`],
+  ['Puc tornar una tassa?', `Les tasses que ja tenim a la web, sí: tens 14 dies naturals des que la reps, sense haver de donar explicacions. ${site.customReturns ? 'També les personalitzades. ' : 'Les personalitzades es fan expressament per a tu i no es poden tornar, tret que arribin trencades, amb algun defecte o diferents de com les vas confirmar: llavors te\'n fem una altra o et tornem els diners. '}${SHOP ? 'A la pàgina d\'enviaments i devolucions t\'expliquem com fer-ho.' : `Escriu-nos a ${site.contactEmail} o per Instagram i t'expliquem com fer-ho.`}`],
   ['Quina garantia tenen?', 'La garantia legal de 3 anys. Si una tassa arriba trencada o té un defecte, te la canviem o et retornem l\'import, sense cap cost. Si el defecte apareix durant els 2 primers anys, no has de demostrar res.'],
   SHOP ? ['Com es paga?', 'Amb targeta, a la pàgina de pagament segur de Stripe. Nosaltres no veiem ni guardem les dades de la teva targeta.']
     : ['Com puc comprar una tassa?', `Prem «La vull» a la tassa que t'agradi, tria'n el color i omple el formulari amb l'adreça. T'escrivim per correu amb el resum de la comanda i com pagar-la: fins llavors no pagues res. Si ho prefereixes, també la pots demanar per Instagram (@${site.instagram}).`],
@@ -128,7 +128,7 @@ function home() {
       <ul class="hero__trust">
         <li>${SHOP ? `${icon('lock')} Pagament segur amb Stripe` : `${icon('check')} Comanda sense registre`}</li>
         <li>${icon('truck')} ${SHIPPING_LINE}</li>
-        <li>${icon('return')} 14 dies per desistir</li>
+        <li>${icon('return')} ${site.customReturns ? '14 dies per tornar-la' : '14 dies per tornar les del catàleg'}</li>
         <li>${icon('instagram')} Proposta gratuïta i sense compromís</li>
       </ul>
     </div>

@@ -132,7 +132,15 @@ const te3D = (p) => fs.existsSync(path.join(__dirname, `../images/estampes/${p.s
 const hexDe = (id) => (site.colors.find((c) => c.id === id) || {}).hex || '#B66F54';
 const llenc3D = (cls) => `<canvas class="tassa3d ${cls}" data-tassa3d aria-hidden="true" hidden></canvas>`;
 
+// Devolucions: les tasses del catàleg, 14 dies. Les personalitzades (bot, configurador i encàrrecs) es fan
+// a mida i no es poden tornar (art. 103.c del TRLGDCU), tret que arribin malament. S'ha de dir abans de demanar-les.
+// Amb "customReturns": true a data/site.json també es podrien tornar.
+const NOTA_MIDA = site.customReturns
+  ? 'Les tasses personalitzades també les pots tornar en 14 dies.'
+  : '<strong>Es fa expressament per a tu i no es pot tornar</strong>, tret que arribi trencada, amb algun defecte o diferent de com la vas confirmar. En aquest cas te\'n fem una altra o et tornem els diners, sense cap cost per a tu.';
+
 module.exports = {
+  NOTA_MIDA,
   te3D, hexDe, llenc3D,
   metaDescription,
   site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, value, pendingFields,

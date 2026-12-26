@@ -1,7 +1,7 @@
 // Pàgina «Crea la teva tassa»: configurador amb vista prèvia en directe.
 // Les dades (estructures, paraules i dibuixos) surten de data/configurator.json,
 // el mateix fitxer amb què el servidor valida el disseny abans de cobrar-lo.
-const { site, esc, euro, icon, pricing, SHIPPING_LINE, SHOP, IG_DM, COLORS_AVAILABLE } = require('./lib');
+const { NOTA_MIDA, site, esc, euro, icon, pricing, SHIPPING_LINE, SHOP, IG_DM, COLORS_AVAILABLE } = require('./lib');
 
 // Color inicial: el blau si en queda; si no, el primer disponible.
 const MK_DEFAULT = (COLORS_AVAILABLE.find((c) => c.id === 'blau') || COLORS_AVAILABLE[0] || {}).id;
@@ -187,7 +187,7 @@ function configurator() {
         </div>
         <p class="ig-note">El disseny passa sol al formulari de comanda: només hi has de posar l'adreça. No pagues res fins que te la confirmem.</p>`}
         <p class="form-status" role="status" aria-live="polite" data-maker-status></p>
-        <p class="form-note">${site.customReturns ? '<strong>Devolució en 14 dies</strong>, també per a les tasses personalitzades, i <strong>3 anys de garantia legal</strong>.' : '<strong>Abans de comprar:</strong> com que la tassa es fa a mida amb el teu disseny, no té dret de desistiment (art. 103.c del TRLGDCU). Sí que té la garantia legal de 3 anys si arriba trencada o amb defectes.'} No imprimim textos ofensius ni marques registrades: si el disseny no es pot imprimir tal com és, t'escriurem abans de fer-lo.${SHOP ? ' <a href="/condicions-venda/#personalitzades">Condicions de venda</a>.' : ''}</p>
+        <p class="form-note">${NOTA_MIDA} No imprimim textos ofensius ni marques registrades: si el disseny no es pot imprimir tal com és, t'escriurem abans de fer-lo.${SHOP ? ' <a href="/condicions-venda/#personalitzades">Condicions de venda</a>.' : ''}</p>
       </div>
     </form>
   </div>

@@ -894,3 +894,10 @@ test('bot amb IA: apagat per defecte; quan s\'activa respecta el client, valida 
     assert.strictEqual((await crida({ com: 'mana' }, '9.9.9.9')).statusCode, 429);
   } finally { global.fetch = abans; ['PROPOSTA_IA', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL'].forEach((k) => delete process.env[k]); }
 });
+
+test('devolucions: les personalitzades avisen abans de demanar-les que no es poden tornar; les del catàleg, 14 dies', () => {
+  const llegeix = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  for (const f of ['la-teva-paraula/index.html', 'crea-la-teva-tassa/index.html', 'demanar/index.html']) assert.match(llegeix(f), /Es fa expressament per a tu i no es pot tornar<\/strong>, tret que arribi trencada/, f);
+  assert.match(llegeix('tasses/niu/index.html'), /Aquesta tassa la pots tornar: tens 14 dies naturals/);
+  assert.match(llegeix('index.html'), /Les personalitzades es fan expressament per a tu i no es poden tornar, tret que/);
+});
