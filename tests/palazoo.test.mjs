@@ -566,3 +566,13 @@ test('tocadiscos: espera a la canción, no abre dos veces la misma, suelta las v
     assert.equal(await pon('metro'), false); assert.equal(d.suena, ''); falla.clear(); assert.equal(await pon('metro'), true); d.pon(''); assert.equal(d.suena, ''); const n = pedidas; await pon('liga'); assert.equal(pedidas, n, 'lo bajado no se vuelve a pedir');
   } finally { globalThis.fetch = f0; }
 });
+
+test('el mapa de la aventura tiene foto de cada pista y un dibujo para cada nivel', async () => {
+  const { SIGNOS, signo, signoDe } = await import('../juegos/palazoo/src/signos.js'), { WORLDS } = await import('../juegos/palazoo/src/niveles.mjs'), fsm = await import('node:fs'), dir = new URL('../juegos/palazoo/', import.meta.url), emp = fsm.readFileSync(new URL('empaquetar.mjs', dir), 'utf8');
+  let peso = 0; const usados = new Set();
+  for (const w of WORLDS) {
+    const f = fsm.readFileSync(new URL(`mapa-${w.place}.webp`, dir)); assert.equal(f.toString('latin1', 8, 12), 'WEBP', w.place); peso += f.length; assert.ok(emp.includes(`'${w.place}'`), `${w.place} no va en el paquete`);
+    for (const lv of w.lv) if (lv.t !== 'boss') { const k = signoDe(lv); usados.add(k); assert.ok(SIGNOS[k], `falta el dibujo de ${k}`); assert.match(signo(k), /^<svg[^>]+aria-hidden="true">.+<\/svg>$/); }
+  }
+  assert.ok(peso < 600000, `las fotos pesan ${peso}`); assert.ok(usados.size > 12, 'hay poca variedad de dibujos'); for (const k in SIGNOS) assert.ok(!/NaN|undefined/.test(SIGNOS[k]), k);
+});

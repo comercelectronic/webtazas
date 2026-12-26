@@ -34,8 +34,8 @@ Comprobado con los documentos de [requisitos](https://docs.crazygames.com/requir
 
 | Requisito | Fase | Estado |
 |---|---|---|
-| Descarga inicial de 50 MB como mucho (20 MB para la portada del móvil) | Basic | Sí, 7,6 MB. El paquete entero, con la música, ocupa 14 MB |
-| 1.500 archivos como mucho y rutas relativas | Basic | Sí, 30 |
+| Descarga inicial de 50 MB como mucho (20 MB para la portada del móvil) | Basic | Sí, 7,6 MB. El paquete entero, con la música, ocupa 14,5 MB |
+| 1.500 archivos como mucho y rutas relativas | Basic | Sí, 39 |
 | Inglés, e idioma según el portal | Basic | Sí; también español y catalán |
 | Letra de 11 px o más a 800x450 | Basic | Sí |
 | Misma física en pantallas de 60, 144 y 165 Hz | Basic | Sí, paso fijo |

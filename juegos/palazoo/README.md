@@ -4,6 +4,7 @@ Pádel callejero en 3D con doce bestias, cada una con sus atributos y su poder. 
 
 - **Primera vez**: se elige jugador entre tres, con su estilo y su poder a la vista. Otro es la pareja y el tercero, el primer rival, que se une al pasar el nivel 3. Después, una pantalla explica qué es cada modo (se vuelve a abrir en Ayuda).
 - **Historia**: la Llave que enciende todas las pistas está rota en nueve trozos, uno por jefe. Se les gana uno a uno, cada cual cuenta lo que vio la noche del apagón y se une a tu banda. A mitad se sabe quién apagó la luz y al final, quién rompió la Llave. El mapa enseña los trozos que llevas. Escenas cortas con los personajes y piques antes de cada partido.
+- **Mapa de la Aventura**: una tarjeta por pista con su foto (`mapa-*.webp`, sacadas del propio juego), un dibujo por nivel que dice qué se juega (`src/signos.js`), tu cara en el nivel que toca y los rivales abajo.
 - **Portada**: tu personaje en medio, con tu pareja y otro de la banda, y los modos. Ayuda y Ajustes son dos iconos junto al aviso de partida guardada; el idioma se cambia en Ajustes.
 - **Partida guardada**: se guarda sola en cada paso, en este navegador y, en CrazyGames, también en el portal. La portada dice en qué nivel vas y avisa si el navegador no deja guardar. Si hay dos partidas, se queda la que lleva más jugado.
 - **Misiones de personaje**: tres por cada uno, en su ficha. Cada una da monedas, y las tres, el color Cromo de ese personaje.
