@@ -1,4 +1,5 @@
 import { MAS } from './textosmas.js';
+import { PRE, COSAS_T } from './textospremio.js';
 export const TXT = {
   es: {
     help: 'Ayuda',
@@ -118,4 +119,4 @@ export const TXT = {
     rules: 'La bola ha de botar al camp rival abans de tocar el seu vidre. Si bota dues vegades, punt. Guanya qui s’emporta dos jocs.',
   },
 };
-for (const k in MAS) Object.assign(TXT[k], MAS[k]);
+for (const k in MAS) { Object.assign(TXT[k], MAS[k], PRE[k]); for (const q in COSAS_T[k]) Object.assign(TXT[k][q], COSAS_T[k][q]); }

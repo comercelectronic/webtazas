@@ -2,6 +2,7 @@
    con huesos, color y sombreado de contacto. Todo se genera al vuelo; no hay modelos descargados. */
 import * as THREE from 'three';
 import { MESES } from './temporada.mjs';
+import { EVENTOS } from './eventos.mjs';
 
 const hyp = Math.hypot, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; };
@@ -96,7 +97,8 @@ export class Clay {
 /** Material con borde de luz; el canal alfa del color dice qué parte lleva el color del equipo. */
 export const SKINS = {
   sombra: ['#04050b', '#14172b', '#35e0ff', .1], toxico: ['#04110a', '#0f6b2f', '#c6ff1a', .12], lava: ['#120306', '#c4161c', '#ffc62e', .2], hielo: ['#0a1c4d', '#3d8bff', '#f2fbff', .08], neon: ['#13063a', '#c01ee0', '#4df3ff', .18], oro: ['#8a4a00', '#f7b41a', '#fff4bd', .16], cromo: ['#151b2b', '#93a6c4', '#f2f8ff', .06],
-  ...Object.fromEntries(MESES.map((k) => [k.id, k.c])),
+  rubi: ['#26030d', '#c40f3a', '#ffb3c4', .1], caramelo: ['#3a1030', '#ff7ac8', '#a8f0ff', .1], fantasma: ['#1a2436', '#dfeaff', '#7ff5ff', .26], nebula: ['#0a0524', '#6a2bd8', '#ff8ae0', .22], obsidiana: ['#030305', '#17131f', '#ff5a1f', .3],
+  ...Object.fromEntries([...MESES, ...EVENTOS].map((k) => [k.id, k.c])),
 };
 /** Textura de detalle repetible: R punto de la tela, G arrugas, B pelos, A escamas y poros. Se calcula al cargar. */
 let dtex = null;

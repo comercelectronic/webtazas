@@ -14,6 +14,19 @@ const SUBE = {
 export function mejoras(k, l, f = forma(l)) { const m = [0, 0, 0, 0, 0].map(() => f * SALTO); (SUBE[k] || []).forEach((s, i) => { if (l >= NIV[i]) m[s] += PASO; }); return m.map((v) => Math.round(v * 100) / 100); }
 /** Cualidad que mejora justo al llegar a ese nivel, o -1. */
 export const sube = (k, l) => { const i = NIV.indexOf(l); return i < 0 || !SUBE[k] ? -1 : SUBE[k][i]; };
+/* Cada uno de esos niveles da un punto, y quien juega elige en qué gastarlo. Los rivales siguen el camino de SUBE. */
+export const TOPE = 3, CUAL = 5;
+/** Puntos ganados hasta ese nivel, y los que quedan por gastar. m: cuántos lleva cada cualidad. */
+export const puntos = (l) => NIV.filter((n) => l >= n).length, gastados = (m) => (m || []).reduce((a, b) => a + b, 0), libres = (l, m) => Math.max(0, puntos(l) - gastados(m));
+/** Lo que suman los puntos gastados, más lo de la forma. */
+export const sumaPuntos = (m, f) => Array.from({ length: CUAL }, (_, i) => Math.round((((m || [])[i] | 0) * PASO + f * SALTO) * 100) / 100);
+/** La cualidad que mejor le va a ese personaje ahora: la primera de su camino que aún no tenga. */
+export function consejo(k, m) { const n = [0, 0, 0, 0, 0]; for (const s of SUBE[k] || []) { n[s]++; if (((m || [])[s] | 0) < n[s]) return s; } return [0, 1, 2, 3, 4].find((i) => ((m || [])[i] | 0) < TOPE); }
+/** Tres opciones para el siguiente punto: la suya y dos más, las que menos lleve. */
+export function opciones(k, m) { const c = consejo(k, m), g = gastados(m), l = [0, 1, 2, 3, 4].filter((i) => i !== c && ((m || [])[i] | 0) < TOPE).sort((a, b) => ((m || [])[a] | 0) - ((m || [])[b] | 0) || (a + g * 2) % 5 - (b + g * 2) % 5); return [c, ...l.slice(0, 2)].filter((i) => i !== undefined); }
+export const gasta = (m, i, l) => { if (libres(l, m) < 1 || !(i >= 0 && i < CUAL) || m[i] >= TOPE) return false; m[i]++; return true; };
+/** Lo guardado, revisado. Las partidas de antes traen los puntos ya puestos donde el juego los ponía. nivel: el de cada personaje. */
+export function limpiaPuntos(o, ids, nivel) { const viejo = !o || typeof o !== 'object', r = {}; for (const k of ids) { const max = puntos(nivel(k)); let m = [0, 0, 0, 0, 0]; if (viejo) (SUBE[k] || []).slice(0, max).forEach((s) => { m[s]++; }); else if (Array.isArray(o[k])) m = m.map((_, i) => Math.max(0, Math.min(TOPE, o[k][i] | 0))); for (let i = 4; gastados(m) > max; i = (i + 4) % 5) if (m[i]) m[i]--; r[k] = m; } return r; }
 /** Lo guardado, revisado: hasta qué forma ha evolucionado ya cada uno (la escena se ve una vez). */
 export function limpiaEvo(o, ids) { const r = {}; for (const k of ids) { const v = o && typeof o === 'object' ? o[k] | 0 : 0; if (v > 0) r[k] = Math.min(2, v); } return r; }
 /** Forma de los rivales del ordenador según su nivel, y de los de la Aventura según el mundo. */
