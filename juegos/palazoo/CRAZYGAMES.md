@@ -6,13 +6,54 @@
 4. Copia los textos de abajo. Van en inglés porque el portal lo pide.
 5. Marca: multijugador en línea, de 1 a 4 personas, con salas para amigos y sin chat. Funciona en ordenador, tableta y móvil, en vertical y en horizontal.
 
-Primero publican en modo básico, sin anuncios ni dinero. Dura entre 7 y 21 días y hace falta llegar a 500 partidas. Si los números son buenos, lo pasan al lanzamiento completo, que es cuando se reparten los ingresos de los anuncios. Según [su guía](https://docs.crazygames.com/resources/basic-launch-metrics/), un juego fuerte suele tener:
+## De Basic Launch a Full Launch
 
-- más de 10 minutos de media por partida;
-- entre un 10 y un 15 % de personas que vuelven al día siguiente;
-- más de un 80 % de visitas que juegan al menos un minuto.
+El Basic Launch es la prueba: el juego está publicado, sin anuncios ni dinero. Dura al menos 7 días y necesita 500 partidas; si no llega, se cierra a los 21 días. Si los números son buenos, te proponen el Full Launch, que es cuando se reparten los ingresos de los anuncios.
 
-Todo eso se ve en el panel, y se pueden subir versiones nuevas cuando se quiera.
+CrazyGames no publica una nota mínima. Lo que sí dice en [su guía de métricas](https://docs.crazygames.com/resources/basic-launch-metrics/) es dónde están los juegos que funcionan:
+
+| Métrica | Un juego fuerte | Qué hay en Palazoo para eso |
+|---|---|---|
+| Clics en la portada (CTR) | Entre el 20 % mejor de su categoría | Portada con un solo personaje grande y el título. El vídeo empieza con la portada y enseña una evolución |
+| Conversión: visitas que juegan 1 minuto o más | 80 % o más, carga de menos de 10 s y menos de 20 MB | 5,8 MB hasta jugar. Un toque para elegir personaje y ya se está jugando |
+| Tiempo medio por partida | 10 minutos o más | Partidos cortos encadenados, 54 niveles, evoluciones y ranking con el siguiente rival a la vista |
+| Vuelven al día siguiente | Entre el 10 y el 15 % | Regalo diario que crece, tres retos, copa nueva, y el aviso «Mañana te espera» |
+
+### Qué mirar en el panel y qué cambiar
+
+El panel se actualiza una vez al día y se pueden subir versiones nuevas cuando se quiera. Cambia una sola cosa cada vez y espera dos o tres días para saber si ha servido.
+
+- **Pocos clics**: cambia la portada. Prueba otro personaje u otro fondo.
+- **Muchos clics y poca conversión**: la gente se va al principio. Toca acortar el tutorial o aligerar la carga.
+- **Poco tiempo de partida**: mira la dificultad de los primeros niveles.
+- **No vuelven**: sube el regalo del segundo día o acerca la primera evolución (`EVO` en `src/evolucion.mjs`).
+
+### Requisitos
+
+Comprobado con los documentos de [requisitos](https://docs.crazygames.com/requirements/intro/) y con un simulador del portal, no con el portal de verdad.
+
+| Requisito | Fase | Estado |
+|---|---|---|
+| Descarga inicial de 50 MB como mucho (20 MB para la portada del móvil) | Basic | Sí, 5,8 MB |
+| 1.500 archivos como mucho y rutas relativas | Basic | Sí, menos de 25 |
+| Inglés, e idioma según el portal | Basic | Sí; también español y catalán |
+| Letra de 11 px o más a 800x450 | Basic | Sí |
+| Misma física en pantallas de 60, 144 y 165 Hz | Basic | Sí, paso fijo |
+| Apto para PEGI 12, sin enlaces a otros juegos ni entrada con otras cuentas | Basic | A mi juicio, sí; lo decide su equipo |
+| Sin botón de pantalla completa propio | Basic | Sí |
+| Sin botones de anuncio con premio que no funcionen | Basic | Sí, no salen en este paquete |
+| Aviso de empezar y parar de jugar | Full | Sí |
+| Respetar el silencio y el «sin chat» del portal | Full | Sí; sin chat tampoco hay gestos |
+| Jugar con un clic como mucho | Full | Sí, elegir personaje |
+| Nombre y foto de la cuenta | Full | Sí, en la portada del juego |
+| Partida guardada en la cuenta, también si se entra a media sesión | Full | Sí |
+| Salas, invitaciones y entrada directa a multijugador | Full | Sí |
+| Anuncios solo entre partidos, con el juego en pausa y sin sonido | Full | Sí, por su SDK |
+| Móviles y Chromebooks modestos sin tirones | Las dos | Sin probar en aparatos de verdad. El juego baja la calidad solo |
+
+Cuando te acepten en Full Launch, vuelve a empaquetar con `node empaquetar.mjs <carpeta> completo`. Añade el botón de ver un vídeo para doblar las monedas, una de cada tres veces. No lo subas antes, porque en Basic los anuncios están apagados y el botón no haría nada.
+
+Las tablas de puntos de CrazyGames son solo por invitación. Si te las ofrecen, se pueden conectar al ranking.
 
 ## Title
 
@@ -20,23 +61,25 @@ Palazoo
 
 ## Short description
 
-Street padel with attitude. Bounce, aim, smash it out of the glass cage and climb the league, solo or online with friends.
+Street padel with attitude. Smash it off the glass, evolve your beast and climb the world ranking, solo or online with friends.
 
 ## Description
 
 Palazoo is a 3D street padel game: fast 2 vs 2 rallies inside a glass court where the ball stays alive off the walls. Pick your first player out of three, win over the rest and build a crew of twelve beasts, each with its own stats, power and missions.
 
+Play with a beast and it evolves. Every one has three forms, with a new name, a new look and a stronger power each time.
+
 Every shot is yours. Hold to charge, aim while you hold, and let go at the right moment. Too soft and it sits up, too hard and it flies out. The serve takes two taps: one to bounce the ball, one to hit it. Catch it at the very top for your fastest serve. You call the tactics too: send your partner to the net to press, or back to defend. When the ball hangs high, jump and smash it, but pick your moment: smash a low ball and it ends in the net.
 
+- Evolution: 36 forms to discover, and powers that grow with them
 - Adventure: 54 levels in nine worlds, with a giant boss at the end of each one and a story about who cut the lights
 - Nine courts with their own twist: portals, waves, conveyor belts, a dust devil, a passing train and blackouts
-- Character missions: three for each beast, with a Chrome look for finishing them
-- League: seven divisions, monthly seasons and rivals who remember you and come back for a rematch
+- League: seven divisions, monthly seasons and a world ranking of game rivals, joined by real players who choose to appear
 - Cup of the day: eight pairs, three matches, a new bracket every day
 - Online: 1 vs 1 or 2 vs 2 against real players, or a private room with friends
 - Crazy mode: the rules change every two points
 - Tutorial and shot school to master serves, volleys, smashes, lobs and glass shots
-- Unlock rackets, trails, outfits and dances
+- Character missions, rackets, trails, outfits and dances to unlock
 
 ## Controls
 
@@ -47,19 +90,21 @@ Keyboard and mouse:
 - E or right click: lob (sliced serve when serving)
 - F or middle click: smash. Jump and hit a high ball hard; on a low ball it goes wrong
 - Q: power
-- G: send your partner to the net, back, or let them play free
+- T, G, B: tell your partner to go to the net, play free or stay back
 - 1 to 4: quick emotes
-- Esc: pause
+- Esc or P: pause
 
-Touch: move with your left thumb. Hold Hit and drag to aim, release to hit. Smash, Lob and Power have their own buttons. Tap your partner’s face to send them to the net or back.
+Touch: move with your left thumb. Hold Hit and drag to aim, release to hit. Smash, Lob and Power have their own buttons. Your partner has three: Net, Free and Back.
 
 A gamepad works too, and two people can play on the same computer.
 
 ## Tags
 
-padel, tennis, sports, 3D, multiplayer, 2 player, online, skill, animal, tournament
+padel, tennis, sports, 3D, multiplayer, 2 player, online, skill, animal, evolution
 
 ## Lo que no puedo prometer
 
-- Que lo acepten ni cuánto gana. Depende de su revisión y de la gente que juegue.
-- El juego en línea usa servidores públicos gratuitos para que la gente se encuentre. No tienen garantía, y en algunas redes de instituto o de móvil no deja conectar. Si llega a haber mucha gente, conviene poner uno propio.
+- Que lo acepten, que pase a Full Launch ni cuánto gana. Depende de su revisión y de la gente que juegue.
+- El juego en línea y la gente real del ranking usan servidores públicos gratuitos. No tienen garantía, y en algunas redes de instituto o de móvil no deja conectar. Si llega a haber mucha gente, conviene poner uno propio.
+- Los rivales del ranking son inventados hasta que se apunte gente. El juego lo dice en esa misma pantalla.
+- El filtro de apodos para las palabrotas más habituales, no todas.

@@ -14,7 +14,7 @@ export function result(cup, win, { mine = 0, theirs = 0, run = 0, foe = cup } = 
 /** Nivel de cada animal: del 1 al 10. */
 export const XP = [0, 60, 150, 270, 420, 600, 810, 1050, 1320, 1620];
 export const levelOf = (xp) => { let k = 1; XP.forEach((v, i) => { if (xp >= v) k = i + 1; }); return k; };
-export const PERK = { 3: 'pro', 6: 'quick', 10: 'gold' };
-export const nextPerk = (l) => [3, 6, 10].find((k) => k > l) || 0;
+export const PERK = { 3: 'evo', 5: 'quick', 7: 'evo', 10: 'gold' };
+export const nextPerk = (l) => [3, 5, 7, 10].find((k) => k > l) || 0;
 /** Experiencia de un partido. */
 export const earn = (win, g = {}) => Math.min(95, 12 + (win ? 22 : 0) + (g.hits | 0) + (g.winners | 0) * 4 + (g.perfect | 0) + (g.smash | 0) * 2);

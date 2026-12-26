@@ -110,7 +110,7 @@ export function detail() {
   dtex = new THREE.DataTexture(d, n, n); dtex.wrapS = dtex.wrapT = THREE.RepeatWrapping; dtex.magFilter = THREE.LinearFilter; dtex.minFilter = THREE.LinearMipmapLinearFilter; dtex.generateMipmaps = true; dtex.anisotropy = 4; dtex.needsUpdate = true; return dtex;
 }
 /** Ajustes comunes a todos los personajes: luz de borde de la pista y nivel de detalle. */
-export const LOOKS = { rc: { value: new THREE.Color('#dfe8ff') }, det: { value: 1 }, n: { value: 12 } };
+export const LOOKS = { rc: { value: new THREE.Color('#dfe8ff') }, det: { value: 1 }, n: { value: 12 }, t: { value: 0 } };
 const BUMP = { rana: .75, pulpo: .6, camaleon: 1, elefante: .16, gorila: .22, toro: .22, tiburon: .02, cocodrilo: 1.15, cuervo: .5 };
 const WET = { rana: .34, pulpo: .3, camaleon: .5, elefante: .72, tiburon: .7, cocodrilo: .5, cuervo: .46 }, FUR = { zorro: .056, lobo: .062, gorila: .034, toro: .024, hiena: .04 };
 const VERT = `attribute vec4 mt; attribute vec3 cb; varying vec3 vO,vNo,vH; varying vec4 vM;
@@ -118,7 +118,7 @@ const VERT = `attribute vec4 mt; attribute vec3 cb; varying vec3 vO,vNo,vH; vary
 uniform float uN,uL,uT; varying float vS;
 #endif
 `;
-const FRAG = `uniform vec3 tc,s0,s1,s2,rc; uniform float rim,sk,se,det,wet,wb;
+const FRAG = `uniform vec3 tc,s0,s1,s2,rc,ec; uniform float rim,sk,se,det,wet,wb,ev,vt;
 #ifndef SHELL
 uniform float uN;
 #endif
@@ -130,7 +130,7 @@ vec2 plano(vec3 p){ vec3 a=abs(vNo); return a.x>a.y&&a.x>a.z?p.zy:a.y>a.z?p.xz:p
 vec3 bulto(vec3 N,vec2 dH,float fd){ vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),R1=cross(sy,N),R2=cross(N,sx); float q=dot(sx,R1)*fd; return normalize(abs(q)*N-sign(q)*(dH.x*R1+dH.y*R2)); }
 `;
 export function clayMat(team, o = {}, skin = '', kind = '', shell = false) {
-  const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 }, dt: { value: detail() }, rc: LOOKS.rc, det: LOOKS.det, wet: { value: WET[kind] || .6 }, wb: { value: BUMP[kind] || .3 }, uN: LOOKS.n, uL: { value: FUR[kind] || 0 }, uT: { value: 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; } if (skin === 'cromo') { m.roughness = .16; m.metalness = .8; }
+  const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 }, dt: { value: detail() }, rc: LOOKS.rc, det: LOOKS.det, wet: { value: WET[kind] || .6 }, wb: { value: BUMP[kind] || .3 }, uN: LOOKS.n, ev: { value: 0 }, ec: { value: new THREE.Color(1, 1, 1) }, vt: LOOKS.t, uL: { value: FUR[kind] || 0 }, uT: { value: 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; } if (skin === 'cromo') { m.roughness = .16; m.metalness = .8; }
   if (shell) m.defines = { ...m.defines, SHELL: 1 };
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\nvO=position; vNo=normal; vM=mt; vH=normalMatrix*(skinMatrix*vec4(cb,0.)).xyz;')
@@ -164,7 +164,8 @@ normal=bulto(normal,dH,faceDirection); }
 { vec3 T=normalize(vH+normal*.3),Hh=normalize(directionalLights[0].direction+normalize(vViewPosition)); float th=dot(T,Hh); outgoingLight+=directionalLights[0].color*diffuseColor.rgb*pow(max(0.,1.-th*th),24.)*.2*vS; }
 #endif
 #endif
-outgoingLight+=diffuseColor.rgb*.2*max(0.,dot(normal,normalize(vViewPosition)))+diffuseColor.rgb*gk*se*4.+fr*rim*(diffuseColor.rgb*.8+.12)*rc*(.45+.55*normal.y); outgoingLight=mix(outgoingLight,fl.rgb,fl.a*(.35+.65*fr));
+outgoingLight+=diffuseColor.rgb*.2*max(0.,dot(normal,normalize(vViewPosition)))+diffuseColor.rgb*gk*se*4.+fr*rim*(diffuseColor.rgb*.8+.12)*rc*(.45+.55*normal.y); if(ev>.5){ float pi=1.-step(.05,vM.y)*1.; pi*=1.-vColor.a; vec2 q=plano(vO); float a1=texture2D(dt,q*.62+.31).g,a2=texture2D(dt,q*1.15+.7).g,v=smoothstep(.055,.0,abs(a1-.5))+.6*smoothstep(.04,.0,abs(a2-.52)); float pu=.6+.4*sin(vt*2.6-vO.y*7.); outgoingLight*=mix(1.,ev>1.5?.66:.86,pi); outgoingLight+=ec*(v*pi*pu*(ev>1.5?1.7:.7)+fr*(ev>1.5?.75:.3)*(.4+.6*pu)); }
+outgoingLight=mix(outgoingLight,fl.rgb,min(1.,fl.a*(.35+.65*fr)));
 #include <opaque_fragment>`); };
   return m;
 }

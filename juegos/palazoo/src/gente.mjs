@@ -3,6 +3,10 @@
 import { CAST } from './sim.mjs';
 import { divOf } from './liga.mjs';
 export const NICKS = ['Kiko07', 'laura.pdl', 'NachoGG', 'Vega', 'izan_10', 'Leo.smash', 'ona_bcn', 'PauPadel', 'Nerea.x', 'Hugo77', 'Yago', 'martina_', 'Unax', 'noa.k', 'iker.sz', 'lucas.fr', 'emma_v', 'Theo', 'Mia22', 'Noah_7', 'Jonas', 'Finn', 'zoe.b', 'Luca', 'Sofi', 'max_99', 'Kai', 'Ella.m', 'omar10', 'Yuki', 'mateo.r', 'Bruna', 'enzo_jr', 'Rayan', 'lina.p', 'Tomi', 'Chloe', 'Biel', 'Jana', 'Roc_13', 'Aina', 'Nil', 'Carla', 'dani_g', 'Saul', 'irene.t', 'Gael', 'Abril', 'Alex_08', 'Lola', 'marco.v', 'Ines', 'Dylan', 'jade_x', 'Oscar', 'Teo', 'Ruben_4', 'nico.w', 'Elsa', 'Samu'];
+/** Los 999 rivales del ranking mundial: los de siempre y muchos más, siempre los mismos. */
+const NOM = 'Adri,Aitor,Alba,Aleix,Ali,Amine,Ana,Andrea,Anton,Arda,Ariel,Asher,Axel,Bea,Ben,Blanca,Bogdan,Caio,Candela,Cesar,Cleo,Cris,Dario,Davi,Diego,Dina,Duna,Eder,Eli,Elio,Emil,Eric,Eva,Fabio,Fede,Felix,Gabi,Gala,Gian,Gio,Greta,Hana,Hector,Iago,Ian,Ida,Igor,Ilyas,Inigo,Iria,Isak,Ivet,Jan,Javi,Jia,Joao,Joel,Jordi,Julia,Kamil,Karim,Kenji,Kim,Lara,Lars,Lea,Lena,Levi,Lia,Liam,Lior,Lluc,Lucia,Luis,Luz,Maks,Malak,Manu,Mara,Marc,Marina,Mario,Mati,Mauro,Max,Mika,Mila,Milo,Mina,Moha,Naia,Nahia,Neo,Nico,Nina,Noe,Nora,Nuno,Oier,Olga,Oli,Omer,Otto,Pablo,Paula,Pere,Petra,Pol,Quim,Rafa,Raul,Rita,Rocco,Romeo,Rui,Sacha,Sami,Santi,Sara,Selim,Sergi,Sven,Tariq,Tess,Tina,Tom,Toni,Uri,Vera,Vic,Vito,Wei,Xavi,Yara,Yoel,Youssef,Zane,Zoe'.split(','), COLA = ['07', '_10', '.pdl', 'GG', '.smash', '_x', '99', '.bcn', '22', '_pro', '11', '.r', 'ito', '_09', '.gz', '2k', '88', '.mx', '_vlc', 'TV', '33', '.br'];
+export const MIL = (() => { const l = NICKS.slice(), hay = new Set(l); let h = 77; const r = () => (h = (h * 48271) % 2147483647) / 2147483647; while (l.length < 999) { const q = NOM[Math.floor(r() * NOM.length)], a = r() < .45 ? q.toLowerCase() : q, n = r() < .05 ? a : a + COLA[Math.floor(r() * COLA.length)]; if (!hay.has(n)) { hay.add(n); l.push(n); } } return l; })();
+const HAY = new Set(MIL);
 const HAT = ['gorra', 'gorra', 'gorro', 'banda', 'banda', 'cascos', 'gafas', 'vikingo', 'aureola', 'corona'], SKIN = ['sombra', 'toxico', 'hielo', 'lava', 'neon'], PALA = ['carbono', 'rayo', 'volcan', 'calavera', 'galaxia', 'oro'], DAN = ['vaiven', 'aleteo', 'disco', 'robot', 'ondas', 'peonza', 'estrella'], TRA = ['', 'acido', 'hielo', 'lava', 'glitch', 'arcoiris', 'vacio'];
 /** Ficha de un rival: ropa, pala, estela y baile según sus trofeos, que rondan cup. */
 export function vestir(n, w, cup, r = Math.random) {
@@ -18,10 +22,10 @@ export function rivales(n, { cup = 0, no = [], kinds = [], skip = [], r = Math.r
 }
 /** Rivales de la Liga que ya conoces: g, los partidos que les has ganado y los que te han ganado; u, 1 si el último lo ganaste tú. */
 const LISTA = 14;
-export function conocidos(l) { return (Array.isArray(l) ? l : []).filter((c) => c && NICKS.includes(c.n) && CAST.some((k) => k.id === c.w) && Array.isArray(c.g)).slice(0, LISTA).map((c) => ({ ...c, cup: Math.max(0, c.cup | 0), lv: Math.max(1, Math.min(10, c.lv | 0)), g: [Math.max(0, c.g[0] | 0), Math.max(0, c.g[1] | 0)], u: c.u ? 1 : 0, bot: 1 })); }
+export function conocidos(l) { return (Array.isArray(l) ? l : []).filter((c) => c && HAY.has(c.n) && CAST.some((k) => k.id === c.w) && Array.isArray(c.g)).slice(0, LISTA).map((c) => ({ ...c, cup: Math.max(0, c.cup | 0), lv: Math.max(1, Math.min(10, c.lv | 0)), g: [Math.max(0, c.g[0] | 0), Math.max(0, c.g[1] | 0)], u: c.u ? 1 : 0, dt: Math.max(-60, Math.min(60, c.dt | 0)), bot: 1 })); }
 /** Apunta el partido con cada rival. Los últimos van delante. */
 export function apuntaRival(l, foes, win) {
-  const a = foes.map((c) => { const o = l.find((k) => k.n === c.n), g = o ? o.g.slice() : [0, 0]; g[win ? 0 : 1]++; return { ...c, g, u: win ? 1 : 0 }; }); return [...a, ...l.filter((k) => !a.some((c) => c.n === k.n))].slice(0, LISTA);
+  const a = foes.map((c) => { const o = l.find((k) => k.n === c.n), g = o ? o.g.slice() : [0, 0]; g[win ? 0 : 1]++; return { ...c, g, u: win ? 1 : 0, dt: Math.max(-60, Math.min(60, ((o && o.dt) | 0) + (win ? -8 : 8))) }; }); return [...a, ...l.filter((k) => !a.some((c) => c.n === k.n))].slice(0, LISTA);
 }
 /** De vez en cuando vuelve alguien conocido: con más ganas quien perdió contra ti o quien te ganó hace poco. No repite a los del último partido, salvo que sea la revancha. */
 export function vuelve(l, { cup = 0, skip = [], r = Math.random, p = .4 } = {}) {

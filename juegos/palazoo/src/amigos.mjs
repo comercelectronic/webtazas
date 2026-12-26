@@ -26,7 +26,14 @@ export function prueba(week, day) {
 export const setup = (t, who, mate) => (t.dianas ? { cast: [who, t.foes.find((k) => k !== who)], items: [], rule: { type: 'gym', balls: BALLS, dice: dice(`dianas ${t.week}`) }, rng: dice(`partido ${t.week} ${t.day}`) } : { cast: [who, mate, ...t.foes], home: 2, rule: { type: 'score', time: TIME }, mut: t.mut, items: ['star', 'star', 'big', 'x2', 'ban'], gim: GIMS[t.place] || '', rng: dice(`partido ${t.week} ${t.day}`) });
 
 // ---------- Personas ----------
-export const nick = (s) => String(s === undefined || s === null ? '' : s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+/* Apodos que no se enseñan a nadie: insultos y palabrotas en los idiomas más habituales. Primero, los que valen dentro de otra palabra; después, los que solo cuentan sueltos. */
+const DENTRO = /f+u+c+k|sh[i1]+t|bitch|n[i1]gg|f[a4]gg|cunt|whore|slut|wank|rap[i1]st|porn|penis|vagin|hitler|nazi|kkk|put[ao]s?$|^put[ao]|hijoput|mierd|cabr[o0]n|g[i1]lipoll|zorra|maric[o0]n|follar|pendej|verga|culer[o0]|merda|collons|merde|salop|encul|scheis|arschl|ficken|hurens|cazzo|stronz|troia|caralh|foder|buceta|kurwa|blyat|suka$|cyka/;
+const SUELTA = /^(ass|asshole|dick|cock|cum|sex|sexo|sexy|rape|gay|fag|kys|tit|tits|boob|boobs|anal|anus|cono|joder|culo|teta|tetas|pija|polla|pollas|puta|puto|moro|sudaca|retard|isis|heil|1488|pd|fdp|ntm|nique)$/;
+/** ¿Se puede enseñar este apodo a otras personas? */
+export const decente = (s) => { const t = String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), l = t.replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't'), j = l.replace(/[^a-z]/g, ''); return !DENTRO.test(j) && !t.split(/[^a-z0-9]+/).concat(l.split(/[^a-z]+/)).some((p) => SUELTA.test(p)); };
+const pule = (s) => String(s === undefined || s === null ? '' : s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+/** Un apodo limpio, de 12 letras como mucho; vacío si no se puede enseñar. */
+export const nick = (s) => { const n = pule(s); return decente(n) ? n : ''; };
 const NAMES = ['Turbo', 'Ghost', 'Rocket', 'Volt', 'Ninja', 'Comet', 'Blaze', 'Pixel', 'Storm', 'Jet', 'Spike', 'Echo'];
 export const newNick = (r = Math.random) => NAMES[Math.floor(r() * NAMES.length)] + ' ' + (10 + Math.floor(r() * 90));
 /** ¿Es uno de los nombres que pone el juego? */
@@ -35,8 +42,8 @@ export const newId = (n = 10, r) => { const a = new Uint8Array(n); if (r) for (l
 const int = (v, a, b) => Math.min(b, Math.max(a, Number.isFinite(+v) ? Math.floor(+v) : a));
 /** Deja una ficha limpia o devuelve null si no vale. Lo que llega de fuera pasa siempre por aquí. */
 export function clean(o) {
-  if (!o || typeof o !== 'object' || !/^[a-z0-9]{6,16}$/.test(o.id) || !nick(o.n)) return null; const pick = (v, l) => (l.includes(v) ? v : l[0]);
-  return { id: o.id, n: nick(o.n), w: pick(o.w, CAST.map((c) => c.id)), h: pick(o.h, HATK), s: pick(o.s, SKINK), wk: int(o.wk, 0, 1e5), p: Array.from({ length: DAYS }, (_, i) => int((Array.isArray(o.p) ? o.p : [])[i], 0, MAXS)), cup: int(o.cup, 0, 1e6), lv: int(o.lv, 1, 10) };
+  if (!o || typeof o !== 'object' || !/^[a-z0-9]{6,16}$/.test(o.id) || !pule(o.n)) return null; const pick = (v, l) => (l.includes(v) ? v : l[0]);
+  let z = 7; for (const c of o.id) z = (z * 31 + c.charCodeAt(0)) % 9973; return { id: o.id, n: nick(o.n) || newNick(() => (z = (z * 137 + 11) % 9973) / 9973), w: pick(o.w, CAST.map((c) => c.id)), h: pick(o.h, HATK), s: pick(o.s, SKINK), wk: int(o.wk, 0, 1e5), p: Array.from({ length: DAYS }, (_, i) => int((Array.isArray(o.p) ? o.p : [])[i], 0, MAXS)), cup: int(o.cup, 0, 1e6), lv: int(o.lv, 1, 10) };
 }
 export const total = (f, week) => (f.wk === week ? f.p.reduce((a, b) => a + b, 0) : 0);
 /** Guarda o actualiza a alguien. De la misma semana se queda lo mejor de cada día. */

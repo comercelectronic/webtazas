@@ -89,7 +89,7 @@ export class Puppet {
   }
   /** s: { x, y, z, vx, vz, yaw, pose, mood, want, hitT, swing, dive, stun, ball, phase, cast, t } */
   update(dt, s) {
-    const A = this.A, B = A.B, c = this.cur, o = A.spec, E = this.E, sc = s.scale || SCALE, ex = (k) => 1 - Math.exp(-k * dt), to = (k, v, r) => { this[k] = lerp(this[k], v, ex(r)); }; this.t += dt; const t = this.t, sp = Math.hypot(s.vx, s.vz), cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), lx = s.vx * cy - s.vz * sy, lz = s.vx * sy + s.vz * cy, air = s.y > .02, run = clamp(sp / 5.5, 0, 1.25), q = s.ball;
+    const A = this.A, B = A.B, c = this.cur, o = A.spec, E = this.E, sc = (s.scale || SCALE) * (this.k || 1), ex = (k) => 1 - Math.exp(-k * dt), to = (k, v, r) => { this[k] = lerp(this[k], v, ex(r)); }; this.t += dt; const t = this.t, sp = Math.hypot(s.vx, s.vz), cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), lx = s.vx * cy - s.vz * sy, lz = s.vx * sy + s.vz * cy, air = s.y > .02, run = clamp(sp / 5.5, 0, 1.25), q = s.ball;
     // Cuánto falta para que llegue la bola: con eso la pala sale a tiempo, y el cuerpo reacciona cuando pega el rival.
     let bx = -1, D = 9, ttc = 9; if (q) { const dx = q[0] - s.x, dz = q[2] - s.z; bx = dx * cy - dz * sy; D = Math.hypot(dx, q[1] - s.y - 1.2, dz); if (dt > 0) { const v = (this.dB - D) / dt, was = this.vb; if (Math.abs(v) < 60) this.vb = lerp(this.vb, v, ex(30)); if (was < -1 && this.vb > 1 && D > 5 && !s.want && s.phase === 'play' && sp < 4) this.split = .34; } this.dB = D; ttc = (D - .8) / Math.max(1, this.vb); }
     this.split = Math.max(0, this.split - dt);

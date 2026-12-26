@@ -4,6 +4,7 @@ import { makeAnimal, loadBaked } from './animales.js';
 import { Puppet } from './anima.js';
 import { LOOKS } from './arcilla.js';
 import { wear } from './gorros.js';
+import { evolve } from './formas.js';
 import { CAST } from './sim.mjs';
 
 const KINDS = ['zorro', 'lobo', 'gorila', 'rana', 'toro', 'camaleon', 'pulpo', 'elefante', 'tiburon', 'hiena', 'cocodrilo', 'cuervo'], NK = KINDS.length, CW = 128, CH = 144;
@@ -23,10 +24,10 @@ window.retratar = async () => {
   return cv.toDataURL('image/webp', .86);
 };
 
-/** Las caras de los botones → caras.webp, en el orden de S.CAST. */
+/** Las caras de los botones → caras.webp, en el orden de S.CAST. Una fila por cada forma. */
 window.caras = async () => {
-  await loadBaked('animales.json'); const n = 192, k = 3, R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 50), cv = document.createElement('canvas'), H = { zorro: [1.6, .7], gorila: [1.56, .64], rana: [1.52, .56], toro: [1.58, .8], pulpo: [1.51, .66], camaleon: [1.6, .7], lobo: [1.62, .68], elefante: [1.63, .84], tiburon: [1.61, .74], hiena: [1.62, .7], cocodrilo: [1.58, .7], cuervo: [1.62, .72] }; R.setSize(n * k, n * k); R.setClearColor(0, 0); cv.width = n * CAST.length; cv.height = n; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; LOOKS.n.value = 16;
+  await loadBaked('animales.json'); const n = 192, k = 3, R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 50), cv = document.createElement('canvas'), H = { zorro: [1.6, .7], gorila: [1.56, .64], rana: [1.52, .56], toro: [1.58, .8], pulpo: [1.51, .66], camaleon: [1.6, .7], lobo: [1.62, .68], elefante: [1.63, .84], tiburon: [1.61, .74], hiena: [1.62, .7], cocodrilo: [1.58, .7], cuervo: [1.62, .72] }; R.setSize(n * k, n * k); R.setClearColor(0, 0); cv.width = n * CAST.length; cv.height = n * 3; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; LOOKS.n.value = 16;
   const a = new THREE.DirectionalLight('#fff4e6', 2.7), b = new THREE.DirectionalLight('#6fc8ff', 5); a.position.set(3, 4, 6); b.position.set(-5, 4, -4); sc.add(a, b, new THREE.HemisphereLight('#e6ecff', '#4a4f80', .95));
-  CAST.forEach((c, i) => { const A = makeAnimal(c.id, '#e9ecf6'); for (const p of A.palas) p.visible = false; const P = new Puppet(A); for (let j = 0; j < 40; j++) P.update(1 / 30, { x: 0, y: 0, z: 0, vx: 0, vz: 0, yaw: .42, pose: 'cruz', phase: 'idle', mouth: 'smile', hitT: 9, scale: 1 }); sc.add(A.root); A.root.updateMatrixWorld(true); const [y, h] = H[c.id], q = A.B.head.getWorldPosition(new THREE.Vector3()); cam.position.set(q.x, y + .1, h / 2 / Math.tan(Math.PI / 18) + .1); cam.lookAt(q.x, y, 0); R.render(sc, cam); x.drawImage(R.domElement, i * n, 0, n, n); sc.remove(A.root); });
+  for (const f of [0, 1, 2]) CAST.forEach((c, i) => { const A = makeAnimal(c.id, '#e9ecf6'); evolve(A, f); LOOKS.t.value = 1; for (const p of A.palas) p.visible = false; const P = new Puppet(A); for (let j = 0; j < 40; j++) P.update(1 / 30, { x: 0, y: 0, z: 0, vx: 0, vz: 0, yaw: .42, pose: 'cruz', phase: 'idle', mouth: 'smile', hitT: 9, scale: 1 }); sc.add(A.root); A.root.updateMatrixWorld(true); const [y0, h0] = H[c.id], h = h0 * [1, 1.14, 1.26][f], y = y0 + (h - h0) * .3, q = A.B.head.getWorldPosition(new THREE.Vector3()); cam.position.set(q.x, y + .1, h / 2 / Math.tan(Math.PI / 18) + .1); cam.lookAt(q.x, y, 0); R.render(sc, cam); x.drawImage(R.domElement, i * n, f * n, n, n); sc.remove(A.root); });
   return cv.toDataURL('image/webp', .9);
 };

@@ -17,6 +17,7 @@ const MAKE = {
 };
 /** Cabeza de cada uno: altura y fondo del borde, radio, inclinación y, para los cascos, altura, medio ancho y alto del arco. */
 const HEAD = { gorila: [1.735, .0, .152, -.04, 1.6, .185, .24], rana: [1.655, -.035, .118, -.12, 1.575, .195, .11], zorro: [1.7, -.015, .147, -.1, 1.62, .162, .15], elefante: [1.855, .02, .172, -.04, 1.76, .215, .2], pulpo: [1.765, -.055, .158, -.12, 1.63, .185, .24], lobo: [1.72, -.01, .155, -.1, 1.64, .174, .165], camaleon: [1.69, -.01, .128, -.12, 1.6, .152, .16], toro: [1.765, .02, .142, -.04, 1.67, .165, .17], tiburon: [1.7, .0, .15, -.06, 1.6, .17, .17], hiena: [1.69, -.02, .14, -.08, 1.62, .17, .17], cocodrilo: [1.675, -.02, .145, -.06, 1.63, .165, .17], cuervo: [1.7, -.01, .145, -.1, 1.62, .16, .16] };
+export const cabeza = (k) => HEAD[k];
 /** Pone el gorro en la cabeza de un animal ya hecho. */
 export function wear(A, id) {
   const h = HATS.find((k) => k.id === id); if (!h) return null; const g = new THREE.Group(), H = A.C.bones[A.C.map.head].pos, k = A.kind, [y0, z0, rr, tilt, ey, hw, up] = HEAD[k]; g.userData.hat = 1;

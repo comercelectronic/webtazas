@@ -117,9 +117,30 @@ test('liga: sube al ganar, baja al perder, no pierde la división y se puede lle
   for (const w of N.WORLDS) { void w; const o = N.league(FOUR); assert.ok(!o.gim && !o.mut && !o.items.length, 'pista limpia'); assert.equal(whole(o, .5, 77).m.phase, 'end'); }
 });
 test('niveles de personaje: crecen con el uso y mejoran el poder', () => {
-  assert.equal(G.levelOf(0), 1); assert.equal(G.levelOf(150), 3); assert.equal(G.levelOf(1e6), 10); assert.ok(G.earn(true, { hits: 20, winners: 3 }) > G.earn(false, { hits: 20, winners: 1 })); assert.ok(G.earn(true, { hits: 999 }) <= 95); assert.equal(G.nextPerk(1), 3); assert.equal(G.nextPerk(10), 0);
-  for (const { id } of S.CAST) { const mk = (pro) => { const m = new S.Match({ cast: [id, ...FOUR.filter((k) => k !== id).slice(0, 3)], rng: seeded(3), pro }); Object.assign(m, { phase: 'play', last: 1, lastId: 2, bounces: 0, rally: 3, hitAt: 0 }); m.men[0].energy = 100; m.power(m.men[0]); return m; }, a = mk(0), b = mk(1), size = (m) => (m.men[0].fast || 0) + m.fx.reduce((v, f) => v + (f.t || 0) + (f.r || 0), 0); assert.equal(b.men[0].pro, 1, id); assert.equal(b.men[1].pro | 0, 0, id); if (/zorro|elefante|pulpo|lobo/.test(id)) assert.ok(size(b) > size(a), id); }
-  const g = (pro) => { const m = new S.Match({ cast: FOUR, pro }); m.men[0].energy = 0; m.give(m.men[0], 20); return m.men[0].energy; }; assert.ok(g(2) > g(1)); assert.equal(g(1), g(0));
+  assert.equal(G.levelOf(0), 1); assert.equal(G.levelOf(150), 3); assert.equal(G.levelOf(1e6), 10); assert.ok(G.earn(true, { hits: 20, winners: 3 }) > G.earn(false, { hits: 20, winners: 1 })); assert.ok(G.earn(true, { hits: 999 }) <= 95); assert.deepEqual([1, 3, 5, 7, 10].map(G.nextPerk), [3, 5, 7, 10, 0]);
+  for (const { id } of S.CAST) { const mk = (f) => { const m = new S.Match({ cast: [id, ...FOUR.filter((k) => k !== id).slice(0, 3)], rng: seeded(3), evo: [{ f }] }); Object.assign(m, { phase: 'play', last: 1, lastId: 2, bounces: 0, rally: 3, hitAt: 0 }); m.men[0].energy = 100; m.power(m.men[0]); return m; }, a = mk(0), b = mk(1), c = mk(2), size = (m) => (m.men[0].fast || 0) + m.fx.reduce((v, f) => v + (f.t || 0) + (typeof f.r === 'number' ? f.r : 0), 0); assert.equal(b.men[0].pro, 1, id); assert.equal(c.men[0].pro, 2, id); assert.equal(b.men[1].pro | 0, 0, id); if (/zorro|elefante|pulpo|lobo/.test(id)) assert.ok(size(b) > size(a) && size(c) >= size(b), id); }
+  const g = (q) => { const m = new S.Match({ cast: FOUR, evo: [{ f: 0, q }] }); m.men[0].energy = 0; m.give(m.men[0], 20); return m.men[0].energy; }; assert.ok(g(1) > g(0)); assert.equal(g(undefined), g(0));
+});
+test('evoluciones: tres formas con nombre propio, mejoran a cada nivel y nada se guarda mal', () => {
+  assert.deepEqual([1, 2, 3, 6, 7, 10].map(V.forma), [0, 0, 1, 1, 2, 2]); assert.deepEqual([1, 3, 7].map(V.proxima), [3, 7, 0]); const suma = (l) => l.reduce((a, b) => a + b, 0);
+  for (const { id } of S.CAST) { let was = -1; for (let l = 1; l <= 10; l++) { const n = suma(V.mejoras(id, l)); assert.ok(n > was, `${id} ${l}`); was = n; if (l > 1 && !V.EVO.includes(l)) assert.ok(V.sube(id, l) >= 0 && V.sube(id, l) < 5); } const b0 = new S.Match({ cast: [id, 'zorro'] }).men[0], b1 = new S.Match({ cast: [id, 'zorro'], evo: [{ f: 2, up: V.mejoras(id, 10) }] }).men[0]; assert.ok(b1.speed > b0.speed && b1.reach > b0.reach, id); assert.ok(b1.speed < b0.speed * 1.3 && b1.reach < b0.reach * 1.35, `${id}: sin pasarse`); }
+  for (const l of Object.values(TXT)) { const todos = S.CAST.flatMap(({ id }) => { assert.equal(l.evo.n[id].length, 2); assert.equal(l.evo.p[id].length, 2); return [l.names[id], ...l.evo.n[id]]; }); assert.equal(new Set(todos).size, 36, 'ningún nombre repetido'); }
+  assert.deepEqual(V.limpiaEvo({ zorro: 9, rana: -2, nadie: 1, lobo: '1' }, S.CAST.map((c) => c.id)), { zorro: 2, lobo: 1 }); assert.deepEqual(V.limpiaEvo(null, ['zorro']), {});
+});
+test('ranking mundial: mil puestos, siempre los mismos rivales, se sube al ganar y la gente real se mezcla', () => {
+  const yo = (cup) => ({ n: 'Prueba', w: 'zorro', cup, lv: 3 }), pos = (l) => l.find((k) => k.me).pos; assert.equal(new Set(MIL).size, 999); for (const n of MIL) { assert.equal(A.nick(n), n); assert.ok(!/bot|cpu/i.test(n)); }
+  const l = U.tabla(yo(300), { d: 20000 }); assert.equal(l.length, 1000); assert.deepEqual(l.map((k) => k.pos), l.map((k, i) => i + 1)); for (let i = 1; i < l.length; i++) assert.ok(l[i].cup <= l[i - 1].cup); assert.deepEqual(U.tabla(yo(300), { d: 20000 }), l); assert.notDeepEqual(U.tabla(yo(300), { d: 20001 }).map((k) => k.cup), l.map((k) => k.cup));
+  let was = 1001; for (const c of [0, 30, 100, 250, 450, 700, 1000, 1400, 1900, 2500]) { const p = pos(U.tabla(yo(c), { d: 20000 })); assert.ok(p < was, `${c}: ${p}`); was = p; } assert.equal(was, 1); assert.ok(pos(U.tabla(yo(0), { d: 20000 })) > 960);
+  for (let d = 20000; d < 20040; d++) { const a = pos(U.tabla(yo(300), { d })), b = pos(U.tabla(yo(300), { d: d + 1 })); assert.ok(Math.abs(a - b) < 40, 'de un día a otro no salta'); }
+  const g = [{ n: 'Ana real', w: 'rana', c: 310, l: 4 }, { n: '<b>x</b>', w: 'lobo', c: 20, l: 99 }].map(U.persona), m = U.tabla(yo(300), { d: 20000, gente: g, amigos: [{ n: 'Colega', w: 'toro', cup: 305, lv: 2 }] }); assert.equal(m.length, 1003); assert.equal(pos(m), pos(l) + 2); assert.equal(m.filter((k) => k.real).length, 3); assert.equal(g[1].n, 'bxb'); assert.equal(g[1].lv, 10);
+  for (const o of [null, 5, {}, { n: '', w: 'rana', c: 1 }, { n: 'a', w: 'perro', c: 1 }, { n: 'a', w: 'rana', c: -1 }, { n: 'a', w: 'rana', c: 1e9 }, { n: 'a', w: 'rana', c: 'x' }]) assert.equal(U.persona(o), null);
+  const v = U.ventana(l); assert.equal(v.length, 2); assert.equal(v[0].length, 10); assert.ok(v[1].some((k) => k.me)); assert.equal(U.ventana(U.tabla(yo(2500), { d: 20000 })).length, 1); const pa = U.pasados(l, 270, 300); assert.ok(pa.mas > 5 && MIL.includes(pa.n)); assert.equal(U.pasados(l, 300, 300), null);
+  const r = seeded(5); for (let i = 0; i < 60; i++) { const c = i * 30, f = U.cerca(2, { cup: c, d: 20000, skip: ['zorro', 'lobo'], no: ['Kiko07'], r }); assert.equal(f.length, 2); assert.ok(f.every((k) => !/zorro|lobo/.test(k.w) && k.n !== 'Kiko07' && Math.abs(k.cup - c) < (c > 1500 ? 900 : c > 900 ? 330 : 130))); assert.notEqual(f[0].w, f[1].w); }
+  const q = U.quien(MIL[5], 20000), e = apuntaRival([], [q], true), e2 = apuntaRival(e, [q], true); assert.equal(e2[0].dt, -16); assert.ok(U.quien(MIL[5], 20000, conocidos(e2)).cup <= q.cup);
+});
+test('apodos: fuera insultos, dentro los nombres normales, y la ficha de un amigo no se pierde', () => {
+  for (const n of ['FuCk_you', 'f.u.c.k', 'sh1t', 'p u t a', 'h1tler', 'cabrón', 'GILIPOLLAS']) assert.equal(A.nick(n), '', n); for (const n of ['Cassandra', 'Dickson', 'Computer', 'Amputado', 'Pollastre', 'Peacock', 'Zorrito', 'Àlex', 'Class 5', 'CoolPlayer99']) assert.equal(A.nick(n), n); for (let i = 0; i < 300; i++) { const n = A.newNick(); assert.equal(A.nick(n), n); }
+  const c = { id: 'abcdefgh23', n: 'sh1t', w: 'rana' }, k = A.clean(c); assert.ok(k && A.nick(k.n) === k.n && k.n); assert.equal(A.clean(c).n, k.n, 'siempre el mismo'); assert.equal(A.clean({ ...c, n: '<>' }), null);
 });
 test('las partidas guardadas con la primera versión se conservan', () => {
   const r = update({ who: 'panda', mate: 'pinguino', st: [3, 2, 1], open: 2, hats: ['fiesta', 'gorra', 'mago'], hat: 'mago', pala: 'sandia', coins: 77, place: 'nieve' }); assert.equal(r.who, 'toro'); assert.equal(r.mate, 'lobo'); assert.deepEqual(r.st, [0, 0, 0, 0, 0, 0, 3, 2, 1]); assert.equal(r.open, 3); assert.deepEqual(r.hats, ['gorro', 'gorra', 'aureola']); assert.equal(r.hat, 'aureola'); assert.equal(r.pala, 'calavera'); assert.equal(r.coins, 77); assert.deepEqual(update(r), r); assert.deepEqual(update(null), {}); assert.deepEqual(update([]), {}); assert.ok(!('who' in update({ coins: 3 })));
@@ -174,7 +195,8 @@ test('servidor: rechaza lo que no entiende', async () => { for (const x of [null
 // ---------- En línea ----------
 import * as E from '../juegos/palazoo/src/estado.mjs';
 import { Sala, person, reach, rules } from '../juegos/palazoo/src/sala.mjs';
-import { rivales, NICKS } from '../juegos/palazoo/src/gente.mjs';
+import * as V from '../juegos/palazoo/src/evolucion.mjs'; import * as U from '../juegos/palazoo/src/mundo.mjs';
+import { rivales, NICKS, MIL } from '../juegos/palazoo/src/gente.mjs';
 import * as T from '../juegos/palazoo/src/temporada.mjs';
 
 test('en línea: cada sitio ve el mismo partido, desde su lado y con su pareja al lado', () => {

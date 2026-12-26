@@ -1,5 +1,6 @@
 /* Pantalla de Amigos: pruebas de la semana, tabla, invitaciones y liga con código. Los partidos en línea están en enlinea.js.
    g es lo que presta el juego: { $, el, face, faceX, save, L, mode, store, card, go, start, home, open, click, jingle, setViews, me0, touch, on } */
+import { forma } from './evolucion.mjs';
 import * as A from './amigos.mjs';
 import { api, canLive } from './red.js';
 import { enlinea } from './enlinea.js';
@@ -22,10 +23,10 @@ export function pandilla(g) {
   // ---------- Pantalla ----------
   function to(d) { week(); g.store(); if (typeof d === 'number') day = d; g.open('ami'); draw(); sync(); }
   function draw() {
-    const L = g.L, w = me().wk, now = A.dayIx(), t = test(), l = rows(); $('aBack').textContent = L.back; $('aN').disabled = !!portal.name; $('aN').querySelector('svg').style.display = portal.name ? 'none' : ''; $('aN').querySelector('span').textContent = me().n; $('aN').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aT').textContent = L.amiT; $('aH').textContent = L.leftT(A.hoursLeft());
+    const L = g.L, w = me().wk, now = A.dayIx(), t = test(), l = rows(); $('aBack').textContent = L.back; $('aN').disabled = !!portal.name; $('aN').querySelector('svg').style.display = portal.name ? 'none' : ''; $('aN').querySelector('span').textContent = me().n; g.cara($('aN').querySelector('.face'), g.save.who, g.fm(g.save.who)); $('aT').textContent = L.amiT; $('aH').textContent = L.leftT(A.hoursLeft());
     $('aD').replaceChildren(...Array.from({ length: 7 }, (_, i) => { const b = el('button', (me().p[i] ? 'ok' : '') + (i > now ? ' lk' : '') + (i === now && !me().p[i] ? ' nx' : '')); b.append(el('b', '', L.dias[i]), el('span', '', me().p[i] ? num(me().p[i]) : i > now ? '' : '–')); b.setAttribute('aria-label', `${L.retoN(L.diaN[i])}. ${i > now ? L.lockD(L.diaN[i]) : me().p[i] ? L.pts(me().p[i]) : ''}`); b.setAttribute('aria-pressed', i === day); b.onclick = () => { g.click(); day = i; draw(); }; return b; }));
-    const lock = day > now; $('aG').textContent = `${L.place[t.place]}${t.dianas ? '. ' + L.gymR : t.mut ? '. ' + L.mut[t.mut][0] : ''}. ${lock ? L.lockD(L.diaN[day]) + '.' : t.dianas ? L.goal.dianas : L.goal.score(A.TIME)}`; $('aG').classList.toggle('m', lock); $('aP').textContent = L.play; $('aP').disabled = lock; $('aP').style.opacity = lock ? .45 : 1; $('aC').querySelector('.face').style.setProperty('--x', g.faceX(g.save.who)); $('aC').querySelector('span').textContent = L.change;
-    $('aL').replaceChildren(...l.map((f) => { const e = el('div', f.me ? 'me' : ''), r = f.r && (f.r[0] || f.r[1]) ? el('small', '', `${f.r[0]}–${f.r[1]}`) : ''; const n = el('span', 'n', f.n); if (r) n.append(r); e.append(el('b', '', f.t ? f.pos : '–'), face(f.w), n, el('strong', '', num(f.t))); return e; })); $('aO').hidden = l.length > 1; $('aO').textContent = L.alone;
+    const lock = day > now; $('aG').textContent = `${L.place[t.place]}${t.dianas ? '. ' + L.gymR : t.mut ? '. ' + L.mut[t.mut][0] : ''}. ${lock ? L.lockD(L.diaN[day]) + '.' : t.dianas ? L.goal.dianas : L.goal.score(A.TIME)}`; $('aG').classList.toggle('m', lock); $('aP').textContent = L.play; $('aP').disabled = lock; $('aP').style.opacity = lock ? .45 : 1; g.cara($('aC').querySelector('.face'), g.save.who, g.fm(g.save.who)); $('aC').querySelector('span').textContent = L.change;
+    $('aL').replaceChildren(...l.map((f) => { const e = el('div', f.me ? 'me' : ''), r = f.r && (f.r[0] || f.r[1]) ? el('small', '', `${f.r[0]}–${f.r[1]}`) : ''; const n = el('span', 'n', f.n); if (r) n.append(r); e.append(el('b', '', f.t ? f.pos : '–'), face(f.w, forma(f.lv)), n, el('strong', '', num(f.t))); return e; })); $('aO').hidden = l.length > 1; $('aO').textContent = L.alone;
     $('aS').textContent = L.invite; $('aV').textContent = L.net.t; $('aV').hidden = !canLive(); $('aJ').textContent = L.haveC; $('aQ').hidden = !me().liga; $('aQ').textContent = L.ligaC(me().liga);
   }
   /** Texto pequeño del botón de la portada. */
@@ -50,7 +51,7 @@ export function pandilla(g) {
   function typeCode() {
     const L = g.L; msg({ t: L.codeT, p: L.codeP, input: { max: 4000 }, b: [[L.cancel, shut], [L.go, async (b) => { const v = $('xI').value, f = A.unpack(v), l = (/[#&]l=([A-Za-z0-9]{6})/.exec(v) || [])[1] || A.short(v, 6), s = (/[#&]s=([A-Za-z0-9]{4})/.exec(v) || [])[1] || A.short(v, 4); if (!f && !l && !s) return note(L.err.code); if (s && !f && !l) { if (!canLive()) return note(L.err.off); shut(); return N.join(s.toUpperCase()); } if (f) absorb([f]); if (l && portal.api) { b.disabled = true; try { await enter(l); } catch (e) { b.disabled = false; if (!f) return note(err(e.code)); } } else if (!f) return note(L.err.off); shut(); draw(); g.jingle([659, 784, 988], .07); }, 'go']], esc: shut });
   }
-  function rename() { const L = g.L; msg({ t: L.nameT, p: L.nameP, input: { v: me().n, max: 12 }, b: [[L.cancel, shut], [L.saveB, () => { const n = A.nick($('xI').value); if (!n) return; me().n = n; g.store(); shut(); draw(); sync(); }, 'go']], esc: shut }); $('xI').select(); }
+  function rename() { const L = g.L; msg({ t: L.nameT, p: L.nameP, input: { v: me().n, max: 12 }, b: [[L.cancel, shut], [L.saveB, () => { const n = A.nick($('xI').value); if (!n) { $('xE').hidden = !$('xI').value.trim(); $('xE').textContent = L.nameX; return; } me().n = n; g.store(); shut(); draw(); sync(); }, 'go']], esc: shut }); $('xI').select(); }
   function leave() { const L = g.L; msg({ t: L.ligaC(me().liga), p: L.leaveP, b: [[L.leave, () => { const a = me(); api('salir', { code: a.liga, id: a.id, key: a.key }).catch(() => { /* se borra sola */ }); a.liga = ''; g.store(); shut(); draw(); }], [L.invite, () => { shut(); invite(); }, 'go']], esc: shut }); }
   /** Se ha entrado con el enlace de alguien. */
   function arrive() {
@@ -61,7 +62,7 @@ export function pandilla(g) {
   // ---------- Final de una prueba ----------
   /** Apunta los puntos. Devuelve si es la mejor marca. */
   function score(n) { const a = me(), t = test(), was = a.p[day]; last = { n, was, rec: n > was, t }; if (n > was) { a.p[day] = Math.min(A.MAXS, n); g.store(); } sync(); return last; }
-  function row() { const L = g.L, l = rows(), k = l.find((f) => f.me), up = [...l].reverse().find((f) => f.t > k.t), f = up || l.find((q) => !q.me), e = $('eF'); e.hidden = false; e.querySelector('.face').style.setProperty('--x', g.faceX((f || k).w)); e.querySelector('span').textContent = up ? L.toPass(num(up.t - k.t + 5), up.n) : l.length > 1 ? L.first : L.alone; e.querySelector('.bar i').style.width = (up ? Math.max(4, k.t / up.t * 100) : l.length > 1 ? 100 : 4) + '%'; e.querySelector('.n').textContent = l.length > 1 ? L.posn(k.pos, l.length) : ''; }
+  function row() { const L = g.L, l = rows(), k = l.find((f) => f.me), up = [...l].reverse().find((f) => f.t > k.t), f = up || l.find((q) => !q.me), e = $('eF'); e.hidden = false; g.cara(e.querySelector('.face'), (f || k).w, forma((f || k).lv)); e.querySelector('span').textContent = up ? L.toPass(num(up.t - k.t + 5), up.n) : l.length > 1 ? L.first : L.alone; e.querySelector('.bar i').style.width = (up ? Math.max(4, k.t / up.t * 100) : l.length > 1 ? 100 : 4) + '%'; e.querySelector('.n').textContent = l.length > 1 ? L.posn(k.pos, l.length) : ''; }
 
   // ---------- En línea ----------
   /** Apunta quién ha ganado el partido en directo. */
