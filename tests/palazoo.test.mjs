@@ -544,3 +544,25 @@ test('ajustes: lo guardado roto vuelve a lo normal, quien jugaba sin sonido sigu
   const { TXT } = await import('../juegos/palazoo/src/textos.js'), n = limpiaAj(null); assert.deepEqual(limpiaAj({ mu: 'x', so: 99, zur: -3, cam: 1.4, cal: NaN }), { ...n, so: 10, zur: 0 }); assert.deepEqual([limpiaAj(null, true).mu, limpiaAj(null, true).so], [0, 0]); assert.equal(limpiaAj({ mu: 4 }, true).mu, 4);
   for (const l of Object.keys(LENGUAS)) { const t = TXT[l].aj; assert.deepEqual([t.zurV.length, t.camV.length, t.calV.length, t.btsV.length], [2, ZOOM.length, CAL.length, 2]); assert.deepEqual(Object.keys(t), Object.keys(TXT.es.aj)); }
 });
+
+test('música: cada pista tiene su canción, los archivos están y duran la vuelta exacta más lo que se solapa', async () => {
+  const { DISCOS, GRADA, DE_PISTA } = await import('../juegos/palazoo/src/discos.js'), dir = new URL('../juegos/palazoo/', import.meta.url), py = readFileSync(new URL('musica/canciones.py', dir), 'utf8'), pistas = [...readFileSync(new URL('src/pista.js', dir), 'utf8').matchAll(/^ {2}(\w+): \{ sky: .*\btr: -?\d/gm)].map((m) => m[1]);
+  assert.deepEqual(Object.keys(DE_PISTA).sort(), pistas.sort()); for (const k of Object.values(DE_PISTA)) assert.ok(DISCOS[k], k);
+  for (const [k, d] of Object.entries(DISCOS)) {
+    const [, bpm, n] = py.match(new RegExp(`def ${k}\\(\\):[^]*?Cancion\\((\\d+), (\\d+)`)); assert.ok(Math.abs(d - (bpm ? (n * 240) / bpm : 0)) < 1e-9, k);
+    const b = readFileSync(new URL(`musica/${k}.mp3`, dir)); assert.ok(Math.abs((b.length * 8) / 112000 - (d + 0.36)) < 0.2, `${k}: ${(b.length * 8) / 112000} s`); assert.ok(b.length < 1e6);
+  }
+  for (const k of GRADA) assert.ok(readFileSync(new URL(`musica/${k}.mp3`, dir)).length > 5000);
+});
+
+test('tocadiscos: espera a la canción, no abre dos veces la misma, suelta las viejas y avisa si no se puede bajar', async () => {
+  const { discos, DISCOS } = await import('../juegos/palazoo/src/discos.js'), log = [], par = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime(v) { this.value = v; }, cancelScheduledValues() {} }), nodo = (x = {}) => ({ gain: par(), frequency: par(), Q: par(), playbackRate: par(), connect(n) { return n; }, start(t, o) { log.push(['suena', this.buffer.k, this.loop ? +(this.loopEnd - this.loopStart).toFixed(3) : 0, o]); }, stop() { log.push(['para', this.buffer.k]); }, ...x });
+  const ac = { currentTime: 1, createGain: () => nodo(), createBiquadFilter: () => nodo(), createBufferSource: () => nodo(), decodeAudioData: (b, ok) => { log.push(['abre', b.k]); ok({ k: b.k }); } }, f0 = globalThis.fetch, falla = new Set(['metro']); let pedidas = 0;
+  globalThis.fetch = async (u) => { pedidas++; const k = u.match(/(\w+)\.mp3/)[1]; return { ok: !falla.has(k), arrayBuffer: async () => { const b = { k, slice: () => b }; return b; } }; };
+  try {
+    const d = discos(ac, nodo(), nodo()), pon = (k) => new Promise((r) => { d.pon(k, r); }), un = () => new Promise((r) => { setTimeout(r, 5); });
+    assert.equal(await pon('menu'), true); assert.equal(d.suena, 'menu'); assert.deepEqual(log, [['abre', 'menu'], ['suena', 'menu', DISCOS.menu, 0.12]]); assert.equal(await pon('menu'), true); assert.equal(log.length, 2);
+    d.pon('calle', () => assert.fail('ya no se quería')); assert.equal(await pon('liga'), true); await un(); assert.equal(d.suena, 'liga'); assert.ok(!log.some((l) => l[0] === 'suena' && l[1] === 'calle')); assert.ok(d.abiertas().length <= 2);
+    assert.equal(await pon('metro'), false); assert.equal(d.suena, ''); falla.clear(); assert.equal(await pon('metro'), true); d.pon(''); assert.equal(d.suena, ''); const n = pedidas; await pon('liga'); assert.equal(pedidas, n, 'lo bajado no se vuelve a pedir');
+  } finally { globalThis.fetch = f0; }
+});

@@ -1,0 +1,33 @@
+Music and crowd sounds in this folder were made for Palazoo with canciones.py, grada.py and estudio.py.
+Synths, basses, claps, hi-hats and the crowd are computed. Some drum hits come from the Sonic Pi sample
+library (https://github.com/sonic-pi-net/sonic-pi), whose sounds were placed in the public domain by their
+freesound.org authors under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Samples used and their original pages:
+drum_cowbell  http://freesound.org/people/Neotone/sounds/75338/
+drum_cymbal_soft  http://www.freesound.org/people/menegass/sounds/100057/
+drum_snare_hard  http://www.freesound.org/people/menegass/sounds/100058/
+drum_splash_hard  http://www.freesound.org/people/menegass/sounds/100060/
+drum_tom_hi_hard  http://www.freesound.org/people/menegass/sounds/100062/
+drum_tom_hi_soft  http://www.freesound.org/people/menegass/sounds/100063/
+drum_tom_lo_hard  http://www.freesound.org/people/menegass/sounds/100064/
+drum_tom_mid_hard  http://www.freesound.org/people/menegass/sounds/100066/
+drum_tom_mid_soft  http://www.freesound.org/people/menegass/sounds/100067/
+elec_blip2  http://www.freesound.org/people/looppool/sounds/13120/
+elec_fuzz_tom  http://www.freesound.org/people/looppool/sounds/13140/
+elec_hi_snare  http://www.freesound.org/people/looppool/sounds/13125/
+elec_mid_snare  http://www.freesound.org/people/looppool/sounds/13132/
+elec_plip  http://www.freesound.org/people/looppool/sounds/13093/
+elec_wood  http://www.freesound.org/people/looppool/sounds/13135/
+misc_cineboom  http://freesound.org/people/Northern_Monkey/sounds/177242/
+perc_snap  http://www.freesound.org/people/SoundCollectah/sounds/109400/
+perc_snap2  http://www.freesound.org/people/Peram/sounds/158615/
+sn_dolf  http://freesound.org/people/Dolfeus/sounds/57534/
+sn_dub  http://freesound.org/people/Adriak909/sounds/173142/
+sn_generic  https://freesound.org/people/hullum/sounds/415582/
+sn_zome  http://freesound.org/people/Dolfeus/sounds/55232/
+tabla_ghe4  http://freesound.org/people/dio_333/sounds/130411/
+tabla_na  http://freesound.org/people/dio_333/sounds/130421/
+tabla_te1  http://freesound.org/people/dio_333/sounds/130429/
+vinyl_backspin  http://freesound.org/people/il112/sounds/182316/
+vinyl_scratch  http://freesound.org/people/hello_flowers/sounds/28681/
