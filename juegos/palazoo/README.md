@@ -6,6 +6,10 @@ Pádel callejero en 3D con doce bestias, cada una con sus atributos y su poder. 
 - **Historia**: la Llave que enciende todas las pistas está rota en nueve trozos, uno por jefe. Se les gana uno a uno, cada cual cuenta lo que vio la noche del apagón y se une a tu banda. A mitad se sabe quién apagó la luz y al final, quién rompió la Llave. El mapa enseña los trozos que llevas. Escenas cortas con los personajes y piques antes de cada partido.
 - **Mapa de la Aventura**: una tarjeta por pista con su foto (`mapa-*.webp`, sacadas del propio juego), un dibujo por nivel que dice qué se juega (`src/signos.js`), tu cara en el nivel que toca y los rivales abajo.
 - **Teclas de cada país** (`src/teclas.js`): el juego lee la tecla por su sitio y enseña la letra que lleva pintada en teclados franceses y alemanes. Lo sabe por el navegador, por el idioma o por lo que se pulsa.
+- **Cartel del punto** (`src/punto.mjs`): cada punto dice de quién es, con el color del equipo, y una frase entera con lo que ha pasado y quién dio la bola.
+- **Sala que se llena** (`llena()` en `src/sala.mjs`): al buscar partido, los sitios se ocupan de uno en uno con rivales del ordenador. Para la gente siguen libres: quien llegue se queda con el sitio, antes o durante el partido. En una sala privada no pasa.
+- **Tabla de amigos al día** (`src/buzon.js`, `src/sobre.mjs`): cada persona deja su ficha cifrada en el buzón de sus amigos, en los mismos servidores públicos del ranking. No hace falta volver a mandar el enlace.
+- **Redes que no dejan conectar**: se prueba dos veces y se dice la verdad (antes salía «Ya está lleno»).
 - **Portada**: tu personaje en medio, con tu pareja y otro de la banda, y los modos. Ayuda y Ajustes son dos iconos junto al aviso de partida guardada; el idioma se cambia en Ajustes.
 - **Partida guardada**: se guarda sola en cada paso, en este navegador y, en CrazyGames, también en el portal. La portada dice en qué nivel vas y avisa si el navegador no deja guardar. Si hay dos partidas, se queda la que lleva más jugado.
 - **Misiones de personaje**: tres por cada uno, en su ficha. Cada una da monedas, y las tres, el color Cromo de ese personaje.

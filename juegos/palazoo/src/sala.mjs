@@ -44,12 +44,12 @@ export class Sala {
   best() { const z = zone(); const far = (a) => Math.abs(divOf(a.c) - divOf(this.cup)); return [...this.ads.values()].filter((a) => a.free > 0 && a.v === VER && !this.bad.has(a.id) && this.fits(a)).sort((a, b) => a.play - b.play || far(a) - far(b) || Math.abs(a.z - z) - Math.abs(b.z - z) || b.n - a.n || a.r - b.r); }
   /** Llama a la puerta de una sala privada hasta que contesten. */
   async knock() {
-    let bad = 0; this.cita.listen(this.door); this.on.draw(); for (let i = 0; !this.dead && i < 90; i++) { const a = [...this.ads.values()][0]; if (a) { if (a.v !== VER) return this.fail('old'); if (a.free < 1) return this.fail('full'); if (await this.enter(a.id)) return; if (this.dead) return; if (this.why === 'full') return this.fail('full'); if (++bad > 2) return this.fail('p2p'); this.ads.clear(); } this.cita.send(this.door, { k: 'hola' }); if (i === 8) this.on.slow(); await nap(i ? 1500 : 700); }
+    let bad = 0; this.cita.listen(this.door); this.on.draw(); for (let i = 0; !this.dead && i < 90; i++) { const a = [...this.ads.values()][0]; if (a) { if (a.v !== VER) return this.fail('old'); if (a.free < 1 && !bad) return this.fail('full'); if (await this.enter(a.id)) return; if (this.dead) return; if (this.why === 'full') return this.fail(bad ? 'p2p' : 'full'); if (++bad > 1) return this.fail('p2p'); this.on.slow(1); this.ads.clear(); } this.cita.send(this.door, { k: 'hola' }); if (i === 8) this.on.slow(); await nap(i ? 1500 : 700); }
     if (!this.dead) this.fail('code');
   }
   /** Abre una sala propia y espera. */
   lead() {
-    this.host = true; this.st = 'sala'; this.v = 0; this.code = this.code || Array.from(crypto.getRandomValues(new Uint8Array(4)), (v) => A.ABC[v % A.ABC.length]).join(''); this.seats = Array(this.size * 2).fill(null); this.seats[0] = this.me; this.shout = 0; this.doors(); if (this.fast) this.until = now() + ALONE * 1e3; this.on.draw();
+    this.host = true; this.st = 'sala'; this.v = 0; this.code = this.code || Array.from(crypto.getRandomValues(new Uint8Array(4)), (v) => A.ABC[v % A.ABC.length]).join(''); this.seats = Array(this.size * 2).fill(null); this.seats[0] = this.me; this.shout = 0; this.doors(); if (this.fast) this.until = now() + ALONE * 1e3; this.pronto(); this.on.draw();
   }
   get free() { let n = this.seats.filter((s, i) => i && (!s || s.bot)).length; for (const p of this.links.values()) if (p.seat < 0 || p.next) n--; return n; }
   get people() { return this.seats.filter((s) => s && !s.bot).length; }
@@ -65,16 +65,16 @@ export class Sala {
   async yield(id) { this.host = false; this.st = 'busca'; this.until = 0; this.seats = []; this.cita.unlisten(this.door); this.on.open('', false); this.code = ''; this.on.draw(); if (!(await this.enter(id)) && !this.dead) this.search(); }
   enter(id) {
     return new Promise((ok) => {
-      const n = ++this.tries; let link = null, over = false; const done = (v) => { if (over) return; over = true; clearTimeout(t1); clearInterval(t2); this.ask = null; if (!v) { this.bad.add(id); if (link) link.close(); } ok(v); };
+      const n = ++this.tries; this.why = ''; let link = null, over = false; const done = (v) => { if (over) return; over = true; clearTimeout(t1); clearInterval(t2); this.ask = null; if (!v) { this.bad.add(id); if (link) link.close(); } ok(v); };
       const on = { open: () => { if (this.dead || over) return link.close(); this.link = link; link.say({ k: 'hola', v: VER, who: this.mask(this.me) }); if (!this.board && !this.moving) this.cita.close(); done(true); }, msg: (m) => this.guest(m), close: () => { if (!over) done(false); else if (this.link === link) this.lost(false); } };
-      let of = null; const t1 = setTimeout(() => done(false), 12e3), t2 = setInterval(() => { if (of) this.cita.tell(id, of); }, 2500);
+      let of = null; const t1 = setTimeout(() => done(false), 14e3), t2 = setInterval(() => { if (of) this.cita.tell(id, of); }, 2500);
       this.ask = { id, got: async (m) => { if (m.n !== n || over || !of) return; clearInterval(t2); of = null; this.why = m.no; if (m.no) return done(false); if (this.board) link = this.env.link(this.cita, id, on); else try { await link.accept(m.sdp); } catch (e) { done(false); } } };
       const ask = (sdp) => { if (over || this.dead) return; of = { k: 'of', n, sdp, u: this.moving ? this.me.u : '' }; this.cita.tell(id, of); }; if (this.board) ask(''); else { try { link = this.env.link(this.cita, id, on); } catch (e) { return done(false); } link.offer().then(ask, () => done(false)); }
     });
   }
   async admit(id, m) {
-    const old = this.links.get(id); if (old && old.n === m.n) { if (old.an) this.cita.tell(id, old.an); return; } if (!this.host || (this.free < 1 && this.seatOf(m.u) < 1)) return this.cita.tell(id, { k: 'an', n: m.n, no: this.host ? 'full' : 'mv' }); if (old) this.lose(old);
-    const p = { id, n: m.n, seat: -1, next: null, ready: false, inp: null, away: 0, up: false, an: null }, on = { open: () => { p.up = true; clearTimeout(p.t); }, msg: (k) => this.boss(p, k), close: () => this.lose(p) }; this.links.set(id, p); p.t = setTimeout(() => this.lose(p), 13e3);
+    const old = this.links.get(id); if (old && old.n === m.n) { if (old.an) this.cita.tell(id, old.an); return; } if (old && old.seat < 0 && !old.up) this.lose(old); /* lo intenta otra vez: su intento anterior deja de ocupar sitio */ if (!this.host || (this.free < 1 && this.seatOf(m.u) < 1)) return this.cita.tell(id, { k: 'an', n: m.n, no: this.host ? 'full' : 'mv' }); if (old) this.lose(old);
+    const p = { id, n: m.n, seat: -1, next: null, ready: false, inp: null, away: 0, up: false, an: null }, on = { open: () => { p.up = true; clearTimeout(p.t); }, msg: (k) => this.boss(p, k), close: () => this.lose(p) }; this.links.set(id, p); p.t = setTimeout(() => { if (!p.up && !this.fast) this.on.news('red', ''); this.lose(p); }, 15e3);
     try { p.link = this.env.link(this.cita, id, on); p.an = { k: 'an', n: m.n, sdp: this.board ? '' : await p.link.answer(m.sdp) }; this.cita.tell(id, p.an); } catch (e) { this.lose(p); }
   }
 
@@ -90,7 +90,7 @@ export class Sala {
   /** Lo que manda cada invitado. */
   boss(p, m) {
     if (this.dead || !this.links.has(p.id)) return; if (m.k === 'i') { if (!p.inp || m.n > p.inp.n) p.inp = { ...m, at: now() }; return; }
-    if (m.k === 'hola') { const w = this.mask(person(m.who)); if (m.v !== VER || !w) { p.link.say({ k: 'no', why: 'old' }); return setTimeout(() => this.lose(p), 300); } if (p.seat >= 0) return; w.bot = 0; w.g = 0; const b = this.seatOf(w.u); if (b > 0) return this.again1(p, w, b); const i = [this.size, 1, this.size + 1].find((k) => k < this.size * 2 && (!this.seats[k] || this.seats[k].bot) && !this.at(k)); if (i === undefined) { p.link.say({ k: 'no', why: 'full' }); return setTimeout(() => this.lose(p), 300); }
+    if (m.k === 'hola') { const w = this.mask(person(m.who)); if (m.v !== VER || !w) { p.link.say({ k: 'no', why: 'old' }); return setTimeout(() => this.lose(p), 300); } if (p.seat >= 0) return; w.bot = 0; w.g = 0; const b = this.seatOf(w.u); if (b > 0) return this.again1(p, w, b); const i = [this.size, 1, this.size + 1].filter((k) => k < this.size * 2 && (!this.seats[k] || this.seats[k].bot) && !this.at(k)).sort((x, y) => !!this.seats[x] - !!this.seats[y])[0]; if (i === undefined) { p.link.say({ k: 'no', why: 'full' }); return setTimeout(() => this.lose(p), 300); }
       p.seat = i; if (this.st === 'juega') { p.next = w; this.news('viene', w.n); p.link.say(this.cfg(p, 1)); } else this.seats[i] = w; this.doors(); this.arm(); this.tellRoom(); if (this.st === 'fin') this.count(); }
     else if (m.k === 'listo') { p.ready = m.r === this.round; this.on.cast(); this.settle(); } else if (m.k === 'pausa') { p.away = m.v ? 1 : 0; this.on.cast(); } else if (m.k === 'otra') { this.more.add(p.id); this.count(); }
     else if (m.k === 'sitio' && this.st === 'sala' && p.seat >= 0 && m.to > 0 && m.to < this.seats.length && !this.seats[m.to] && !this.at(m.to)) { this.seats[m.to] = this.seats[p.seat]; this.seats[p.seat] = null; p.seat = m.to; this.tellRoom(); }
@@ -105,12 +105,16 @@ export class Sala {
   /** Cambia de sitio. Quien tiene la sala mueve a los demás; los demás, solo a sí mismos y a un hueco. */
   sit(i) { if (this.st !== 'sala' || this.size < 2) return; if (!this.host) { if (!this.seats[i] && this.link) this.link.say({ k: 'sitio', to: i }); return; } if (!i || !this.seats[i]) return; const j = i === 1 ? 2 : 1, a = this.at(i), b = this.at(j); [this.seats[i], this.seats[j]] = [this.seats[j], this.seats[i]]; if (a) a.seat = j; if (b) b.seat = i; this.tellRoom(); }
   /** En el partido rápido se empieza solo: enseguida si está lleno y con bots si tarda. */
-  arm() { if (!this.fast || this.st !== 'sala') return; const n = this.people, t = now() + (n === this.seats.length ? FULL : SOME) * 1e3; if (n > this.base) this.until = n === this.seats.length ? t : Math.min(this.until, t); else this.until = now() + ALONE * 1e3; }
+  /** Mientras se busca, los sitios libres se van ocupando de uno en uno con rivales del ordenador. Siguen libres para la gente: quien llegue de verdad se queda con el sitio. */
+  llena() { const e = this.seats.map((s, i) => (s || this.at(i) ? -1 : i)).filter((i) => i >= 0); if (!this.fast || !e.length) return; const queda = this.until - now(); if (now() < this.sig && queda > (FULL + e.length * 1.5) * 1e3) return; const s = this.seats.filter(Boolean), r = rivales(1, { cup: this.cup, no: s.map((k) => k.n), skip: s.map((k) => k.w) })[0]; this.seats[e[Math.floor(Math.random() * e.length)]] = { ...r, u: '', g: 0, c: '', was: '' }; this.pronto(); if (e.length < 2) this.until = Math.min(this.until, now() + FULL * 1e3); this.tellRoom(); }
+  /** Cuándo llega el siguiente: sin ritmo fijo, y dejando un rato para que aparezca gente. */
+  pronto() { this.sig = now() + (this.size === 1 ? 5e3 + Math.random() * 3e3 : 1700 + Math.random() * 2300); }
+  arm() { this.pronto(); if (!this.fast || this.st !== 'sala') return; const n = this.people, t = now() + (n === this.seats.length ? FULL : SOME) * 1e3; if (n > this.base) this.until = n === this.seats.length ? t : Math.min(this.until, t); else this.until = now() + ALONE * 1e3; }
   cfg(p, mid = 0, back = 0) { return { k: 'cfg', v: p.seat, r: this.round, place: this.place, l: this.list, size: this.size, o: this.opt, fast: this.fast ? 1 : 0, mid, back }; }
   /** Reglas de la sala privada. */
   rule(o) { if (!this.host || this.fast || this.st !== 'sala') return; this.opt = rules({ ...this.opt, ...o }); this.tellRoom(); }
   /** Con la sala hecha, busca gente para los sitios libres. Quien viene contigo se queda en tu equipo. */
-  seek() { if (!this.host || this.fast || this.st !== 'sala' || this.free < 1) return; if (this.size === 2 && this.people === 2 && !this.seats[1]) this.sit(this.seats.findIndex((s, i) => i && s)); this.fast = true; this.seats = this.seats.map((s) => this.mask(s)); this.me = this.seats[0]; this.opt = rules(); this.t0 = now(); this.base = this.people; this.until = now() + ALONE * 1e3; this.doors(); this.tellRoom(); }
+  seek() { if (!this.host || this.fast || this.st !== 'sala' || this.free < 1) return; if (this.size === 2 && this.people === 2 && !this.seats[1]) this.sit(this.seats.findIndex((s, i) => i && s)); this.fast = true; this.seats = this.seats.map((s) => this.mask(s)); this.me = this.seats[0]; this.opt = rules(); this.t0 = now(); this.base = this.people; this.until = now() + ALONE * 1e3; this.pronto(); this.doors(); this.tellRoom(); }
   /** Después de un partido, todos de vuelta a la sala para cambiar sitios o reglas. */
   lobby() { if (!this.host || this.fast || this.st !== 'fin') return; this.st = 'sala'; this.until = 0; this.more.clear(); this.seats = this.seats.map((s) => (s && !s.bot ? s : null)); this.doors(); this.tellRoom(); this.on.lobby(); }
   begin() {
@@ -188,7 +192,7 @@ export class Sala {
   get left() { return this.until ? Math.max(0, Math.ceil((this.until - now()) / 1000)) : 0; }
   beat() {
     if (this.dead) return; this.awake = document.hidden ? 0 : (this.awake | 0) + 1; const quiet = (l, s) => this.awake > 4 && now() - l.seen > s; if (this.link) { this.link.say({ k: 'vivo' }); if (quiet(this.link, this.st === 'juega' ? 7e3 : 12e3)) return this.lost(false); } this.settle();
-    for (const p of [...this.links.values()]) if (p.up) { p.link.say({ k: 'vivo' }); if (quiet(p.link, 9e3)) this.lose(p); } if (this.host && this.until && now() >= this.until && this.st !== 'juega') return this.begin(); if (this.host && this.fast && this.st === 'sala' && this.free > 0 && ++this.shout % 3 === 0) this.ad(this.topic); if (this.until) this.on.draw();
+    for (const p of [...this.links.values()]) if (p.up) { p.link.say({ k: 'vivo' }); if (quiet(p.link, 9e3)) this.lose(p); } if (this.host && this.until && now() >= this.until && this.st !== 'juega') return this.begin(); if (this.host && this.fast && this.st === 'sala') this.llena(); if (this.host && this.fast && this.st === 'sala' && this.free > 0 && ++this.shout % 3 === 0) this.ad(this.topic); if (this.until) this.on.draw();
   }
   fail(why) { if (this.dead) return; this.close(); this.on.fail(why); }
   close() { if (this.dead) return; const l = [...this.links.values()].map((p) => p.link).concat(this.link || []).filter(Boolean); for (const k of l) k.say({ k: 'adios' }); this.dead = true; clearInterval(this.hb); this.on.open('', false); for (const p of this.links.values()) clearTimeout(p.t); for (const k of l) k.close(); const c = this.cita; setTimeout(() => c && c.close(), this.board ? 1200 : 0); }

@@ -1,0 +1,5 @@
+/* El sobre de los amigos: cómo se cierra y se abre una ficha con la clave que sale del enlace. Solo la lee quien lo tiene. Lo usa buzon.js. */
+const te = new TextEncoder(), td = new TextDecoder(); export const sha = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s))), hex = (u) => [...u].map((v) => v.toString(16).padStart(2, '0')).join('');
+export const tema = async (id) => 'palazoo-ami-' + hex(await sha('tema ' + id)).slice(0, 32), llave = async (id) => crypto.subtle.importKey('raw', await sha('clave ' + id), 'AES-GCM', false, ['encrypt', 'decrypt']);
+export async function cierra(id, t) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await llave(id), te.encode(t))); return btoa(String.fromCharCode(...iv, ...c)); }
+export async function abre(id, t) { try { const u = Uint8Array.from(atob(t), (k) => k.charCodeAt(0)); return td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, await llave(id), u.slice(12))); } catch (e) { return ''; } }

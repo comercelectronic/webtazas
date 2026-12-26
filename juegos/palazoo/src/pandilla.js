@@ -5,6 +5,7 @@ import * as A from './amigos.mjs';
 import { api, canLive } from './red.js';
 import { enlinea } from './enlinea.js';
 import { portal, inFrame, link, send, arrival } from './portal.js';
+import { sube, baja } from './buzon.js';
 const num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');
 export function pandilla(g) {
   const { $, el, face } = g; let day = A.dayIx(), busy = false, last = null, ask = null;
@@ -41,7 +42,14 @@ export function pandilla(g) {
   const absorb = (l) => { for (const f of l) if (f.id !== me().id) me().f = A.merge(me().f, f); g.store(); };
   let said = '', saidAt = -1e9;
   /** Pone al día la liga. Sin puntos nuevos, como mucho una vez cada 30 segundos. */
-  async function sync() { const a = me(), now = JSON.stringify([a.liga, card()]); if (!a.liga || !portal.api || busy || (now === said && performance.now() - saidAt < 3e4)) return; busy = true; said = now; saidAt = performance.now(); try { absorb((await api('liga', { code: a.liga, me: card(), key: a.key })).gente); } catch (e) { if (e.code === 'code') { a.liga = ''; g.store(); } } busy = false; if (g.mode === 'ami') draw(); if (g.mode === 'end' && last) row(); }
+  async function sync() { correo(); const a = me(), now = JSON.stringify([a.liga, card()]); if (!a.liga || !portal.api || busy || (now === said && performance.now() - saidAt < 3e4)) return; busy = true; said = now; saidAt = performance.now(); try { absorb((await api('liga', { code: a.liga, me: card(), key: a.key })).gente); } catch (e) { if (e.code === 'code') { a.liga = ''; g.store(); } } busy = false; if (g.mode === 'ami') draw(); if (g.mode === 'end' && last) row(); }
+  let dejado = '', miro = -1e9;
+  /** Deja mi ficha a los amigos si ha cambiado, y recoge las suyas. */
+  async function correo(ya) {
+    const a = me(); if (inFrame || !canLive()) return; const ids = a.f.map((f) => f.id), f = A.pack(card()), k = ids.join() + f; if (ids.length && k !== dejado) { dejado = k; sube(a.key, a.id, ids, f); } if (!ya && performance.now() - miro < 8e3) return; miro = performance.now();
+    const foto = () => JSON.stringify(rows().map((q) => [q.id, q.n, q.t, q.w])), antes = foto(), l = (await baja(a.id)).map(A.unpack).filter(Boolean); if (!l.length) return; const nuevos = l.filter((q) => q.id !== a.id && !a.f.some((o) => o.id === q.id)); absorb(l); if (nuevos.length) correo(); if (foto() === antes) return; if (g.mode === 'ami') { draw(); if (nuevos.length) { g.toast(g.L.amiN(nuevos[0].n)); g.jingle([659, 784, 988], .07); } } if (g.mode === 'end' && last) row();
+  }
+  setInterval(() => { if (g.mode === 'ami' && !document.hidden) correo(); }, 15000);
   async function invite() {
     const L = g.L; if (portal.api && !me().liga) { try { me().liga = (await api('liga', { me: card(), key: me().key })).code; g.store(); if (g.mode === 'ami') draw(); } catch (e) { /* sin servidor también se puede retar */ } }
     const url = await link({ l: me().liga, a: A.pack(card()) }), code = me().liga || A.pack(card()); share({ t: L.invT, p: url ? L.invP : L.invC, text: url ? `${L.msgA(mine())}\n${url}` : `${L.msgA(mine())}\n${L.code}: ${code}`, big: me().liga });
@@ -49,7 +57,7 @@ export function pandilla(g) {
   function share({ t, p, text, big, more = [] }) { const L = g.L, able = g.touch && !inFrame && !!navigator.share; msg({ t, p, big, code: text, b: [[L.close, shut], ...more, [able ? L.sendB : L.copy, async () => { const r = await send(text, able); if (r === 'copia') note(L.copied); if (r === 'no') { $('xC').focus(); $('xC').select(); note(L.copyNo); } }, 'go']], esc: shut }); }
   async function enter(code) { const a = me(), r = await api('liga', { code, me: card(), key: a.key }); a.liga = r.code; absorb(r.gente); }
   function typeCode() {
-    const L = g.L; msg({ t: L.codeT, p: L.codeP, input: { max: 4000 }, b: [[L.cancel, shut], [L.go, async (b) => { const v = $('xI').value, f = A.unpack(v), l = (/[#&]l=([A-Za-z0-9]{6})/.exec(v) || [])[1] || A.short(v, 6), s = (/[#&]s=([A-Za-z0-9]{4})/.exec(v) || [])[1] || A.short(v, 4); if (!f && !l && !s) return note(L.err.code); if (s && !f && !l) { if (!canLive()) return note(L.err.off); shut(); return N.join(s.toUpperCase()); } if (f) absorb([f]); if (l && portal.api) { b.disabled = true; try { await enter(l); } catch (e) { b.disabled = false; if (!f) return note(err(e.code)); } } else if (!f) return note(L.err.off); shut(); draw(); g.jingle([659, 784, 988], .07); }, 'go']], esc: shut });
+    const L = g.L; msg({ t: L.codeT, p: L.codeP, input: { max: 4000 }, b: [[L.cancel, shut], [L.go, async (b) => { const v = $('xI').value, f = A.unpack(v), l = (/[#&]l=([A-Za-z0-9]{6})/.exec(v) || [])[1] || A.short(v, 6), s = (/[#&]s=([A-Za-z0-9]{4})/.exec(v) || [])[1] || A.short(v, 4); if (!f && !l && !s) return note(L.err.code); if (s && !f && !l) { if (!canLive()) return note(L.err.off); shut(); return N.join(s.toUpperCase()); } if (f) absorb([f]); if (l && portal.api) { b.disabled = true; try { await enter(l); } catch (e) { b.disabled = false; if (!f) return note(err(e.code)); } } else if (!f) return note(L.err.off); shut(); draw(); correo(1); g.jingle([659, 784, 988], .07); }, 'go']], esc: shut });
   }
   function rename() { const L = g.L; msg({ t: L.nameT, p: L.nameP, input: { v: me().n, max: 12 }, b: [[L.cancel, shut], [L.saveB, () => { const n = A.nick($('xI').value); if (!n) { $('xE').hidden = !$('xI').value.trim(); $('xE').textContent = L.nameX; return; } me().n = n; g.store(); shut(); draw(); sync(); }, 'go']], esc: shut }); $('xI').select(); }
   function leave() { const L = g.L; msg({ t: L.ligaC(me().liga), p: L.leaveP, b: [[L.leave, () => { const a = me(); api('salir', { code: a.liga, id: a.id, key: a.key }).catch(() => { /* se borra sola */ }); a.liga = ''; g.store(); shut(); draw(); }], [L.invite, () => { shut(); invite(); }, 'go']], esc: shut }); }
