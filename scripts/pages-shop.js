@@ -10,8 +10,9 @@ const offerProducts = catalog.filter((p) => pricing.hasOffer(p.slug));
 const FAQ = [
   ['Quant costa cada tassa?', `${PRICE}, amb l'enviament inclòs. Algunes tasses tenen preu d'oferta, i els packs surten més barats que comprar les tasses per separat. La tassa personalitzada també costa ${PRICE}.`],
   ['Quant costa l\'enviament?', FREE_SHIPPING ? 'Res: l\'enviament és gratuït, tant si compres una tassa com si en compres deu.' : `${SHIPPING} per comanda, tant si compres una tassa com si en compres deu.`],
+  ...(site.shipping.pickup ? [['On m\'arriba la tassa?', `A un punt de recollida ${site.shipping.carrier} a prop teu. A la comanda ens pots dir quin prefereixes; si no, busquem el més proper a la teva adreça i t'ho diem abans d'enviar-la.`]] : []),
   ['Quant triga a arribar?', `El termini estimat és de ${DELIVERY} des del pagament. Enviem a ${site.shipping.countriesLabel}.`],
-  ...(site.shipping.countries.length > 1 ? [] : [['Envieu fora d\'Espanya?', 'De moment, no. Només enviem a adreces d\'Espanya.']]),
+  ...(site.shipping.countries.length > 1 ? [] : [['Envieu fora d\'Espanya?', 'De moment, no. Només enviem a Espanya. Si ets a les Canàries, Ceuta o Melilla, escriu-nos abans de demanar-la.']]),
   ['Puc tornar una tassa?', `Les tasses que ja tenim a la web, sí: tens 14 dies naturals des que la reps, sense haver de donar explicacions. ${site.customReturns ? 'També les personalitzades. ' : 'Les personalitzades es fan expressament per a tu i no es poden tornar, tret que arribin trencades, amb algun defecte o diferents de com les vas confirmar: llavors te\'n fem una altra o et tornem els diners. '}${SHOP ? 'A la pàgina d\'enviaments i devolucions t\'expliquem com fer-ho.' : `Escriu-nos a ${site.contactEmail} o per Instagram i t'expliquem com fer-ho.`}`],
   ['Quina garantia tenen?', 'La garantia legal de 3 anys. Si una tassa arriba trencada o té un defecte, te la canviem o et retornem l\'import, sense cap cost. Si el defecte apareix durant els 2 primers anys, no has de demostrar res.'],
   SHOP ? ['Com es paga?', 'Amb targeta, a la pàgina de pagament segur de Stripe. Nosaltres no veiem ni guardem les dades de la teva targeta.']

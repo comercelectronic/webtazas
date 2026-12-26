@@ -185,7 +185,7 @@ function product(p) {
       </details>
       <details>
         <summary>Enviament</summary>
-        <p>${FREE_SHIPPING ? 'Gratuït, sigui quin sigui el nombre de tasses.' : `${SHIPPING} per comanda, sigui quin sigui el nombre de tasses.`} Termini estimat: ${DELIVERY}. Enviem a ${esc(site.shipping.countriesLabel)}.</p>
+        <p>${FREE_SHIPPING ? 'Gratuït, sigui quin sigui el nombre de tasses.' : `${SHIPPING} per comanda, sigui quin sigui el nombre de tasses.`}${site.shipping.pickup ? ` T'arriba a un punt de recollida ${site.shipping.carrier} a prop teu.` : ''} Termini estimat: ${DELIVERY}. Enviem a ${esc(site.shipping.countriesLabel)}.</p>
       </details>
       <details>
         <summary>Devolucions i garantia</summary>

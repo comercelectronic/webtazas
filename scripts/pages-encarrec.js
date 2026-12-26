@@ -150,7 +150,7 @@ function encarrec() {
     <ol class="steps">
       <li><span class="steps__n">1</span><div><h3>Ens dius per a qui és</h3><p>Ens dius la paraula, si ja la tens, o dos o tres trets de la persona: què li agrada, quines manies té, com és. «No para de parlar», «sempre té el cap als núvols», «corregeix tothom»… Amb això ja en tenim prou.</p></div></li>
       <li><span class="steps__n">2</span><div><h3>Veus la proposta al moment</h3><p>Hi trobaràs la paraula, la frase del davant («Soc un…»), la definició del darrere, com en un diccionari, i un dibuix que la representa. Hi pots canviar el que vulguis o demanar-ne una altra. I si t'estimes més que la pensem amb calma, <a href="#proposta">escriu-nos</a> i te la preparem nosaltres.</p></div></li>
-      <li><span class="steps__n">3</span><div><h3>La revisem i la fem</h3><p>Quan ens arriba la comanda la mirem de dalt a baix i t'escrivim per confirmar-la. Amb el teu vistiplau, fem les tasses i te les enviem a casa en una capsa a punt per regalar.</p></div></li>
+      <li><span class="steps__n">3</span><div><h3>La revisem i la fem</h3><p>Quan ens arriba la comanda la mirem de dalt a baix i t'escrivim per confirmar-la. Amb el teu vistiplau, fem les tasses i te les enviem ${site.shipping.pickup ? 'a un punt de recollida a prop teu,' : 'a casa'} en una capsa a punt per regalar.</p></div></li>
     </ol>
   </div>
 </section>

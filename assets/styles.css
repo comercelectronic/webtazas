@@ -1079,3 +1079,4 @@ th { font-weight: 600; background: var(--paper-2); }
 .impressio__full { background: #fff; border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; }
 .impressio__full canvas { display: block; width: 100%; height: auto; }
 .impressio figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.comanda__punt { margin: -6px 0 18px; color: var(--ink-2); }

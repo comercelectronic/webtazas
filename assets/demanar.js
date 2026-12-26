@@ -137,7 +137,7 @@
     function missatge() {
       var v = function (n) { return form.elements[n].value.trim(); };
       return ['Hola! Aquesta és la meva comanda:', '', text(llista, cat, dades.noms), '', 'Nom: ' + v('nom'), 'Correu: ' + v('email'), v('telefon') ? 'Telèfon: ' + v('telefon') : null,
-        'Adreça: ' + [v('adreca'), v('codi_postal') + ' ' + v('poblacio'), v('pais')].join(', '), v('comentaris') ? 'Comentaris: ' + v('comentaris') : null].filter(function (x) { return x !== null; }).join('\n');
+        'Adreça: ' + [v('adreca'), v('codi_postal') + ' ' + v('poblacio'), v('pais')].join(', '), form.elements.punt_recollida && v('punt_recollida') ? 'Punt de recollida: ' + v('punt_recollida') : null, v('comentaris') ? 'Comentaris: ' + v('comentaris') : null].filter(function (x) { return x !== null; }).join('\n');
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();

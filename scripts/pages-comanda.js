@@ -5,6 +5,8 @@ const { NOTA_MIDA, site, catalog, esc, SHIPPING_LINE, DELIVERY, icon, IG_DM, IG_
 const { breadcrumb } = require('./components');
 
 const PATH = '/demanar/';
+// Amb "pickup" a data/site.json, la comanda s'envia a un punt de recollida del transportista: cal el mòbil per avisar.
+const PUNT = site.shipping.pickup ? site.shipping.carrier : null;
 const PAISOS = { ES: 'Espanya', AD: 'Andorra', FR: 'França', PT: 'Portugal', IT: 'Itàlia', DE: 'Alemanya' };
 
 function demanar() {
@@ -38,11 +40,12 @@ function demanar() {
       <p class="comanda__nota comanda__nota--mida" data-comanda-mida hidden>${icon('return')} <span><b>Tassa personalitzada.</b> ${NOTA_MIDA}</span></p>
     </div>
     <div class="form comanda__dades">
-      <h2 class="h3">On te les enviem?</h2>
+      <h2 class="h3">${PUNT ? 'On ho vols recollir?' : 'On te les enviem?'}</h2>${PUNT ? `
+      <p class="comanda__punt">T'ho enviem gratis a un punt de recollida ${esc(PUNT)} a prop teu. Quan hi arribi, t'avisaran al mòbil o per correu.</p>` : ''}
       <div class="field"><label for="co-nom">Nom i cognoms</label><input class="input" id="co-nom" name="nom" autocomplete="name" required maxlength="100"></div>
       <div class="comanda__fila">
         <div class="field"><label for="co-email">Correu electrònic</label><input class="input" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254"></div>
-        <div class="field"><label for="co-tel">Telèfon <small>(opcional)</small></label><input class="input" id="co-tel" name="telefon" type="tel" autocomplete="tel" maxlength="30"></div>
+        <div class="field">${PUNT ? '<label for="co-tel">Telèfon mòbil</label>' : '<label for="co-tel">Telèfon <small>(opcional)</small></label>'}<input class="input" id="co-tel" name="telefon" type="tel" autocomplete="tel" ${PUNT ? 'required minlength="9" ' : ''}maxlength="30"></div>
       </div>
       <div class="field"><label for="co-adreca">Adreça</label><input class="input" id="co-adreca" name="adreca" autocomplete="street-address" required maxlength="200" placeholder="Carrer, número, pis i porta"></div>
       <div class="comanda__fila${site.shipping.countries.length > 1 ? ' comanda__fila--3' : ''}">
@@ -50,7 +53,8 @@ function demanar() {
         <div class="field"><label for="co-poblacio">Població</label><input class="input" id="co-poblacio" name="poblacio" autocomplete="address-level2" required maxlength="80"></div>
 ${site.shipping.countries.length > 1 ? `        <div class="field"><label for="co-pais">País</label><select class="input" id="co-pais" name="pais" autocomplete="country-name">${site.shipping.countries.map((c) => '<option>' + (PAISOS[c] || c) + '</option>').join('')}</select></div>` : `        <input type="hidden" name="pais" value="${PAISOS[site.shipping.countries[0]]}">`}
       </div>
-      ${site.shipping.countries.length > 1 ? '' : '<p class="form-note">Només enviem a adreces d\'Espanya.</p>'}
+      ${site.shipping.countries.length > 1 ? '' : '<p class="form-note">Només enviem a Espanya.' + (PUNT ? ' A les Canàries, Ceuta i Melilla no hi arribem amb aquest sistema: escriu-nos abans de demanar-la.' : '') + '</p>'}${PUNT ? `
+      <div class="field"><label for="co-punt">Punt ${esc(PUNT)} que prefereixes <small>(opcional)</small></label><input class="input" id="co-punt" name="punt_recollida" maxlength="200" placeholder="Nom de la botiga o carrer" aria-describedby="co-punt-nota"><p class="form-note" id="co-punt-nota">Si no en saps cap, deixa-ho en blanc: busquem el més proper a la teva adreça i t'ho diem abans d'enviar-la.</p></div>` : ''}
       <div class="field"><label for="co-notes">Vols dir-nos alguna cosa? <small>(opcional)</small></label><textarea class="input" id="co-notes" name="comentaris" rows="3" maxlength="1500" placeholder="Per exemple: és un regal i l'hauria de tenir el dia 14"></textarea></div>
       <label class="check" for="co-privacitat"><input type="checkbox" id="co-privacitat" name="privacitat" value="si" required><span>He llegit la informació sobre protecció de dades.</span></label>
       <p class="form-note">Responsable: el titular ${esc(site.brandOf)}. Finalitat: gestionar la teva comanda. Base legal: aplicar les mesures que ens demanes abans del contracte i executar-lo. Les dades es desen a Netlify (allotjament). Drets i més informació a la <a href="/privacitat/">política de privacitat</a>.</p>

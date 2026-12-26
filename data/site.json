@@ -23,8 +23,9 @@
     "countries": [
       "ES"
     ],
-    "countriesLabel": "tot Espanya",
-    "carrier": null
+    "countriesLabel": "la península i les Balears",
+    "carrier": "InPost",
+    "pickup": true
   },
   "productSpecs": [
     {

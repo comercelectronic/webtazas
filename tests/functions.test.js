@@ -906,7 +906,11 @@ test('enviaments: només a Espanya, a tota la web', () => {
   assert.deepStrictEqual(site.shipping.countries, ['ES']);
   const llegeix = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   for (const f of ['index.html', 'demanar/index.html', 'tasses/niu/index.html']) assert.doesNotMatch(llegeix(f), /Andorra|Alemanya|"addressCountry":"(?!ES)/, f);
-  assert.match(llegeix('demanar/index.html'), /name="pais" value="Espanya"[\s\S]*Només enviem a adreces d'Espanya/);
+  assert.match(llegeix('demanar/index.html'), /name="pais" value="Espanya"[\s\S]*Només enviem a Espanya/);
+  // Punt de recollida InPost: cal el mòbil, i el punt preferit és opcional.
+  assert.match(llegeix('demanar/index.html'), /name="telefon"[^>]*required/);
+  assert.match(llegeix('demanar/index.html'), /name="punt_recollida"(?![^>]*required)/);
+  assert.match(llegeix('index.html'), /punt de recollida InPost/);
 });
 
 test('avís legal i privacitat: sense dades personals ni camps pendents', () => {

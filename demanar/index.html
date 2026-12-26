@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ca" data-v="ea5b313969">
+<html lang="ca" data-v="1609471576">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,15 +17,15 @@
 <meta name="theme-color" content="#F4EFE6">
 <link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/styles.css?v=ea5b313969">
+<link rel="stylesheet" href="/assets/styles.css?v=1609471576">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<script defer src="/assets/catalog.js?v=ea5b313969"></script>
-<script defer src="/assets/app.js?v=ea5b313969"></script>
+<script defer src="/assets/catalog.js?v=1609471576"></script>
+<script defer src="/assets/app.js?v=1609471576"></script>
 
-<script defer src="/assets/estampa.js?v=ea5b313969"></script>
-<script defer src="/assets/demanar.js?v=ea5b313969"></script>
+<script defer src="/assets/estampa.js?v=1609471576"></script>
+<script defer src="/assets/demanar.js?v=1609471576"></script>
 </head>
 <body class="">
 <a class="skip-link" href="#main">Salta al contingut</a>
@@ -71,11 +71,12 @@
       <p class="comanda__nota comanda__nota--mida" data-comanda-mida hidden><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#return"></use></svg> <span><b>Tassa personalitzada.</b> <strong>Es fa expressament per a tu i no es pot tornar</strong>, tret que arribi trencada, amb algun defecte o diferent de com la vas confirmar. En aquest cas te'n fem una altra o et tornem els diners, sense cap cost per a tu.</span></p>
     </div>
     <div class="form comanda__dades">
-      <h2 class="h3">On te les enviem?</h2>
+      <h2 class="h3">On ho vols recollir?</h2>
+      <p class="comanda__punt">T'ho enviem gratis a un punt de recollida InPost a prop teu. Quan hi arribi, t'avisaran al mòbil o per correu.</p>
       <div class="field"><label for="co-nom">Nom i cognoms</label><input class="input" id="co-nom" name="nom" autocomplete="name" required maxlength="100"></div>
       <div class="comanda__fila">
         <div class="field"><label for="co-email">Correu electrònic</label><input class="input" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254"></div>
-        <div class="field"><label for="co-tel">Telèfon <small>(opcional)</small></label><input class="input" id="co-tel" name="telefon" type="tel" autocomplete="tel" maxlength="30"></div>
+        <div class="field"><label for="co-tel">Telèfon mòbil</label><input class="input" id="co-tel" name="telefon" type="tel" autocomplete="tel" required minlength="9" maxlength="30"></div>
       </div>
       <div class="field"><label for="co-adreca">Adreça</label><input class="input" id="co-adreca" name="adreca" autocomplete="street-address" required maxlength="200" placeholder="Carrer, número, pis i porta"></div>
       <div class="comanda__fila">
@@ -83,7 +84,8 @@
         <div class="field"><label for="co-poblacio">Població</label><input class="input" id="co-poblacio" name="poblacio" autocomplete="address-level2" required maxlength="80"></div>
         <input type="hidden" name="pais" value="Espanya">
       </div>
-      <p class="form-note">Només enviem a adreces d'Espanya.</p>
+      <p class="form-note">Només enviem a Espanya. A les Canàries, Ceuta i Melilla no hi arribem amb aquest sistema: escriu-nos abans de demanar-la.</p>
+      <div class="field"><label for="co-punt">Punt InPost que prefereixes <small>(opcional)</small></label><input class="input" id="co-punt" name="punt_recollida" maxlength="200" placeholder="Nom de la botiga o carrer" aria-describedby="co-punt-nota"><p class="form-note" id="co-punt-nota">Si no en saps cap, deixa-ho en blanc: busquem el més proper a la teva adreça i t'ho diem abans d'enviar-la.</p></div>
       <div class="field"><label for="co-notes">Vols dir-nos alguna cosa? <small>(opcional)</small></label><textarea class="input" id="co-notes" name="comentaris" rows="3" maxlength="1500" placeholder="Per exemple: és un regal i l'hauria de tenir el dia 14"></textarea></div>
       <label class="check" for="co-privacitat"><input type="checkbox" id="co-privacitat" name="privacitat" value="si" required><span>He llegit la informació sobre protecció de dades.</span></label>
       <p class="form-note">Responsable: el titular d&#39;El Glopet. Finalitat: gestionar la teva comanda. Base legal: aplicar les mesures que ens demanes abans del contracte i executar-lo. Les dades es desen a Netlify (allotjament). Drets i més informació a la <a href="/privacitat/">política de privacitat</a>.</p>
