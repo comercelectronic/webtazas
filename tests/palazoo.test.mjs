@@ -504,3 +504,38 @@ test('poderes nuevos: el remolino arrastra, el caparazón salva un punto, la bol
   m = live(['hiena', 'toro', 'gorila', 'rana'], 0); m.ball.p = [2, 1.6, 0]; m.ball.v = [3, 2, -9]; m.ball.pow = 'hiena'; run(m, .15); assert.ok(m.ball.cut && m.ball.v[0] < 0, 'cambia de lado al pasar la red');
   m = live(['cuervo', 'toro', 'gorila', 'rana'], 0); m.flock([0, 1, 6], 0, -8, 1, .3); const deco = m.fx.filter((k) => k.type === 'deco'); assert.equal(deco.length, 2); assert.equal(new Set(deco.map((k) => Math.sign(k.vx))).size, 2, 'una a cada lado');
 });
+
+// ---------- Premios: botes, logros, eventos y mejoras ----------
+import * as BO from '../juegos/palazoo/src/cofres.mjs';
+import * as LO from '../juegos/palazoo/src/logros.mjs';
+import * as EV from '../juegos/palazoo/src/eventos.mjs';
+const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+test('botes: el primero llega con la primera victoria y luego uno cada tres; nunca sale algo repetido y se acaban todas las cosas', () => {
+  const b = BO.limpiaBotes(null); assert.deepEqual([BO.gana(b), BO.gana(b), BO.gana(b), BO.gana(b)], [true, false, false, true]); assert.equal(BO.cuantos(b), 2); const r = azar(7), tiene = new Set(); let n = 0, abiertos = 0;
+  for (; abiertos < 400 && tiene.size < BO.COSAS.length; abiertos++) { const t = BO.TIPOS[abiertos % 3]; BO.suma(b, t); for (const c of BO.abre(b, t, { tiene, gente: ['zorro'], r })) { if (c.k === 'cosa') { assert.ok(!tiene.has(`${c.t}:${c.id}`)); tiene.add(`${c.t}:${c.id}`); n++; } else assert.ok(c.n > 0); } }
+  assert.equal(n, BO.COSAS.length); assert.ok(abiertos < 200, String(abiertos)); BO.suma(b, 'oro'); const l = BO.abre(b, 'oro', { tiene, r }); assert.ok(l.every((c) => c.k === 'coins')); assert.equal(BO.abre(BO.limpiaBotes({ c: [0, 0, 0] }), 'oro'), null);
+});
+test('botes: las probabilidades que se enseñan son las de verdad y como mucho hay dos de bronce seguidos sin nada', () => {
+  for (const k of BO.TIPOS) assert.equal(BO.PROB[k].reduce((a, v) => a + v, 0), 100); const r = azar(99), v = [0, 0, 0, 0], N = 6000, b = BO.limpiaBotes({}); let seco = 0, peor = 0; for (let i = 0; i < N; i++) { BO.suma(b, 'plata'); const c = BO.abre(b, 'plata', { r }).find((q) => q.k === 'cosa'); v[c.r]++; } BO.PROB.plata.forEach((p, i) => assert.ok(Math.abs(v[i] / N * 100 - p) < 2.5, `${i}: ${v[i] / N}`));
+  for (let i = 0; i < 300; i++) { BO.suma(b, 'bronce'); seco = BO.abre(b, 'bronce', { r }).some((q) => q.k === 'cosa') ? 0 : seco + 1; peor = Math.max(peor, seco); } assert.ok(peor <= 2);
+});
+test('colección: todo tiene dibujo, nombre en los tres idiomas y precio si solo sale ahí', async () => {
+  const { TXT } = await import('../juegos/palazoo/src/textos.js'), src = (f) => readFileSync(new URL(`../juegos/palazoo/src/${f}`, import.meta.url), 'utf8'), an = src('anima.js'), bailes = an.slice(an.indexOf('export const DANCE')), en = { hat: ['gorros.js', (k) => `id: '${k}'`, 'hats'], skin: ['arcilla.js', (k) => `${k}: [`, 'skins'], trail: ['magia.js', (k) => `${k}: `, 'trails'], pala: ['palas.js', (k) => `id: '${k}'`, 'palas'] };
+  assert.equal(new Set(BO.COSAS.map((c) => c.t + c.id)).size, BO.COSAS.length); for (const c of BO.COSAS) { if (c.t === 'dance') assert.ok(new RegExp(`\\b${c.id}[:(]`).test(bailes), c.id); else assert.ok(src(en[c.t][0]).includes(en[c.t][1](c.id)), `${c.t} ${c.id}`); for (const l of ['es', 'ca', 'en']) assert.ok(TXT[l][c.t === 'dance' ? 'dance' : en[c.t][2]][c.id], `${l} ${c.t} ${c.id}`); }
+  for (const k in BO.PRECIO) assert.ok(BO.COSAS.some((c) => c.id === k), k); for (const l of ['es', 'ca', 'en']) { for (const e of EV.EVENTOS) { assert.ok(TXT[l].skins[e.id] && TXT[l].evt.n[e.id] && TXT[l].place[e.place], e.id); if (e.mut) assert.ok(TXT[l].mut[e.mut], e.mut); } for (const k in LO.LOGROS) { const [n, f] = TXT[l].log.id[k]; assert.ok(n && LO.LOGROS[k].every((v) => f(v).length > 5), k); } }
+});
+test('logros: se llenan solos, cada medalla cae una vez y lo guardado roto no rompe nada', () => {
+  const l = LO.limpiaLogros(null); LO.apuntaLogros(l, { perfect: 30, long: 16, smash: 2 }, 3); const a = LO.nuevos(l, { win: 40 }); assert.deepEqual(a.map((k) => k.id + k.t).sort(), ['long1', 'perfect1', 'racha1', 'win1', 'win2']); assert.equal(LO.nuevos(l, { win: 40 }).length, 0); assert.equal(LO.medallas(l), 5); LO.apuntaLogros(l, { long: 4 }, 0); assert.equal(l.n.long, 16);
+  assert.equal(LO.lista(l, { win: 40 }).length, Object.keys(LO.LOGROS).length); for (const v of Object.values(LO.LOGROS)) assert.ok(v[0] < v[1] && v[1] < v[2]); assert.deepEqual(LO.limpiaLogros({ n: 'x', m: { win: 99 } }).m.win, 3);
+});
+test('eventos: siempre hay uno, cambia el viernes y el lunes, y el premio del anterior se cobra una vez', () => {
+  const d = (a, m, q, h = 12) => new Date(a, m, q, h), l = EV.actual(d(2026, 11, 28)), v = EV.actual(d(2027, 0, 1)); assert.equal(v.i, l.i + 1); assert.equal(EV.actual(d(2026, 11, 31, 23)).i, l.i); assert.equal(EV.actual(d(2027, 0, 4)).i, l.i + 2); assert.ok(l.fin === v.ini && l.u > 0 && l.u < 1); assert.deepEqual(EV.queda(v, d(2027, 0, 3, 22)), { d: 0, h: 2, m: 0 });
+  let s = EV.abreEv(null, d(2026, 11, 28)); assert.equal(EV.apuntaEv(s, true, 'a').n, 6); assert.equal(EV.apuntaEv(s, true, 'a').n, 3); assert.equal(EV.apuntaEv(s, false, 'b').n, 1); assert.equal(s.p, 10); assert.equal(s.g, 2); for (let i = 0; i < 9; i++) EV.apuntaEv(s, true, 'a'); assert.ok(s.skins.includes(l.e.id)); const p = s.p; s = EV.abreEv(JSON.parse(JSON.stringify(s)), d(2027, 0, 1)); assert.equal(s.p, 0); assert.ok(s.fin && s.fin.p === p && s.fin.pos >= 1); assert.ok(s.skins.includes(l.e.id)); const r = EV.cobraFin(s); assert.ok(r.coins > 0); assert.equal(EV.cobraFin(s), null); s = EV.abreEv(s, d(2027, 0, 1)); assert.equal(s.fin, null); assert.ok(s.t >= 5);
+});
+test('eventos: en la tabla los puntos suben con los días, sin repetir nombres, y se puede llegar arriba', () => {
+  const yo = (p) => ({ n: 'Yo', w: 'zorro', lv: 1, cup: 0, p }), a = EV.tablaEv(101, .3, yo(0)), b = EV.tablaEv(101, 1, yo(0)); assert.equal(a.length, 40); assert.equal(new Set(b.map((k) => k.n)).size, 40); assert.ok(b[0].p > a[0].p); assert.ok(b[0].p < 130); assert.equal(EV.tablaEv(101, 1, yo(200))[0].n, 'Yo');
+});
+test('mejoras: un punto por nivel, tres opciones distintas, y las partidas de antes no pierden nada', () => {
+  for (const c of S.CAST) { const m = [0, 0, 0, 0, 0]; let n = 0; for (let l = 1; l <= 10; l++) while (V.libres(l, m)) { const o = V.opciones(c.id, m); assert.equal(new Set(o).size, 3); assert.equal(o[0], V.consejo(c.id, m)); assert.ok(V.gasta(m, o[0], l)); n++; } assert.equal(n, V.puntos(10)); assert.equal(V.gasta(m, 0, 10), false); assert.deepEqual(V.sumaPuntos(m, 2), V.mejoras(c.id, 10, 2)); const v = V.limpiaPuntos(null, [c.id], () => 6); assert.deepEqual(V.sumaPuntos(v[c.id], 1), V.mejoras(c.id, 6, 1)); }
+  assert.deepEqual(V.limpiaPuntos({ zorro: [9, 9, 9, 9, 9] }, ['zorro'], () => 2).zorro.reduce((a, b) => a + b, 0), 1);
+});
