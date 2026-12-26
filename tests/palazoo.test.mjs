@@ -331,16 +331,19 @@ test('en un partido nadie apunta por ti ni te tira a por la bola; en el tutorial
   assert.equal(S.LESSON.at(-1).k, 'run'); const m = new S.Match({ cast: ['zorro', 'gorila'], home: 1, items: [], rng: A.dice('h'), rule: { type: 'gym', steps: S.LESSON, to: 14 } }); assert.equal(m.pure, 0); m.gym.i = S.LESSON.length - 1; m.feed(); assert.equal(m.pure, 1); assert.ok(Math.abs(m.gym.x) > 2.5);
 });
 
-test('saque en dos tiempos: bota y se golpea; arriba sale limpio, y pronto o tarde, flojo', () => {
-  /** Saca una persona con fuerza f y pulsa por segunda vez en el momento at (0: no pulsa). */
-  const saca = (f, at, cast = ['zorro', 'toro']) => { const m = new S.Match({ cast, home: cast.length / 2, pure: 1, items: [], rng: seeded(4) }), out = []; let n = 0, top = 0; m.sv = 0; for (let i = 0; i < 5 / H && m.phase === 'serve' && n < 2; i++) { const b = m.men[0], inp = { mx: m.toss >= 0 ? 1 : 0, mz: 0, ax: .4, hit: m.toss < 0 ? m.phaseT > .6 && b.charge < f * S.FULL : at > 0 && m.toss >= at && m.toss < at + .05 }, x = b.x; m.step(H, [inp]); if (m.toss >= 0) { top = Math.max(top, m.ball.p[1]); assert.equal(b.x, x, 'con la bola en el aire no se mueve'); } for (const e of m.events.splice(0)) { out.push(e); if (e.type === 'drop') n++; } } return { m, out, top, hit: out.find((e) => e.type === 'hit') }; };
-  const { peak } = S.TOSS, bien = saca(.95, peak), pronto = saca(.95, .4), tarde = saca(.95, .95), flojo = saca(.4, peak), nada = saca(.95, 0);
-  assert.ok(bien.hit.perfect && bien.hit.sv === 0); assert.ok(bien.out.some((e) => e.type === 'toss')); assert.ok(bien.top > .95 && bien.top < 1.1); assert.ok(pronto.hit.sv < 0 && tarde.hit.sv > 0 && !pronto.hit.perfect && !tarde.hit.perfect); assert.ok(bien.hit.v > pronto.hit.v + 1 && bien.hit.v > tarde.hit.v + 1); assert.ok(!flojo.hit.perfect && flojo.hit.sv === 0 && flojo.hit.v < bien.hit.v);
-  assert.equal(nada.hit, undefined); assert.equal(nada.m.phase, 'serve'); assert.equal(nada.m.toss, -1, 'si no se golpea, vuelve a la mano sin perder el punto');
-  // Todos los saques caen en el cuadro, a cualquier fuerza y en cualquier momento.
-  for (const f of [.05, .5, .95, 1.3]) for (const at of [.34, .5, peak, .8, 1]) for (const cast of [['zorro', 'toro'], ['gorila', 'rana', 'toro', 'lobo']]) { const { m, hit } = saca(f, at, cast); assert.ok(hit, `${f} ${at}`); const l = m.path.land.p; assert.ok(l[2] < 0 && l[2] > -S.SERV && l[0] * m.boxX > 0, `${f} ${at} ${l}`); }
+test('saque en dos toques: uno bota y otro golpea; arriba sale fuerte, y pronto o tarde, flojo', () => {
+  /** Saca una persona: un toque corto para botar y otro en el momento at (0: no pulsa), apuntando a ax con la bola en el aire. largo: no suelta el primer toque hasta el momento at. */
+  const saca = (at, { cast = ['zorro', 'toro'], ax = .4, largo = false, k = 'hit' } = {}) => { const m = new S.Match({ cast, home: cast.length / 2, pure: 1, items: [], rng: seeded(4) }), out = []; let n = 0, top = 0, bota = 0; m.sv = 0; for (let i = 0; i < 7 / H && m.phase === 'serve' && !n; i++) { const b = m.men[0], x = b.x; m.step(H, [{ mx: m.toss >= 0 ? 1 : 0, mz: 0, ax: m.toss > .3 ? ax : 0, [k]: m.toss < 0 ? m.phaseT > .6 && m.phaseT < .7 : largo ? m.toss < at : at > 0 && m.toss >= at && m.toss < at + .05 }]); if (m.toss >= 0) { top = Math.max(top, m.ball.p[1]); assert.equal(b.x, x, 'con la bola en el aire no se mueve'); } for (const e of m.events.splice(0)) { out.push(e); if (e.type === 'drop') n++; if (e.type === 'toss') bota++; } } return { m, out, top, bota, hit: out.find((e) => e.type === 'hit') }; };
+  const { peak } = S.TOSS, bien = saca(peak), casi = saca(peak + .085), pronto = saca(.4), tarde = saca(.95), nada = saca(0);
+  assert.ok(bien.hit.perfect && bien.hit.sv === 0 && bien.bota === 1); assert.ok(bien.top > .95 && bien.top < 1.1); assert.ok(casi.hit.sv === 0 && !casi.hit.perfect && casi.hit.v < bien.hit.v); assert.ok(pronto.hit.sv < 0 && tarde.hit.sv > 0 && !pronto.hit.perfect && !tarde.hit.perfect); assert.ok(bien.hit.v > pronto.hit.v + 1 && bien.hit.v > tarde.hit.v + 1);
+  // Si no se golpea, sigue botando; al tercer bote vuelve a la mano sin perder el punto.
+  assert.equal(nada.hit, undefined); assert.equal(nada.bota, S.TOSS.max); assert.equal(nada.m.phase, 'serve'); assert.equal(nada.m.toss, -1);
+  // También vale mantener y soltar arriba; y se puede dirigir con la bola ya en el aire.
+  const una = saca(peak, { largo: true }), dr = saca(peak, { ax: 1 }).m, iz = saca(peak, { ax: -1 }).m; assert.ok(una.hit.perfect && una.bota === 1); assert.ok(dr.path.land.p[0] > iz.path.land.p[0] + 2.5, `${dr.path.land.p} ${iz.path.land.p}`);
+  // Todos los saques caen en el cuadro, apuntando a cualquier lado y en cualquier momento.
+  for (const ax of [-1, 0, 1]) for (const k of ['hit', 'lob']) for (const at of [.34, .5, peak, .8, 1]) for (const cast of [['zorro', 'toro'], ['gorila', 'rana', 'toro', 'lobo']]) { const { m, hit } = saca(at, { cast, ax, k }); assert.ok(hit, `${ax} ${at}`); const l = m.path.land.p; assert.ok(l[2] < 0 && l[2] > -S.SERV && l[0] * m.boxX > 0, `${ax} ${at} ${l}`); }
   // Quien juega desde fuera dice cuándo la vio arriba; y quien no hace nada acaba sacando flojo.
-  const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, items: [], rng: seeded(4) }); let hit = null; for (let i = 0; i < 4 / H && !hit; i++) { m.step(H, [{ mx: 0, mz: 0, ax: 0, hit: m.toss < 0 ? m.phaseT > .6 && m.men[0].charge < .76 : m.toss > .85, st: m.toss > .85 ? peak : 0 }]); hit = m.events.splice(0).find((e) => e.type === 'hit'); } assert.equal(hit.sv, 0);
+  const m = new S.Match({ cast: ['zorro', 'toro'], home: 1, items: [], rng: seeded(4) }); let hit = null; for (let i = 0; i < 4 / H && !hit; i++) { m.step(H, [{ mx: 0, mz: 0, ax: 0, hit: m.toss < 0 ? m.phaseT > .6 && m.phaseT < .7 : m.toss > .85, st: m.toss > .85 ? peak : 0 }]); hit = m.events.splice(0).find((e) => e.type === 'hit'); } assert.equal(hit.sv, 0);
   const z = new S.Match({ cast: ['zorro', 'toro'], home: 1, items: [], rng: seeded(4) }); const ev = run(z, 9.5, [{}, {}]).find((e) => e.type === 'hit'); assert.ok(ev && ev.sv === undefined);
 });
 
@@ -401,4 +404,13 @@ test('la pareja hace caso: a la red o atrás, y a su aire si no se le pide nada'
     while (t < 90 && m.phase !== 'end') { m.step(H, bots.map((b) => b.think(m, H))); m.events.length = 0; t += H; if (m.phase === 'play' && m.rally > 2) { z += Math.abs(m.men[1].z); n++; } } assert.ok(n > 500); return z / n;
   };
   const red = lejos(1), libre = lejos(0), atras = lejos(-1); assert.ok(red < 5 && atras > 7.4 && red < libre && libre < atras, `${red.toFixed(1)} ${libre.toFixed(1)} ${atras.toFixed(1)}`);
+});
+
+test('cada personaje tiene su manera de correr, de esperar, de celebrar y de enfadarse', async () => {
+  const { ESTILO, FIESTA, ENFADO, ESPERA } = await import('../juegos/palazoo/src/gestos.js'), src = readFileSync(new URL('../juegos/palazoo/src/anima.js', import.meta.url), 'utf8') + readFileSync(new URL('../juegos/palazoo/src/gestos.js', import.meta.url), 'utf8'), poses = new Set([...src.matchAll(/(\w+)(?::| =) P\(/g)].map((m) => m[1])), kinds = S.CAST.map((c) => c.id), seen = new Set();
+  for (const k of kinds) {
+    assert.ok(ESTILO[k], k); for (const [t, set] of [['fiesta', FIESTA], ['enfado', ENFADO]]) { assert.equal(set[k].length, 2); for (const f of set[k]) for (let u = 0; u < 2.4; u += .05) { const o = f(u); assert.ok(poses.has(o.p), `${k} ${t} ${o.p}`); for (const v of Object.values(o)) if (typeof v === 'number') assert.ok(Number.isFinite(v)); assert.ok((o.y || 0) >= -.001 && (o.y || 0) < 1.4); } assert.ok(!seen.has(set[k]), k); seen.add(set[k]); }
+    for (const g of ESPERA[k]) for (let u = 0; u <= 1; u += .1) { const o = g.f(u); assert.ok(!o.p || poses.has(o.p), `${k} ${o.p}`); }
+  }
+  assert.equal(new Set(kinds.map((k) => JSON.stringify(ESTILO[k]))).size, 8, 'ninguno corre igual que otro');
 });

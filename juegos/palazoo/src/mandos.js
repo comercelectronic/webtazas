@@ -12,7 +12,8 @@ const SLIDE = 54; // píxeles de arrastre hasta apuntar del todo a un lado
 const pull = { on: false, y: 0, d: 0, lag: 0, span: 1 }, grab = (y, lag, span) => Object.assign(pull, { on: false, y, d: 0, lag, span });
 /** Tirar hacia abajo rebaja la fuerza. Hasta pasar un margen no cuenta, para no tocarla al apuntar. */
 const tug = (y) => { if (!pull.on) { pull.y = Math.min(pull.y, y); if (y - pull.y < pull.lag) return; pull.on = true; pull.y += pull.lag; } pull.d += (pull.y - y) / pull.span; pull.y = y; };
-const legs = { w: 1, r: 0 }, pair = (l, r, u, d) => [(keys[r] ? 1 : 0) - (keys[l] ? 1 : 0), (keys[d] ? 1 : 0) - (keys[u] ? 1 : 0)];
+const legs = { w: 1, r: 0, a: 0, on: false }, // con qué teclas corre (w o r) y si apunta con las otras (a)
+   pair = (l, r, u, d) => [(keys[r] ? 1 : 0) - (keys[l] ? 1 : 0), (keys[d] ? 1 : 0) - (keys[u] ? 1 : 0)];
 /** cb: { live() ¿se está jugando?, any() tocar algo en una repetición → true si lo consume, esc() } */
 export function initInput(canvas, cb) {
   addEventListener('keydown', (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.code !== 'Escape') return; if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat && cb.esc()) e.preventDefault(); return; } if (!cb.live()) return; if (/^(Arrow|Space|Key[WASDQEFGHRTJKLIMVZXC]|Shift|Enter|Comma|Period|Slash|Numpad[1235])/.test(e.code)) { e.preventDefault(); if (e.repeat) return; if (cb.any()) return; if (/^(Arrow|Space|KeyJ|Enter)/.test(e.code)) ptr = false; keys[e.code] = true; } });
@@ -34,8 +35,9 @@ export function readInput(out = {}) {
   let x = 0, z = 0; if (keys.KeyA || keys.ArrowLeft) x--; if (keys.KeyD || keys.ArrowRight) x++; if (keys.KeyW || keys.ArrowUp) z--; if (keys.KeyS || keys.ArrowDown) z++; if (stick.x || stick.y) { const l = Math.hypot(stick.x, stick.y), k = l < .16 ? 0 : 1; x = stick.x * k; z = stick.y * k; }
   const on = {}; for (const k in MAP) on[k] = !!tin[k] || MAP[k].some((c) => keys[c]);
   const g = gamepads()[0], a = g ? pad(g, 0) : null; if (a) { if (a.mx || a.mz) { x = a.mx; z = a.mz; } for (const k in MAP) on[k] = on[k] || a[k]; out.start = a.start; }
-  const some = (o) => o.hit || o.lob || o.smash, now = some(on); if (now && !was) { by = some(tin) ? 'drag' : keys.Mouse || keys.Mouse2 || keys.Mouse3 ? 'mouse' : a && some(a) ? 'left' : ptr ? 'mouse' : 'keys'; if (by === 'mouse' && !(keys.Mouse || keys.Mouse2 || keys.Mouse3)) grab(mouse.y, 34, 190); } if (now && !was && /keys|left/.test(by)) pull.on = false; was = now;
-  const w = pair('KeyA', 'KeyD', 'KeyW', 'KeyS'), r = pair('ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'); if (!now) { legs.w = legs.w * .98 + (w[0] || w[1] ? 1 : 0); legs.r = legs.r * .98 + (r[0] || r[1] ? 1 : 0); } const wasd = legs.w >= legs.r; out.leg = wasd ? w : r; out.arm = wasd ? r : w; // con unas teclas se corre y con las otras se apunta
+  const some = (o) => o.hit || o.lob || o.smash, now = some(on), was0 = was; if (by === 'mouse' && now && (keys.ArrowLeft || keys.ArrowRight)) { by = 'keys'; ptr = false; } if (now && !was) { by = some(tin) ? 'drag' : keys.Mouse || keys.Mouse2 || keys.Mouse3 ? 'mouse' : a && some(a) ? 'left' : ptr ? 'mouse' : 'keys'; if (by === 'mouse' && !(keys.Mouse || keys.Mouse2 || keys.Mouse3)) grab(mouse.y, 34, 190); } if (now && !was && /keys|left/.test(by)) pull.on = false; was = now;
+  const w = pair('KeyA', 'KeyD', 'KeyW', 'KeyS'), r = pair('ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'); if (!now) { legs.w = legs.w * .995 + (w[0] || w[1] ? 1 : 0); legs.r = legs.r * .995 + (r[0] || r[1] ? 1 : 0); } const wasd = legs.w >= legs.r; out.leg = wasd ? w : r; out.arm = wasd ? r : w; // con unas teclas se corre y con las otras se apunta; quien solo usa unas, corre y apunta con las mismas
+  if (now) { if (out.arm[0] || out.arm[1]) legs.on = true; } else if (was0) { legs.a = legs.on ? 6 : Math.max(0, legs.a - 1); legs.on = false; } out.solo = !legs.on && !legs.a;
   out.dp = now && pull.on ? pull.d : null; pull.d = 0; out.ry = by === 'left' && a ? a.ry : 0;
   const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } return Object.assign(out, { mx: x, mz: z, by: by === 'left' && a && a.ax !== null ? 'pad' : by, ax: by === 'drag' ? drag.v : by === 'left' && a ? a.ax : null }, on);
 }

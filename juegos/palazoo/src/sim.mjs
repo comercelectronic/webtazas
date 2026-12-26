@@ -4,8 +4,9 @@ export const W = 6.6, L = 13, HG = 3.5, NET = .95, SERV = 8.6, RB = .19;
 let G = 11; // la gravedad cambia con la regla «poca gravedad»
 /** Golpe de una persona: segundos de pulsación hasta la fuerza máxima y hasta dónde puede pasarse. */
 export const FULL = .8, OVER = 1.32, AIM = .87;
-/** Saque: la bola bota y hay que darle arriba del todo. Segundos desde que se suelta hasta el bote, hasta lo más alto y hasta que cae otra vez. */
-export const TOSS = { floor: .254, peak: .645, end: 1.035, ok: .085 };
+/** Saque: un toque y la bola bota; otro toque y se golpea. Arriba del todo es cuando sale más fuerte. Segundos desde que se suelta hasta el bote, hasta lo más alto y hasta que cae otra vez.
+    ok: margen para que salga limpio; hot: margen para que salga perfecto; hold: desde cuándo vale también soltar el botón; max: botes que da antes de volver a la mano. */
+export const TOSS = { floor: .254, peak: .645, end: 1.035, ok: .1, hot: .05, hold: .44, max: 3 };
 export const tossY = (t) => (t < TOSS.floor ? .95 - 1.6 * t - 5.5 * t * t : RB + 4.3 * (t - TOSS.floor) - 5.5 * (t - TOSS.floor) ** 2);
 /** Lo que se falla el momento del saque: 0 si es justo arriba, 1 si no puede ser peor. */
 export const missOf = (t) => clamp((Math.abs(t - TOSS.peak) - TOSS.ok) / .27, 0, 1);
@@ -121,12 +122,12 @@ export class Match {
       const sd = side(b.team); let x, z; const mates = this.men.filter((k) => k.team === b.team);
       if (b.team === s.team) { if (b === s) { x = sx * 3; z = 10; } else { x = -sx * 2.6; z = 3.4; } }
       else { const rec = mates.length === 1 ? mates[0] : mates[(n + (b.team ? 1 : 0)) % 2]; if (b === rec) { x = -sx * 3.5; z = 10.6; this.receiver = b.id; } else { x = sx * 3; z = 7; } }
-      Object.assign(b, { x, z: z * sd, y: 0, vx: 0, vz: 0, vy: 0, home: Math.sign(x) || 1, want: '', wantT: 0, charge: 0, hitT: 9, swing: null, stun: 0, slow: 0, dive: 0, diveD: [0, 0], rest: 0, sup: false, fast: 0, prev: {}, mood: 0, slip: 0, combo: b.combo || 0 }); if (b.sz !== b.sz0) this.resize(b, b.sz0);
+      Object.assign(b, { x, z: z * sd, y: 0, vx: 0, vz: 0, vy: 0, home: Math.sign(x) || 1, want: '', wantT: 0, charge: 0, hitT: 9, swing: null, stun: 0, slow: 0, dive: 0, diveD: [0, 0], rest: 0, sup: false, fast: 0, prev: b.bot ? {} : b.prev || {}, mood: 0, slip: 0, combo: b.combo || 0 }); if (b.sz !== b.sz0) this.resize(b, b.sz0);
     }
     this.haz = []; this.x2 = 1; this.fuse = this.mut === 'bomb' ? 7 + this.rng() * 5 : 0; this.fuse0 = this.fuse; this.rain = 1.6; this.rainOn = 0; this.atk = 3.5 + this.rng() * 2; if (this.mut === 'ban') for (const t of [0, 1]) this.bananas(t, 3);
     { const r = this.rng; this.gz = []; this.wave = null; this.gt = 2.2 + r() * 2.5; if (this.gim === 'seta') for (const t of [0, 1]) for (const h of [-1, 1]) this.gz.push({ k: 'seta', x: h * (1.5 + r() * 3.4), z: side(t) * (4 + r() * 5.4), s: 9 }); if (this.gim === 'pin') for (const i of [0, 1]) this.gz.push({ k: 'pin', x0: (i ? 1 : -1) * 2.9, x: (i ? 1 : -1) * 2.9, y: 1.75 + r() * .35, z: 0, f: r() * 6, s: 9 }); if (this.gim === 'portal') for (const i of [0, 1]) this.gz.push({ k: 'por', x0: (i ? 1 : -1) * 3.3, x: (i ? 1 : -1) * 3.3, y: 1.7 + r() * .3, z: 0, f: r() * 6, s: 9 }); }
     if (this.gym) this.feed();
-    this.star = null; this.starT = this.rule.type === 'sets' ? 2.5 + this.rng() * 5 : 1.2 + this.rng() * 2; this.fx = []; this.phase = 'serve'; this.phaseT = wheel ? -1.5 : 0; this.rally = 0; this.last = -1; this.lastId = -1; this.bounces = 0; this.path = null; this.serve = true; this.volleyed = false; this.toss = -1; this.sa = null; this.tap = 0;
+    this.star = null; this.starT = this.rule.type === 'sets' ? 2.5 + this.rng() * 5 : 1.2 + this.rng() * 2; this.fx = []; this.phase = 'serve'; this.phaseT = wheel ? -1.5 : 0; this.rally = 0; this.last = -1; this.lastId = -1; this.bounces = 0; this.path = null; this.serve = true; this.volleyed = false; this.toss = -1; this.sa = null; this.tap = 0; this.botes = 0;
     this.ball = { p: [s.x + .5 * side(s.team), .95, s.z - .3 * side(s.team)], v: [0, 0, 0], held: 1, big: 0, hid: 0, n: 0, spin: null, out: false, team: -1, pow: '' };
   }
 
@@ -154,17 +155,20 @@ export class Match {
     if (high) return { kind: 'tray', x, z: -s * (6 + g * 5.2 + o * 18), T: 1 + (1 - g) * .22 - pw * .8, clear: .14, spin: [.62, .8], f };
     return volley ? { kind: 'volley', x, z: -s * (4.4 + g * 6 + o * 20), T: .7 + (1 - g) * .2 - pw * 1.15, clear: .16, spin: [.74, .84], f } : { kind: 'drive', x, z: -s * (5 + g * 6.7 + o * 16), T: .96 + (1 - g) * .22 - pw * 1.15, clear: .16, spin: [.74, .84], f };
   }
-  /** Saque: siempre dentro del cuadro. Con fuerza va más hondo y más rápido; pasarse lo deja flojo. */
-  serveAim(b) { if (this.toss >= 0 && this.sa) return this.sa; const s = side(b.team), man = !b.bot, cut = b.want === 'lob' ? 1 : 0, ax = clamp(b.ax || 0, -1, 1), f = b.want ? this.force(b) : .4, ch = man ? clamp(f > 1 ? 2.6 - f * 2 : f, 0, 1) : clamp(b.charge / .5, 0, 1), sx = Math.sign(this.boxX), perfect = man && f >= this.sweet(b) && f <= 1; return { x: sx * clamp(3 + ax * sx * 2.1, .8, 5.2), z: -s * (man ? 4.9 + ch * (cut ? 2.3 : 2.9) : 5.6 + ch * 1.5), T: (man ? 1.16 - ch * .26 - b.power * .015 - (perfect ? .17 : 0) : 1.08 - ch * .2 - b.power * .015) + cut * .1, ch, f, perfect, cut }; }
+  /** Saque: siempre dentro del cuadro. Quien juega elige el lado, también con la bola en el aire, y el momento de pegarle decide la fuerza. */
+  serveAim(b) {
+    if (this.toss >= 0 && this.sa && b.bot) return this.sa; const s = side(b.team), man = !b.bot, cut = b.want === 'lob' ? 1 : 0, ax = clamp(b.ax || 0, -1, 1), ch = man ? (b.want || this.toss >= 0 ? 1 : .4) : clamp(b.charge / .5, 0, 1), sx = Math.sign(this.boxX);
+    return { x: sx * clamp(3 + ax * sx * 2.1, .8, 5.2), z: -s * (man ? 4.9 + ch * (cut ? 2.3 : 2.9) : 5.6 + ch * 1.5), T: (man ? 1.16 - ch * .26 : 1.08 - ch * .2) - b.power * .015 + cut * .1, ch, cut };
+  }
   /** Lo bueno que es un golpe, de 0 a 1: lejos de los rivales y cerca de la esquina (sitio) por lo fuerte y limpio que va (ritmo). Hacen falta las dos cosas. */
   worth(b, x, z, pace) { const foes = this.men.filter((k) => k.team !== b.team), gap = clamp((Math.min(...foes.map((k) => hyp((k.x + k.vx * .2 - x) * 1.1, (k.z + k.vz * .2 - z) * .7))) - 1.1) / 3.9, 0, 1), corner = clamp((Math.abs(x) - 2) / 3.2, 0, 1); return (.1 + .9 * (gap * .65 + corner * .35)) * (.2 + .8 * pace); }
   /** Pega el saque. at: en qué momento del bote; 0 si sale de la mano, cuando nadie saca a tiempo o lanza el entrenador. */
   serveHit(b, a, at) {
-    const q = this.ball, g = this.gym, sac = !!g && !!g.sac, man = !b.bot && (!g || sac), miss = man && at ? missOf(at) : 0, clean = man && !!at && !miss, perfect = clean && a.perfect, ch = a.ch * (1 - miss * .65), sx = Math.sign(this.boxX);
+    const q = this.ball, g = this.gym, sac = !!g && !!g.sac, man = !b.bot && (!g || sac), miss = man && at ? missOf(at) : 0, clean = man && !!at && !miss, perfect = clean && Math.abs(at - TOSS.peak) <= TOSS.hot + this.ease * .03, ch = a.ch * (1 - miss * .65), sx = Math.sign(this.boxX);
     b.want = 'hit'; this.phase = 'play'; this.phaseT = 0; this.toss = -1; this.sa = null; this.tap = 0; b.over = 0; b.perf = perfect ? 1 : 0; b.lastS = man && at ? (at < TOSS.peak ? -1 : 1) * miss : 0;
     // Pronto se cierra hacia el centro y tarde se abre; siempre dentro del cuadro.
-    const x = sx * clamp(a.x * sx + b.lastS * 1.3, .8, 5.2), { v } = g && !sac ? (g.f ? solve(q.p, g.f.x, g.f.z, g.f.T, g.f.clear) : solve(q.p, g.x, 7.2, 1.35, .3)) : solve(q.p, x, a.z * (1 - miss * .12), a.T + (a.ch - ch) * .26 + miss * .12 + (a.perfect && !perfect ? .17 : 0), perfect ? .07 : .18);
-    q.hq = perfect ? .5 + Math.min(.12, Math.abs(b.ax || 0) * .13) : man ? .1 + ch * .2 : .22; this.launch(b, v, a.cut ? [.5 - (clean ? .06 : 0), .8] : [.72, .86], 'serve', '', perfect, man ? a.f : undefined, man && at ? r3(b.lastS) : undefined); this.serve = !(g && g.f && /air|high/.test(g.want));
+    const x = sx * clamp(a.x * sx + b.lastS * .9, .8, 5.2), { v } = g && !sac ? (g.f ? solve(q.p, g.f.x, g.f.z, g.f.T, g.f.clear) : solve(q.p, g.x, 7.2, 1.35, .3)) : solve(q.p, x, a.z * (1 - miss * .12), a.T + (a.ch - ch) * .26 + miss * .12 - (perfect ? .17 : 0), perfect ? .07 : .18);
+    q.hq = perfect ? .5 + Math.min(.12, Math.abs(b.ax || 0) * .13) : man ? .1 + ch * .2 : .22; this.launch(b, v, a.cut ? [.5 - (clean ? .06 : 0), .8] : [.72, .86], 'serve', '', perfect, man ? r3(ch) : undefined, man && at ? r3(b.lastS) : undefined); this.serve = !(g && g.f && /air|high/.test(g.want));
   }
   shoot(b, o) {
     const q = this.ball, s = side(b.team), r = this.rng, stretch = clamp(o.d / b.reach, 0, 1.4), man = !b.bot, ch = clamp(b.charge / .55, 0, 1), still = hyp(b.vx, b.vz) < 5; let kind = b.want || 'hit', mx = clamp(b.ax || 0, -1, 1), mz = (b.az || 0) * -s; // mz > 0: hacia la red
@@ -260,7 +264,8 @@ export class Match {
     const free = this.phase === 'play' || this.phase === 'point';
     if (inp.power && !b.prev.power) this.power(b); b.prev.power = !!inp.power;
     // Botones: se puede mantener para cargar; al soltar queda un momento en espera.
-    const air = this.phase === 'serve' && this.toss >= 0 && b.id === this.serverId; if (air) for (const k of KEYS) { if (inp[k] && !b.prev[k]) this.tap = inp.st > 0 ? clamp(inp.st, 1e-3, TOSS.end) : this.toss; b.prev[k] = !!inp[k]; }
+    const air = this.phase === 'serve' && this.toss >= 0 && b.id === this.serverId; if (air) for (const k of KEYS) { // el segundo toque pega; y quien prefiera mantener y soltar, también puede
+      const on = !!inp[k], now = inp.st > 0 ? clamp(inp.st, 1e-3, TOSS.end) : this.toss; if (on && !b.prev[k]) { this.tap = now; b.want = k; this.hand = ''; } else if (!on && b.prev[k] && this.hand === k) { this.hand = ''; if (now >= TOSS.hold) this.tap = now; } b.prev[k] = on; }
     else for (const k of KEYS) { if (inp[k] && !b.prev[k] && b.stun <= 0) { b.want = k; b.wantT = 0; b.charge = 0; } if (!inp[k] && b.prev[k] && b.want === k) b.wantT = 1e-3; b.prev[k] = !!inp[k]; }
     if (b.want && !air) { const held = b.prev[b.want]; if (held || b.bot) b.charge += dt; if (inp.ch !== undefined) b.charge = clamp(inp.ch, 0, 2); if (held) b.flat = !!inp.flat; if (!held && (b.wantT += dt) > (b.bot ? .5 : 1)) { b.want = ''; b.charge = 0; } }
     if (this.phase === 'serve') { if (b.id === this.serverId && !air) { b.x = clamp(b.x + mx * 3 * dt, Math.sign(b.x) > 0 ? .7 : -W + .8, Math.sign(b.x) > 0 ? W - .8 : -.7); } return; }
@@ -350,17 +355,17 @@ export class Match {
     this.t += dt; if (this.phase === 'play') this.world(dt); this.phaseT += this.phase === 'serve' ? dt : -dt; const q = this.ball; for (const f of this.fx) f.t -= dt; if (this.fx.length) this.fx = this.fx.filter((f) => f.t > 0);
     this.men.forEach((b, i) => this.move(b, inputs[i] || {}, dt));
     if (this.phase === 'serve') {
-      // En dos tiempos: al soltar el botón la bola bota y, con otra pulsación, se golpea. Justo arriba sale limpio; pronto o tarde, flojo.
+      // En dos toques: con el primero la bola bota, y sigue botando hasta que se golpea con el segundo. Justo arriba sale fuerte; pronto o tarde, flojo.
       const b = this.men[this.serverId], s = side(b.team), g = this.gym, hand = !!g && !g.sac, man = !b.bot && !hand, lim = g && g.sac ? 1e9 : b.bot ? 2 : this.rule.type === 'sets' ? 9 : 6;
       if (this.toss >= 0) {
         const t0 = this.toss; this.toss += dt; q.p = [b.x + .5 * s, tossY(Math.min(this.toss, TOSS.end)), b.z - .55 * s]; if (t0 < TOSS.floor && this.toss >= TOSS.floor) this.emit('toss', { p: q.p.slice() });
-        const at = man ? this.tap : this.toss >= TOSS.peak ? this.toss : 0; if (at > TOSS.floor + .06) this.serveHit(b, this.sa, at); else { this.tap = 0; if (this.toss >= TOSS.end) { this.toss = -1; this.sa = null; b.want = ''; b.charge = 0; this.emit('drop', { id: b.id }); } }
+        const at = man ? this.tap : this.toss >= TOSS.peak ? this.toss : 0; if (at > TOSS.floor + .06) this.serveHit(b, man ? this.serveAim(b) : this.sa, at); else { this.tap = 0; if (this.toss >= TOSS.end) { if (man && ++this.botes < TOSS.max) { this.toss += TOSS.floor - TOSS.end; this.emit('toss', { p: q.p.slice() }); } else { this.toss = -1; this.sa = null; b.want = ''; b.charge = 0; this.emit('drop', { id: b.id }); } } }
         return;
       }
       q.p = [b.x + .42 * s, .95, b.z - .35 * s];
-      if ((this.phaseT > .5 && b.want) || this.phaseT > lim) {
-        if (b.want && b.prev[b.want] && (man ? b.charge < FULL * 1.5 && this.phaseT < lim + 3 : b.charge < .5)) return; const auto = !b.want, a = this.serveAim(b);
-        if (hand || (auto && man)) this.serveHit(b, a, 0); else { this.sa = a; this.toss = 0; this.tap = 0; }
+      if ((this.phaseT > (man ? .35 : .5) && b.want) || this.phaseT > lim) {
+        if (b.want && b.prev[b.want] && !man && b.charge < .5) return; const auto = !b.want, a = this.serveAim(b);
+        if (hand || (auto && man)) this.serveHit(b, a, 0); else { this.sa = a; this.toss = 0; this.tap = 0; this.botes = 0; this.hand = man && b.prev[b.want] ? b.want : ''; if (man) b.wantT = 0; }
       }
       return;
     }
