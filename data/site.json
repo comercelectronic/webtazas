@@ -2,6 +2,8 @@
   "brand": "El Glopet",
   "tagline": "Paraules catalanes que es mereixen una tassa",
   "siteUrl": "https://elglopet.com",
+  "googleVerification": null,
+  "_googleVerificationNota": "Codi de Google Search Console (Prefix de la URL → Etiqueta HTML): només el valor de content.",
   "contactEmail": "elglopet@gmail.com",
   "mode": "aparador",
   "_modeNota": "«aparador»: es mostren les tasses i les comandes es fan per missatge directe a Instagram (sense cistella ni pagament a la web). «botiga»: cistella i pagament amb Stripe.",
@@ -105,6 +107,7 @@
   "categories": [
     {
       "id": "encarrec",
+      "seoTitle": "Tasses personalitzades en català, fetes per encàrrec",
       "name": "Fetes per encàrrec",
       "singular": "Feta per encàrrec",
       "text": "Paraules que hem creat per a persones de veritat. Tria'n una o demana la teva.",
@@ -114,6 +117,7 @@
     },
     {
       "id": "amor",
+      "seoTitle": "Tasses amb paraules d'amor en català",
       "name": "Paraules d'amor",
       "singular": "Paraula d'amor",
       "text": "Per dir-li a algú, cada matí, el que significa per a tu.",
@@ -123,6 +127,7 @@
     },
     {
       "id": "caracter",
+      "seoTitle": "Tasses amb paraules catalanes de caràcter",
       "name": "Paraules de caràcter",
       "singular": "Paraula de caràcter",
       "text": "Per riure's de les manies de tothom. Començant per les teves.",
@@ -132,6 +137,7 @@
     },
     {
       "id": "insults",
+      "seoTitle": "Tasses amb insults en català",
       "name": "Insults d'autor",
       "singular": "Insult d'autor",
       "text": "Insults i comparacions catalanes de tota la vida, amb molta gràcia i poca mala intenció.",
@@ -141,6 +147,7 @@
     },
     {
       "id": "humor",
+      "seoTitle": "Tasses amb frases d'humor en català",
       "name": "Frases amb humor",
       "singular": "Frase amb humor",
       "text": "Jocs de paraules i frases enginyoses per començar el dia amb un somriure.",
@@ -150,6 +157,7 @@
     },
     {
       "id": "frases",
+      "seoTitle": "Tasses amb frases fetes en català",
       "name": "Frases fetes",
       "singular": "Frase feta",
       "text": "Les expressions catalanes de tota la vida, amb un dibuix que les fa riure.",

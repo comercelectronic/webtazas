@@ -13,7 +13,7 @@ Lo técnico está hecho en las dos webs. Google tarda semanas en reflejarlo, y l
 
 | Búsqueda | Página |
 | --- | --- |
-| tasses en català, tasses originals | `/` y `/tasses/` |
+| tasses catalanes, tasses en català, tasses personalitzades en català | `/`, `/tasses/` y `/la-teva-paraula/` |
 | què vol dir *garrepa*, *setciències*, *atzucac*… | La ficha de cada palabra, con ejemplo, sinónimos y equivalente en castellano |
 | paraules boniques en català | `/idees-de-regal/paraules-boniques-en-catala/` |
 | insults en català | `/idees-de-regal/insults-en-catala/` |
@@ -38,7 +38,7 @@ Lo técnico está hecho en las dos webs. Google tarda semanas en reflejarlo, y l
 
 ### El día que se publique
 
-1. **Google Search Console** (search.google.com/search-console). Añade `elglopet.com`, verifica el dominio y envía `https://elglopet.com/sitemap.xml`. Es gratis y dice con qué búsquedas llega la gente. Es lo más importante de esta lista.
+1. **Google Search Console** (search.google.com/search-console). Añade `https://elglopet.com/` (opción «Prefijo de la URL»), verifícalo con la «Etiqueta HTML» (el código va en `googleVerification` de `data/site.json`) y envía `https://elglopet.com/sitemap.xml`. Es gratis y dice con qué búsquedas llega la gente. Es lo más importante de esta lista.
 2. **Bing Webmaster Tools.** Se importa desde Search Console en un minuto.
 3. En Search Console, pide la indexación de la portada, `/tasses/` y las guías nuevas.
 4. **Perfil de empresa en Google**, si hay un sitio donde se atiende al público.

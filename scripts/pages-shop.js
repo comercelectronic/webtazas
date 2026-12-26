@@ -1,4 +1,4 @@
-const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, orderButton, metaDescription, hexDe, llenc3D } = require('./lib');
+const { site, catalog, BY_SLUG, CATEGORIES, CATEGORY_BY_ID, inCategory, esc, euro, PRICE, SHIPPING, SHIPPING_LINE, FREE_SHIPPING, DELIVERY, icon, productUrl, productImg, pricing, SHOP, igOrderButton, orderButton, IG_PROFILE, metaDescription, hexDe, llenc3D } = require('./lib');
 const articles = require('./articles');
 const { testBand } = require('./pages-test');
 const { jugarCards } = require('./pages-jugar');
@@ -120,7 +120,7 @@ function home() {
 <section class="hero hero--bold" aria-labelledby="hero-title">
   <div class="container hero__grid">
     <div class="hero__copy">
-      <h1 class="hero__title" id="hero-title">Cada persona té una paraula. <em>Nosaltres la posem en una tassa.</em></h1>
+      <h1 class="hero__title" id="hero-title"><span class="hero__tema">Tasses en català</span> Cada persona té una paraula. <em>Nosaltres la posem en una tassa.</em></h1>
       <p class="hero__lead">Digues-nos com és qui la rebrà i en triem la paraula catalana, la frase, el dibuix i la definició. O tria'n una de les que ja tenim.</p>
       <div class="hero__ctas">
         <a class="btn btn--light btn--lg" href="/la-teva-paraula/#bot">Demana la teva paraula ${icon('arrow')}</a>
@@ -255,6 +255,7 @@ ${catalog.map((p) => `<template data-card-template="${p.slug}">${productCard(p)}
   <div class="container narrow">
     ${sectionHead('Preguntes freqüents', 'Abans de comprar', '', { id: 'faq-title' })}
     <div class="faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    <div class="seo-text">${TEXT_PORTADA()}</div>
   </div>
 </section>
 
@@ -275,6 +276,7 @@ ${contactSection()}`;
     {
       '@context': 'https://schema.org', '@type': 'Organization', name: site.brand, url: site.siteUrl + '/',
       logo: site.siteUrl + '/assets/brand/el-glopet-mark-512.png',
+      description: 'Botiga en línia de tasses en català, amb paraules i expressions catalanes.', sameAs: [IG_PROFILE],
     },
     { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: site.siteUrl + '/', inLanguage: 'ca' },
     {
@@ -286,13 +288,22 @@ ${contactSection()}`;
   return {
     path: '/',
     pageScript: 'tassa.js',
-    title: `Tasses amb paraules catalanes per regalar · ${site.brand}`,
-    description: `Tasses originals amb paraules i expressions catalanes: regals en català per a parelles, amics, família o la feina. ${PRICE} amb enviament gratuït.`,
+    title: `Tasses catalanes amb paraules en català · ${site.brand}`,
+    description: `Tasses en català per regalar: paraules d'amor, frases fetes, insults d'autor i tasses personalitzades. ${PRICE} amb enviament gratuït a Espanya.`,
     jsonld,
     bodyClass: 'page-home',
     main,
   };
 }
+
+// Textos de peu per a qui arriba des d'un cercador: què són aquestes tasses i on és cada cosa.
+const TEXT_PORTADA = () => `<h2>Tasses catalanes per regalar</h2>
+<p>A El Glopet fem <a href="/tasses/">tasses en català</a> amb ${catalog.length} paraules i expressions: <a href="/tasses/paraules-d-amor/">paraules d'amor</a> per a la parella, la mare o el pare, <a href="/tasses/paraules-de-caracter/">paraules de caràcter</a> per riure's de les manies d'un amic, <a href="/tasses/frases-fetes/">frases fetes</a> il·lustrades i <a href="/tasses/insults-d-autor/">insults catalans</a> dits amb afecte. Moltes porten la paraula al davant i, al darrere, dues definicions: la del diccionari i la nostra.</p>
+<h2>Tasses personalitzades en català</h2>
+<p>Si la paraula que busques no hi és, <a href="/la-teva-paraula/">digues-nos com és la persona</a> i te'n proposem una al moment, amb la frase, el dibuix i la definició. O <a href="/crea-la-teva-tassa/">dissenya la tassa tu mateix</a>. I si encara no saps què regalar, mira les <a href="/idees-de-regal/">idees de regal en català</a> per a cada data.</p>`;
+const TEXT_CATALEG = () => `<h2>Quina tassa catalana regalar</h2>
+<p>Per a la parella o la família, les <a href="/tasses/paraules-d-amor/">tasses amb paraules d'amor</a>: caliu, niu, arrel, aixopluc. Per a un amic o un company de feina, les <a href="/tasses/paraules-de-caracter/">de caràcter</a>: xerraire, cagadubtes, escalfacadires. Per a qui no parla fins al primer cafè, les <a href="/tasses/frases-amb-humor/">tasses amb frases d'humor</a>. I per a qui estima la llengua, les <a href="/tasses/frases-fetes/">frases fetes en català</a>.</p>
+<p>Totes són de ceràmica blanca, amb l'interior i la nansa de color. Si vols una altra paraula, també fem <a href="/la-teva-paraula/">tasses personalitzades en català</a>.</p>`;
 
 function listing({ path, title, h1, intro, products, crumbs, seoText, description }) {
   const chips = [{ path: '/tasses/', name: 'Totes' }, ...CATEGORIES.map((c) => ({ path: c.path, name: c.name })), ...(offerProducts.length ? [{ path: '/tasses/ofertes/', name: 'Ofertes' }] : [])];
@@ -329,17 +340,18 @@ function listing({ path, title, h1, intro, products, crumbs, seoText, descriptio
 function catalogPages() {
   const out = [listing({
     path: '/tasses/',
-    title: `Totes les tasses amb paraules catalanes · ${site.brand}`,
-    h1: 'Totes les tasses',
-    description: `Totes les tasses amb paraules catalanes: d'amor, de caràcter, insults d'autor i frases amb humor. ${PRICE} amb enviament gratuït.`,
-    intro: 'Tasses amb paraules catalanes per regalar: per dir t\'estimo, per riure\'s de les manies de cadascú, per desfogar-se amb insults d\'autor o per començar el dia amb humor.',
+    title: `Tasses en català: totes les tasses catalanes · ${site.brand}`,
+    h1: 'Tasses en català',
+    description: `${catalog.length} tasses catalanes amb paraules d'amor, de caràcter, frases fetes, insults d'autor i humor. En nou colors, ${PRICE} amb enviament gratuït.`,
+    intro: 'Totes les nostres tasses catalanes per regalar: per dir t\'estimo, per riure\'s de les manies de cadascú, per desfogar-se amb insults d\'autor o per començar el dia amb humor.',
     products: catalog,
+    seoText: TEXT_CATALEG(),
     crumbs: [{ name: 'Inici', path: '/' }, { name: 'Totes les tasses', path: '/tasses/' }],
   })];
   for (const c of CATEGORIES) {
     out.push(listing({
       path: c.path,
-      title: `${c.name}: tasses per regalar · ${site.brand}`,
+      title: `${c.seoTitle || `${c.name}: tasses per regalar`} · ${site.brand}`,
       h1: c.name,
       intro: c.text,
       seoText: c.seoText,

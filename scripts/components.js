@@ -21,7 +21,7 @@ function head({ title, description, path, ogImage, jsonld = [], noindex = false,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${url}">`}
-<meta property="og:type" content="website">
+${site.googleVerification && path === '/' ? `<meta name="google-site-verification" content="${esc(site.googleVerification)}">\n` : ''}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.brand)}">
 <meta property="og:locale" content="${site.locale}">
 <meta property="og:title" content="${esc(title)}">

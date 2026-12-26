@@ -188,6 +188,7 @@ p { margin: 0 0 1em; }
 .hero--bold .hero__grid { grid-template-columns: 1fr 1.05fr; position: relative; }
 .hero--bold .hero__title { color: var(--white); font-size: clamp(2.3rem, 4.8vw, 3.8rem); }
 .hero--bold .hero__title em { color: #F6DDD0; display: block; }
+.hero__tema { display: block; font-family: var(--sans, inherit); font-size: .82rem; font-weight: 700; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; color: #F6DDD0; margin-bottom: 14px; }
 .hero--bold .hero__lead { color: #F7ECE6; }
 .hero__trust { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .9rem; color: #F7ECE6; }
 .hero__trust li { display: inline-flex; align-items: center; gap: 8px; }
