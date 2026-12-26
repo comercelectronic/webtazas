@@ -394,3 +394,11 @@ test('remate: con la bola baja sale mal, y si está muy baja acaba en la red', (
 test('remate: viaja por la red y lo ve quien juega contigo', () => {
   const o = E.read({ ...E.press({ mx: 0, mz: 0, smash: true, ax: .2 }, 1, 1), at: performance.now() }); assert.equal(o.smash, true); assert.equal(o.hit, false); const m = new S.Match({ cast: FOUR, items: [], rng: seeded(2) }), c = new S.Match({ cast: FOUR, items: [], rng: seeded(2) }); m.men[2].want = 'smash'; const s = E.turn(E.pack(m), 2); E.put(c, s, s, 0); assert.equal(c.men[0].want, 'smash');
 });
+
+test('la pareja hace caso: a la red o atrás, y a su aire si no se le pide nada', () => {
+  const lejos = (ord) => {
+    const r = seeded(77), m = new S.Match({ cast: ['zorro', 'lobo', 'rana', 'toro'], rng: r }), bots = m.men.map((b) => new Bot(b.id, .6, r)); bots[1].ord = ord; let t = 0, z = 0, n = 0;
+    while (t < 90 && m.phase !== 'end') { m.step(H, bots.map((b) => b.think(m, H))); m.events.length = 0; t += H; if (m.phase === 'play' && m.rally > 2) { z += Math.abs(m.men[1].z); n++; } } assert.ok(n > 500); return z / n;
+  };
+  const red = lejos(1), libre = lejos(0), atras = lejos(-1); assert.ok(red < 5 && atras > 7.4 && red < libre && libre < atras, `${red.toFixed(1)} ${libre.toFixed(1)} ${atras.toFixed(1)}`);
+});

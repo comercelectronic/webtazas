@@ -1,0 +1,4 @@
+Textures and skies in materiales.webp and cielo-*.webp are edited from photos by
+Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com).
+Both release their assets under CC0 1.0 (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/

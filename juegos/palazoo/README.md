@@ -37,7 +37,9 @@ Cada mundo tiene lo suyo en la pista: portales en la azotea, olas en la playa, s
 - `game.js`: resultado de `npm install && npm run build` en esta carpeta. Es lo que carga `index.html`.
 - `animales.json`: mallas ya calculadas (`npm run hornear` si se cambia algún personaje; `caras.webp` son sus retratos, en el orden de `CAST`).
 
-Para CrazyGames: `node empaquetar.mjs <carpeta>` deja lista la carpeta que se sube, con su SDK. Los pasos y los textos para copiar están en `CRAZYGAMES.md`. Allí, quien entra por primera vez cae directamente en el tutorial, sin menús, porque el portal lo pide. Va sin servidor de amigos para no gastar el plan de Netlify de la tienda; el propio archivo explica cómo ponerlo. Para otro portal valen `index.html`, `game.js`, `letras.css`, `animales.json`, `caras.webp` y las licencias.
+Para CrazyGames: `node empaquetar.mjs <carpeta>` deja lista la carpeta que se sube, con su SDK. Los pasos y los textos para copiar están en `CRAZYGAMES.md`. Allí, quien entra por primera vez cae directamente en el tutorial, sin menús, porque el portal lo pide. Va sin servidor de amigos para no gastar el plan de Netlify de la tienda; el propio archivo explica cómo ponerlo. Para otro portal valen `index.html`, `game.js`, `letras.css`, `animales.json`, todos los `.webp` y las licencias.
+
+Los gráficos se hacen aquí: `hornear.mjs` prepara los personajes (`animales.json`), `hornear-publico.cjs` les saca las fotos del público y de los botones (`publico.webp`, `caras.webp`) y `fotos.py` monta las texturas y los cielos (`materiales.webp`, `cielo-*.webp`) a partir de fotos de [Poly Haven](https://polyhaven.com) y [ambientCG](https://ambientcg.com), las dos con licencia CC0. La calidad baja sola en los aparatos lentos: hay cinco niveles en `src/motor.js`.
 
 Al subirlo a CrazyGames hay que marcarlo como multijugador, con salas de 2 a 4 personas, invitación por enlace y sin chat. El juego ya avisa al portal de la sala y de si cabe alguien, entra con la invitación y abre sala directamente si el portal lo pide.
 

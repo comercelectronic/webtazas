@@ -59,6 +59,7 @@ export class Bot {
     const sd = side(b.team), q = m.ball, foes = m.men.filter((k) => k.team !== b.team); let x, z; const theirs = m.last !== b.team;
     const deep = foes.some((k) => Math.abs(k.z) > 7.6), land = m.path && m.path.land, lobbed = m.last === b.team && land && Math.abs(land.p[2]) > 9.4;
     z = theirs ? (Math.abs(b.z) < 5.2 ? 3.7 : 9) : lobbed || deep ? 3.5 + (1 - this.s) * 1.6 : 8.4; if (this.s < .2) z = Math.max(z, 6);
+    if (this.ord) z = this.ord > 0 ? 3.2 : 9; // lo que le ha pedido su pareja: a la red o atrás
     if (mate) { const own = mate.bot ? b.home : (Math.sign(mate.x - (b.home > 0 ? .8 : -.8)) || 1) * -1; if (!mate.bot) b.home = own; x = own * 3 + clamp(q.p[0], -4, 4) * .28; } else { x = clamp(q.p[0], -5, 5) * .3; z = Math.max(z, theirs ? 7.6 : 5.4); }
     return [x, z * sd];
   }
