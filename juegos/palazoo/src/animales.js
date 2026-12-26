@@ -1,7 +1,7 @@
 /* Los ocho personajes: cuerpo, cara, ropa y esqueleto. Miran hacia +z; la pala va en la mano de -x. */
 import * as THREE from 'three';
 import { makePala } from './palas.js';
-import { Clay, clayMat } from './arcilla.js';
+import { Clay, clayMat, furMesh } from './arcilla.js';
 
 const two = (f) => { f(1, 'L'); f(-1, 'R'); }, INK = '#171826', WHITE = '#f4f5fa';
 /** Esqueleto común y extremidades. */
@@ -20,9 +20,9 @@ function biped(C, o) {
     else { C.tor('sh' + n, col.leg, [A[0], A[1] + .07, A[2]], [legR[2] * .95, legR[2]], .024, .012, 'leg').tor('sh' + n, col.leg, [A[0], A[1] + .125, A[2] + .004], [legR[2] * 1.02, legR[2] * 1.02], .02, .012, 'leg', [.18, 0, s * .12]); }
     if (o.cargo) C.rbox('th' + n, col.leg, [T[0] + s * legR[0] * .92, hip - leg[0] * .72, 0], [.024, .075, .06], .014, .006, 'bolsa', [0, 0, s * -.05]).rbox('th' + n, col.leg, [T[0] + s * legR[0] * .98, hip - leg[0] * .55, 0], [.026, .022, .064], .012, .004, 'bolsa', [0, 0, s * -.05]);
     // Zapatilla: suela gruesa, caña, lengüeta y puntera
-    const X = A[0] + s * .012, [fw, fh, fl] = foot, zf = fl * .36; C.rbox('ft' + n, col.sole || WHITE, [X, fh * .36, zf], [fw * 1.12, fh * .4, fl * 1.1], fh * .34, .004, 'sole').ell('ft' + n, col.foot, [X, fh * .82, zf + fl * .12], [fw, fh * .74, fl * .92], .012, 'foot').cap('ft' + n, col.foot, [A[0], fh * .9, 0], [A[0], A[1] + .06, -.012], fw * .86, legR[2] * 1.12, .03, 'foot').rbox('ft' + n, col.sole || WHITE, [X, fh * 1.5, zf * .75], [fw * .46, fh * .34, fl * .36], .02, .01, 'lace', [.45, 0, 0]);
+    const X = A[0] + s * .012, [fw, fh, fl] = foot, zf = fl * .36; C.rbox('ft' + n, col.sole || WHITE, [X, fh * .36, zf], [fw * 1.12, fh * .4, fl * 1.1], fh * .34, .004, 'sole').ell('ft' + n, col.foot, [X, fh * .82, zf + fl * .12], [fw, fh * .74, fl * .92], .012, 'foot').cap('ft' + n, col.foot, [A[0], fh * .9, 0], [A[0], A[1] + .06, -.012], fw * .86, legR[2] * 1.12, .03, 'foot').rbox('ft' + n, col.sole || WHITE, [X, fh * 1.5, zf * .75], [fw * .46, fh * .34, fl * .36], .02, .01, 'lace', [.45, 0, 0]); for (let i = 0; i < 4; i++) C.cap('ft' + n, INK, [X - fw * .5, fh * (1.98 - i * .17), zf * (.42 + i * .36)], [X + fw * .5, fh * (1.98 - i * .17), zf * (.42 + i * .36)], .0085, .0085, .002, 'cordon');
   });
-  C.o = o; C.paint(o.toe || INK, (x, y, z, t) => (t === 'foot' ? Math.min(foot[2] * .98 - z, Math.abs(z - foot[2] * .02 + (y - .1) * .8) - .018) : 1), .004);
+  C.o = o; C.paint(o.toe || INK, (x, y, z, t) => (t === 'sole' ? y - foot[1] * .16 : t === 'foot' && y > foot[1] * .7 ? Math.max(Math.abs((z - foot[2] * .2) * .8 + (y - foot[1]) * .9) - .011, foot[0] * .72 - Math.abs(Math.abs(x) - hx)) : 1)).paint(o.toe || INK, (x, y, z, t) => (t === 'foot' ? Math.min(foot[2] * .98 - z, Math.abs(z - foot[2] * .02 + (y - .1) * .8) - .018) : 1), .004);
 }
 const eye = (C, x, y, z, r, o = {}) => C.extra.push({ t: 'eyes', x, y, z, r, ...o });
 const nose = (C, c, r, col = '#14121a') => C.extra.push({ t: 'gloss', c, r, col });
@@ -128,6 +128,26 @@ export const LOOK = {
   },
 };
 
+// ---------- De qué está hecha cada parte ----------
+/** Colores del cuerpo de cada uno, y si son pelo (largo en metros) o piel; lo demás es ropa. */
+const BODY = {
+  zorro: { fur: ['#f2641a', '#fff0dc', '#2b1712', '#ff8a2b'], len: .03 }, lobo: { fur: ['#5f6f92', '#e9eefb', '#2e3752'], len: .034 }, gorila: { fur: ['#33394f', '#1d2133'], skin: ['#8c93a8'], len: .02 }, toro: { fur: ['#4a2a22', '#24130f'], skin: ['#d9b08c'], len: .016 },
+  elefante: { skin: ['#66708a', '#454d66', '#c98f9d'] }, rana: { skin: ['#15182a', '#b6ff1a', '#0d0f1c'] }, camaleon: { skin: ['#0fae8c', '#c4f7a8', '#0a6b62'] }, pulpo: { skin: ['#7a35d8', '#4a1a96', '#ff5fd0'] },
+};
+const LONG = { cordon: 0, tail: 1.75, cheek: 1.5, hair: 1.25, crest: 1, head: .8, jaw: .8, ear: .6, brow: .45, neck: 1.1, arm: .85, fore: .85, shin: .8, torso: .8, hand: .3, fing: .22, muz: .4, chin: .7, socket: .3 }, SHOE = { foot: 1, lace: 1, cordon: 1 }, HARD = { horn: 1, tusk: 1, stud: 1, belt: 1, aro: 1 };
+function dress(C, kind) {
+  const B = BODY[kind], key = (h) => { const q = new THREE.Color(h); return [q.r, q.g, q.b].map((v) => v.toFixed(4)).join(); }, fur = new Set((B.fur || []).map(key)), skin = new Set((B.skin || []).map(key)), joints = C.bones.filter((b) => /^(fa|ua|sh|th|ft)[LR]$|^hips$/.test(b.name)).map((b) => b.pos), eyes = C.extra.filter((e) => e.t === 'eyes'), mouth = C.extra.find((e) => e.t === 'mouth'), noses = C.extra.filter((e) => e.t === 'gloss');
+  const st = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  /** [pelo 0–1, arrugas 0–1, peinado x, y, z] en un punto de la superficie. */
+  C.mat = (x, y, z, p, n) => {
+    let l = LONG[p.tag] ?? .8; if (y > 1.35 && z > 0) { for (const e of eyes) l *= st(e.r * .95, e.r * .95 + .06, Math.hypot(Math.abs(x) - e.x, y - e.y, (z - e.z) * .4)); if (mouth) l *= st(.006, .05, Math.hypot(Math.max(0, Math.abs(x) - mouth.w), y - mouth.y)); for (const e of noses) l *= st(e.r[0], e.r[0] + .09, Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2])); }
+    const w = Math.max(0, ...joints.map((j) => Math.exp(-(((x - j[0]) ** 2 + (y - j[1]) ** 2 + (z - j[2]) ** 2) / .017)))); let a = p.ax && p.tag !== 'neck' ? p.ax : /head|jaw|crest|brow|chin|muz|neck/.test(p.tag) ? [0, -.55, -1] : [0, -1, -.1]; if (p.tag === 'head' && p.ax) a = p.ax.map((v) => -v); if (/arm|fore|shin/.test(p.tag)) a = [a[0], a[1] - .1, a[2]];
+    const d = a[0] * n[0] + a[1] * n[1] + a[2] * n[2], t = a.map((v, i) => v - n[i] * d), q = Math.hypot(...t) || 1; return [l / 1.8, w, ...t.map((v) => v / q)];
+  };
+  /** Pesos de material [pelo, tela, piel, duro] y peinado, según el color que ha tocado y la parte del cuerpo. */
+  C.kindOf = (c, v) => { const k = C.pal[c].slice(0, 3).map((q) => q.toFixed(4)).join(), t = v.tag; if (t === 'sole') return [[0, 0, 0, .3], [0, 0, 0]]; if (SHOE[t]) return [[0, .3, 0, .15], [0, 0, 0]]; if (HARD[t]) return [[0, 0, 0, 1], [0, 0, 0]]; if (fur.has(k)) return [[v.m[0], 0, 0, 0], v.m.slice(2)]; if (skin.has(k) || t === 'hair') return [[0, 0, 1, 0], v.m.slice(2)]; return [[0, .5 + v.m[1] * .5, 0, 0], [0, 0, 0]]; };
+}
+
 // ---------- Cara y pala ----------
 const texCache = {};
 function eyeTex(o) {
@@ -147,13 +167,13 @@ export async function loadBaked(url) {
 function fromBaked(kind) {
   const e = baked.head[kind], n = e.n, g = new THREE.BufferGeometry();
   const un = (T, off, s, f, Out = Float32Array, len = n) => { const a = new T(baked.b, off, len * s), v = new T(1), o = new Out(len * s); for (let k = 0; k < s; k++) { v[0] = 0; for (let i = 0; i < len; i++) { v[0] += a[k * len + i]; o[i * s + k] = f ? f(v[0]) : v[0]; } } return new THREE.BufferAttribute(o, s); };
-  g.setAttribute('position', un(Int16Array, e.p, 3, (v) => v / 8000)); g.setAttribute('normal', un(Int8Array, e.m, 3, (v) => v / 120)); g.setAttribute('color', un(Uint8Array, e.c, 4, (v) => (v / 255) ** 2)); g.setAttribute('skinIndex', un(Uint8Array, e.b, 4, null, Uint16Array)); g.setAttribute('skinWeight', un(Uint8Array, e.w, 4, (v) => v / 255)); g.setIndex(un(Int32Array, e.i, 1, null, Uint32Array, e.t)); return g;
+  g.setAttribute('position', un(Int16Array, e.p, 3, (v) => v / 8000)); g.setAttribute('normal', un(Int8Array, e.m, 3, (v) => v / 120)); g.setAttribute('color', un(Uint8Array, e.c, 4, (v) => (v / 255) ** 2)); g.setAttribute('skinIndex', un(Uint8Array, e.b, 4, null, Uint16Array)); g.setAttribute('skinWeight', un(Uint8Array, e.w, 4, (v) => v / 255)); g.setAttribute('mt', un(Uint8Array, e.a, 4, (v) => v / 100)); g.setAttribute('cb', un(Int8Array, e.h, 3, (v) => v / 60)); g.setIndex(un(Int32Array, e.i, 1, null, Uint32Array, e.t)); return g;
 }
 /** Prepara (y guarda) la geometría de un personaje. */
-export function sculpt(kind, cell) { const key = kind + cell; if (geoCache[key]) return geoCache[key]; const C = new Clay(); LOOK[kind](C); return (geoCache[key] = { C, geo: baked ? fromBaked(kind) : C.mesh(cell) }); }
+export function sculpt(kind, cell) { const key = kind + cell; if (geoCache[key]) return geoCache[key]; const C = new Clay(); LOOK[kind](C); if (!baked) dress(C, kind); return (geoCache[key] = { C, geo: baked ? fromBaked(kind) : C.mesh(cell) }); }
 export function makeAnimal(kind, team, cell = .024, pala = 'carbono', skin = '') {
   const { C, geo } = sculpt(kind, cell), bones = C.bones.map((b) => { const k = new THREE.Bone(); k.name = b.name; return k; }), root = new THREE.Group(), B = {}; C.bones.forEach((b, i) => { const p = b.parent < 0 ? [0, 0, 0] : C.bones[b.parent].pos; bones[i].position.set(b.pos[0] - p[0], b.pos[1] - p[1], b.pos[2] - p[2]); if (b.parent < 0) root.add(bones[i]); else bones[b.parent].add(bones[i]); B[b.name] = bones[i]; });
-  const mat = clayMat(team, {}, skin), mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; root.add(mesh); root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones)); const pos = (n) => C.bones[C.map[n]].pos, H = pos('head'), local = (p, h = H) => [p[0] - h[0], p[1] - h[1], p[2] - h[2]];
+  const mat = clayMat(team, {}, skin, kind), mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; root.add(mesh); root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones)); const fur = furMesh(mesh, team, skin, kind); if (fur) { fur.material.userData.u.fl = mat.userData.u.fl; root.add(fur); } const pos = (n) => C.bones[C.map[n]].pos, H = pos('head'), local = (p, h = H) => [p[0] - h[0], p[1] - h[1], p[2] - h[2]];
   const face = { eyes: [], lids: [], mouths: {} }, gold = new THREE.MeshStandardMaterial({ color: '#ffc93a', metalness: .55, roughness: .25, emissive: '#a86a00', emissiveIntensity: .3 }), std = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: .35, ...o }), hd = B.head;
   for (const e of C.extra) {
     if (e.t === 'eyes') two((s) => {
@@ -175,5 +195,5 @@ export function makeAnimal(kind, team, cell = .024, pala = 'carbono', skin = '')
   }
   const palas = [], put = (bone, s) => { const p = makePala(pala), y = new THREE.Vector3(0, 0, 1), z = new THREE.Vector3(s * .5, -.866, 0).cross(y).normalize(), hp = C.o.hand * .5; p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); p.position.set(s * .5 * hp, -.866 * hp, C.o.hand * .5); B[bone].add(p); palas.push(p); return p; }; put('haR', -1); if (kind === 'pulpo') put('haL', 1);
   const spec = { hip: pos('hips'), th: pos('thL'), sh: pos('shL'), ft: pos('ftL'), ua: pos('uaL'), fa: pos('faL'), ha: pos('haL') };
-  return { root, mesh, mat, B, face, palas, kind, spec, C, hand: C.o.hand };
+  return { root, mesh, mat, fur, B, face, palas, kind, spec, C, hand: C.o.hand };
 }

@@ -16,7 +16,7 @@ export class Clay {
     const R = typeof r === 'number' ? [r, r, r] : r, mr = Math.max(...R), ir = R.map((v) => 1 / v), i2 = R.map((v) => 1 / v / v), mn = Math.min(...R);
     return this._p({ c0: c, rad: mr, d(x, y, z) { let a = x - c[0], b = y - c[1], d = z - c[2]; if (m) { const p = a * m[0] + b * m[1] + d * m[2], q = a * m[3] + b * m[4] + d * m[5], s = a * m[6] + b * m[7] + d * m[8]; a = p; b = q; d = s; } if (mn === mr) return hyp(a, b, d) - mr; const k0 = hyp(a * ir[0], b * ir[1], d * ir[2]), k1 = hyp(a * i2[0], b * i2[1], d * i2[2]); return k1 < 1e-6 ? -mn : k0 * (k0 - 1) / k1; } }, bone, col, k, tag);
   }
-  cap(bone, col, a, b, ra, rb, k, tag) { const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = v[0] ** 2 + v[1] ** 2 + v[2] ** 2 || 1e-9; return this._p({ d(x, y, z) { const p = x - a[0], q = y - a[1], s = z - a[2], h = clamp((p * v[0] + q * v[1] + s * v[2]) / l2, 0, 1); return hyp(p - v[0] * h, q - v[1] * h, s - v[2] * h) - (ra + (rb - ra) * h); } }, bone, col, k, tag); }
+  cap(bone, col, a, b, ra, rb, k, tag) { const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = v[0] ** 2 + v[1] ** 2 + v[2] ** 2 || 1e-9; return this._p({ d(x, y, z) { const p = x - a[0], q = y - a[1], s = z - a[2], h = clamp((p * v[0] + q * v[1] + s * v[2]) / l2, 0, 1); return hyp(p - v[0] * h, q - v[1] * h, s - v[2] * h) - (ra + (rb - ra) * h); }, ax: v }, bone, col, k, tag); }
   /** Caja de cantos redondeados: h son las medias medidas y r el canto. */
   rbox(bone, col, c, h, r, k, tag, rot) {
     let m = null; if (rot) { const e = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)).elements; m = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; }
@@ -61,14 +61,16 @@ export class Clay {
     const N = P.length / 3, vs = [], pr = this.prims, bw = new Float64Array(this.bones.length);
     for (let i = 0; i < N; i++) {
       let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], g = this.grad(x, y, z); const d0 = clamp(this.dist(x, y, z), -cell, cell); x -= g[0] * d0; y -= g[1] * d0; z -= g[2] * d0; g = this.grad(x, y, z);
-      let mn = 1e9; const ds = pr.map((p) => { const d = p.cut ? 9 : p.d(x, y, z); if (d < mn) mn = d; return d; }); bw.fill(0); ds.forEach((d, j) => { const e = d - mn; if (e < .16) bw[pr[j].b] += Math.exp(-e / .022); });
+      let mn = 1e9, np = null; const ds = pr.map((p) => { const d = p.cut ? 9 : p.d(x, y, z); if (d < mn) { mn = d; np = p; } return d; }); bw.fill(0); ds.forEach((d, j) => { const e = d - mn; if (e < .16) bw[pr[j].b] += Math.exp(-e / .022); });
       let ao = 0; for (const h of [.03, .08, .16]) ao += clamp((h - this.dist(x + g[0] * h, y + g[1] * h, z + g[2] * h)) / h, 0, 1);
-      const o = [...bw.keys()].sort((a, b) => bw[b] - bw[a]).slice(0, 4), t = o.reduce((a, b) => a + bw[b], 0); vs.push({ p: [x, y, z], n: g, ao: 1 - ao / 3 * .75, b: o, w: o.map((b) => bw[b] / t), c: this.colorAt(x, y, z, g) });
+      const o = [...bw.keys()].sort((a, b) => bw[b] - bw[a]).slice(0, 4), t = o.reduce((a, b) => a + bw[b], 0); vs.push({ p: [x, y, z], n: g, ao: 1 - ao / 3 * .75, b: o, w: o.map((b) => bw[b] / t), c: this.colorAt(x, y, z, g), tag: np.tag, m: this.mat ? this.mat(x, y, z, np, g) : [0, 0, 0, 0, 0] });
     }
+    // El largo del pelo, el peinado y las arrugas cambian poco a poco de un punto al siguiente.
+    if (this.mat) for (let q = 0; q < 3; q++) { const S = vs.map((v) => [...v.m, 1]); for (let i = 0; i < idx.length; i += 3) for (let k = 0; k < 3; k++) { const a = idx[i + k], b = vs[idx[i + (k + 1) % 3]].m, s = S[a]; for (let j = 0; j < 5; j++) s[j] += b[j]; s[5]++; } vs.forEach((v, i) => { v.m = S[i].slice(0, 5).map((e) => e / S[i][5]); }); }
     // Los triángulos que cruzan una frontera de color se cortan justo por ella: bordes limpios sin texturas.
-    const oP = [], oN = [], oC = [], oI = [], oW = [], ox = [], cut = new Map(); let vid = 0;
-    const put = (v, c) => { const k = v.k || (v.k = new Map()); if (k.has(c)) return k.get(c); const q = this.pal[c]; oP.push(...v.p); oN.push(...v.n); oC.push(q[0] * v.ao, q[1] * v.ao, q[2] * v.ao, q[3]); oI.push(...v.b); oW.push(...v.w); k.set(c, vid); return vid++; };
-    const mix = (a, b, t) => { const p = a.p.map((v, i) => v + (b.p[i] - v) * t), n = a.n.map((v, i) => v + (b.n[i] - v) * t), l = hyp(...n) || 1, near = t < .5 ? a : b; return { p, n: n.map((v) => v / l), ao: a.ao + (b.ao - a.ao) * t, b: near.b, w: near.w }; };
+    const oP = [], oN = [], oC = [], oI = [], oW = [], oM = [], oH = [], ox = [], cut = new Map(); let vid = 0;
+    const put = (v, c) => { const k = v.k || (v.k = new Map()); if (k.has(c)) return k.get(c); const q = this.pal[c]; oP.push(...v.p); oN.push(...v.n); oC.push(q[0] * v.ao, q[1] * v.ao, q[2] * v.ao, q[3]); oI.push(...v.b); oW.push(...v.w); { const [m, h] = this.kindOf ? this.kindOf(c, v) : [[0, 0, 0, 0], [0, 0, 0]]; oM.push(...m); oH.push(...h); } k.set(c, vid); return vid++; };
+    const mix = (a, b, t) => { const p = a.p.map((v, i) => v + (b.p[i] - v) * t), n = a.n.map((v, i) => v + (b.n[i] - v) * t), l = hyp(...n) || 1, near = t < .5 ? a : b; return { p, n: n.map((v) => v / l), ao: a.ao + (b.ao - a.ao) * t, b: near.b, w: near.w, tag: near.tag, m: a.m.map((v, i) => v + (b.m[i] - v) * t) }; };
     const skin = (a, b, t, v) => { const m = new Map(); a.b.forEach((k, i) => m.set(k, a.w[i] * (1 - t))); b.b.forEach((k, i) => m.set(k, (m.get(k) || 0) + b.w[i] * t)); const o = [...m].sort((p, q) => q[1] - p[1]).slice(0, 4), s = o.reduce((q, e) => q + e[1], 0); while (o.length < 4) o.push([0, 0]); v.b = o.map((e) => e[0]); v.w = o.map((e) => e[1] / s); return v; };
     const edge = (i, j) => { const k = i < j ? i * 1e6 + j : j * 1e6 + i; if (cut.has(k)) return cut.get(k); const a = vs[Math.min(i, j)], b = vs[Math.max(i, j)]; let lo = 0, hi = 1; for (let q = 0; q < 7; q++) { const t = (lo + hi) / 2, m = mix(a, b, t); if (this.colorAt(...m.p, m.n) === a.c) lo = t; else hi = t; } const t = clamp((lo + hi) / 2, .02, .98), v = skin(a, b, t, mix(a, b, t)); cut.set(k, v); return v; };
     for (let i = 0; i < idx.length; i += 3) {
@@ -77,7 +79,7 @@ export class Clay {
       if (nul < 0) { const A = vs[t[0]], m = skin(A, vs[t[1]], .5, mix(mix(A, vs[t[1]], .5), vs[t[2]], .333)); for (let q = 0; q < 3; q++) { const v = put(vs[t[q]], c[q]), a = put(e[q], c[q]), z = put(e[(q + 2) % 3], c[q]), o = put(m, c[q]); ox.push(v, a, o, v, o, z); } continue; }
       const a = nul, b = (nul + 1) % 3, d = (nul + 2) % 3, eb = e[b], ed = e[d], ca = c[a], cd = c[d]; ox.push(put(vs[t[a]], ca), put(vs[t[b]], ca), put(eb, ca), put(vs[t[a]], ca), put(eb, ca), put(ed, ca), put(ed, cd), put(eb, cd), put(vs[t[d]], cd));
     }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(oP, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(oN, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(oC, 4)); geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(oI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(oW, 4)); geo.setIndex(ox); return geo;
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(oP, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(oN, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(oC, 4)); geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(oI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(oW, 4)); geo.setAttribute('mt', new THREE.Float32BufferAttribute(oM, 4)); geo.setAttribute('cb', new THREE.Float32BufferAttribute(oH, 3)); geo.setIndex(ox); return geo;
   }
   /** Color (índice de la paleta) que toca en un punto de la superficie. */
   colorAt(x, y, z, n) {
@@ -86,16 +88,83 @@ export class Clay {
   }
 }
 
-/** Material suave con borde de luz; el canal alfa del color dice qué parte lleva el color del equipo. */
+/** Material con borde de luz; el canal alfa del color dice qué parte lleva el color del equipo. */
 export const SKINS = {
   sombra: ['#04050b', '#14172b', '#35e0ff', .1], toxico: ['#04110a', '#0f6b2f', '#c6ff1a', .12], lava: ['#120306', '#c4161c', '#ffc62e', .2], hielo: ['#0a1c4d', '#3d8bff', '#f2fbff', .08], neon: ['#13063a', '#c01ee0', '#4df3ff', .18], oro: ['#8a4a00', '#f7b41a', '#fff4bd', .16],
   ...Object.fromEntries(MESES.map((k) => [k.id, k.c])),
 };
-export function clayMat(team, o = {}, skin = '') {
-  const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; }
+/** Textura de detalle repetible: R punto de la tela, G arrugas, B pelos, A escamas y poros. Se calcula al cargar. */
+let dtex = null;
+export function detail() {
+  if (dtex) return dtex; const n = 256, d = new Uint8Array(n * n * 4), rnd = (a, b, s) => { const v = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); }, mod = (a, m) => ((a % m) + m) % m, sm = (t) => t * t * (3 - 2 * t);
+  const noise = (x, y, p, s, p2 = p) => { const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j), f = (a, b) => rnd(mod(a, p), mod(b, p2), s); return (f(i, j) * (1 - u) + f(i + 1, j) * u) * (1 - v) + (f(i, j + 1) * (1 - u) + f(i + 1, j + 1) * u) * v; };
+  const fold = (x, y) => { const w = noise(x * 3, y * 3, 3, 9) * 1.4, a = noise(x * 4 + w, y * 9 + w * 1.5, 4, 3, 9), b = noise(x * 7 + w, y * 17 - w, 7, 4, 17), r = 1 - Math.abs(a * 2 - 1); return clamp(.62 * sm(r) + .16 * a + .22 * b, 0, 1); };
+  const cells = (x, y, p, s, f) => { const X = x * p, Y = y * p, i = Math.floor(X), j = Math.floor(Y); let o = 9, id = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const u = mod(i + a, p), v = mod(j + b, p), dx = i + a + .15 + rnd(u, v, s) * .7 - X, dy = j + b + .15 + rnd(u, v, s + 1) * .7 - Y, q = hyp(dx, dy); if (q < o) { o = q; id = rnd(u, v, s + 2); } } return f(o, id); };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n, v = y / n, a = u * 16 % 1 - .5, st = Math.abs(Math.sin((v * 16 + Math.abs(a) * .9) * Math.PI)) * (1 - Math.pow(Math.abs(a) * 2, 4) * .8) * (.35 + .65 * Math.min(1, Math.abs(a) * 7)), o = (y * n + x) * 4;
+    d[o] = st * 255; d[o + 1] = fold(u, v) * 255; d[o + 2] = cells(u, v, 34, 5, (q, id) => clamp(1.25 - q * 1.75, 0, 1) * (.5 + .5 * id)) * 255; d[o + 3] = cells(u, v, 18, 21, (q) => clamp(1.12 - q * q * 1.9, 0, 1)) * 255; }
+  dtex = new THREE.DataTexture(d, n, n); dtex.wrapS = dtex.wrapT = THREE.RepeatWrapping; dtex.magFilter = THREE.LinearFilter; dtex.minFilter = THREE.LinearMipmapLinearFilter; dtex.generateMipmaps = true; dtex.anisotropy = 4; dtex.needsUpdate = true; return dtex;
+}
+/** Ajustes comunes a todos los personajes: luz de borde de la pista y nivel de detalle. */
+export const LOOKS = { rc: { value: new THREE.Color('#dfe8ff') }, det: { value: 1 }, n: { value: 12 } };
+const BUMP = { rana: .75, pulpo: .6, camaleon: 1, elefante: .16, gorila: .22, toro: .22 };
+const WET = { rana: .34, pulpo: .3, camaleon: .5, elefante: .72 }, FUR = { zorro: .056, lobo: .062, gorila: .034, toro: .024 };
+const VERT = `attribute vec4 mt; attribute vec3 cb; varying vec3 vO,vNo,vH; varying vec4 vM;
+#ifdef SHELL
+uniform float uN,uL,uT; varying float vS;
+#endif
+`;
+const FRAG = `uniform vec3 tc,s0,s1,s2,rc; uniform float rim,sk,se,det,wet,wb;
+#ifndef SHELL
+uniform float uN;
+#endif
+ uniform vec4 fl; uniform sampler2D dt; varying vec3 vO,vNo,vH; varying vec4 vM; float gk=0.;
+#ifdef SHELL
+varying float vS;
+#endif
+vec2 plano(vec3 p){ vec3 a=abs(vNo); return a.x>a.y&&a.x>a.z?p.zy:a.y>a.z?p.xz:p.xy; }
+vec3 bulto(vec3 N,vec2 dH,float fd){ vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),R1=cross(sy,N),R2=cross(N,sx); float q=dot(sx,R1)*fd; return normalize(abs(q)*N-sign(q)*(dH.x*R1+dH.y*R2)); }
+`;
+export function clayMat(team, o = {}, skin = '', kind = '', shell = false) {
+  const k = SKINS[skin], m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, ...o }), u = { tc: { value: new THREE.Color(team) }, rim: { value: .55 }, fl: { value: new THREE.Vector4(1, 1, 1, 0) }, s0: { value: new THREE.Color(k ? k[0] : 0) }, s1: { value: new THREE.Color(k ? k[1] : 0) }, s2: { value: new THREE.Color(k ? k[2] : 0) }, sk: { value: k ? 1 : 0 }, se: { value: k ? k[3] : 0 }, dt: { value: detail() }, rc: LOOKS.rc, det: LOOKS.det, wet: { value: WET[kind] || .6 }, wb: { value: BUMP[kind] || .3 }, uN: LOOKS.n, uL: { value: FUR[kind] || 0 }, uT: { value: 0 } }; m.userData.u = u; if (skin === 'oro') { m.roughness = .3; m.metalness = .35; }
+  if (shell) m.defines = { ...m.defines, SHELL: 1 };
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 tc,s0,s1,s2; uniform float rim,sk,se; uniform vec4 fl; float gk=0.;')
-      .replace('#include <color_fragment>', 'vec3 bc=vColor.rgb; if(sk>.5){ float g=sqrt(clamp(dot(bc,vec3(.34,.5,.16)),0.,1.)); vec3 r=mix(mix(s0,s1,smoothstep(0.,.5,g)),s2,smoothstep(.5,.92,g)); gk=smoothstep(.55,.9,g)*(1.-vColor.a); bc=mix(r,bc,vColor.a); } diffuseColor.rgb*=mix(bc,vColor.rgb*tc,vColor.a);')
-      .replace('#include <opaque_fragment>', 'float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6); outgoingLight+=diffuseColor.rgb*gk*se*4.+fr*rim*(diffuseColor.rgb*.8+.12)*(.45+.55*normal.y); outgoingLight=mix(outgoingLight,fl.rgb,fl.a*(.35+.65*fr));\n#include <opaque_fragment>'); };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\nvO=position; vNo=normal; vM=mt; vH=normalMatrix*(skinMatrix*vec4(cb,0.)).xyz;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef SHELL
+vS=(float(gl_InstanceID)+1.)/uN; { float l=mt.x*uL; transformed+=normal*l*(vS*.95-.02)+(cb+vec3(sin(uT*2.1+position.y*9.),-.35,cos(uT*1.7+position.x*7.))*vec3(.16,1.,.16))*l*vS*vS*.75; }
+#endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG)
+      .replace('#include <color_fragment>', `vec3 bc=vColor.rgb; if(sk>.5){ float g=sqrt(clamp(dot(bc,vec3(.34,.5,.16)),0.,1.)); vec3 r=mix(mix(s0,s1,smoothstep(0.,.5,g)),s2,smoothstep(.5,.92,g)); gk=smoothstep(.55,.9,g)*(1.-vColor.a); bc=mix(r,bc,vColor.a); } diffuseColor.rgb*=mix(bc,vColor.rgb*tc,vColor.a);
+vec2 pl=plano(vO),dx=plano(dFdx(vO)),dy=plano(dFdy(vO)); float pelo=smoothstep(.0,.06,vM.x);
+#ifdef SHELL
+{ vec4 h=texture2D(dt,pl*7.5,-.6); float mech=texture2D(dt,pl*1.9).g; if(h.b*(.72+.5*mech)<vS*.92+.03||vM.x<.012) discard; diffuseColor.rgb*=mix(.34,1.14,pow(vS,.8))*(.72+.5*mech)*(.9+.2*h.b); }
+#else
+vec4 tk=vec4(.5),tf=vec4(.5),ts=vec4(.5);
+if(det>.5){ tk=texture2D(dt,pl*16.); tf=texture2D(dt,pl*1.7+.13); ts=texture2D(dt,pl*(wet>.65?3.2:5.5)); diffuseColor.rgb*=mix(1.,(.84+.24*tk.r)*(.8+.3*tf.g),step(.05,vM.y)*min(1.,vM.y*1.6)); diffuseColor.rgb*=mix(1.,.62+.45*ts.a,vM.z*(.15+.6*wb)); if(wet>.65) diffuseColor.rgb*=mix(1.,.7+.42*tf.g,vM.z); diffuseColor.rgb*=mix(1.,.62+.3*texture2D(dt,pl*vec2(4.,1.6)).g,pelo*step(.5,uN)); }
+#endif`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor=sk>.5&&vColor.a<.5?roughnessFactor:clamp(.6+pelo*.32+step(.05,vM.y)*.24+vM.z*(wet-.6)-vM.w*.34,.08,1.);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+#ifdef SHELL
+normal=normalize(normal+normalize(vH+1e-4)*.42*vS);
+#else
+if(det>.5){ float tela=step(.05,vM.y),pli=max(0.,vM.y-.42)*1.9; vec2 dH=vec2(0.);
+if(tela>.5){ vec2 q=pl*16.,w=pl*1.7+.13; dH+=vec2(texture2D(dt,q+dx*16.).r-tk.r,texture2D(dt,q+dy*16.).r-tk.r)*.0007+vec2(texture2D(dt,w+dx*1.7).g-tf.g,texture2D(dt,w+dy*1.7).g-tf.g)*(.012+.05*pli); }
+if(vM.z>.05){ float e=wet>.65?3.2:5.5; vec2 q=pl*e; dH+=vec2(texture2D(dt,q+dx*e).a-ts.a,texture2D(dt,q+dy*e).a-ts.a)*(wet>.65?.009:.0035)*wb*vM.z; if(wet>.65){ vec2 w=pl*1.7+.13; dH+=vec2(texture2D(dt,w+dx*1.7).g-tf.g,texture2D(dt,w+dy*1.7).g-tf.g)*.024*vM.z; } }
+normal=bulto(normal,dH,faceDirection); }
+#endif`)
+      .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
+#ifdef SHELL
+#if NUM_DIR_LIGHTS > 0
+{ vec3 T=normalize(vH+normal*.3),Hh=normalize(directionalLights[0].direction+normalize(vViewPosition)); float th=dot(T,Hh); outgoingLight+=directionalLights[0].color*diffuseColor.rgb*pow(max(0.,1.-th*th),24.)*.2*vS; }
+#endif
+#endif
+outgoingLight+=diffuseColor.rgb*gk*se*4.+fr*rim*(diffuseColor.rgb*.8+.12)*rc*(.45+.55*normal.y); outgoingLight=mix(outgoingLight,fl.rgb,fl.a*(.35+.65*fr));
+#include <opaque_fragment>`); };
   return m;
+}
+/** Capas de pelo de un personaje: la misma malla, repetida hacia fuera y agujereada pelo a pelo. */
+export function furMesh(mesh, team, skin, kind) {
+  if (!FUR[kind]) return null; const b = mesh.geometry; if (!b.userData.fur) { const x = b.index.array, m = b.attributes.mt, ix = []; for (let i = 0; i < x.length; i += 3) if (Math.max(m.getX(x[i]), m.getX(x[i + 1]), m.getX(x[i + 2])) > .02) ix.push(x[i], x[i + 1], x[i + 2]); b.userData.fur = new THREE.BufferAttribute(new Uint32Array(ix), 1); }
+  const g = new THREE.InstancedBufferGeometry(); for (const k in b.attributes) g.setAttribute(k, b.attributes[k]); g.setIndex(b.userData.fur); g.instanceCount = 0; const f = new THREE.SkinnedMesh(g, clayMat(team, {}, skin, kind, true)); f.frustumCulled = false; f.receiveShadow = true; f.bind(mesh.skeleton, mesh.bindMatrix); f.onBeforeRender = () => { g.instanceCount = LOOKS.n.value; }; f.userData.fur = 1; return f;
 }
