@@ -159,7 +159,7 @@ normal=bulto(normal,dH,faceDirection); }
 { vec3 T=normalize(vH+normal*.3),Hh=normalize(directionalLights[0].direction+normalize(vViewPosition)); float th=dot(T,Hh); outgoingLight+=directionalLights[0].color*diffuseColor.rgb*pow(max(0.,1.-th*th),24.)*.2*vS; }
 #endif
 #endif
-outgoingLight+=diffuseColor.rgb*gk*se*4.+fr*rim*(diffuseColor.rgb*.8+.12)*rc*(.45+.55*normal.y); outgoingLight=mix(outgoingLight,fl.rgb,fl.a*(.35+.65*fr));
+outgoingLight+=diffuseColor.rgb*.2*max(0.,dot(normal,normalize(vViewPosition)))+diffuseColor.rgb*gk*se*4.+fr*rim*(diffuseColor.rgb*.8+.12)*rc*(.45+.55*normal.y); outgoingLight=mix(outgoingLight,fl.rgb,fl.a*(.35+.65*fr));
 #include <opaque_fragment>`); };
   return m;
 }

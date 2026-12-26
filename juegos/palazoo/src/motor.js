@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 
 export const LEVEL = [
   { px: 2, shadow: 2048, bloom: true, msaa: 4, crowd: 1, fur: 12, det: 1 }, { px: 1.6, shadow: 2048, bloom: true, msaa: 4, crowd: 1, fur: 8, det: 1 }, { px: 1.3, shadow: 1024, bloom: true, msaa: 2, crowd: .8, fur: 5, det: 1 },
-  { px: 1.05, shadow: 1024, bloom: false, msaa: 0, crowd: .6, fur: 0, det: 1 }, { px: .75, shadow: 0, bloom: false, msaa: 0, crowd: .45, fur: 0, det: 0 },
+  { px: 1.05, shadow: 1024, bloom: false, msaa: 0, crowd: .6, fur: 0, det: 1, lite: true }, { px: .75, shadow: 0, bloom: false, msaa: 0, crowd: .45, fur: 0, det: 0, lite: true },
 ];
 const FINAL = {
   uniforms: { tDiffuse: { value: null }, sp: { value: 0 }, asp: { value: 1 }, fl: { value: 0 }, fc: { value: new THREE.Color('#ffffff') }, vg: { value: .26 }, ct: { value: .22 } },
@@ -34,5 +34,5 @@ export class Stage {
   }
   fit() { const k = this.court, lv = this.lv; LOOKS.n.value = lv.fur; LOOKS.det.value = lv.det; if (!k) return; for (const c of k.crowd) c.m.count = Math.floor(c.n * lv.crowd); const s = k.sun; s.castShadow = lv.shadow > 0; if (lv.shadow && s.shadow.mapSize.x !== lv.shadow) { s.shadow.mapSize.set(lv.shadow, lv.shadow); if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } } }
   setCourt(k) { if (this.court) { this.scene.remove(this.court.g); this.court.dispose(); this.scene.environment = null; } this.court = k; this.scene.environmentIntensity = k.ei; this.scene.add(k.g); this.scene.fog = k.fog; this.fit(); }
-  render(dt) { this.R.info.reset(); const k = this.court; if (k && this.scene.environment !== k.env) this.scene.environment = k.env; this.comp.render(dt); }
+  render(dt) { this.R.info.reset(); const k = this.court; if (k && this.scene.environment !== (this.lv.lite ? null : k.env)) this.scene.environment = this.lv.lite ? null : k.env; this.comp.render(dt); }
 }
