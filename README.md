@@ -149,8 +149,10 @@ Altres passos:
 ## Abans de publicar
 
 `npm run build` llista les dades que falten a `data/site.json` (titular, NIF,
-domicili, IVA, transportista i fitxa tècnica de les tasses). Mentre falten, es
-veuen marcades com a `[Pendent: ...]` a les pàgines legals.
+domicili, IVA, transportista i fitxa tècnica de les tasses). En mode aparador, el
+nom, el NIF i el domicili no surten a la web si no són a `data/site.json`: hi
+consta «El Glopet» i el correu de la botiga. No els hi posis sense permís del
+titular. Amb la botiga oberta es veuen marcades com a `[Pendent: ...]`.
 
 Els textos legals són una base de treball: cal que els revisi un professional
 (els comentaris `REVISIÓ JURÍDICA` dins de `scripts/legal.js` indiquen on).

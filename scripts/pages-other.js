@@ -104,7 +104,7 @@ function legalPages() {
     h1: esc(pg.title),
     lead: `Darrera actualització: ${legal.updated}`,
     crumbs: [{ name: 'Inici', path: '/' }, { name: pg.title, path: `/${slug}/` }],
-    body: `<div class="prose legal">${pg.body()}</div>`,
+    body: `<div class="prose legal">${pg.body().replace(/<!--[\s\S]*?-->\n?/g, '')}</div>`,
   }));
 }
 

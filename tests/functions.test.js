@@ -908,3 +908,11 @@ test('enviaments: només a Espanya, a tota la web', () => {
   for (const f of ['index.html', 'demanar/index.html', 'tasses/niu/index.html']) assert.doesNotMatch(llegeix(f), /Andorra|Alemanya|"addressCountry":"(?!ES)/, f);
   assert.match(llegeix('demanar/index.html'), /name="pais" value="Espanya"[\s\S]*Només enviem a adreces d'Espanya/);
 });
+
+test('avís legal i privacitat: sense dades personals ni camps pendents', () => {
+  for (const f of ['avis-legal', 'privacitat']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', f, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /\[Pendent|class="pending"|NIF\/CIF:|Domicili:|REVISIÓ JURÍDICA/, f);
+    assert.match(html, /elglopet@gmail\.com/, f);
+  }
+});

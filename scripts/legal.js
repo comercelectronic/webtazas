@@ -1,5 +1,6 @@
 // Textos legals. Les dades del titular surten de data/site.json (apartat
-// "legal"); si falten, es mostren com a [Pendent: ...].
+// "legal"). En mode aparador, les que falten no surten a la web: hi consta la marca.
+// Amb la botiga oberta es mostren com a [Pendent: ...].
 //
 // IMPORTANT: aquests textos són una base de treball, no assessorament jurídic.
 // Els comentaris "REVISIÓ JURÍDICA" assenyalen punts que cal validar amb un
@@ -10,26 +11,25 @@ const L = site.legal;
 const CUSTOM_RETURNS = site.customReturns === true;
 const SHOP = site.mode !== 'aparador';
 const IG = `@${esc(site.instagram)}`;
-const owner = () => value(L.ownerName, 'nom i cognoms o raó social del titular');
+const owner = () => (!SHOP && !L.ownerName ? esc(site.brand) : value(L.ownerName, 'nom i cognoms o raó social del titular'));
 const taxId = () => value(L.taxId, 'NIF/CIF del titular');
 const address = () => value(L.address, 'domicili del titular');
 const email = value(site.contactEmail, 'correu electrònic de contacte');
+// Línia de dades: en mode aparador, només si la dada hi és.
+const dada = (label, v, html) => (SHOP || v ? `\n  <li><strong>${label}:</strong> ${html()}</li>` : '');
 const updated = new Date().toLocaleDateString('ca-ES', { year: 'numeric', month: 'long' });
 
 const pages = {
   'avis-legal': {
     title: 'Avís legal',
-    description: `Dades identificatives del titular ${site.brandOf} i condicions d'ús del lloc web.`,
+    description: `Contacte ${site.brandOf}, condicions d'ús del lloc web i normes per publicar-hi valoracions.`,
     body: () => `
 <!-- REVISIÓ JURÍDICA: completar les dades identificatives (art. 10 LSSI-CE) i confirmar si hi ha inscripció registral. -->
-<h2>1. Dades identificatives</h2>
-<p>En compliment de l'article 10 de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic (LSSI-CE):</p>
+<h2>1. ${SHOP || L.ownerName ? 'Dades identificatives' : 'Qui som i com contactar-nos'}</h2>${SHOP || L.ownerName ? `
+<p>En compliment de l'article 10 de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic (LSSI-CE):</p>` : ''}
 <ul>
-  <li><strong>Titular:</strong> ${owner()}</li>
-  <li><strong>NIF/CIF:</strong> ${taxId()}</li>
-  <li><strong>Domicili:</strong> ${address()}</li>
-  <li><strong>Correu electrònic:</strong> ${email}</li>
-  <li><strong>Dades registrals:</strong> ${value(L.registryData, 'dades registrals (si escau) o indicar que no n\'hi ha')}</li>
+  <li><strong>${SHOP || L.ownerName ? 'Titular' : 'Botiga'}:</strong> ${owner()}</li>${dada('NIF/CIF', L.taxId, taxId)}${dada('Domicili', L.address, address)}
+  <li><strong>Correu electrònic:</strong> ${email}</li>${dada('Dades registrals', L.registryData, () => value(L.registryData, 'dades registrals (si escau) o indicar que no n\'hi ha'))}
 </ul>
 
 <h2>2. Objecte</h2>
@@ -66,9 +66,7 @@ const pages = {
 <!-- REVISIÓ JURÍDICA: revisar finalitats, bases legals, terminis i transferències internacionals (Stripe, Netlify i Resend són empreses dels EUA). Valorar si cal registre d'activitats de tractament. -->
 <h2>1. Qui és el responsable</h2>
 <ul>
-  <li><strong>Responsable:</strong> ${owner()}</li>
-  <li><strong>NIF/CIF:</strong> ${taxId()}</li>
-  <li><strong>Domicili:</strong> ${address()}</li>
+  <li><strong>Responsable:</strong> ${owner()}</li>${dada('NIF/CIF', L.taxId, taxId)}${dada('Domicili', L.address, address)}
   <li><strong>Contacte per a privacitat:</strong> ${email}</li>
 </ul>
 
@@ -132,7 +130,7 @@ Pots donar-te de baixa des de l'enllaç que hi ha a cada correu. Cal tenir almen
   <li><strong>Netlify</strong> — allotjament del web, formularis de contacte, de proposta i de comanda i emmagatzematge de dades de la botiga.</li>
   <li><strong>Resend</strong> — enviament dels correus de la newsletter.</li>
   <li><strong>Google Ireland Limited</strong> — correu electrònic (Gmail), si ens escrius, i estadístiques del web amb Google Analytics, només si ho acceptes. <a href="https://policies.google.com/privacy?hl=ca" rel="noopener" target="_blank">Política de privacitat de Google</a>.</li>
-  <li><strong>Empresa de transport:</strong> ${value(site.shipping.carrier, 'empresa de transport')} — nom, adreça i telèfon per lliurar la comanda.</li>
+  <li><strong>Empresa de transport:</strong> ${SHOP || site.shipping.carrier ? value(site.shipping.carrier, 'empresa de transport') : 'la que porti el paquet'} — nom, adreça i telèfon per lliurar la comanda.</li>
 </ul>
 <p>${SHOP ? 'Stripe, ' : ''}Netlify, Resend i Google poden tractar dades fora de l'Espai Econòmic Europeu, amb les garanties previstes al RGPD (Marc de privacitat de dades UE-EUA o clàusules contractuals tipus).</p>
 
