@@ -26,7 +26,7 @@ Street padel with attitude. Bounce, aim, smash it out of the glass cage and clim
 
 Palazoo is a 3D street padel game: fast 2 vs 2 rallies inside a glass court where the ball stays alive off the walls. Pick one of eight beasts, each with its own stats and power, and play for the courts of the city.
 
-Every shot is yours. Hold to charge, aim while you hold, and let go at the right moment. Too soft and it sits up, too hard and it flies out. The serve has two beats: bounce the ball, then hit it at the top of the bounce for a clean, faster serve. You call the tactics too: send your partner to the net to press, or back to defend. When the ball hangs high, jump and smash it, but pick your moment: smash a low ball and it ends in the net.
+Every shot is yours. Hold to charge, aim while you hold, and let go at the right moment. Too soft and it sits up, too hard and it flies out. The serve takes two taps: one to bounce the ball, one to hit it. Catch it at the very top for your fastest serve. You call the tactics too: send your partner to the net to press, or back to defend. When the ball hangs high, jump and smash it, but pick your moment: smash a low ball and it ends in the net.
 
 - Adventure: 30 levels in five worlds, with a giant boss at the end of each one and a story about who cut the lights
 - League: seven divisions, monthly seasons and rivals who remember you and come back for a rematch
@@ -39,9 +39,9 @@ Every shot is yours. Hold to charge, aim while you hold, and let go at the right
 ## Controls
 
 Keyboard and mouse:
-- W A S D: move
-- Space or left click: hold to charge, release to hit
-- Arrow keys or mouse: aim while you hold. Down lowers the power
+- Arrows or W A S D: move
+- Space or left click: hold to charge, release to hit. On serve, tap to bounce the ball and tap again to hit it
+- Arrows or mouse: aim while you hold, no mouse needed. Down lowers the power
 - E or right click: lob (sliced serve when serving)
 - F or middle click: smash. Jump and hit a high ball hard; on a low ball it goes wrong
 - Q: power
