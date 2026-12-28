@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Tots a bord!</title>
+<meta name="claude:search" content="Tots a bord! és un trencaclosques en 3D, en català, per jugar amb el mòbil o l'ordinador. Es toquen bitxos de colors perquè saltin a les barques, de tres en tres, vigilant que el moll no s'ompli. Té nivells sense fi i un repte del dia. Illa de sorra, mar turquesa i bitxos rodons amb ulls; és del gènere d'ordenar per colors i de l'estil bus jam.">
+<meta name="description" content="Trencaclosques en català: embarca els bitxos de tres en tres abans que s'ompli el moll.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0fa9bd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="icon" href="icona-192.png">
+<link rel="stylesheet" href="estil.css">
+</head>
+<body data-vista="portada">
+<canvas id="escena" tabindex="0" aria-label="Tauler de joc. Mou-te amb les fletxes i tria un bitxo amb Retorn."></canvas>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-torna" viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10A7.5 7.5 0 1 1 5 14"/></symbol>
+  <symbol id="i-so" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mut" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-desfes" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4.5 10H14a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-salt" viewBox="0 0 24 24"><path d="M4 19c1-9 4-13 8-13s6 3 7.5 8M15.5 11.5l4 3 2-4.5"/></symbol>
+  <symbol id="i-lloc" viewBox="0 0 24 24"><path d="M3 18h18M7 14V7h7v7zM19 5v6M16 8h6"/></symbol>
+</svg>
+
+<header id="barra">
+  <button id="b-casa" class="rodo" aria-label="Portada"><svg><use href="#i-casa"/></svg></button>
+  <button id="b-torna" class="rodo" aria-label="Torna a començar el nivell"><svg><use href="#i-torna"/></svg></button>
+  <div id="nivell"><b id="t-nivell"></b><span id="t-barques"></span></div>
+  <div class="monedes" aria-label="Monedes"><i></i><span id="t-monedes"></span></div>
+  <button id="b-so" class="rodo" aria-label="So"><svg><use href="#i-so"/></svg></button>
+</header>
+
+<main id="portada">
+  <h1>Tots<br>a bord!</h1>
+  <p>Tres bitxos iguals i la barca salpa. Que no se t'ompli el moll!</p>
+  <div class="botons">
+    <button id="b-juga" class="gran">Juga</button>
+    <button id="b-repte" class="mig">Repte del dia</button>
+    <button id="b-ajuda" class="mig">Com es juga</button>
+  </div>
+</main>
+
+<p id="consell" role="status"></p>
+
+<nav id="ajudes" aria-label="Ajudes">
+  <button id="a-desfes"><svg><use href="#i-desfes"/></svg><b>Desfés</b><span class="preu"></span></button>
+  <button id="a-salt"><svg><use href="#i-salt"/></svg><b>Salt</b><span class="preu"></span></button>
+  <button id="a-lloc"><svg><use href="#i-lloc"/></svg><b>Més lloc</b><span class="preu"></span></button>
+</nav>
+
+<div id="tel" hidden>
+  <section id="full" role="dialog" aria-modal="true" aria-labelledby="full-titol" tabindex="-1">
+    <h2 id="full-titol"></h2>
+    <div id="full-cos"></div>
+    <div id="full-botons"></div>
+  </section>
+</div>
+<noscript>El joc necessita JavaScript.</noscript>
+<script type="module" src="joc.js"></script>
+</body>
+</html>
