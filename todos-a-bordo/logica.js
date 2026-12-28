@@ -2,17 +2,33 @@
 import { TOTES, COMUNES } from './diccionari.js';
 
 export const MUR = 'mur';
-export const SEIENTS = 7; // lletres que hi caben en una barca
 export const MOLL = 4;
 
-export const VALOR = {};
+export const COMODI = '*';
+export const VALOR = { [COMODI]: 0 };
 for (const [v, l] of [[1, 'aeiostnlru'], [2, 'dg'], [3, 'bcmp'], [4, 'fhvy'], [5, 'q'], [8, 'jñx'], [10, 'z']]) for (const c of l) VALOR[c] = v;
 export const EXTRA = { 5: 5, 6: 12, 7: 25 }; // punts de més per a les paraules llargues
 
 const VALIDES = new Set(TOTES);
 export const esParaula = (p) => VALIDES.has(p);
 export const text = (barca) => barca.map((t) => t.l).join('');
-export const punts = (barca, color) => barca.reduce((s, t) => s + VALOR[t.l] * (t.c === color ? 2 : 1), 0) + (EXTRA[barca.length] || 0);
+// La paraula que forma la barca, o null. El comodí val per la lletra que faci la paraula més corrent.
+const resoltes = new Map();
+export function paraula(barca) {
+  const p = text(barca);
+  if (p.length < 3) return null;
+  if (!p.includes(COMODI)) return esParaula(p) ? p : null;
+  if (!resoltes.has(p)) {
+    const r = new RegExp(`^${p.replaceAll(COMODI, '.')}$`);
+    resoltes.set(p, COMUNES.find((x) => r.test(x)) || TOTES.find((x) => r.test(x)) || null);
+  }
+  return resoltes.get(p);
+}
+// Premis dels seients: L2 i L3 multipliquen la lletra; P2, la paraula sencera.
+export const puntsLletra = (t, k, color, premi = []) => VALOR[t.l] * (t.c === color ? 2 : 1) * (premi[k] === 'L2' ? 2 : premi[k] === 'L3' ? 3 : 1);
+export const vegades = (n, premi = []) => (premi.slice(0, n).includes('P2') ? 2 : 1);
+export const punts = (barca, color, premi) => barca.reduce((s, t, k) => s + puntsLletra(t, k, color, premi), 0) * vegades(barca.length, premi) + (EXTRA[barca.length] || 0);
+export const valBarca = (e) => punts(e.barca, e.barques[e.actual], e.premis[e.actual]);
 
 export function atzar(llavor) { // mulberry32
   let a = llavor >>> 0;
@@ -66,7 +82,7 @@ export const destapa = (e) => { for (const i of lliures(e)) e.caselles[i].ou = f
 // ---------- jugades: retornen si s'han pogut fer ----------
 export function puja(e, i, salt = false) {
   const t = e.caselles[i];
-  if (e.final || !esBitxo(t) || e.barca.length >= SEIENTS || (!salt && !lliures(e).includes(i))) return false;
+  if (e.final || !esBitxo(t) || e.barca.length >= e.seients || (!salt && !lliures(e).includes(i))) return false;
   t.ou = false;
   e.barca.push(t);
   treu(e, i);
@@ -74,7 +90,7 @@ export function puja(e, i, salt = false) {
   return true;
 }
 export function pujaDelMoll(e, s) {
-  if (e.final || !e.moll[s] || e.barca.length >= SEIENTS) return false;
+  if (e.final || !e.moll[s] || e.barca.length >= e.seients) return false;
   e.barca.push(e.moll[s]);
   e.moll[s] = null;
   return true;
@@ -86,9 +102,9 @@ export function baixaAlMoll(e, k) {
   return true;
 }
 export function salpa(e) {
-  const p = text(e.barca);
-  if (e.final || p.length < 3 || !esParaula(p)) return null;
-  const v = punts(e.barca, e.barques[e.actual]);
+  const p = paraula(e.barca);
+  if (e.final || !p) return null;
+  const v = valBarca(e);
   e.punts += v;
   e.actual++;
   e.barca = [];
@@ -105,7 +121,7 @@ export function encallat(e) {
 // Recorre alhora el tauler i la llista ordenada: només segueix prefixos que existeixen.
 // Té en compte que cada bitxo que marxa en desperta d'altres.
 export function cerca(e0, llista, { una = false, ous = true } = {}) {
-  const e = copia(e0), color = e.barques[Math.min(e.actual, e.barques.length - 1)];
+  const e = copia(e0), n = Math.min(e.actual, e.barques.length - 1), color = e.barques[n], premi = e.premis[n];
   const cami = [], barca = [];
   let millor = null;
   const busca = (lo, hi, k, ch) => { // primera posició amb la lletra k >= ch
@@ -115,30 +131,36 @@ export function cerca(e0, llista, { una = false, ous = true } = {}) {
   const baixa = (lo, hi) => {
     const k = barca.length;
     if (k >= 3 && llista[lo].length === k) {
-      const v = punts(barca, color);
-      if (!millor || v > millor.v) millor = { v, p: text(barca), cami: cami.map((x) => ({ ...x })) };
+      const v = punts(barca, color, premi);
+      if (!millor || v > millor.v) millor = { v, p: llista[lo], cami: cami.map((x) => ({ ...x })) };
       if (una) return true;
     }
-    if (k >= SEIENTS) return false;
+    if (k >= e.seients) return false;
     const opcions = lliures(e).filter((i) => ous || !e.caselles[i].ou).map((i) => ({ i, t: e.caselles[i] }));
     e.moll.forEach((t, s) => t && opcions.push({ s, t }));
     const fet = new Set();
     for (const { i, s, t } of opcions) {
       if (s !== undefined && fet.has(t.l + t.c)) continue;
       if (s !== undefined) fet.add(t.l + t.c);
-      const a = busca(lo, hi, k, t.l);
-      if (a >= hi || llista[a][k] !== t.l) continue;
-      const b = busca(a, hi, k, t.l + '\uffff');
+      const trams = [];
+      if (t.l === COMODI) {
+        for (let a = busca(lo, hi, k, 'a'); a < hi;) { const b = busca(a, hi, k, llista[a][k] + '\uffff'); trams.push([a, b]); a = b; }
+      } else {
+        const a = busca(lo, hi, k, t.l);
+        if (a < hi && llista[a][k] === t.l) trams.push([a, busca(a, hi, k, t.l + '\uffff')]);
+      }
+      if (!trams.length) continue;
+      const prova = () => trams.some(([a, b]) => baixa(a, b));
       barca.push(t);
       let ja;
       if (s !== undefined) {
         cami.push({ moll: s, id: t.id }); e.moll[s] = null;
-        ja = baixa(a, b);
+        ja = prova();
         e.moll[s] = t;
       } else {
         const cau = cauDe(e, i), nou = cau?.cua.shift();
         cami.push({ i, id: t.id }); e.caselles[i] = nou ?? null;
-        ja = baixa(a, b);
+        ja = prova();
         if (nou) cau.cua.unshift(nou);
         e.caselles[i] = t;
       }
@@ -177,6 +199,9 @@ export function recepta(n) {
   return {
     n, dur, w: m[0], h: m[1],
     colors: n < 3 ? 2 : Math.min(6, 3 + Math.floor(n / 9)),
+    seients: n < 4 ? 5 : n < 8 ? 6 : 7,
+    premis: n < 2 ? [] : n < 5 ? ['L2'] : n < 9 ? ['L2', 'L3'] : ['L2', 'L3', 'P2'],
+    comodins: n < 6 ? 0 : n < 25 ? 1 : 2,
     barques: n < 2 ? 3 : Math.min(6, 3 + Math.floor(n / 8)) + (n > 45 ? 1 : 0),
     ous: n < 8 || suau ? 0 : 0.1 + 0.14 * puja01,
     caus: n < 12 || suau ? 0 : n > 24 ? 2 : 1,
@@ -215,7 +240,7 @@ function tauler(r, rnd) {
 // Es buida el tauler a l'atzar i, seguint aquell ordre, s'hi reparteixen paraules senceres:
 // així les lletres surten equilibrades i sempre n'hi ha per triar.
 function intent(r, rnd) {
-  const e = { w: r.w, h: r.h, caselles: tauler(r, rnd), moll: Array(MOLL).fill(null), barca: [], barques: [], actual: 0, punts: 0, objectiu: 1e9, final: null };
+  const e = { w: r.w, h: r.h, seients: r.seients, caselles: tauler(r, rnd), moll: Array(MOLL).fill(null), barca: [], barques: [], premis: [], actual: 0, punts: 0, objectiu: 1e9, final: null };
   const prova = copia(e), perId = new Map(), ordre = [];
   for (const c of e.caselles) if (esBitxo(c)) perId.set(c.id, c); else if (c && c.cua) c.cua.forEach((t) => perId.set(t.id, t));
   while (ordre.length < perId.size) {
@@ -233,6 +258,19 @@ function intent(r, rnd) {
     const tots = [...Array(r.colors).keys()];
     while (tots.length && e.barques.length < r.barques) e.barques.push(tots.splice(Math.floor(rnd() * tots.length), 1)[0]);
   }
+  // Cada barca té els premis en llocs diferents; els bons, més enllà, per premiar les paraules llargues.
+  for (let b = 0; b < r.barques; b++) {
+    const p = Array(r.seients).fill('');
+    if (r.premis.length) {
+      const q = r.premis[Math.floor(rnd() * r.premis.length)];
+      p[(q === 'L2' ? 0 : 3) + Math.floor(rnd() * (q === 'L2' ? 3 : r.seients - 3))] = q;
+      const k = Math.floor(rnd() * r.seients);
+      if (r.premis.length > 1 && !p[k]) p[k] = 'L2';
+    }
+    e.premis.push(p);
+  }
+  const ids = [...perId.keys()];
+  for (let k = 0; k < r.comodins; k++) perId.get(ids[Math.floor(rnd() * ids.length)]).l = COMODI;
   const l = new Set(lliures(e));
   e.caselles.forEach((c, i) => { if (esBitxo(c) && !l.has(i) && rnd() < r.ous) c.ou = true; });
   return e;
@@ -258,5 +296,7 @@ export function genera(r, llavor) {
     return { e, cami, sostre: x.punts };
   }
 }
+// Tres estrelles si sobren dues barques o més; dues, si en sobra una.
+export const estrelles = (sobren) => Math.min(3, 1 + Math.max(0, sobren));
 export const nivell = (n) => genera(recepta(n), n);
 export const repte = (dia) => genera({ ...recepta(30), n: 0 }, dia); // dia: AAAAMMDD

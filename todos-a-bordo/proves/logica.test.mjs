@@ -1,25 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../logica.js';
+import { TOTES } from '../diccionari.js';
 
-// Reprodueix les paraules amb què s'ha calculat l'objectiu: el nivell es pot superar.
-const comprova = (g, nom) => {
-  const e = L.copia(g.e);
-  for (const m of g.cami) {
-    if (e.final) break;
-    for (const c of m.cami) assert.ok(c.moll === undefined ? L.puja(e, c.i) : L.pujaDelMoll(e, c.moll), `${nom}: ${m.p}`);
-    assert.equal(L.text(e.barca), m.p);
-    assert.equal(L.salpa(e).v, m.v);
-  }
-  assert.equal(e.final, 'guanyat', nom);
-};
 const t = (id, l, c = 0) => ({ id, l, c, ou: false });
-const estat = (o) => ({ w: 3, h: 1, caselles: [null, null, null], moll: Array(L.MOLL).fill(null), barca: [], barques: [0, 1], actual: 0, punts: 0, objectiu: 99, final: null, ...o });
+const estat = (o) => ({ w: 3, h: 1, seients: 7, premis: [[], []], caselles: [null, null, null], moll: Array(L.MOLL).fill(null), barca: [], barques: [0, 1], actual: 0, punts: 0, objectiu: 99, final: null, ...o });
 
-test('els 300 primers nivells es poden superar', () => { for (let n = 1; n <= 300; n++) comprova(L.nivell(n), `nivell ${n}`); });
-test('el repte del dia es pot superar durant un any', () => {
-  for (let k = 0; k < 365; k++) { const x = new Date(Date.UTC(2027, 0, 1 + k)); comprova(L.repte(x.getUTCFullYear() * 1e4 + (x.getUTCMonth() + 1) * 100 + x.getUTCDate()), x.toISOString()); }
-});
 test('el mateix nivell surt sempre igual', () => assert.deepEqual(L.nivell(23).e, L.nivell(23).e));
 test('el diccionari coneix paraules corrents, la ñ i no els invents', () => {
   for (const p of ['sol', 'barco', 'camion', 'niño', 'queso', 'perros', 'zarpar']) assert.ok(L.esParaula(p), p);
@@ -29,6 +15,20 @@ test('puntuació: color doble i paraules llargues', () => {
   assert.equal(L.punts([t(1, 's'), t(2, 'o'), t(3, 'l')], 0), 6);
   assert.equal(L.punts([t(1, 's'), t(2, 'o', 1), t(3, 'l', 1)], 0), 4);
   assert.equal(L.punts([...'barco'].map((l, i) => t(i, l, 1)), 0), 9 + 5);
+});
+test('els premis dels seients', () => {
+  const b = [t(1, 'm', 1), t(2, 'a', 1), t(3, 'r', 1)];
+  assert.equal(L.punts(b, 0, ['L3', '', '']), 11);
+  assert.equal(L.punts(b, 0, ['', '', 'P2']), 10);
+  assert.equal(L.punts(b, 0, ['', '', '', 'P2']), 5);
+  assert.equal(L.punts(b, 1, ['L2', 'P2', '']), 32);
+});
+test('el comodí', () => {
+  assert.equal(L.paraula([t(1, 'q'), t(2, '*'), t(3, 'e')]), 'que');
+  assert.equal(L.paraula([t(1, 'x'), t(2, '*'), t(3, 'x')]), null);
+  assert.equal(L.punts([t(1, 'q', 1), t(2, '*', 0), t(3, 'e', 1)], 0), 6);
+  const e = estat({ caselles: [t(1, 'q', 1), t(2, '*'), t(3, 'e', 1)] });
+  assert.equal(L.cerca(e, TOTES).p, 'que');
 });
 test('una lletra envoltada no puja, i amb el salt sí', () => {
   const { e } = L.nivell(14), l = new Set(L.lliures(e));

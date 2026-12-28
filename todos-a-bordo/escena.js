@@ -1,6 +1,6 @@
 // Tot el que es veu en 3D: bitxos, barques, moll, illa i càmera.
 import * as T from './vendor/three.module.min.js';
-import { VALOR } from './logica.js';
+import { VALOR, COMODI } from './logica.js';
 
 export const FILA = 1.15; // fondària de cada fila de l'illa: cap bitxo no tapa la lletra del de darrere
 export const PAS = .86; // distància entre seients de la barca
@@ -21,6 +21,19 @@ const llenc = (w, h, fn) => {
   const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
 };
 
+export const MONS = [
+  { nom: 'Playa', mar: '#10aabe', ona: '#35c4d1', sorra: '#ffe5aa', clot: '#f8d58c', vora: '#ffdf9b', baix: '#e9bd6d', escuma: '#c9f4f2', fulla: '#1f9c4a', fulla2: '#46c25c', sol: '#fff3dd', llum: 2.3, amb: .62 },
+  { nom: 'Atardecer', mar: '#d9607f', ona: '#ee8896', sorra: '#ffdc9e', clot: '#f6bd78', vora: '#ffcf88', baix: '#d98a58', escuma: '#ffd3c4', fulla: '#3f7a4e', fulla2: '#6ca052', sol: '#ffd3a0', llum: 2.4, amb: .58 },
+  { nom: 'Nieve', mar: '#3f86d1', ona: '#6aa8e6', sorra: '#e6effb', clot: '#c5d8f0', vora: '#f3f8ff', baix: '#a9c3e2', escuma: '#dff0ff', fulla: '#2f8f83', fulla2: '#79c9b8', sol: '#f3f6ff', llum: 2.1, amb: .62 },
+  { nom: 'Noche', mar: '#20307a', ona: '#3a4c9f', sorra: '#cdbcf2', clot: '#aa97dc', vora: '#c2b0ec', baix: '#7f6cb8', escuma: '#7f93dd', fulla: '#22806e', fulla2: '#3fa68a', sol: '#d8dcff', llum: 1.9, amb: .55 },
+];
+let ara_ = MONS[0];
+export function posaMon(i) {
+  const m = ara_ = MONS[i % MONS.length];
+  mat.mar.map = m.onades; mat.sorra.color.set(m.vora); mat.sorraMolla.color.set(m.baix); mat.escuma.color.set(m.escuma);
+  mat.fulla.color.set(m.fulla); mat.fulla2.color.set(m.fulla2); sol.color.set(m.sol); sol.intensity = m.llum;
+  escena.environmentIntensity = m.amb; escena.background.set(m.mar);
+}
 let render, escena, cam, sol;
 const g = {}, mat = {}, casc = [], coberta = [];
 export const mon = new T.Group();
@@ -61,13 +74,14 @@ export function munta(canvas) {
   escena.add(sol, sol.target);
 
   // Mar.
-  const onada = llenc(256, 256, (c) => {
-    c.fillStyle = '#10aabe'; c.fillRect(0, 0, 256, 256);
-    c.strokeStyle = '#35c4d1'; c.lineWidth = 9; c.lineCap = 'round';
+  const onades = (m) => { const o = llenc(256, 256, (c) => {
+    c.fillStyle = m.mar; c.fillRect(0, 0, 256, 256);
+    c.strokeStyle = m.ona; c.lineWidth = 9; c.lineCap = 'round';
     for (const [x, y] of [[20, 50], [148, 114], [20, 178], [148, 242]]) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 22, y - 24, x + 44, y); c.quadraticCurveTo(x + 66, y - 24, x + 88, y); c.stroke(); }
-  });
-  onada.wrapS = onada.wrapT = T.RepeatWrapping; onada.repeat.set(26, 26);
-  const mar = malla(new T.PlaneGeometry(80, 80), std('#fff', { map: onada, roughness: .5 }), false);
+  }); o.wrapS = o.wrapT = T.RepeatWrapping; o.repeat.set(26, 26); return o; };
+  MONS.forEach((m) => { m.onades = onades(m); });
+  mat.mar = std('#fff', { map: MONS[0].onades, roughness: .5 });
+  const mar = malla(new T.PlaneGeometry(80, 80), mat.mar, false);
   mar.rotation.x = -Math.PI / 2; mar.position.y = -.34;
   escena.add(mar, mon, casa);
 
@@ -93,6 +107,11 @@ export function munta(canvas) {
     c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 8 * N, 4 * N); c.fillStyle = '#07384c'; c.textBaseline = 'alphabetic';
     lletres.forEach((l, i) => {
       const x = (i % 8) * N, y = (i >> 3) * N;
+      if (l === COMODI) { // estrella
+        c.fillStyle = '#ffc21a'; c.fillRect(x, y, N, N); c.fillStyle = '#07384c'; c.beginPath();
+        for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? 22 : 52; c.lineTo(x + 64 + Math.cos(a) * r, y + 68 + Math.sin(a) * r); }
+        c.fill(); return;
+      }
       c.textAlign = 'center'; c.font = '900 108px Grandstander, sans-serif'; c.fillText(l.toUpperCase(), x + (VALOR[l] > 9 ? 52 : 56), y + 102);
       c.textAlign = 'right'; c.font = '800 38px Grandstander, sans-serif'; c.fillText(VALOR[l], x + N - 5, y + N - 6);
     });
@@ -109,8 +128,9 @@ export function munta(canvas) {
   g.retol = new T.ExtrudeGeometry(f, { depth: .05, bevelEnabled: false, curveSegments: 5 });
   mat.retol = new T.MeshBasicMaterial({ color: '#fffaf0' }); mat.retolDorm = new T.MeshBasicMaterial({ color: '#c3c7d2' });
   g.ou = ou();
-  g.casc = nau(7.3, 1.24, .34); g.vora = nau(7.45, 1.4, .1); g.cob = nau(6.95, .95, .04);
+  for (const n of [5, 6, 7]) { const l = (7 - n) * PAS; g['casc' + n] = nau(7.3 - l, 1.24, .34); g['vora' + n] = nau(7.45 - l, 1.4, .1); g['cob' + n] = nau(6.95 - l, .95, .04); }
   g.seient = new T.CylinderGeometry(.38, .38, .02, 28);
+  g.premi = new T.CircleGeometry(.4, 28); g.premi.rotateX(-Math.PI / 2);
   g.fulla = new T.SphereGeometry(.3, 12, 8); g.fulla.scale(1, .16, .4); g.fulla.translate(.27, 0, 0);
   g.tronc = new T.CylinderGeometry(.06, .1, .62, 10);
   g.posta = caixa(.5, .1, 1.24, .03);
@@ -199,14 +219,22 @@ function nau(l, w, h) { // proa a l'esquerra
   e.rotateX(-Math.PI / 2); e.translate(-.1, b, 0);
   return e;
 }
-export const llocBarca = (k) => new T.Vector3((k - 3) * PAS + .5, .2, 0);
-export function barca(c) {
+export const llocBarca = (k, n = 7) => new T.Vector3((k - (n - 1) / 2) * PAS + .5, .2, 0);
+export const pantalla = (p) => { const v = p.clone().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+const seient = {};
+const premiat = (q) => (seient[q] ??= new T.MeshBasicMaterial({ map: llenc(128, 128, (c) => {
+  c.fillStyle = q === 'P2' ? '#07384c' : '#ffffff'; c.fillRect(0, 0, 128, 128);
+  c.fillStyle = q === 'P2' ? '#ffd23c' : q === 'L3' ? '#c2185b' : '#07384c'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '900 62px Grandstander, sans-serif'; c.fillText('×' + q[1], 64, q === 'P2' ? 48 : 70);
+  if (q === 'P2') { c.font = '800 27px Grandstander, sans-serif'; c.fillText('palabra', 64, 90); }
+}) }));
+export function barca(c, n = 7, premi = []) {
   const o = new T.Group(); o.gronxa = new T.Group(); o.add(o.gronxa);
-  const cos = malla(g.casc, casc[c]), vora = malla(g.vora, mat.vela), cob = malla(g.cob, coberta[c], false);
+  const cos = malla(g['casc' + n], casc[c]), vora = malla(g['vora' + n], mat.vela), cob = malla(g['cob' + n], coberta[c], false);
   cos.position.y = -.24; vora.position.y = .06; cob.position.y = .15;
   o.gronxa.add(cos, vora, cob);
-  for (let k = 0; k < 7; k++) { const s = malla(g.seient, casc[c], false); s.position.copy(llocBarca(k)); s.position.y = .19; s.scale.set(.92, 1, .92); o.gronxa.add(s); }
-  const cap = malla(g['a' + c], mat.pell); cap.scale.setScalar(.66); cap.position.set(-3.02, .17, 0); o.gronxa.add(cap); // mascaró de proa
+  for (let k = 0; k < n; k++) { const s = premi[k] ? new T.Mesh(g.premi, premiat(premi[k])) : malla(g.seient, casc[c], false); s.position.copy(llocBarca(k, n)); s.position.y = premi[k] ? .205 : .19; s.scale.set(.92, 1, .92); o.gronxa.add(s); }
+  const cap = malla(g['a' + c], mat.pell); cap.scale.setScalar(.66); cap.position.set(-3.02 + (7 - n) * PAS / 2, .17, 0); o.gronxa.add(cap); // mascaró de proa
   return o;
 }
 export function marca() { const o = new T.Mesh(g.marca, mat.marca); o.receiveShadow = false; return o; }
@@ -232,8 +260,8 @@ export function tauler(w, n) {
   const o = new T.Group(), h = n * FILA, mig = (n - 1) * FILA / 2;
   [[.95, .06, mat.escuma, -.35, .62], [.62, .16, mat.sorraMolla, -.33, .5], [.36, .3, mat.sorra, -.3, .4]].forEach(([m, a, mt, y, r]) => { const c = malla(caixa(w + m, a, h + m, r), mt); c.position.set(0, y, mig); c.userData.propi = true; o.add(c); });
   const tx = llenc(w * 96, n * 96, (c) => {
-    c.fillStyle = '#ffe5aa'; c.fillRect(0, 0, w * 96, n * 96);
-    for (let y = 0; y < n; y++) for (let x = 0; x < w; x++) { c.fillStyle = '#f8d58c'; c.beginPath(); c.arc(x * 96 + 48, y * 96 + 48, 40, 0, 7); c.fill(); }
+    c.fillStyle = ara_.sorra; c.fillRect(0, 0, w * 96, n * 96);
+    for (let y = 0; y < n; y++) for (let x = 0; x < w; x++) { c.fillStyle = ara_.clot; c.beginPath(); c.arc(x * 96 + 48, y * 96 + 48, 40, 0, 7); c.fill(); }
   });
   const p = malla(new T.PlaneGeometry(w, h), std('#fff', { map: tx, roughness: .95 }), false);
   p.rotation.x = -Math.PI / 2; p.position.set(0, .006, mig); p.userData.propi = true; o.add(p);
