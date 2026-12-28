@@ -137,3 +137,15 @@ padel, tennis, sports, 3D, multiplayer, 2 player, online, skill, animal, evoluti
 - Los rivales del ranking son inventados hasta que se apunte gente. El juego lo dice en esa misma pantalla.
 - El filtro de apodos para las palabrotas más habituales, no todas.
 - La música está comprobada con medidas (volumen, graves y agudos, notas, corte al repetir), pero no la ha escuchado nadie antes que tú. Si alguna canción no te gusta, borra su línea de `DE_PISTA` en `src/discos.js` o cambia el MP3 por otro con el mismo nombre y pon su duración en `DISCOS`.
+
+## Primera actualización, tras la primera prueba en el portal
+
+Lo que se vio en una partida real de 25 minutos, y en otra larga simulada, y cómo queda:
+
+- **Velo oscuro**: en vertical, el tutorial oscurecía media pantalla con un círculo. Ahora es un velo suave e igual en toda la pantalla, y la guía de los menús deja un hueco limpio sin sombras gigantes.
+- **Poder**: pulsado en el saque o entre puntos no hacía nada, y un toque muy corto se podía perder. Ahora queda pedido, con un anillo, y sale al sacar. El Poder que se pide a la pareja lleva su cara para no confundirlos.
+- **Cámara**: la distancia «Normal» se abre más, sobre todo en vertical, para que la pareja no se salga.
+- **Partido sin paradas**: la explicación de las órdenes paraba el partido. Ahora es una línea entre dos puntos, y con la bola en juego no sale ningún aviso. Los gritos a la pareja aparecen a partir del cuarto partido.
+- **Dibujos de los premios**: gorros, aspectos y estelas se veían vacíos o negros porque compartían clase con las fotos del mapa. Las próximas formas de cada personaje se ven con cara.
+- **Idioma**: al cambiarlo en Ajustes, la portada se queda entera en el idioma nuevo.
+- **Dificultad**: en el primer mundo no suben los rivales aunque se gane con tres estrellas, la pareja juega mejor y los niveles de monedas, dianas o aguante piden menos cada vez que se pierden.

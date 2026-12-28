@@ -3,7 +3,7 @@ import { audio, volumen } from './sonido.js';
 /** Lo guardado, revisado. mu y so van de 0 a 10. cal: 0 automática, 1 baja, 2 media y 3 alta. cam: 0 cerca, 1 normal y 2 lejos. */
 export const limpiaAj = (a, mudo) => { const o = a && typeof a === 'object' ? a : {}, n = (k, m, d) => (Number.isFinite(o[k]) ? Math.max(0, Math.min(m, Math.round(o[k]))) : d); return { mu: n('mu', 10, mudo ? 0 : 7), so: n('so', 10, mudo ? 0 : 10), vib: n('vib', 1, 1), zur: n('zur', 1, 0), cam: n('cam', 2, 1), cal: n('cal', 3, 0) }; };
 /** Cuánto se abre la cámara y a qué escalón de LEVEL corresponde cada calidad elegida a mano. */
-export const ZOOM = [.9, 1, 1.12], CAL = [-1, 4, 2, 0];
+export const ZOOM = [1, 1.13, 1.25], CAL = [-1, 4, 2, 0];
 export const LENGUAS = { en: 'English', es: 'Español', ca: 'Català' };
 /** Vibra, si se quiere y se puede. */
 export const vibra = (p) => { if (audio.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* nada */ } };

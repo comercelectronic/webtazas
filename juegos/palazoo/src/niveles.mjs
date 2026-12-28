@@ -78,6 +78,8 @@ export const WORLDS = [
 ];
 export const PER = 6, TOTAL = WORLDS.length * PER;
 export const levelAt = (i) => ({ ...WORLDS[Math.floor(i / PER)].lv[i % PER], world: Math.floor(i / PER), n: i % PER, i, place: WORLDS[Math.floor(i / PER)].place });
+/** Tras perder n veces seguidas un nivel que no va de puntos, pide un poco menos: ahí no ayuda que los rivales jueguen peor. */
+export const alivia = (lv, n) => (n > 0 && /^(target|coins|rally|paint|streak|perf)$/.test(lv.t) ? { ...lv, to: Math.max(2, Math.ceil(lv.to * (1 - .17 * Math.min(5, n)))) } : lv);
 /** Lo que hay que pasarle a Match para jugar un nivel. Si un rival es el tuyo o tu pareja, se cambia por otro. riv: tu primer rival, que sale en los niveles 1 y 3 hasta que se une. */
 export function setup(lv, who, mate, pool, riv = '') {
   const used = [who, ...(lv.solo ? [] : [mate])], foes = (riv && (lv.i === 0 || lv.i === 2) ? [riv, ...lv.foes.filter((k) => k !== riv)].slice(0, lv.foes.length) : lv.foes).map((k) => { const n = lv.t !== 'boss' && used.includes(k) ? pool.find((m) => !used.includes(m) && !lv.foes.includes(m)) || k : k; used.push(n); return n; });

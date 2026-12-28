@@ -38,6 +38,13 @@ test('cada poder hace algo y solo con la barra llena', () => {
     assert.ok(b.sup || b.fast > 0 || m.fx.length > 0, id); if (m.fx.length) assert.ok(m.fx.every((f) => f.team === (f.type === 'shell' ? 0 : 1)));
   }
 });
+test('el poder pedido entre puntos no se pierde: sale al empezar a jugar', () => {
+  for (const phase of ['serve', 'point']) { const m = live(), b = m.men[0]; Object.assign(m, { phase, phaseT: 0 }); b.energy = 100; m.move(b, { power: true }, H); assert.equal(b.energy, 100); assert.ok(b.pide); m.move(b, {}, H); assert.equal(b.energy, 100); m.phase = 'play'; m.move(b, {}, H); assert.equal(b.energy, 0, phase); assert.ok(!b.pide); b.energy = 100; b.fast = 0; m.move(b, {}, H); assert.equal(b.energy, 100); }
+  const m = live(), b = m.men[0]; m.phase = 'serve'; b.energy = 60; m.move(b, { power: true }, H); assert.ok(!b.pide);
+});
+test('un nivel de monedas, dianas o aguante pide menos cada vez que se pierde', () => {
+  for (let i = 0; i < N.TOTAL; i++) { const lv = N.levelAt(i); assert.equal(N.alivia(lv, 0), lv); let to = lv.to; for (let n = 1; n < 7; n++) { const q = N.alivia(lv, n); if (/points|boss/.test(lv.t)) assert.equal(q, lv); else { assert.ok(q.to <= to && q.to >= 2, `${i} ${n}`); to = q.to; } } if (!/points|boss/.test(lv.t)) assert.ok(to <= Math.max(2, lv.to / 2), `${i}`); }
+});
 test('la pala mejora solo a quien juega', () => {
   const a = new S.Match({ cast: FOUR }), b = new S.Match({ cast: FOUR, mod: 'power' }); assert.equal(b.men[0].power, a.men[0].power + 1); assert.equal(b.men[1].power, a.men[1].power);
 });

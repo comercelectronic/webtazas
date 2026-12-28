@@ -298,7 +298,7 @@ export class Match {
 
   // ---------- Poderes ----------
   power(b) {
-    if (b.energy < 100 || b.sup || this.phase !== 'play') return false; b.energy = 0; b.stats.pow++; const foes = this.men.filter((k) => k.team !== b.team), t = POWER_T[b.kind]; this.emit('power', { id: b.id, team: b.team, kind: b.kind });
+    if (b.energy < 100 || b.sup) return false; if (this.phase !== 'play') { b.pide = /serve|point/.test(this.phase); return false; } /* pedido entre puntos: sale en cuanto se saca */ b.pide = false; b.energy = 0; b.stats.pow++; const foes = this.men.filter((k) => k.team !== b.team), t = POWER_T[b.kind]; this.emit('power', { id: b.id, team: b.team, kind: b.kind });
     if (NEXT[b.kind]) b.sup = true;
     else if (b.kind === 'zorro') b.fast = t * (b.pro ? 1.45 : 1);
     else if (b.kind === 'pulpo') for (const k of [...foes, null, ...(b.pro > 1 ? [null, null] : [])]) this.fx.push({ type: 'ink', team: 1 - b.team, t: t * (b.pro > 1 ? 1.3 : 1), x: k ? clamp(k.x + (this.rng() - .5) * 2, -W + 1.4, W - 1.4) : (this.rng() - .5) * 7, z: k ? clamp(k.z, -L + 1.6, L - 1.6) : -side(b.team) * (b.pro > 1 ? 3 + this.rng() * 6 : 7), r: b.pro ? 2.35 : 1.9 });
@@ -313,7 +313,7 @@ export class Match {
     b.hitT += dt; b.rest = Math.max(0, b.rest - dt); b.fast = Math.max(0, b.fast - dt); b.stun = Math.max(0, b.stun - dt); b.slip = Math.max(0, b.slip - dt); const s = side(b.team); let mx = inp.mx || 0, mz = inp.mz || 0; const l = hyp(mx, mz); if (l > 1) { mx /= l; mz /= l; } b.ax = inp.ax === undefined ? mx : inp.ax; b.az = inp.az === undefined ? mz : inp.az; b.mx = mx; b.mz = mz;
     b.slow = this.fx.some((f) => f.type === 'ink' && f.team === b.team && hyp(b.x - f.x, b.z - f.z) < f.r) ? 1 : 0; const ice = this.mut === 'ice' || b.slip > 0 || this.fx.some((f) => f.type === 'ice' && f.team === b.team), wind = this.fx.find((f) => f.type === 'wind' && f.team === b.team);
     const free = this.phase === 'play' || this.phase === 'point';
-    if (inp.power && !b.prev.power) this.power(b); b.prev.power = !!inp.power;
+    if ((inp.power && !b.prev.power) || (b.pide && this.phase === 'play')) this.power(b); b.prev.power = !!inp.power;
     // Botones: se puede mantener para cargar; al soltar queda un momento en espera.
     const air = this.phase === 'serve' && this.toss >= 0 && b.id === this.serverId; if (air) for (const k of KEYS) { // el segundo toque pega; y quien prefiera mantener y soltar, también puede
       const on = !!inp[k], now = inp.st > 0 ? clamp(inp.st, 1e-3, TOSS.end) : this.toss; if (on && !b.prev[k]) { this.tap = now; b.want = k; this.hand = ''; } else if (!on && b.prev[k] && this.hand === k) { this.hand = ''; if (now >= TOSS.hold) this.tap = now; } b.prev[k] = on; }
