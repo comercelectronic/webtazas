@@ -1,15 +1,19 @@
 // Tot el que es veu en 3D: bitxos, barques, moll, illa i càmera.
 import * as T from './vendor/three.module.min.js';
+import { VALOR } from './logica.js';
+
+export const FILA = 1.15; // fondària de cada fila de l'illa: cap bitxo no tapa la lletra del de darrere
+export const PAS = .86; // distància entre seients de la barca
 
 export const COLORS = [
-  { nom: 'vermell', hex: '#ee3529', clar: '#ffb09a' },
-  { nom: 'groc', hex: '#ffc20f', clar: '#fff0a8' },
-  { nom: 'blau', hex: '#2a78ff', clar: '#a8ceff' },
-  { nom: 'verd', hex: '#25a944', clar: '#b4ec9c' },
+  { nom: 'rojo', hex: '#ee3529', clar: '#ffb09a' },
+  { nom: 'amarillo', hex: '#ffc20f', clar: '#fff0a8' },
+  { nom: 'azul', hex: '#2a78ff', clar: '#a8ceff' },
+  { nom: 'verde', hex: '#25a944', clar: '#b4ec9c' },
   { nom: 'lila', hex: '#8f49e6', clar: '#d9b8ff' },
-  { nom: 'taronja', hex: '#ff7b12', clar: '#ffd3a1' },
+  { nom: 'naranja', hex: '#ff7b12', clar: '#ffd3a1' },
   { nom: 'rosa', hex: '#ff7dbb', clar: '#ffd6ea' },
-  { nom: 'negre', hex: '#363845', clar: '#9aa0b8' },
+  { nom: 'negro', hex: '#363845', clar: '#9aa0b8' },
 ];
 
 const llenc = (w, h, fn) => {
@@ -84,8 +88,28 @@ export function munta(canvas) {
     casc.push(std(COLORS[c].hex, { roughness: .35 }));
     coberta.push(std(new T.Color(COLORS[c].hex).lerp(new T.Color('#fff'), .55), { roughness: .7 }));
   }
+  const lletres = Object.keys(VALOR), N = 128;
+  const atles = llenc(8 * N, 4 * N, (c) => {
+    c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 8 * N, 4 * N); c.fillStyle = '#07384c'; c.textBaseline = 'alphabetic';
+    lletres.forEach((l, i) => {
+      const x = (i % 8) * N, y = (i >> 3) * N;
+      c.textAlign = 'center'; c.font = '900 108px Grandstander, sans-serif'; c.fillText(l.toUpperCase(), x + (VALOR[l] > 9 ? 52 : 56), y + 102);
+      c.textAlign = 'right'; c.font = '800 38px Grandstander, sans-serif'; c.fillText(VALOR[l], x + N - 5, y + N - 6);
+    });
+  });
+  mat.lletra = new T.MeshBasicMaterial({ map: atles });
+  mat.lletraDorm = new T.MeshBasicMaterial({ map: atles, color: '#c3c7d2' });
+  lletres.forEach((l, i) => {
+    const p = new T.PlaneGeometry(.5, .5), uv = p.attributes.uv;
+    for (let k = 0; k < 4; k++) uv.setXY(k, ((i % 8) + .02 + uv.getX(k) * .96) / 8, 1 - ((i >> 3) + 1 - (.02 + uv.getY(k) * .96)) / 4);
+    g['l' + l] = p;
+  });
+  const f = new T.Shape(), a = .29, q = .1;
+  f.moveTo(-a + q, -a); f.lineTo(a - q, -a); f.quadraticCurveTo(a, -a, a, -a + q); f.lineTo(a, a - q); f.quadraticCurveTo(a, a, a - q, a); f.lineTo(-a + q, a); f.quadraticCurveTo(-a, a, -a, a - q); f.lineTo(-a, -a + q); f.quadraticCurveTo(-a, -a, -a + q, -a);
+  g.retol = new T.ExtrudeGeometry(f, { depth: .05, bevelEnabled: false, curveSegments: 5 });
+  mat.retol = new T.MeshBasicMaterial({ color: '#fffaf0' }); mat.retolDorm = new T.MeshBasicMaterial({ color: '#c3c7d2' });
   g.ou = ou();
-  g.casc = nau(4.15, 1.24, .34); g.vora = nau(4.3, 1.4, .1); g.cob = nau(3.8, .95, .04);
+  g.casc = nau(7.3, 1.24, .34); g.vora = nau(7.45, 1.4, .1); g.cob = nau(6.95, .95, .04);
   g.seient = new T.CylinderGeometry(.38, .38, .02, 28);
   g.fulla = new T.SphereGeometry(.3, 12, 8); g.fulla.scale(1, .16, .4); g.fulla.translate(.27, 0, 0);
   g.tronc = new T.CylinderGeometry(.06, .1, .62, 10);
@@ -129,7 +153,7 @@ function cria(c, despert) {
   if (c === 6) for (const s of [-1, 1]) p.push([bola(.1, s * .13, .86, -.03, .85, 2.5, .6), pell], [bola(.06, s * .13, .87, .025, .8, 2.7, .5, 10), clar]);
   if (c === 7) for (const s of [-1, 1]) p.push([bola(.2, s * .42, .4, -.05, 1.15, .8, .28), clar], [con(.07, .15, s * .14, .6, 0, -s * .4), pell]);
   // Ulls: el lila en té un de sol. Els que dormen els tenen tancats.
-  const ulls = c === 4 ? [[0, .48, .235, .165]] : [[-.13, .47, .25, .115], [.13, .47, .25, .115]];
+  const ulls = c === 4 ? [[0, .53, .19, .165]] : [[-.13, .53, .2, .115], [.13, .53, .2, .115]];
   for (const [x, y, z, r] of ulls) {
     if (despert) p.push([bola(r, x, y, z), blanc], [bola(r * .58, x * .93, y + r * .32, z + r * .55, 1, 1, 1, 12), nina], [bola(r * .2, x * .93 + r * .2, y + r * .72, z + r * .95, 1, 1, 1, 8), blanc]);
     else { p.push([bola(r, x, y - .01, z, 1, .9, .8), pell]); const l = new T.TorusGeometry(r * .7, .02, 6, 14, Math.PI); l.rotateZ(Math.PI); l.rotateX(-.45); l.translate(x, y + r * .3, z + r * .72); p.push([l, nina]); }
@@ -151,13 +175,19 @@ function ou() {
 export function bitxo(t) {
   const o = new T.Group();
   o.m = malla(g.ou, mat.pell); o.add(o.m);
+  o.retol = new T.Group();
+  o.fons = malla(g.retol, mat.retol, false); o.fons.receiveShadow = false; o.lletra = new T.Mesh(g.la, mat.lletra); o.lletra.position.z = .053;
+  o.retol.add(o.fons, o.lletra); o.retol.position.set(0, .2, .36); o.retol.rotation.x = -.75; o.add(o.retol);
   o.t = t; o.lliure = 0; const f = Math.random() * 6;
-  o.respira = (q) => { const k = o.despert ? Math.sin(q / 330 + f) * .025 : Math.sin(q / 900 + f) * .012; o.m.scale.set(1 - k, 1 + k, 1 - k); };
+  o.respira = (q) => { const k = o.despert ? Math.sin(q / 330 + f) * .025 : Math.sin(q / 900 + f) * .012; o.m.scale.set(.84 * (1 - k), .84 * (1 + k), .84 * (1 - k)); }; o.m.scale.setScalar(.84);
   pinta(o, true);
   return o;
 }
 export function pinta(o, despert) {
   o.despert = despert && !o.t.ou;
+  o.retol.visible = !o.t.ou && !!o.t.l;
+  if (o.t.l) o.lletra.geometry = g['l' + o.t.l];
+  o.fons.material = despert ? mat.retol : mat.retolDorm; o.lletra.material = despert ? mat.lletra : mat.lletraDorm;
   o.m.geometry = o.t.ou ? g.ou : g[(despert ? 'a' : 'd') + o.t.c];
 }
 
@@ -166,17 +196,17 @@ function nau(l, w, h) { // proa a l'esquerra
   const s = new T.Shape(), x = l / 2, y = w / 2;
   s.moveTo(-x, 0); s.bezierCurveTo(-x + .35, -y * .75, -x + .8, -y, -x + 1.25, -y); s.lineTo(x - .25, -y); s.quadraticCurveTo(x, -y, x, -y * .6); s.lineTo(x, y * .6); s.quadraticCurveTo(x, y, x - .25, y); s.lineTo(-x + 1.25, y); s.bezierCurveTo(-x + .8, y, -x + .35, y * .75, -x, 0);
   const b = Math.min(.04, h / 3), e = new T.ExtrudeGeometry(s, { depth: h - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 2, curveSegments: 12 });
-  e.rotateX(-Math.PI / 2); e.translate(-.22, b, 0);
+  e.rotateX(-Math.PI / 2); e.translate(-.1, b, 0);
   return e;
 }
-export const llocBarca = (k) => new T.Vector3((k - 1) * 1.02 + .12, .2, 0);
+export const llocBarca = (k) => new T.Vector3((k - 3) * PAS + .5, .2, 0);
 export function barca(c) {
   const o = new T.Group(); o.gronxa = new T.Group(); o.add(o.gronxa);
   const cos = malla(g.casc, casc[c]), vora = malla(g.vora, mat.vela), cob = malla(g.cob, coberta[c], false);
   cos.position.y = -.24; vora.position.y = .06; cob.position.y = .15;
   o.gronxa.add(cos, vora, cob);
-  for (let k = 0; k < 3; k++) { const s = malla(g.seient, casc[c], false); s.position.copy(llocBarca(k)); s.position.y = .19; o.gronxa.add(s); }
-  const cap = malla(g['a' + c], mat.pell); cap.scale.setScalar(.6); cap.position.set(-1.78, .17, 0); o.gronxa.add(cap); // mascaró de proa
+  for (let k = 0; k < 7; k++) { const s = malla(g.seient, casc[c], false); s.position.copy(llocBarca(k)); s.position.y = .19; s.scale.set(.92, 1, .92); o.gronxa.add(s); }
+  const cap = malla(g['a' + c], mat.pell); cap.scale.setScalar(.66); cap.position.set(-3.02, .17, 0); o.gronxa.add(cap); // mascaró de proa
   return o;
 }
 export function marca() { const o = new T.Mesh(g.marca, mat.marca); o.receiveShadow = false; return o; }
@@ -197,15 +227,16 @@ export function cau(n) {
   o.posa(n);
   return o;
 }
-export function tauler(w, h) {
-  const o = new T.Group();
-  [[.95, .06, mat.escuma, -.35, .62], [.62, .16, mat.sorraMolla, -.33, .5], [.36, .3, mat.sorra, -.3, .4]].forEach(([m, a, mt, y, r]) => { const c = malla(caixa(w + m, a, h + m, r), mt); c.position.set(0, y, (h - 1) / 2); o.add(c); });
-  const tx = llenc(w * 96, h * 96, (c) => {
-    c.fillStyle = '#ffe5aa'; c.fillRect(0, 0, w * 96, h * 96);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { c.fillStyle = '#f8d58c'; c.beginPath(); c.arc(x * 96 + 48, y * 96 + 48, 40, 0, 7); c.fill(); }
+export function allibera(o) { o.traverse((x) => { if (x.userData.propi) { x.geometry.dispose(); x.material.map?.dispose(); } }); }
+export function tauler(w, n) {
+  const o = new T.Group(), h = n * FILA, mig = (n - 1) * FILA / 2;
+  [[.95, .06, mat.escuma, -.35, .62], [.62, .16, mat.sorraMolla, -.33, .5], [.36, .3, mat.sorra, -.3, .4]].forEach(([m, a, mt, y, r]) => { const c = malla(caixa(w + m, a, h + m, r), mt); c.position.set(0, y, mig); c.userData.propi = true; o.add(c); });
+  const tx = llenc(w * 96, n * 96, (c) => {
+    c.fillStyle = '#ffe5aa'; c.fillRect(0, 0, w * 96, n * 96);
+    for (let y = 0; y < n; y++) for (let x = 0; x < w; x++) { c.fillStyle = '#f8d58c'; c.beginPath(); c.arc(x * 96 + 48, y * 96 + 48, 40, 0, 7); c.fill(); }
   });
   const p = malla(new T.PlaneGeometry(w, h), std('#fff', { map: tx, roughness: .95 }), false);
-  p.rotation.x = -Math.PI / 2; p.position.set(0, .006, (h - 1) / 2); o.add(p);
+  p.rotation.x = -Math.PI / 2; p.position.set(0, .006, mig); p.userData.propi = true; o.add(p);
   return o;
 }
 export function moll(n) {
@@ -214,10 +245,6 @@ export function moll(n) {
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const p = malla(g.pal, mat.fustaFosca); p.position.set(x * (l / 2 - .02), -.1, z * .56); o.add(p); }
   for (let i = 0; i < n; i++) { const c = malla(g.seient, mat.fustaFosca, false); c.position.set((i - (n - 1) / 2) * 1.06, .006, 0); o.add(c); }
   return o;
-}
-export function anella() {
-  const o = new T.Mesh(new T.TorusGeometry(.47, .04, 8, 40), new T.MeshBasicMaterial({ color: '#07384c' }));
-  o.rotation.x = Math.PI / 2; o.position.y = .05; o.visible = false; return o;
 }
 export function confeti() {
   const n = 90, m = new T.InstancedMesh(new T.PlaneGeometry(.17, .26), new T.MeshBasicMaterial({ side: T.DoubleSide }), n);

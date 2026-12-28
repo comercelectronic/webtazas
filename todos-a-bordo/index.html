@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¡Todos a bordo!</title>
+<meta name="claude:search" content="¡Todos a bordo! es un juego de palabras en 3D y en español. Cada bicho lleva una letra con su valor: se tocan los que están despiertos para formar palabras en un barco, zarpar y sumar puntos hasta el objetivo. Tiene niveles sin fin y un reto del día. Isla de arena, mar turquesa y bichos redondos con ojos; mezcla de rompecabezas de despejar el tablero y de juego de letras con puntos.">
+<meta name="description" content="Forma palabras con los bichos de la isla, llena el barco y zarpa.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0fa9bd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="icon" href="icona-192.png">
+<link rel="stylesheet" href="estil.css">
+</head>
+<body data-vista="portada">
+<canvas id="escena" tabindex="0" aria-label="Isla de letras. Escribe con el teclado, borra con Retroceso y zarpa con Intro."></canvas>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-torna" viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10A7.5 7.5 0 1 1 5 14"/></symbol>
+  <symbol id="i-so" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mut" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-borra" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12.5 9.5l4.5 5M17 9.5l-4.5 5"/></symbol>
+  <symbol id="i-pista" viewBox="0 0 24 24"><path d="M9.5 20h5M9.5 16.5c0-2-3-3.5-3-7a5.5 5.5 0 0 1 11 0c0 3.5-3 5-3 7z"/></symbol>
+  <symbol id="i-salto" viewBox="0 0 24 24"><path d="M4 19c1-9 4-13 8-13s6 3 7.5 8M15.5 11.5l4 3 2-4.5"/></symbol>
+</svg>
+
+<header id="barra">
+  <button id="b-casa" class="rodo" aria-label="Portada"><svg><use href="#i-casa"/></svg></button>
+  <button id="b-torna" class="rodo" aria-label="Empezar de nuevo el nivel"><svg><use href="#i-torna"/></svg></button>
+  <div id="nivell"><b id="t-nivell"></b><span id="t-barques"></span></div>
+  <div class="monedes" aria-label="Monedas"><i></i><span id="t-monedes"></span></div>
+  <button id="b-so" class="rodo" aria-label="Sonido"><svg><use href="#i-so"/></svg></button>
+  <div id="meta"><i id="meta-ple"></i><span id="t-punts"></span></div>
+</header>
+
+<main id="portada">
+  <h1>¡Todos<br>a bordo!</h1>
+  <p>Cada bicho lleva una letra. Forma palabras, llena el barco y zarpa.</p>
+  <div class="botons">
+    <p id="t-millor"></p>
+    <button id="b-juga" class="gran">Jugar</button>
+    <button id="b-repte" class="mig">Reto del día</button>
+    <button id="b-ajuda" class="mig">Cómo se juega</button>
+  </div>
+</main>
+
+<p id="consell" role="status"></p>
+
+<nav id="ajudes" aria-label="Acciones">
+  <button id="a-zarpa" class="gran"><b id="t-paraula"></b><span id="t-valor"></span></button>
+  <button id="a-borra"><svg><use href="#i-borra"/></svg><b>Borrar</b></button>
+  <button id="a-pista"><svg><use href="#i-pista"/></svg><b>Pista</b><span class="preu"></span></button>
+  <button id="a-salto"><svg><use href="#i-salto"/></svg><b>Salto</b><span class="preu"></span></button>
+</nav>
+
+<div id="tel" hidden>
+  <section id="full" role="dialog" aria-modal="true" aria-labelledby="full-titol" tabindex="-1">
+    <h2 id="full-titol"></h2>
+    <div id="full-cos"></div>
+    <div id="full-botons"></div>
+  </section>
+</div>
+<noscript>El juego necesita JavaScript.</noscript>
+<script type="module" src="joc.js"></script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 {
-  "name": "Tots a bord!",
-  "short_name": "Tots a bord!",
-  "description": "Trencaclosques de bitxos i barques, en català.",
-  "lang": "ca",
+  "name": "¡Todos a bordo!",
+  "short_name": "¡Todos a bordo!",
+  "description": "Juego de palabras con bichos y barcos.",
+  "lang": "es",
   "start_url": ".",
   "display": "standalone",
   "orientation": "portrait",

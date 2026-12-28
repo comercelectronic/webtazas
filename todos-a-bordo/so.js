@@ -37,10 +37,10 @@ const marimba = (f, t, v = 0.3) => {
 
 const sons = {
   agafa: (t) => { const f = 480 + Math.random() * 220; to(f, t, 0.08, 0.16, 'triangle', f * 1.7); to(f * 1.5, t + 0.08, 0.07, 0.1, 'triangle', f * 1.2); },
-  barca: (t, k = 0) => marimba([784, 988, 1175][k] || 784, t),
+  barca: (t, k = 0) => marimba([523, 587, 659, 784, 880, 1047, 1175][k] || 523, t),
   moll: (t) => { to(210, t, 0.12, 0.35, 'triangle', 130); marimba(620, t, 0.1); },
   no: (t) => { to(190, t, 0.09, 0.22, 'triangle', 150); to(160, t + 0.1, 0.12, 0.22, 'triangle', 120); },
-  plena: (t) => [1175, 1480, 1760].forEach((f, i) => marimba(f, t + i * 0.055, 0.2)),
+  plena: (t, n = 3) => [784, 988, 1175, 1480, 1760, 1976, 2349].slice(0, n).forEach((f, i) => marimba(f, t + i * 0.055, 0.2)),
   destapa: (t) => to(520, t, 0.14, 0.1, 'sine', 1100),
   guanya: (t) => [523, 659, 784, 1047, 1319].forEach((f, i) => { marimba(f, t + i * 0.1, 0.26); to(f / 2, t + i * 0.1, 0.5, 0.1, 'triangle'); }),
   perd: (t) => [440, 392, 311].forEach((f, i) => to(f, t + i * 0.17, 0.3, 0.2, 'triangle', f * 0.94)),
