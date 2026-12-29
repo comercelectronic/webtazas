@@ -5,6 +5,7 @@ import { PAY, PLACES, eventOf, dayNo, toMidnight, BARRIOS } from './datos.js';
 import { Marker } from './mundo.js';
 import { Rider, CHARS } from './gente.js';
 import { turnoLen } from './historia.js';
+import { tipus, postal } from './postals.js';
 const COL = { d: 0xffa62b, t: 0x2fd6a8, f: 0xff4a2a, s: 0xffd23a, v: 0xff5fa8, m: 0xff5436, r: 0xc6ff2e }, HEX = { d: '#ffa62b', t: '#2fd6a8', f: '#ff4a2a', s: '#ffd23a', v: '#ff5fa8', m: '#ff5436', r: '#c6ff2e' }, clamp = (v, a, b) => v < a ? a : v > b ? b : v, dist = (a, b, c, d) => Math.hypot(a - c, b - d), clock = s => `${s / 60 | 0}:${String(Math.ceil(s) % 60).padStart(2, '0')}`;
 export class Jobs {
   constructor(G) { this.G = G; this.L = []; this.t = 0; this.cur = null; }
@@ -20,14 +21,16 @@ export class Jobs {
   target(k) {                  // destino a una distancia razonable: un lugar conocido o, si no hay, una calle
     const { P, C } = this.G, far = p => dist(p.p[0], p.p[1], P.x, P.z), pick = p => { const q = C.near(p.p[0], p.p[1], 140, 8); return { to: q ? [q.x, q.z] : p.p, n: p.n }; }; if (k === 'r') return pick(PLACES.filter(p => /Catalunya|Arc de Triomf|d'Espanya|Sagrada F|Colom|Glòries|Macià/.test(p.n)).map(p => [Math.abs(far(p) - 1300), p]).sort((a, b) => a[0] - b[0])[0][1]);
     const st = () => { const q = this.road(P.x, P.z, 300, 700, 5); return q && { to: [q.x, q.z], n: C.names[q.e.nm] || '' }; }; if (k === 'f' || k === 'v') return st();
-    const max = this.reach(), L = PLACES.filter(p => far(p) > 280 && far(p) < max * .85).sort((a, b) => (k === 't' ? b.mir - a.mir : 0) || Math.random() - .5).slice(0, k === 't' ? 6 : 3).map(pick); let best = null; for (const c of [...L, ...(k === 't' && L.length ? [] : [st(), st(), st()])]) { if (!c || !c.n) continue; const l = this.len(C.route(P.x, P.z, ...c.to)); if (l > 300 && l < max) return c; if (l > 300 && (!best || l < best.l)) best = { ...c, l }; } return best || st();
+    const max = this.reach(), L = PLACES.filter(p => far(p) > 280 && far(p) < max * .85).sort((a, b) => (k === 't' ? this.want(b.n) - this.want(a.n) : 0) || Math.random() - .5).slice(0, k === 't' ? 6 : 3).map(pick); let best = null; for (const c of [...L, ...(k === 't' && L.length ? [] : [st(), st(), st()])]) { if (!c || !c.n) continue; const l = this.len(C.route(P.x, P.z, ...c.to)); if (l > 300 && l < max) return c; if (l > 300 && (!best || l < best.l)) best = { ...c, l }; } return best || st();
   }
+  /** Los turistas quieren ver lo famoso, y antes lo que tú tampoco has visto. */
+  want(n) { const p = postal(n); return p ? (this.G.S.p.pos?.includes(p.id) ? 1 : 2) : 0; }
   reach() { return this.G.story.h.tot < 3 ? 620 : Math.min(1200, this.G.topKmh() / 3.6 * 40); }        // metros de ruta que da tiempo a hacer con la comida caliente
   len(p) { let l = 0; for (let i = 1; i < p.length; i++) l += dist(p[i][0], p[i][1], p[i - 1][0], p[i - 1][1]); return l; }
   start(j) {
     const G = this.G, P = G.P, C = G.C, T = this.target(j.k); if (!T) return; const { to, n } = T, len = this.len(C.route(P.x, P.z, to[0], to[1]));
     const lim = j.k === 'r' ? 300 : clamp(len / (G.story.h.tot < 6 ? 9 : 10.5) + (j.k === 'f' || j.k === 'v' ? 26 : 16), 60, 90), c = this.cur = { k: j.k, to, n, left: lim, lim, heat: 1, m: new Marker(G.scene, j.k === 'f' || j.k === 'v' ? j.k : 'm', COL[j.k], 5).at(to[0], G.ground(...to), to[1]), len, dish: any('dish', Math.random() * 97 | 0) };
-    if (j.k === 't') { const r = j.r; j.r = null; G.conv.add(j.who, { rider: r, col: 0x18b7b0 }); } if (j.k === 'r') { c.join = 0; G.truce(600); } if (j.k === 'f') this.light(to); if (j.k === 'v') this.fires = G.lones(to); this.drop(j); for (const o of [...this.L]) this.drop(o); G.route(to[0], to[1], HEX[c.k]); G.ui.toast(j.k === 'd' ? c.dish : t('job_' + j.k), t(`job_${j.k}G`, n)); G.snd.coin(3); G.story.start(c);
+    if (j.k === 't') { const r = j.r; j.r = null; G.conv.add(j.who, { rider: r, col: 0x18b7b0 }); } if (j.k === 'r') { c.join = 0; G.truce(600); } if (j.k === 'f') this.light(to); if (j.k === 'v') this.fires = G.lones(to); this.drop(j); for (const o of [...this.L]) this.drop(o); G.route(to[0], to[1], HEX[c.k]); G.ui.toast(j.k === 'd' ? c.dish : t('job_' + j.k), t(`job_${j.k}G`, n + (tipus(n) ? ` (${tipus(n).toLowerCase()})` : ''))); G.snd.coin(3); G.story.start(c);
   }
   light([x, z]) {              // tres focos en las fachadas más cercanas
     const C = this.G.C, F = this.fires = []; const L = []; for (const c of C.cellsAt(x, z, 1)) for (const b of c.b) { if (b.mn > 3) continue; const p = b.p; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length, a = (p[i] + p[j]) / 2, d = (p[i + 1] + p[j + 1]) / 2; L.push([dist(a, d, x, z), a, d]); } } L.sort((a, b) => a[0] - b[0]); for (const q of L) { if (F.length >= 3) break; if (F.some(f => dist(f.x, f.z, q[1], q[2]) < 7)) continue; F.push({ x: q[1], z: q[2], y: C.h(q[1], q[2]) + 2.5 + F.length * 1.3, hp: 1 }); } if (!F.length) F.push({ x: x + 6, z, y: C.h(x, z) + 1, hp: 1 });

@@ -36,6 +36,7 @@ export class Sound {
   hit(k) { this.noise(.28, .25 + k * .3, 420, .6, 0, 'lowpass'); this.noise(.16, .16 * k, 2600, 1.5); this.tone(110, .2, .22 * k, 'sine', 45); }
   pop() { this.noise(.12, .2, 1800, 1); this.tone(300, .1, .1, 'square', 120); }
   boost() { this.noise(.7, .22, 900, .7); this.tone(140, .5, .1, 'sawtooth', 420); }
+  shutter() { this.noise(.05, .3, 3200, 1.2); this.noise(.07, .24, 1700, 1.1, .09); this.tone(1568, .25, .05, 'triangle', undefined, .16); }
   splash() { this.noise(.7, .35, 700, .5, 0, 'lowpass'); this.noise(.4, .16, 2400, .8, .05); }
   evolve() { for (let i = 0; i < 14; i++) this.tone(220 * 2 ** (i / 7), .16, .06 + i * .004, 'sawtooth', 230 * 2 ** (i / 7), i * .1); this.noise(1.5, .1, 3000, .5); [523, 659, 784, 1047].forEach(f => this.tone(f, 1.5, .09, 'triangle', f, 1.5)); this.noise(.8, .4, 200, .5, 1.5, 'lowpass'); }
   beep(big) { const f = big ? 262 : 392 + Math.random() * 60; for (const w of big ? [0] : [0, .16]) { this.tone(f, big ? .5 : .11, .06, 'square', f, w); this.tone(f * 1.26, big ? .5 : .11, .05, 'square', f * 1.26, w); } }
