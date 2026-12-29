@@ -103,14 +103,24 @@ def pedrera():
         bulge = near*(.75*np.sin(s*.62+f*1.15)*np.clip(y/4, 0, 1)+.55*np.exp(-((fr-.02)/.16)**2)+.35*np.exp(-((fr-.98)/.12)**2)); d = d-bulge
         c = 3.6; i = np.floor(s/c); u = (s/c-i-.5)*c+.35*np.sin(i*2.7+f*1.9); wy = (fr-.47)*FL; hole = L2(np.maximum(np.abs(u)-.72, 0), np.maximum(np.abs(wy)-.75, 0))-.32; hole = np.maximum(hole, np.maximum(b-1.9, -y+.2)); return np.maximum(np.maximum(d*.72, -hole*.8), np.maximum(y-FL*6, -3-y))
     def glass(x, y, z): s, b, d = parts(x, y, z); return np.maximum(np.maximum(d+.9, y-FL*6+.3), -2.5-y)
-    def rail(x, y, z):
-        s, b, d = parts(x, y, z); f = np.clip(np.floor(y/FL), 1, 5); fr = y/FL-f; i = np.floor(s/3.6); u = (s/3.6-i-.5)*3.6+.35*np.sin(i*2.7+f*1.9); off_ = .75*np.sin(s*.62+f*1.15)+.55; q = d-off_-.18*np.sin(s*5)*np.sin(y*6); return np.maximum(np.maximum(np.abs(q)-.10, np.abs(fr-.17)*FL-.48+.14*np.sin(s*3.1)), np.maximum(np.maximum(np.abs(u)-1.35, b-3), FL-.2-y))*.7
     def attic(x, y, z): s, b, d = parts(x, y, z); return np.maximum((d+2.0+.35*np.sin(s*.5))*.9, np.maximum(y-FL*6-3.2-1.1*np.sin(s*.33+1), 20-y))*.8
     ch, wh = [], []; r = np.random.default_rng(3)
     for x, z in ((26, -9), (18, -1), (9, 6), (2, 12), (-8, 11), (-16, 8), (-22, 2.5), (14, -14), (4, -4), (-9, -2)):
         k = r.uniform(.85, 1.2); y = 24; ch += [curve([(x, y-2, z), (x, y+2.6*k, z)], .95*k, .62*k, 4)]; ch += [S(ell((x, y+3.6*k, z), (.98*k, 1.35*k, .98*k)), ell((x+.55*k, y+3.5*k, z+.75*k), (.26, .5, .5)), ell((x-.55*k, y+3.5*k, z+.75*k), (.26, .5, .5)))]
     for x, z in ((21, -14), (-2, 5), (-15, 1)): wh += [disp(cap((x, 22, z), (x, 28.5, z), 2.5, 1.5), lambda a, b, c, x=x, z=z: .25*np.cos(4*np.arctan2(c-z, a-x)+b*.9)), cross((x, 31.5, z), 3.4, .42), ell((x, 29, z), (1.5, 1.2, 1.5))]
-    return [(LIME, wall), (GLASS, glass), (IRON, rail), (WHITE, attic), (LIME, U(*ch, k=.3)), (WHITE, U(*wh, k=.4))], (-34, -3, -37), (38, 34, 22)
+    return [(LIME, wall), (GLASS, glass), (WHITE, attic), (LIME, U(*ch, k=.3)), (WHITE, U(*wh, k=.4))], (-34, -3, -37), (38, 34, 22)
+
+def pedrera_rails(lod):      # barandillas de hierro: cintas curvas con un dibujo enredado que recorta el shader (material 19)
+    face = np.array([[34.6,-13.5],[27,-5.9],[20,.9],[11.8,8.7],[4.2,17.4],[-1.4,18.2],[-8.6,17.5],[-13,17.2],[-17.6,14.5],[-25.8,5.5],[-30,1.7]], F); seg = np.linalg.norm(np.diff(face, axis=0), axis=1); cum = np.concatenate([[0], np.cumsum(seg)]); FL = 3.55; V, N, T = [], [], []; n, m = (4, 1) if lod else (10, 3); pt = lambda s: np.array([np.interp(s, cum, face[:, k]) for k in (0, 1)])
+    for f in range(1, 6):
+        for i in range(int(cum[-1]/3.6)):
+            c = (i+.5)*3.6-.35*np.sin(i*2.7+f*1.9); o = sum(map(len, V))
+            for a in range(n+1):
+                u = (a/n*2-1)*1.42; s = np.clip(c+u, 0, cum[-1]); p = pt(s); e = pt(min(s+.8, cum[-1]))-pt(max(s-.8, 0)); e /= np.linalg.norm(e)+1e-9; nn = np.array([-e[1], e[0]]); nn = nn if nn@p > 0 or True else -nn; out = .75*np.sin(s*.62+f*1.15)+.78+.42*np.sqrt(max(0, 1-(u/1.45)**2))
+                for b in range(m+1): h = b/m; q = p+nn*(out+.16*np.sin(h*np.pi+a)); V.append([[q[0], f*FL+.02+h*1.02, q[1]]]); N.append([[nn[0], .15, nn[1]]])
+            for a in range(n):
+                for b in range(m): k = o+a*(m+1)+b; T += [[k, k+m+1, k+1], [k+1, k+m+1, k+m+2], [k, k+1, k+m+1], [k+1, k+m+2, k+m+1]]
+    V = np.concatenate(V).astype(F); N = np.concatenate(N).astype(F); return V, N/np.linalg.norm(N, axis=1, keepdims=True), np.array(T)
 
 # ---------- Park Güell: pabellón de la entrada y salamandra ----------
 def pavello():
@@ -143,6 +153,8 @@ if __name__ == '__main__':
                 if len(t) > k*1.1: v, t = fs.simplify(v, t, target_reduction=1-k/len(t), agg=ag)
             f = L[i][1]; e = vox*.6; v = v.astype(F); g = np.stack([f(*[(v[:, q]+(e if q == j else 0)).astype(F) for q in range(3)])-f(*[(v[:, q]-(e if q == j else 0)).astype(F) for q in range(3)]) for j in range(3)], -1); g /= np.linalg.norm(g, axis=1, keepdims=True)+1e-9
             fnm = np.cross(v[t[:, 1]]-v[t[:, 0]], v[t[:, 2]]-v[t[:, 0]]); t = t[:, ::-1] if (fnm*g[t[:, 0]]).sum() < 0 else t; V.append(v); N.append(g); T.append(t+o); C.append(np.full(len(v), L[i][0], np.uint8)); o += len(v)
+        xv = pedrera_rails(lod) if name == 'pedrera' else None
         V, N, T, C = np.concatenate(V), np.concatenate(N), np.concatenate(T), np.concatenate(C); A = np.concatenate([ao(L, V[k:k+20000], N[k:k+20000], vox*2.2) for k in range(0, len(V), 20000)])
+        if xv: T = np.concatenate([T, xv[2]+len(V)]); V = np.concatenate([V, xv[0]]); N = np.concatenate([N, xv[1]]); C = np.concatenate([C, np.full(len(xv[0]), 19, np.uint8)]); A = np.concatenate([A, np.ones(len(xv[0]))])
         pk.add(name+('_l' if lod else ''), (V, N, T.astype(np.int32)), c=C, a=np.clip(A*255, 0, 255).astype(np.uint8)); print(name, lod, len(V), len(T), flush=True)
     pk.save(out+'/monumentos.bin' if len(only) == len(MODEL) else out+'/_'+'_'.join(only)+'.bin')

@@ -28,9 +28,9 @@ export class Landmarks {
     // Torres venecianas y cúpulas del Palau Nacional
     for (const [a, b] of [[2.14985, 41.37435], [2.15025, 41.37462]]) put(a, b, [P(boxG(7.2, 38, 7.2, 0, 19), 0xb8583a), P(boxG(8, 9, 8, 0, 40), 0xe0c49a), ...[-1, 1].flatMap(s => [P(boxG(1.8, 6, 8.2, s * 2, 40), 0x3a2620), P(boxG(8.2, 6, 1.8, 0, 40, s * 2), 0x3a2620)]), P(new THREE.ConeGeometry(5.6, 7.5, 4).rotateY(.785).translate(0, 48.2, 0), 0x9d4a30)], .62, 5);
     put(2.15345, 41.36835, [P(cyl(13, 14, 12, 20, 0, 32), 0xd9c39c), P(sph(13.4, 0, 38, 0, 1, .95, 1, 22), 0x7d8f8a), P(cyl(1.6, 2, 6, 8, 0, 53), 0xd9c39c), ...[-1, 1].flatMap(s => [P(boxG(9, 42, 9, s * 34, 21, 14), 0xd9c39c), P(new THREE.ConeGeometry(6, 9, 4).rotateY(.785).translate(s * 34, 46, 14), 0x7d8f8a), P(sph(6, s * 58, 27, 0, 1, 1, 1, 14), 0x7d8f8a)])], .62);
-    // Gato de Botero y Drac del Park Güell (gigantes de broma: se ven al pasar)
+    // Gato de Botero (gigante de broma: se ve al pasar) y la pila del Drac del Park Güell
     put(2.16905, 41.37885, [P(sph(1.7, 0, 2.6, 0, 1, .95, 1.75), 0x22201f), P(sph(1.15, 0, 3.6, 3, 1, .95, .95), 0x22201f), ...[-1, 1].flatMap(s => [P(cyl(.5, .6, 1.7, 9, s * .95, 1.4, 1.9), 0x22201f), P(cyl(.5, .6, 1.7, 9, s * .95, 1.4, -1.9), 0x22201f), P(new THREE.ConeGeometry(.4, .8, 6).translate(s * .65, 4.8, 3), 0x22201f)]), P(tube([[0, 3.2, -2.7], [0, 4.2, -3.9], [0, 5.4, -3.7]], .34, 14, 8), 0x22201f), P(boxG(3.4, .6, 6, 0, .3), 0xb9b3a8)], .5, 2.6);
-    put(2.15285, 41.41365, [P(sph(.8, 0, 1.3, 0, 1, .75, 2.2), 0x2bb3c0), P(sph(.62, 0, 1.6, 2, 1, .8, 1.4), 0xf3a712), ...[-1, 1].flatMap(s => [P(cyl(.2, .25, 1.4, 7, s * .9, .9, 1, s * .8), 0x2b8f5c), P(cyl(.2, .25, 1.4, 7, s * .9, .9, -1, s * .8), 0x2b8f5c)]), P(tube([[0, 1.3, -1.6], [.5, 1.1, -2.8], [.2, .9, -4]], .32, 14, 8), 0xe4572e), P(boxG(3.6, .5, 7, 0, .25), 0xefe9dc)], 2.6, 2.4);
+    put(2.15285, 41.41365, [P(boxG(4.6, .5, 13, 0, .25, -1), 0xefe9dc), P(boxG(3.9, .25, 12.2, 0, .55, -1), 0x9fd8e0)], 2.6, 3.2);
     // Font Màgica: base (los chorros los pone el juego)
     put(2.1517, 41.3712, [P(cyl(26, 27, 1, 36, 0, .5), 0xd8d0c0), P(cyl(24.5, 24.5, .3, 36, 0, 1.0), 0x2f8fb0), P(cyl(10, 11, 1.6, 30, 0, 1.6), 0xd8d0c0)], 0, 27); this.font = ll(2.1517, 41.3712);
     // Teleférico del puerto
