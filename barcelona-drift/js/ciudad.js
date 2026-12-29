@@ -19,7 +19,7 @@ export class City {
     this.names = head.names; this.S = S;
     this.group = new THREE.Group();
     this.relief(S('height')); this.graph(S('nodes'), S('edges'));
-    this.paths = this.lines(S('paths')); this.areas = this.polys(S('areas')); this.readBuildings(S('bld'));
+    this.paths = this.lines(S('paths')); this.areas = this.polys(S('areas')); this.readBuildings(S('bld')); { const a = S('ico'); this.ico = {}; for (let i = 0; i < a.length; i += 3) { const b = this.blds[a[i] * 10000 + a[i + 1]]; b.ico = a[i + 2] + 1; (this.ico[a[i + 2]] ||= []).push(b); } }
     this.gridPaint(); this.walls = new Map(); this.key = (x, z) => ((x + 8000) >> 4) * 2000 + ((z + 8000) >> 4);
     this.low1 = false; this.tn = new Tunnels(this); this.gridTun();
   }

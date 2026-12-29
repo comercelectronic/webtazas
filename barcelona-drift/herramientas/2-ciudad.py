@@ -164,13 +164,35 @@ def emit(g, h, mn, style, roof, rh):
         if r[0] > 400: continue
         o.extend([qh(h), qh(mn), style | roof << 4, qh(rh)] + r); nb += 1; allb.append(p)
 import shapely.geometry, shapely.ops
-FUERA = {'Monument a Colom','Temple Expiatori del Sagrat Cor','W Barcelona'}
+FUERA = {'Monument a Colom'}
+# edificios icónicos: js/icones.js los dibuja sobre su planta real; aquí solo se guarda la planta (choques y mapa). nombre o posición -> número
+ICO = {'W Barcelona':0,'Torre Glòries':1,'Hotel Arts':2,'Torre Mapfre':3,'Arc de Triomf':4,'Palau Nacional':5,'Catedral de la Santa Creu i Santa Eulàlia':6,'World Trade Center Barcelona':7,'Arenas de Barcelona':8,'Palau Sant Jordi':9,
+    "Edifici d'Administració":10,'Basílica de Santa Maria del Mar':11,'Casa de les Punxes':12,'Mercat de Santa Caterina':13,'Mercat de Sant Josep - La Boqueria':14,'Disseny Hub Barcelona (DHUB)':15,'Mercat dels Encants':16,'Estació de França':17,
+    'Duana del Port de Barcelona':19,'Torre de Collserola':20,'Castell dels Tres Dragons':21,'Temple Expiatori del Sagrat Cor':22,"Museu d'Art Contemporani de Barcelona":24,"El Peix d'Or":29,'Torre de Comunicacions de Montjuïc':30,'Diagonal Zero Zero':31}
+ICP = [(2.12281,41.38088,23),(2.22105,41.41113,25),(2.15567,41.36476,26),(2.17531,41.38763,27),(2.16476,41.39133,28)]
+ALT = {0:30,2:154,3:154,4:29,5:26,6:26,7:34,8:28,9:24,10:14,11:27,12:22,13:12,14:12,15:24,16:18,17:16,19:18,20:10,21:18,22:30,23:34,24:18,25:20,26:14,27:22,28:22,29:12,30:9,31:110}
+ico = []
+def icon(r, g):
+    c = g.centroid; k = ICO.get(name(r))
+    for lo, la, i in ICP:
+        if abs(c.x-(lo-LON)*KX) < 9 and abs(c.y-(LAT-la)*KY) < 9 and g.area > 600: k = i
+    return k
 SAG = 'Basílica de la Sagrada Família'
 for r in B:
     g = geo(r)
     if not g.within(BOX) or 'Polygon' not in g.geom_type: continue
     if r['class'] in ('roof','carport','kiosk'): continue
-    if name(r) in FUERA or (abs(g.centroid.x-(2.1228-LON)*KX) < 60 and abs(g.centroid.y-(LAT-41.3809)*KY) < 60 and g.area > 9000): continue   # los modela lugares.js
+    if name(r) in FUERA: continue        # lo modela lugares.js
+    k = icon(r, g)
+    if k is not None:
+        i0 = nb; ps = parts.get(r['id'], []); mn = 18 if k == 16 else 4.8 if k == 25 else 9 if k == 29 else 0
+        if k == 4: 
+            for p in ps:
+                if not p['min_height']: emit(geo(p), 29, 0, 7, 0, 0)
+        elif k == 20: emit(g.centroid.buffer(4.5, 3), 10, 0, 7, 0, 0)
+        else: emit(shapely.Polygon(max(polys(g), key=lambda q: q.area).exterior), ALT.get(k) or r['height'], mn, 7, 0, 0)
+        for i in range(i0, nb): ico.extend([i // 10000, i % 10000, k])
+        continue
     ps = parts.get(r['id'], []); n = name(r); hp = [p for p in ps if p['height']]
     fl = r['num_floors'] or max([p['num_floors'] or 0 for p in ps], default=0)
     c = g.centroid
@@ -206,7 +228,7 @@ for r in B:
         if cut: g = g.difference(shapely.union_all(cut).buffer(.4))
         if g.is_empty: continue
     emit(g, h, mn, st, 2 if st == 10 else 0, 52 if st == 10 else 0)
-sec['bld'] = o; print('edificios', nb)
+sec['bld'] = o; sec['ico'] = ico; print('edificios', nb, 'iconos', sorted(set(ico[2::3])), len(ico)//3)
 
 # ---------- puntos ----------
 bt = STRtree(allb); rt = STRtree([e[6].buffer(max(0, e[4]/2-.3)) for e in edges if e[1] != 7]); rg = rt.geometries
