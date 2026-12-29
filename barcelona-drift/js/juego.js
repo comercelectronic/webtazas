@@ -354,7 +354,7 @@ function boar(k, b) {
 }
 let jamT = 0, madT = 0, hintW = 0; function dodge(p) { const now = tm; if (jobs.cur?.k === 'r') { if (now > madT) { madT = now + .35; bub.show(p, any('yay', Math.random() * 40 | 0), false); } return; } if (now < madT) return; madT = now + .8; bub.show(p, any('mad', Math.random() * 60 | 0)); story.complain(); snd.grunt(); if (heat.g <= 0 && S.k.pol && !heat.chase && T.nearest < 90) heat.t += .16; }
 /** Avisos sueltos de abajo. Qué hacer en cada momento lo dice la guía. */
-function hints(dt) { const k = S.k, m = I.touch; if (capa) return ui.hint(!m && !document.hasFocus() ? t('playK') : t(m ? 'm2' : 't2')); if (hx) { if ((hx.d -= dt) <= 0) hx = null; else return ui.hint(hx.s); } if (k.tut && !k.t4 && cb.on && cb.m > 1.2) { k.t4 = 1; hint(t('t4'), 5); } else if (k.trick && !k.nit && P.nit >= .98 && P.v > 6) return ui.hint(t(m ? 'm8' : 't8')); ui.hint(''); }
+function hints(dt) { const k = S.k, m = I.touch; if (capa) return ui.hint(!m && !document.hasFocus() ? t('playK') : t(m ? 'm2' : 't2')); if (hx) { if (cb.on && k.tut) return ui.hint(''); if ((hx.d -= dt) <= 0) hx = null; else return ui.hint(hx.s); } if (k.tut && !k.t4 && cb.on && cb.m > 1.2) { k.t4 = 1; hint(t('t4'), 5); } else if (k.trick && !k.nit && P.nit >= .98 && P.v > 6) return ui.hint(t(m ? 'm8' : 't8')); ui.hint(''); }
 /** Fin del tutorial: hecho o saltado. A partir de aquí la policía patrulla de verdad y se abren los retos. */
 function tutOk(ok) { heat.g = Math.min(heat.g, 6); prog.day0(); if (ok) { earn(PAY.first); prog.q.push([t('tutOk'), '+' + eur(PAY.first)]); snd.win(); happy(); } setTimeout(() => dayPay?.(), ok ? 9000 : 2500); keep(); }
 /** Señal del destino: se proyecta sobre la pantalla y se queda en el borde si está detrás. */
