@@ -69,6 +69,7 @@ const POSE = {
   foto: b => { b.ra.rotation.set(-1.25, 0, -.12); b.rf.rotation.x = -.95; b.la.rotation.set(-1.25, 0, .12); b.lf.rotation.x = -.95; b.head.rotation.x = -.18; },
   anim: b => { b.ra.rotation.set(-2.85, 0, .22); b.rf.rotation.x = -.15; b.la.rotation.set(-2.75, 0, -.25); b.lf.rotation.x = -.2; b.head.rotation.x = -.16; b.rl.rotation.z = .10; b.ll.rotation.z = -.10; },
   cambrer: b => { b.ra.rotation.set(-.55, 0, .30); b.rf.rotation.x = -2.05; b.la.rotation.set(.15, 0, -.18); b.lf.rotation.x = -1.2; b.rl.rotation.x = -.22; b.ll.rotation.x = .20; b.head.rotation.y = .3; },
+  escala: b => { b.ra.rotation.set(-2.75, 0, .25); b.rf.rotation.x = -.35; b.la.rotation.set(-2.1, 0, -.45); b.lf.rotation.x = -1.0; b.rl.rotation.set(-1.15, 0, .55); b.rn.rotation.x = 1.5; b.ll.rotation.set(-.25, 0, -.2); b.ln.rotation.x = .3; b.head.rotation.x = -.35; },
   venedor: b => { b.la.rotation.set(-2.6, 0, -.30); b.lf.rotation.x = -.12; b.ra.rotation.set(-.50, 0, -.12); b.rf.rotation.x = -1.35; b.head.rotation.y = -.25; },
   bici0: b => ped(b, 0), bici1: b => ped(b, 1), bici2: b => ped(b, 2), bici3: b => ped(b, 3),
   music: b => { b.ra.rotation.set(-.65, 0, .15); b.rf.rotation.set(-1.45, 0, -.5); b.la.rotation.set(-.75, 0, -.5); b.lf.rotation.set(-1.25, 0, .3); b.head.rotation.set(.22, -.2, 0); },

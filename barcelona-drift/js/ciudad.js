@@ -172,11 +172,11 @@ export class City {
     const poly = rs => { c.beginPath(); for (const p of rs) { c.moveTo((p[0] - X) * k, (p[1] - Z) * k); for (let i = 2; i < p.length; i += 2) c.lineTo((p[i] - X) * k, (p[i + 1] - Z) * k); c.closePath(); } };
     // contorno sin los lados que caen en el borde de un trozo: las áreas vienen recortadas y ahí se vería una raya
     const onB = (a, b, o) => Math.abs(a - b) < .06 && Math.abs((a - o) / CH - Math.round((a - o) / CH)) * CH < .06, rim = rs => { c.beginPath(); for (const p of rs) { const n = p.length; let pen = false; for (let i = 0; i < n; i += 2) { const j = (i + 2) % n, x0 = p[i], z0 = p[i + 1], x1 = p[j], z1 = p[j + 1]; if (onB(x0, x1, ORG) || onB(z0, z1, ORG)) { pen = false; continue; } if (!pen) c.moveTo((x0 - X) * k, (z0 - Z) * k); c.lineTo((x1 - X) * k, (z1 - Z) * k); pen = true; } } };
-    const C = map ? ['#3a3550', '#35604b', '#35604b', '#5b5a45', '#4a4463', '#3f6a5c', '#6a5a50', '#b39a6b', '#45405a', 0, '#2b5440'] : ['#b3aea6', '#6f8748', '#8f8b62', '#b59a6c', '#c0b8aa', '#3f8a63', '#b9834e', '#e2cd9d', '#7c746b', 0, '#59683a'];
+    const C = map ? ['#3a3550', '#35604b', '#35604b', '#5b5a45', '#4a4463', '#3f6a5c', '#6a5a50', '#b39a6b', '#45405a', 0, '#2b5440', 0, '#524b66'] : ['#b3aea6', '#6f8748', '#8f8b62', '#b59a6c', '#c0b8aa', '#3f8a63', '#b9834e', '#e2cd9d', '#7c746b', 0, '#59683a', 0, '#66686c'];
     c.globalCompositeOperation = 'source-over'; c.lineJoin = 'round'; c.lineCap = 'butt'; c.setLineDash([]);
     c.fillStyle = C[0]; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
     for (const a of D.a) {
-      if (a.t === 11) continue; poly(a.r);
+      if (a.t === 11) continue; poly(a.r); if (a.t === 12) { c.fillStyle = C[12]; c.fill(); if (!map) for (const [q, w, d, ...p] of a.ln) { line(p); c.strokeStyle = q; c.lineWidth = w * k; if (d) c.setLineDash([d * k, d * k]); c.stroke(); c.setLineDash([]); } continue; }
       if (a.t === 9) { if (map) { c.fillStyle = '#1d6f93'; c.fill('evenodd'); } else { if (lod) { rim(a.r); c.strokeStyle = '#8d877d'; c.lineWidth = 1.2 * k; c.stroke(); poly(a.r); } c.globalCompositeOperation = 'destination-out'; c.fill('evenodd'); c.globalCompositeOperation = 'source-over'; rim(a.r); c.strokeStyle = 'rgba(150,140,120,.3)'; c.lineWidth = 5 * k; c.stroke(); } }
       else { c.fillStyle = C[a.t] || C[0]; c.fill('evenodd'); if (lod) rim(a.r); if (lod && a.t < 7 && a.t !== 4 && a.r[0].length < 400) { c.strokeStyle = 'rgba(214,206,190,.8)'; c.lineWidth = .25 * k; c.stroke(); } if (lod && a.t === 5) { c.strokeStyle = '#fff9'; c.lineWidth = .12 * k; c.stroke(); } }
     }
@@ -440,7 +440,7 @@ export class City {
     const X = c.cx - BC / 2, Z = c.cz - BC / 2, st = this.maxHi < 20 ? 17 : 12.5, W = new Set(); for (const [a, b] of [[64, 64], [192, 64], [64, 192], [192, 192]]) for (const w of this.cells[this.cell(X + a, Z + b)].a) if (w.t === 10) W.add(w);
     c.f = []; if (!W.size) return; for (let j = 0; j < BC / st; j++) for (let i = 0; i < BC / st; i++) {
       const s = (c.cx + i * 31) * 73 ^ (c.cz + j * 57) * 911, x = X + (i + rnd(s)) * st, z = Z + (j + rnd(s + 1)) * st; let ok = false; for (const w of W) if (this.pip(w.r[0], x, z) && !w.r.slice(1).some(r => this.pip(r, x, z))) { ok = true; break; }
-      if (!ok) continue; const n = this.near(x, z, 9); if (n && n.d < n.e.w / 2 + 1.6 || this.inside(x, z)) continue; c.f.push(x, z);
+      if (!ok || this.clar?.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2])) continue; const n = this.near(x, z, 9); if (n && n.d < n.e.w / 2 + 1.6 || this.inside(x, z)) continue; c.f.push(x, z);
     }
   }
   street(c) {             // lo que el mapa no trae: plátanos en paseos y avenidas, la Rambla y las sombrillas de playa
@@ -456,6 +456,7 @@ export class City {
   }
   makeChunk(c) {
     if (!c.f) { this.street(c); this.forest(c); }
+    if (this.clar && !c.reg) for (const q of this.clar) { for (let i = c.t.length - 2; i >= 0; i -= 2) if (Math.hypot(c.t[i] - q[0], c.t[i + 1] - q[1]) < q[2]) c.t.splice(i, 2); c.pr = c.pr.filter(p => Math.hypot(p[1] - q[0], p[2] - q[1]) > q[2]); }
     c.g = new THREE.Group(); c.near = new THREE.Group(); c.det = new THREE.Group(); c.done = true;
     if (!c.reg) { for (const b of c.b) this.solid(b); for (let i = 0; i < c.t.length; i += 2) this.put(this.key(c.t[i], c.t[i + 1]), [c.t[i], c.t[i + 1]]); for (let i = 0; i < c.f.length; i += 2) this.put(this.key(c.f[i], c.f[i + 1]), [c.f[i], c.f[i + 1]]); }
     const near = c.b.filter(b => !b.tall);

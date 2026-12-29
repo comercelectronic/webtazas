@@ -140,3 +140,5 @@ body.dedo #postal { left: 50%; bottom: auto; top: 26%; margin-left: calc(var(--u
 #evento.si { pointer-events: auto; cursor: pointer; }
 
 body::after{content:'';position:fixed;inset:0;background:#0b0612;opacity:0;pointer-events:none;transition:opacity .5s;z-index:40}body.fosc::after{opacity:1}
+#agarre{position:fixed;left:50%;bottom:22%;width:190px;height:14px;margin-left:-95px;border:3px solid #170f22;border-radius:9px;background:#170f22cc;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6}#agarre.si{opacity:1}#agarre i{display:block;height:100%;background:#2fe08a;transform-origin:0 50%}#agarre.mal i{background:#ff4a3a}
+body.pie.escala #tD{display:block}body.escala #tE{opacity:.55}
