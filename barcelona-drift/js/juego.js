@@ -212,7 +212,7 @@ function ride(dt) {
   if (cav.on) wheeStep(dt, nitro); else if (P.wq > tm && P.v >= 3.4 && !P.air) whee();
   // movimiento y choques
   const ox = P.x, oz = P.z; P.x += Math.sin(P.phi) * P.v * dt; P.z += Math.cos(P.phi) * P.v * dt; dive(); const vx = Math.sin(P.phi) * P.v, vz = Math.cos(P.phi) * P.v; if (P.y - C.h(P.x, P.z) < 2.4) { const h = C.hit(P.x, P.z, .45, w => broke(w, vx, vz)); if (h) wall(h.x, h.z, h.nx, h.nz); }
-  const L = 6420; if (Math.abs(P.x) > L || Math.abs(P.z) > L) wall(clamp(P.x, -L, L), clamp(P.z, -L, L), Math.abs(P.x) > L ? -Math.sign(P.x) : 0, Math.abs(P.z) > L ? -Math.sign(P.z) : 0);
+  const L = 6444; if (Math.abs(P.x) > L || Math.abs(P.z) > L) wall(clamp(P.x, -L, L), clamp(P.z, -L, L), Math.abs(P.x) > L ? -Math.sign(P.x) : 0, Math.abs(P.z) > L ? -Math.sign(P.z) : 0);
   // suelo, saltos y trucos
   let g = ground(P.x, P.z); if (!P.air && g - P.y > .42 && rh(P.x, P.z) > .3) { const a = Math.hypot(P.x - ox, P.z - oz) || 1; P.x = ox; P.z = oz; g = ground(ox, oz); if (Math.abs(P.v) > 7) crash(Math.min(9, Math.abs(P.v) * .5), ox, oz); P.v *= -.25; }
   if (!P.air) { const yb = P.y + P.vy * dt - 8.5 * dt * dt; if (g < yb - .035 - (P.water ? 9 : 0) && P.v > 6) { P.air = true; P.airT = 0; P.trN = 0; P.hop = false; P.vy -= 17 * dt; P.y = yb; } else { P.vy = lerp(P.vy, clamp((g - P.y) / dt, -14, 9), .5); P.y = g; } }
