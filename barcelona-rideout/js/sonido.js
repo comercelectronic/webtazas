@@ -34,6 +34,8 @@ export class Sound {
   splash() { this.noise(.7, .35, 700, .5, 0, 'lowpass'); this.noise(.4, .16, 2400, .8, .05); }
   evolve() { for (let i = 0; i < 14; i++) this.tone(220 * 2 ** (i / 7), .16, .06 + i * .004, 'sawtooth', 230 * 2 ** (i / 7), i * .1); this.noise(1.5, .1, 3000, .5); [523, 659, 784, 1047].forEach(f => this.tone(f, 1.5, .09, 'triangle', f, 1.5)); this.noise(.8, .4, 200, .5, 1.5, 'lowpass'); }
   beep(big) { const f = big ? 262 : 392 + Math.random() * 60; for (const w of big ? [0] : [0, .16]) { this.tone(f, big ? .5 : .11, .06, 'square', f, w); this.tone(f * 1.26, big ? .5 : .11, .05, 'square', f * 1.26, w); } }
+  whistle() { this.tone(2300, .16, .10, 'square', 2500); this.tone(2300, .34, .10, 'square', 2450, .20); this.noise(.5, .05, 2400, 4); }
+  shutter() { this.noise(.05, .3, 3200, 2); this.noise(.08, .24, 1800, 2, .07); }
   zoom() { this.tone(150, .7, .10, 'sawtooth', 95); this.tone(301, .6, .05, 'square', 190); this.noise(.5, .10, 700, .8); }
   /** Voz de cada bestia: curva de tono con dos formantes. */
   horn(id) {
