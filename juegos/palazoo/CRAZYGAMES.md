@@ -35,8 +35,8 @@ Lo que dice CrazyGames en [su guía de métricas](https://docs.crazygames.com/re
 
 | Métrica | Un juego fuerte | Qué hay en Palazoo para eso |
 |---|---|---|
-| Clics en la portada (CTR) | Entre el 20 % mejor de su categoría | Portada con un solo personaje grande y el título. El vídeo empieza con la portada y enseña una evolución |
-| Conversión: visitas que juegan 1 minuto o más | 80 % o más, carga de menos de 10 s y menos de 20 MB | 1,75 MB hasta el menú y el resto se baja jugando. Un toque para elegir personaje, un tutorial de menos de un minuto que se puede saltar y el primer partido. Los trucos se enseñan después, antes del tercer partido |
+| Clics en la portada (CTR) | Entre el 20 % mejor de su categoría | Portada con un remate en la red contra un rival: se ve que es pádel y contra quién juegas. El vídeo empieza con la portada, sigue con una jugada y enseña una evolución |
+| Conversión: visitas que juegan 1 minuto o más | 80 % o más, carga de menos de 10 s y menos de 20 MB | 1,75 MB hasta el menú y el resto se baja jugando. Se entra directamente en la pista: tres pasos que se pueden saltar y el primer partido. El personaje se elige después de ganarlo, y cada truco se enseña antes del partido en que hace falta |
 | Tiempo medio por partida | 10 minutos o más | Partidos cortos encadenados, 54 niveles, evoluciones, 69 logros, botes de premio y ranking con el siguiente rival a la vista |
 | Vuelven al día siguiente | Entre el 10 y el 15 % | Regalo diario que crece, tres retos, copa nueva, dos eventos por semana con cuenta atrás, y el aviso «Mañana te espera» |
 
@@ -84,13 +84,15 @@ Palazoo
 
 ## Short description
 
-Street padel with attitude. Flick to smash or lob, play it off the glass, evolve your beast and climb the world ranking, solo or online with friends.
+Play padel in a glass cage: 2 vs 2, the ball bounces off the walls and you smash it back. Evolve your beast, beat nine bosses or play online with friends. No login needed.
 
 ## Description
 
-Palazoo is a 3D street padel game: fast 2 vs 2 rallies inside a glass court where the ball stays alive off the walls. Pick your first player out of three, win over the rest and build a crew of twelve beasts, each with its own stats, power and missions.
+Palazoo is a 3D padel game you understand in one rally: two against two in a glass cage, and the ball stays alive when it comes off the walls. Hit it where they are not and the point is yours.
 
-Play with a beast and it evolves. Every one has three forms, with a new name, a new look and a stronger power each time.
+You are on court within seconds. Three short steps teach you to hit, serve and run, and your first match starts right away. No login needed.
+
+Your beast evolves early: win two matches and it changes shape. There are twelve beasts, each with its own stats, power and missions, and every one has three forms.
 
 Every shot is yours. Hold to charge, aim while you hold, and let go at the right moment. Too soft and it sits up, too hard and it flies out. Flick up for a lob that sails over your rivals, or flick down to crush a high ball. Stuck against the back wall? Play it off your own glass. Did the ball fly out of the cage? Run through the door and hit it back from outside. The serve takes two taps: one to bounce the ball, one to hit it. Catch it at the very top for your fastest serve. You call the tactics too: seven orders for your partner, from going to the net to using their power.
 
@@ -159,3 +161,16 @@ Lo que se vio en una partida real de 25 minutos, y en otra larga simulada, y có
 ### El embudo del primer día (28 de diciembre)
 
 9.400 impresiones, unas 203 visitas, 101 jugadores, unos 71 pasan del minuto y unos 11 de los diez. Las visitas salen de cruzar los clics (2,2 %) con los dos porcentajes del panel (34,98 % y 5,42 %), que solo encajan con 203. La mitad se va antes de que cuente como partida, así que arreglar solo el tutorial no puede pasar del 50 % de conversión.
+
+## Tercera actualización: la versión del Restart
+
+Sale del embudo del primer día. Solo se puede pulsar Restart Basic Launch una vez y en los siete primeros días, así que esta versión se sube justo antes de pulsarlo.
+
+- Quien entra por primera vez aparece en la pista, sin menús. Tres pasos (golpear y apuntar, sacar, correr) y el primer partido, a tres puntos y sin Poder, órdenes ni golpes especiales. Cada cosa sale en pantalla cuando se explica.
+- El personaje se elige después del primer partido. La experiencia ganada pasa al elegido.
+- La primera evolución llega con la segunda victoria.
+- Entre partidos hay dos toques: reclamar y siguiente. Abrir botes y mejorar a la pareja son botones que se pueden dejar para luego.
+- Los primeros niveles son más fáciles, y el rival afloja si vas perdiendo. En la Liga no se pierden trofeos hasta Bronce.
+- Al perder un punto, en los primeros partidos, se dice por qué y qué hacer.
+
+Con jugadores simulados, el primer partido empieza a los 0,4 minutos (antes, entre 1,3 y 2) y la primera evolución llega hacia los 3 (antes, 5,4). Una persona torpe gana el primer partido el 89 % de las veces (antes, el 73 %) y el tercero, el 88 % (antes, el 57 %). Son simulaciones: lo que cuenta es el panel.
