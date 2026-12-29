@@ -23,6 +23,7 @@ export function evolveCost(id, o) {        // lo mínimo que falta gastar para l
 export const PAINTS = [null, 0xf5f3ec, 0x17181d, 0x1c4fa0, 0xffc21a, 0xe8402a, 0x18a999, 0xf06ba8, 0x7bd13a, 0x9a9da3], PAINT_PRICE = 400;
 
 export const PAY = {
+  home: [60, 400],       // «mi calle»: euros de derrape que hacen falta y premio diario
   base: 12,              // €/s de un derrape normal a 14 m/s y 30°
   chainUp: .28, chainMax: 5, chainHold: 3.2,
   first: 150,            // premio del primer derrape

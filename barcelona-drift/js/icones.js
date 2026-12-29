@@ -75,6 +75,7 @@ export function icoMat(uni) {
       else if(k==24){c*=1.-.17*max(ln(u.x/vK.y,.025),ln(u.y/vK.z,.03))*(1.-smoothstep(60.,220.,ds));mR=.45;mG=.10;}
       else if(k==27){float r=length(u)/vK.y,a=atan(u.y,u.x)/6.28318;float sp=max(ln(a*12.,.14),max(ln(r*2.6,.12),smoothstep(.93,.97,r)));vec3 st=rb(floor(a*12.)/12.+floor(r*2.6)*.31);vec3 g=mix(st*.32,vec3(.12),.3);c=mix(g,c,sp);mE=st*(1.-sp)*uN*1.1;mG=.4*(1.-sp);mR=.3;}
       else if(k==28){float y=u.y;vec2 q=u/.42,id=floor(q);float hs=h2(id);vec3 fr=rb(floor(u.x/2.6)*.37+hs*.10)*(.55+.5*hs);float d=length(fract(q)-.5);fr*=1.-.55*smoothstep(.3,.5,d)*nr;c=y<1.?vec3(.86,.84,.80):y<2.3?fr:y<2.9?mix(rb(floor(u.x/5.2)*.23+.1),vec3(1.),.25):vec3(.10,.09,.10);mE=(y>1.&&y<2.9?c*.18:vec3(0.))+c*warm*uN*.6;}
+      if(k==1||k==2||k==6||k==7)mE+=c*vec3(1.,.64,.32)*uN*(.10+.34*exp(-max(u.y,0.)*.04));
       diffuseColor.rgb*=c;}`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mR;')
     .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=mE;if(mG>.01){vec3 vd=normalize(vWp-cameraPosition),wn=inverseTransformDirection(normal,viewMatrix),r=reflect(vd,wn);float fr=.16+.62*pow(1.-abs(dot(vd,wn)),2.5);vec3 sk=mix(uSky*.42,mix(uSky*1.15,uSky*.72,smoothstep(.15,.9,r.y)),smoothstep(-.12,.10,r.y));totalEmissiveRadiance+=sk*fr*mG*.85;}`)
