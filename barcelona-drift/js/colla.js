@@ -8,7 +8,7 @@ import { poseGeo } from './vida.js';
 import { CHARS, toon, outlineMat } from './gente.js';
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; };
 export const EMO = ['👋', '😂', '🔥', '👏', '😱', '❤️', '🤘', '🛴'];
-const NOMS = ['Laia', 'Pau', 'Nour', 'Biel', 'Aya', 'Marc', 'Ona', 'Izan', 'Júlia', 'Omar', 'Mei', 'Arnau'], PNJ = [['gat', 1, 0, 'julia'], ['gat', 2, 3, 'samir'], ['cotorra', 1, 0, 'vera'], ['gat', 1, 5, 'nil'], ['tauro', 1, 0, 'samir'], ['cotorra', 2, 0, 'julia'], ['gat', 3, 0, 'vera'], ['senglar', 1, 0, 'nil'], ['gat', 1, 8, 'samir'], ['tauro', 2, 0, 'vera'], ['senglar', 2, 0, 'julia'], ['gat', 2, 6, 'nil']];
+const NOMS = ['Laia', 'Pau', 'Nour', 'Biel', 'Aya', 'Marc', 'Ona', 'Izan', 'Júlia', 'Omar', 'Mei', 'Arnau', 'Irene', 'Yusuf'], PNJ = [['gat', 1, 0, 'julia'], ['gat', 2, 3, 'samir'], ['cotorra', 1, 0, 'vera'], ['colom', 1, 5, 'nil'], ['tauro', 1, 0, 'samir'], ['cotorra', 2, 0, 'julia'], ['gat', 3, 0, 'vera'], ['senglar', 1, 0, 'nil'], ['gat', 1, 8, 'samir'], ['tauro', 2, 0, 'vera'], ['senglar', 2, 0, 'julia'], ['gat', 2, 6, 'nil'], ['colom', 1, 0, 'vera'], ['colom', 2, 4, 'samir']];
 // ---------- modelo ligero: patinete y piloto fundidos en una sola malla de color por vértice ----------
 const GEO = {}, C0 = new THREE.Color(), V = new THREE.Vector3(), Nn = new THREE.Matrix3();
 export function lite(id, f, col = 0, ch = 'nil') {
@@ -41,7 +41,7 @@ class Avatar {
 }
 // ---------- la colla ----------
 export class Colla {
-  constructor(G, q, ring) { this.PNJ = NOMS.map((n, i) => ({ n, lk: PNJ[i] })); this.G = G; this.q = q; this.ring = ring; this.max = [5, 10, 16][q]; this.nb = [4, 7, 10][q]; this.A = Array.from({ length: this.max }, () => new Avatar(G.scene, q)); this.B = Array.from({ length: this.nb }, (_, i) => ({ id: 'b' + i, n: NOMS[i], lk: PNJ[i], x: 1e9, z: 0, a: 0, v: 0, wh: 0, w: 0, l: 0, t: i * 1.7, ph: i / this.nb * TAU, em: 4 + i * 3, pl: i < 3 })); this.rt = 0; this.near = []; this.real = 0; this.slow = 0; }
+  constructor(G, q, ring) { this.PNJ = NOMS.map((n, i) => ({ n, lk: PNJ[i] })); this.G = G; this.q = q; this.ring = ring; this.max = [10, 16, 20][q]; this.nb = [6, 10, 14][q]; this.A = Array.from({ length: this.max }, () => new Avatar(G.scene, q)); this.B = Array.from({ length: this.nb }, (_, i) => ({ id: 'b' + i, n: NOMS[i], lk: PNJ[i], x: 1e9, z: 0, a: 0, v: 0, wh: 0, w: 0, l: 0, t: i * 1.7, ph: i / this.nb * TAU, em: 4 + i * 3, pl: i < 3 })); this.rt = 0; this.near = []; this.real = 0; this.slow = 0; }
   /** Va cargando los demás patinetes cuando la partida ya está en marcha: no cuentan para empezar a jugar. */
   warm(t) { if (this.wm || t < 25) return; this.wm = 1; const L = this.q ? ['cotorra', 'tauro', 'senglar'] : ['cotorra']; (async () => { for (const id of L) { try { await need(id); } catch { return; } await new Promise(r => setTimeout(r, 2500)); } })(); }
   route(b) { const { C, P } = this.G, q = this.G.road(P.x, P.z, 45, 170); if (!q) return; const e = this.G.road(q.x, q.z, 300, 700); if (!e) return; const p = C.route(q.x, q.z, e.x, e.z); if (!p || p.length < 2) return; b.p = p; b.i = 0; b.s = 0; [b.x, b.z] = p[0]; b.a = Math.atan2(p[1][0] - p[0][0], p[1][1] - p[0][1]); b.v = 9; b.vm = 9.5 + Math.random() * 4.5; }

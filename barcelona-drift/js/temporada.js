@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { merge, paint, boxG, cyl } from './ciudad.js';
 import { t, eur } from './textos.js';
 import { PLACES, dayNo } from './datos.js';
+import { forma } from './postals.js';
 const P = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); return paint(g, c); }, sph = (r, x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 12, 9).scale(sx, sy, sz).translate(x, y, z), con = (r, h, x, y, z, n = 14) => new THREE.ConeGeometry(r, h, n).translate(x, y, z), tor = (r, q, x, y, z) => new THREE.TorusGeometry(r, q, 7, 20).translate(x, y, z);
 // id, primer día (mes*100+día), color de la luz, figura
 export const FESTES = [
@@ -34,7 +35,7 @@ export class Temporada {
   step(dt, tm) {
     const G = this.G, P = G.P; for (const o of this.L) { const m = this.M[o.i], got = this.has(o.i), d = Math.hypot(o.x - P.x, o.z - P.z); m.visible = !got && d < 420 && !G.C.mt.sub; if (!m.visible) continue; m.children[0].rotation.y = tm * 1.6; m.children[0].position.y = .12 + Math.sin(tm * 2.4) * .12; if (d > 2.7 || Math.abs(P.y - G.ground(o.x, o.z)) > 3.5) continue;
       this.s.m |= 1 << o.i; const n = this.n, fin = n >= this.L.length, v = PREMI[0]; m.visible = false; G.earn(v); G.prog.xp(80); G.burst(o.x, o.z); G.snd.coin(9); G.ui.pop(`${this.cosa} ${n}/${this.L.length} +${eur(v)}`, 'menta'); if (!this.s.vist) { this.s.vist = 1; G.prog.q.push([this.name, t('teH', this.cosa.toLowerCase())]); }
-      if (fin) { G.earn(PREMI[1]); const nou = !this.s.got.includes(this.f.id); if (nou) this.s.got.push(this.f.id); G.prog.q.push([t('teFin'), `+${eur(PREMI[1])}${nou ? ` · ${t('u_p')}: ${t('p_f_' + this.f.id)}` : ''}`]); G.snd.win(); G.happy(1); } G.keep();
+      if (fin) { G.earn(PREMI[1]); const nou = !this.s.got.includes(this.f.id); if (nou) this.s.got.push(this.f.id); if (!G.S.own.fenix || G.S.own.fenix.try) { G.S.own.fenix = {}; if (G.S.try?.id === 'fenix') G.S.try = null; G.prog.q.push([t('nouV'), forma('fenix', 0)]); } G.prog.q.push([t('teFin'), `+${eur(PREMI[1])}${nou ? ` · ${t('u_p')}: ${t('p_f_' + this.f.id)}` : ''}`]); G.snd.win(); G.happy(1); } G.keep();
     }
   }
 }

@@ -80,6 +80,8 @@ export class Postals {
 const FORMS = {
   gat: { es: ['Gato Callejero', 'Gato Arisco', 'Gran Gato del Raval'], en: ['Alley Cat', 'Feisty Cat', 'Big Cat of El Raval'] }, cotorra: { es: ['Cotorra', 'Cotorra Punk', 'Reina Cotorra'], en: ['Parakeet', 'Punk Parakeet', 'Parakeet Queen'] },
   gavina: { es: ['Gaviota', 'Gaviota Ladrona', 'Almirante del Puerto'], en: ['Seagull', 'Snack Thief', 'Admiral of the Harbour'] },
+  colom: { es: ['Paloma', 'Paloma Aviadora', 'Paloma de la Plaza'], en: ['Pigeon', 'Pilot Pigeon', 'Plaza Pigeon'] }, rata: { es: ['Rata', 'Rata de Alcantarilla', 'Rey de las Cloacas'], en: ['Rat', 'Sewer Rat', 'Sewer King'] },
+  goril: { es: ['Gorila Joven', 'Gorila Blanco', 'Rey de las Nieves'], en: ['Young Gorilla', 'White Gorilla', 'Snow King'] }, fenix: { es: ['Cría de Fénix', 'Fénix', 'Fénix de Fuego'], en: ['Phoenix Chick', 'Phoenix', 'Fire Phoenix'] },
   senglar: { es: ['Jabato', 'Jabalí', 'Bestia de Collserola'], en: ['Piglet', 'Wild Boar', 'Beast of the Hills'] }, tauro: { es: ['Tiburoncito', 'Tiburón', 'Megalodón'], en: ['Little Shark', 'Shark', 'Megalodon'] },
   ratpenat: { es: ['Murciélago', 'Murciélago Cazador', 'Rey de la Noche'], en: ['Bat', 'Hunter Bat', 'King of the Night'] }, drac: { es: ['Lagartija', 'Dragón', 'Dragón de Mosaico'], en: ['Gecko', 'Dragon', 'Mosaic Dragon'] },
 };

@@ -26,7 +26,7 @@ export class Guia {
       ['ev', () => ev.done || ev.run ? null : { a: ev.text(), b: () => ev.inZone() ? t('gEvZ') : rosa, to: () => ev.inZone() ? null : ev.spot(), p: () => ev.e.kind === 'd' ? ev.p / ev.e.goal : null, n: '+' + eur(PAY.event), ok: () => ev.done }],
       ['te', () => { const f = festa.L.filter(q => !festa.has(q.i)).sort((a, b) => D(a.x, a.z, P.x, P.z) - D(b.x, b.z, P.x, P.z))[0], n = festa.n; return f && { a: t('teG', festa.L.length, festa.cosa.toLowerCase()), b: rosa, to: [f.x, f.z], p: () => festa.n / festa.L.length, n: '+' + eur(PREMI[0]), ok: () => festa.n > n }; }],
       ['pos', () => { const q = aprop(P.x, P.z, S.p.pos || [], 1)[0]; return q && { a: t('gPos', q.n), b: rosa, to: [q.x, q.z], ok: () => S.p.pos?.includes(q.id) }; }],
-      ['buy', () => { const id = ORDER.find(v => !VEH[v].dia && VEH[v].price && !(S.own[v] && !S.own[v].try) && S.eur >= VEH[v].price); return id && { a: t('gBuy', forma(id, 0)), b: t(m ? 'gUpM' : 'gUpB'), go: 'garage', ok: () => S.own[id] && !S.own[id].try, cd: 300 }; }],
+      ['buy', () => { const id = ORDER.find(v => VEH[v].price && !(S.own[v] && !S.own[v].try) && S.eur >= VEH[v].price); return id && { a: t('gBuy', forma(id, 0)), b: t(m ? 'gUpM' : 'gUpB'), go: 'garage', ok: () => S.own[id] && !S.own[id].try, cd: 300 }; }],
       ['gl', () => { const c = goals.get(); return { a: c.txt, b: t('how_' + c.q.k), p: () => c.p / c.v, n: '+' + eur(c.pay), ok: () => c.done, val: () => goals.c === c || c.done, cd: 30 }; }],
       ['wk', () => { const n = week.s.t; return n > 2 ? null : { a: week.goalTxt, b: week.name, p: () => week.frac, n: '+' + eur(week.premi), ok: () => week.s.t > n }; }],
     ];
