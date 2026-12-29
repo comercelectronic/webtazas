@@ -66,6 +66,7 @@ const POSE = {
   sardana: b => { for (const [a, f, s] of [['ra', 'rf', 1], ['la', 'lf', -1]]) { b[a].rotation.set(0, 0, s * 1.35); b[f].rotation.set(0, 0, s * 1.25); } },
   foto: b => { b.ra.rotation.set(-1.25, 0, -.12); b.rf.rotation.x = -.95; b.la.rotation.set(-1.25, 0, .12); b.lf.rotation.x = -.95; b.head.rotation.x = -.18; },
   anim: b => { b.ra.rotation.set(-2.85, 0, .22); b.rf.rotation.x = -.15; b.la.rotation.set(-2.75, 0, -.25); b.lf.rotation.x = -.2; b.head.rotation.x = -.16; b.rl.rotation.z = .10; b.ll.rotation.z = -.10; },
+  cambrer: b => { b.ra.rotation.set(-.55, 0, .30); b.rf.rotation.x = -2.05; b.la.rotation.set(.15, 0, -.18); b.lf.rotation.x = -1.2; b.rl.rotation.x = -.22; b.ll.rotation.x = .20; b.head.rotation.y = .3; },
   music: b => { b.ra.rotation.set(-.65, 0, .15); b.rf.rotation.set(-1.45, 0, -.5); b.la.rotation.set(-.75, 0, -.5); b.lf.rotation.set(-1.25, 0, .3); b.head.rotation.set(.22, -.2, 0); },
 };
 const posed = {}; let pMat = null;
@@ -83,7 +84,9 @@ export function people(L, lod = '_q', cast = true) {
 }
 const KD = ['nil', 'vera', 'samir'];
 /** Gente de las terrazas. sit: [[[x,z], ry, semilla]…] */
-export const seated = (sit, h) => people(sit.flatMap(([[x, z], ry, q]) => [-1, 1].filter(s => rnd(q + s * 3 + 9) < .72).map(s => { const a = ry + Math.PI / 2 + (rnd(q) - .5) * .5, X = x + Math.sin(a) * .66 * s, Z = z + Math.cos(a) * .66 * s; return { x: X, y: h(X, Z) + .02, z: Z, a: a + (s > 0 ? Math.PI : 0), s: .97, pose: 'seu', kd: KD[(q + s + 9) % 3], r: q * 7 + s }; })));
+export const seated = (sit, h) => people(sit.flatMap(([[x, z], ry, q, busy = .8]) => [-1, 1].filter(s => rnd(q + s * 3 + 9) < busy).map(s => { const a = ry + Math.PI / 2 + (rnd(q) - .5) * .5, X = x + Math.sin(a) * .66 * s, Z = z + Math.cos(a) * .66 * s; return { x: X, y: h(X, Z) + .02, z: Z, a: a + (s > 0 ? Math.PI : 0), s: .97, pose: 'seu', kd: KD[(q + s + 9) % 3], r: q * 7 + s }; })));
+/** Camareros: camisa blanca, pantalón negro y la bandeja en alto. */
+let trayG = null, trayM = null; export const staff = (L, h) => { const W = L.map(([x, z, a, q]) => ({ x, y: h(x, z) + .02, z, a, pose: 'cambrer', kd: KD[q % 3], r: q * 5, o: { top: 0xf6f3ec, leg: 0x15151d } })), O = people(W); trayG ||= merge([P(new THREE.CylinderGeometry(.19, .17, .025, 12), 0xb9bec2), ...[[-.07, .05, 0xe0502a], [.06, .06, 0xf4d36a], [0, -.08, 0x8a2a1e]].map(([a, b, c]) => P(new THREE.CylinderGeometry(.032, .026, .13, 6).translate(a, .075, b), c))]); trayM ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .2 }); const im = new THREE.InstancedMesh(trayG, trayM, W.length), M = new THREE.Matrix4(); W.forEach((p, i) => { const c = Math.cos(p.a), s = Math.sin(p.a), u = -.30, v = .20; im.setMatrixAt(i, M.makeRotationY(p.a).setPosition(p.x + c * u + s * v, p.y + 1.53, p.z - s * u + c * v)); }); im.computeBoundingSphere(); O.push(im); return O; };
 // ---------- escenas fijas de la ciudad ----------
 export class Scenes {
   constructor(scene, city, q) {

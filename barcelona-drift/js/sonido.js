@@ -6,7 +6,7 @@ export class Sound {
     const g = v => { const q = x.createGain(); q.gain.value = v; return q; }; this.out = g(this.on ? .8 : 0); const cp = x.createDynamicsCompressor(); this.out.connect(cp).connect(x.destination); this.fx = g(1); this.fx.connect(this.out); this.mg = g(this.mus ? .34 : 0); this.mg.connect(this.out);
     const nb = this.nb = x.createBuffer(1, x.sampleRate * 2, x.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const loop = (f, q, t = 'bandpass') => { const s = x.createBufferSource(); s.buffer = nb; s.loop = true; const b = x.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; const k = g(0); s.connect(b).connect(k).connect(this.fx); s.start(); return { b, k }; };
-    this.skid = loop(1500, 3.5); this.skid2 = loop(2600, 6); this.wind = loop(500, .6); this.wat = loop(900, .5); this.tr = loop(130, .8); this.tr2 = loop(2300, 5);
+    this.skid = loop(1500, 3.5); this.skid2 = loop(2600, 6); this.wind = loop(500, .6); this.wat = loop(900, .5); this.tr = loop(130, .8); this.tr2 = loop(2300, 5); this.mu = loop(430, 4); this.mu2 = loop(980, 5);
     this.o1 = x.createOscillator(); this.o2 = x.createOscillator(); this.o1.type = 'sawtooth'; this.o2.type = 'square'; this.ef = x.createBiquadFilter(); this.ef.type = 'lowpass'; this.eg = g(0); const m2 = g(.4); this.o1.connect(this.ef); this.o2.connect(m2).connect(this.ef); this.ef.connect(this.eg).connect(this.fx); this.o1.start(); this.o2.start();
     this.so = x.createOscillator(); this.so.type = 'triangle'; this.sg = g(0); this.so.connect(this.sg).connect(this.fx); this.so.start(); this.bt = x.currentTime + .1; this.st = 0; this.crash = x.createWaveShaper();
   }
@@ -19,6 +19,8 @@ export class Sound {
   }
   /** Retumbo del tren y el aire que empuja. */
   train(k, v) { const x = this.x; if (!x) return; const t = x.currentTime; this.tr.k.gain.setTargetAtTime(k * (.10 + v * .012), t, .12); this.tr2.k.gain.setTargetAtTime(k * v * .004, t, .12); this.tr.b.frequency.setTargetAtTime(90 + v * 7, t, .1); }
+  /** Murmullo de terraza: voces que suben y bajan. */
+  murmur(k) { const x = this.x; if (!x) return; const t = x.currentTime, m = .6 + .4 * Math.sin(t * 5.1) * Math.sin(t * 1.7); this.mu.k.gain.setTargetAtTime(k * .075 * m, t, .08); this.mu2.k.gain.setTargetAtTime(k * .045 * (1.2 - m), t, .08); this.mu.b.frequency.setTargetAtTime(430 + Math.sin(t * 3.3) * 120, t, .06); this.mu2.b.frequency.setTargetAtTime(980 + Math.sin(t * 4.7) * 260, t, .06); }
   trainHorn() { for (const f of [311, 370, 466]) this.tone(f, .75, .07, 'sawtooth', f * .985); }
   siren(v) { if (!this.x) return; const t = this.x.currentTime; this.sg.gain.setTargetAtTime(v * .07, t, .15); this.so.frequency.setTargetAtTime(Math.sin(t * 2.6) > 0 ? 960 : 720, t, .02); }
   tone(f, d, v = .12, ty = 'triangle', to = f, w = 0, dst = this.fx) { const x = this.x; if (!x) return; const t = (w > 1e3 ? 0 : x.currentTime) + w, o = x.createOscillator(), g = x.createGain(); o.type = ty; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(dst); o.start(t); o.stop(t + d + .02); }

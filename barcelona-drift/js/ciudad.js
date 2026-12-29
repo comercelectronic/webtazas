@@ -105,6 +105,8 @@ export class City {
   chamfers() {
     this.octs = []; for (const A of this.areas) { if (A.t !== 11) continue; const p = A.r[0], n = p.length; let x = 0, z = 0; for (let i = 0; i < n; i += 2) { x += p[i]; z += p[i + 1]; } const b = this.box(p); x = (b[0] + b[2]) / 2; z = (b[1] + b[3]) / 2; const ch = []; for (let i = 0; i < n; i += 2) { const j = (i + 2) % n, dx = p[j] - p[i], dz = p[j + 1] - p[i + 1], l = Math.hypot(dx, dz); if (l < 7) continue; const mx = (p[i] + p[j]) / 2, mz = (p[i + 1] + p[j + 1]) / 2, ux = x - mx, uz = z - mz, d = Math.hypot(ux, uz); let nx = -dz / l, nz = dx / l; if (nx * ux + nz * uz < 0) { nx = -nx; nz = -nz; } if (d > 13 && d < 24 && (nx * ux + nz * uz) / d > .93) ch.push({ x: mx, z: mz, nx, nz, dx: dx / l, dz: dz / l, l }); } this.octs.push({ x, z, p, ch, id: Math.abs(x * 7 ^ z * 13) }); }
   }
+  /** ¿Pisa un carril bici o un paso de cebra? */
+  lineIn(x, z) { return this.cells[this.cell(x, z)].p.some(p => (p.t === 0 || p.t === 1) && this.lineDist(p.p, x, z) < 1.7); }
   oct(x, z) { for (const a of this.cells[this.cell(x, z)].a) if (a.t === 11 && this.pip(a.r[0], x, z)) return true; return false; }
   // ---------- rejillas ----------
   box(p) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); b = Math.min(b, p[i + 1]); d = Math.max(d, p[i + 1]); } return [a, b, c, d]; }
@@ -175,11 +177,11 @@ export class City {
     for (const e of D.e) if (e.cls === 8) { line(e.p); c.strokeStyle = map ? '#8a7a63' : '#a88c66'; c.lineWidth = Math.max(map ? 2 : 0, e.w * k); c.stroke(); if (lod) { c.strokeStyle = 'rgba(90,74,48,.35)'; c.lineWidth = .9 * k; c.stroke(); } }
     for (const e of D.e) if (e.cls === 7) { line(e.p); c.strokeStyle = map ? '#6b6488' : '#c4bbab'; c.lineWidth = e.w * k; c.stroke(); }
     if (lod) for (const e of D.e) if (e.cls < 7) { line(e.p); c.strokeStyle = '#d9d5cb'; c.lineWidth = (e.w + .55) * k; c.stroke(); }
-    for (const a of D.a) if (a.t === 11) { poly(a.r); if (lod) { c.strokeStyle = '#d9d5cb'; c.lineWidth = .6 * k; c.stroke(); } c.fillStyle = map ? '#b9b0cf' : '#5f5d5e'; c.fill(); }
     if (lod) for (const e of D.e) if (e.cls === 7 && this.names[e.nm] === 'La Rambla') { const o = {}; line(e.p); c.lineCap = 'butt'; c.strokeStyle = '#d3c9b8'; c.lineWidth = 12 * k; c.stroke(); c.strokeStyle = 'rgba(112,104,104,.62)'; c.lineWidth = .32 * k; for (let s = 0; s < e.len; s += 1.05) { this.at(e, s, o); c.beginPath(); for (let q = -6; q <= 6; q += .5) { const w = Math.sin(q * 1.6) * .42, x = (o.x - o.dz * q + o.dx * w - X) * k, z = (o.z + o.dx * q + o.dz * w - Z) * k; q > -6 ? c.lineTo(x, z) : c.moveTo(x, z); } c.stroke(); } c.lineCap = 'round'; }
-    for (let q = 6; q >= 0; q--) for (const e of D.e) if (e.cls === q) {
+    for (let q = 6; q >= 0; q--) { if (q === 4) for (const a of D.a) if (a.t === 11) { poly(a.r); if (lod) { c.strokeStyle = '#d9d5cb'; c.lineWidth = .6 * k; c.stroke(); } c.fillStyle = map ? '#b9b0cf' : '#5f5d5e'; c.fill(); }
+    for (const e of D.e) if (e.cls === q) {
       line(e.p); c.strokeStyle = map ? (q < 3 ? '#f2e6d0' : q < 5 ? '#b9b0cf' : '#857da3') : q === 5 ? '#938d86' : '#5f5d5e'; c.lineWidth = Math.max(map ? 2.2 : 0, e.w * k); c.stroke();
-    }
+    } }
     if (map) { for (const p of D.p) if (p.t === 1) { line(p.p); c.strokeStyle = '#2fe08a'; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = '#2a2540'; for (const b of D.b) { poly([b.p]); c.fill(); } c.lineCap = 'butt'; for (const e of D.t || []) { line(e.p); c.setLineDash([Math.max(3, 8 * k), Math.max(2, 6 * k)]); c.strokeStyle = '#ffd98a'; c.lineWidth = Math.max(1.2, 3.2 * k); c.stroke(); } c.setLineDash([]); return; }
     c.lineCap = 'butt';
     if (lod) for (const O of this.octs) {                              // chaflán: carga y descarga en amarillo y sitio para contenedores
