@@ -33,6 +33,8 @@ export class Sound {
   boost() { this.noise(.7, .22, 900, .7); this.tone(140, .5, .1, 'sawtooth', 420); }
   splash() { this.noise(.7, .35, 700, .5, 0, 'lowpass'); this.noise(.4, .16, 2400, .8, .05); }
   evolve() { for (let i = 0; i < 14; i++) this.tone(220 * 2 ** (i / 7), .16, .06 + i * .004, 'sawtooth', 230 * 2 ** (i / 7), i * .1); this.noise(1.5, .1, 3000, .5); [523, 659, 784, 1047].forEach(f => this.tone(f, 1.5, .09, 'triangle', f, 1.5)); this.noise(.8, .4, 200, .5, 1.5, 'lowpass'); }
+  beep(big) { const f = big ? 262 : 392 + Math.random() * 60; for (const w of big ? [0] : [0, .16]) { this.tone(f, big ? .5 : .11, .06, 'square', f, w); this.tone(f * 1.26, big ? .5 : .11, .05, 'square', f * 1.26, w); } }
+  zoom() { this.tone(150, .7, .10, 'sawtooth', 95); this.tone(301, .6, .05, 'square', 190); this.noise(.5, .10, 700, .8); }
   /** Voz de cada bestia: curva de tono con dos formantes. */
   horn(id) {
     const x = this.x; if (!x) return; const t = x.currentTime, V = { gat: [[0, 430], [.12, 760], [.3, 690], [.62, 380]], cotorra: [[0, 1500], [.07, 2300], [.13, 1300], [.2, 2500], [.3, 1500]], senglar: [[0, 105], [.09, 170], [.16, 90], [.26, 190], [.46, 80]], tauro: [[0, 60], [.3, 92], [.75, 46]], ratpenat: [[0, 2600], [.08, 3900], [.16, 2500], [.24, 4200], [.34, 2700]], drac: [[0, 70], [.16, 150], [.55, 120], [1.1, 44]] }[id] || [[0, 400], [.3, 300]], d = V.at(-1)[0];

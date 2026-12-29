@@ -57,7 +57,7 @@ export const free = g => g?.traverse(o => { if (o.isMesh && [g.userData.paint, g
 const flat = (g, h) => { const q = g.toNonIndexed(), c = new THREE.Color(h), n = q.attributes.position.count, a = new Float32Array(n * 3), N = new Float32Array(n * 3), Q = q.attributes.normal; for (let i = 0; i < n; i++) { a.set([c.r, c.g, c.b], i * 3); N.set([Q.getX(i), Q.getY(i), Q.getZ(i)], i * 3); } q.setAttribute('normal', new THREE.BufferAttribute(N, 3)); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); q.deleteAttribute('uv'); return q; };
 export function trafficGeo(id, lod = 'body', extra = []) {
   const k = 't_' + id, C = { dark: 0x17171c, chrome: 0x9da2ab, red: 0x9a0d0d, white: 0xf0f0ea }, det = []; for (const m in C) { const g = geo(`${k}/${lod}/${m}`); if (g) det.push(flat(g, C[m])); } for (const [p, m, c] of extra) { const g = geo(`${k}/${p}/${m}`); if (g) det.push(flat(g, c)); }
-  const e = geo(`${k}/${lod}/eye`); return { paint: geo(`${k}/${lod}/paint`), det: merge(det), glass: geo(`${k}/${lod}/glass`), eye: e && flat(e, 0xfff0c8), half: META[k].hl };
+  const e = geo(`${k}/${lod}/eye`); if (e) det.push(flat(e, 0xf4efdc)); return { paint: geo(`${k}/${lod}/paint`), det: merge(det), glass: geo(`${k}/${lod}/glass`), half: META[k].hl };
 }
 
 // coche aparcado: hay cientos a la vista, así que es una maqueta limpia de ~450 triángulos con las medidas del esculpido

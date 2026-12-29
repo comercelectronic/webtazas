@@ -93,23 +93,40 @@ export class Crowd {
   }
   spawn(p, x, z, far) {         // en la acera de una calle cercana
     if (p.lead) { const q = p.lead; if (q.x > 1e8) { p.x = 1e9; return; } p.x = q.x + Math.cos(q.a) * p.ox + Math.sin(q.a) * p.oz; p.z = q.z - Math.sin(q.a) * p.ox + Math.cos(q.a) * p.oz; p.a = q.a; return; }
-    const cs = this.c.cellsAt(x, z, 1); for (let k = 0; k < 6; k++) { const c = cs[Math.random() * cs.length | 0]; if (!c.e.length) continue; const e = c.e[Math.random() * c.e.length | 0]; if (e.cls === 8 || e.cls === 0) continue; const o = this.c.at(e, Math.random() * e.len), s = Math.random() < .5 ? 1 : -1, d = e.cls >= 5 ? (Math.random() - .5) * e.w * .8 : (e.w / 2 + 1.7 + Math.random() * 1.4) * s, X = o.x - o.dz * d, Z = o.z + o.dx * d, D = Math.hypot(X - x, Z - z); if (D > far || D < (this.boot ? 45 : 6) || this.c.inside(X, Z) || this.c.water(X, Z)) continue; p.x = X; p.z = Z; p.e = e; p.a = Math.atan2(o.dx, o.dz) + (Math.random() < .5 ? Math.PI : 0); p.j = p.k = 0; return; } p.x = 1e9;
+    p.cr = null; if (p.i % 4 === 1 && this.c.sig?.near.length) {        // espera en el semáforo y cruza cuando los coches paran
+      const H = this.c.sig.near, h = H[Math.random() * H.length | 0], D = Math.hypot(h.cx - x, h.cz - z); if (h.zebra && D < far && D > (this.boot ? 30 : 12)) { const s = Math.random() < .5 ? 1 : -1, w = h.w / 2 + 1.1 + Math.random() * .8, rx = -Math.cos(h.a), rz = Math.sin(h.a), u = (Math.random() - .5) * 1.8, ox = h.cx + Math.sin(h.a) * u, oz = h.cz + Math.cos(h.a) * u; if (!this.c.inside(ox + rx * w * s, oz + rz * w * s) && !this.c.inside(ox - rx * w * s, oz - rz * w * s)) { p.cr = { h, x1: ox - rx * w * s, z1: oz - rz * w * s, go: 0, d: w * 2 }; p.x = ox + rx * w * s; p.z = oz + rz * w * s; p.a = Math.atan2(-rx * s, -rz * s); p.j = p.k = 0; p.e = h.e; p.sd = s; return; } } }
+    const cs = this.c.cellsAt(x, z, 1); for (let k = 0; k < 6; k++) { const c = cs[Math.random() * cs.length | 0]; if (!c.e.length) continue; const e = c.e[Math.random() * c.e.length | 0]; if (e.cls === 8 || e.cls === 0) continue; const es = Math.random() * e.len, o = this.c.at(e, es), s = Math.random() < .5 ? 1 : -1, d = e.cls >= 5 ? (Math.random() - .5) * e.w * .8 : (e.w / 2 + 1.7 + Math.random() * 1.4) * s, X = o.x - o.dz * d, Z = o.z + o.dx * d, D = Math.hypot(X - x, Z - z); if (D > far || D < (this.boot ? 45 : 6) || this.c.inside(X, Z) || this.c.water(X, Z)) continue; const nr = this.c.near(X, Z, 9, 4); if (nr && nr.d < nr.e.w / 2 + .2) continue; p.x = X; p.z = Z; p.e = e; p.s0 = es; p.dir = Math.random() < .5 ? 1 : -1; p.off = d; p.a = Math.atan2(o.dx * p.dir, o.dz * p.dir); p.j = p.k = 0; return; } p.x = 1e9;
+  }
+  /** Engancha a la persona a la acera de su calle, por el lado en el que está. */
+  join(p) { const q = this.c.near(p.x, p.z, 16, 7); if (!q || q.e.cls === 0) { p.x = 1e9; return; } const o = this.c.at(q.e, q.s, {}); p.e = q.e; p.s0 = q.s; p.off = (p.z - o.z) * o.dx - (p.x - o.x) * o.dz; if (q.e.cls < 5) p.off = (p.off < 0 ? -1 : 1) * Math.max(Math.abs(p.off), q.e.w / 2 + 1.3); p.dir = Math.random() < .5 ? 1 : -1; }
+  /** Camina por la acera; en la esquina gira hacia su lado y da la vuelta a la manzana, sin cruzar a lo loco. */
+  walk(p, dt) {
+    const C = this.c; if (!p.e || p.dir === undefined) return this.join(p); const z0 = p.s0; p.s0 += p.dir * p.sp * dt; const o = this.O ||= {}, hd = p.e.sg?.[p.dir > 0 ? 1 : 0];
+    if (hd?.zebra && p.e.cls < 5) { const zs = p.dir > 0 ? p.e.len - hd.sb + 2.3 : hd.sb - 2.3; if ((z0 - zs) * (p.s0 - zs) <= 0 && Math.random() < .42) { C.at(p.e, zs, o); const w = p.e.w / 2 + 1.1 + Math.random() * .7, s = p.off > 0 ? -1 : 1; p.cr = { h: hd, x1: o.x - o.dz * w * s, z1: o.z + o.dx * w * s, go: 0, d: w * 2 }; if (C.inside(p.cr.x1, p.cr.z1)) p.cr = null; else return; } }
+    if ((p.i + this.fr) % 50 === 0) { const q = C.near(p.x, p.z, 8, 4); if (q && q.e !== p.e && q.d < q.e.w / 2 - .4 && Math.hypot(p.x - this.X, p.z - this.Z) > 22) { p.x = 1e9; return; } }
+    if (p.s0 > p.e.len || p.s0 < 0) {
+      C.at(p.e, p.dir > 0 ? p.e.len : 0, o); const tx = o.dx * p.dir, tz = o.dz * p.dir, side = p.off * p.dir > 0 ? 1 : -1, n = p.dir > 0 ? p.e.b : p.e.a; let b = null, bd = 0, ba = -9; for (const e of C.adj[n]) { if (e === p.e || e.cls === 0 || e.cls > 7 || e.len < 6) continue; const d = e.a === n ? 1 : -1, q = C.at(e, d > 0 ? 0 : e.len, {}), ux = q.dx * d, uz = q.dz * d, a = Math.atan2(ux * -tz + uz * tx, ux * tx + uz * tz) * side; if (Math.abs(a) < 2.8 && a > ba) { ba = a; b = e; bd = d; } }
+      if (b) { p.e = b; p.dir = bd; p.s0 = bd > 0 ? 0 : b.len; const m = b.cls >= 5 ? Math.min(Math.abs(p.off), b.w * .4) : b.w / 2 + 1.5 + p.r * 1.3; p.off = side * bd * m; } else { p.dir *= -1; p.s0 = Math.min(Math.max(p.s0, 0), p.e.len); }
+    }
+    C.at(p.e, p.s0, o); const tx = o.x - o.dz * p.off + o.dx * p.dir * 1.2 - p.x, tz = o.z + o.dx * p.off + o.dz * p.dir * 1.2 - p.z, d = Math.hypot(tx, tz); if (d > 14) return this.join(p); const v = Math.min(p.sp * (d > 2.6 ? 1.5 : 1) * dt, d); if (d > .1) { const a = Math.atan2(tx, tz); p.a += Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a)) * Math.min(1, dt * 7); p.x += tx / d * v; p.z += tz / d * v; }
+    if ((p.i + (this.fr | 0)) % 3 === 0) { const h = C.hit(p.x, p.z, .35); if (h) { p.x = h.x; p.z = h.z; if (p.e.cls < 5) p.off -= Math.sign(p.off) * Math.min(.05, Math.max(0, Math.abs(p.off) - p.e.w / 2 - .5)); else p.off *= .98; } }
   }
   flee(x, z, X, Z) { let b = null, bd = 30; for (const p of this.P) { if (p.lead) continue; const d = p.x > 1e8 ? 1e6 : Math.hypot(p.x - X, p.z - Z); if (d > bd && p.j <= 0) { bd = d; b = p; } } if (!b) return; const a = Math.atan2(x - X, z - Z) + (Math.random() - .5); b.x = x; b.z = z; b.a = a; b.jx = Math.sin(a) * 6; b.jz = Math.cos(a) * 6; b.j = .75; b.k = 0; }
   step(dt, X, Z, vx, vz, onDodge, onHit, yaw) {
-    const sp = Math.hypot(vx, vz), F = 105, C = this.c; let q = 0; for (const k in this.G) this.G[k].n = 0; this.acc?.begin();
+    this.fr = (this.fr | 0) + 1; this.X = X; this.Z = Z; const sp = Math.hypot(vx, vz), F = 105, C = this.c; let q = 0; for (const k in this.G) this.G[k].n = 0; this.acc?.begin();
     const fx = Math.sin(yaw ?? 0), fz = Math.cos(yaw ?? 0);
     for (const p of this.P) {
       const dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > F + 15) { if (p.lead ? p.lead.x < 1e8 : q++ < 3) this.spawn(p, X, Z, F); if (p.x > 1e8) continue; }
       else {
-        if (p.k > 0) p.k -= dt;
+        let mv = 1; if (p.k > 0) p.k -= dt;
         else {
           if (sp > 5 && p.j <= 0 && d < 1.7 + sp * (.42 - p.dis * .28) + (1 - p.dis) * 1.3 && dx * vx + dz * vz > 0) { const s = dx * vz - dz * vx > 0 ? 1 : -1, l = sp; p.jx = vz / l * s * 6.5; p.jz = -vx / l * s * 6.5; p.j = .75; p.a = Math.atan2(p.jx, p.jz); if (d < 3.4 + sp * .1) onDodge?.(p); }
           if (d < .62 && sp > 4 && onHit) { p.k = 2.6; p.j = 0; p.x += vx * .06; p.z += vz * .06; p.a = Math.atan2(-vx, -vz); onHit(p); }
           else if (p.j > 0) { p.j -= dt; p.x += p.jx * dt; p.z += p.jz * dt; const h = C.hit(p.x, p.z, .3); if (h) { p.x = h.x; p.z = h.z; } }
           else if (p.lead && p.lead.k <= 0) { const l = p.lead, tx = l.x + Math.cos(l.a) * p.ox + Math.sin(l.a) * p.oz, tz = l.z - Math.sin(l.a) * p.ox + Math.cos(l.a) * p.oz, ex = tx - p.x, ez = tz - p.z, e = Math.hypot(ex, ez); if (e > 14) { p.x = tx; p.z = tz; } else if (e > .04) { const v = Math.min(e * 2.2, l.sp + .9) * dt; p.x += ex / e * Math.min(v, e); p.z += ez / e * Math.min(v, e); } p.a += Math.atan2(Math.sin(l.a - p.a), Math.cos(l.a - p.a)) * Math.min(1, dt * 4); }
-          else { const a = p.a, nx = p.x + Math.sin(a) * p.sp * dt, nz = p.z + Math.cos(a) * p.sp * dt, h = C.hit(nx, nz, .35); if (h) { p.a += 1.8 + Math.random(); p.x = h.x; p.z = h.z; } else { p.x = nx; p.z = nz; } }
-          p.t += dt * (p.j > 0 ? 16 : p.sp * (p.who === 'corre' ? 3.6 : 4.6) / p.s);
+          else if (p.cr) { const c = p.cr, w = c.h.st === 2 && c.h.left > c.d / p.sp * .8 + .5; if (!c.go && !w) mv = 0; else { c.go = 1; const ex = c.x1 - p.x, ez = c.z1 - p.z, e = Math.hypot(ex, ez), v = p.sp * (c.h.st === 0 ? 1.8 : 1.15) * dt; p.a = Math.atan2(ex, ez); p.x += ex / e * v; p.z += ez / e * v; if (e < .5) { p.cr = null; this.join(p); } } }
+          else { this.walk(p, dt); }
+          p.t += dt * mv * (p.j > 0 ? 16 : p.sp * (p.who === 'corre' ? 3.6 : 4.6) / p.s);
         }
       }
       if (d > 15 && dx * fx + dz * fz < -4) continue;           // detrás de la cámara

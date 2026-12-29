@@ -1,5 +1,6 @@
 // Barcelona: lee datos/ciudad.bin y construye suelo, edificios, árboles y colisiones.
 import * as THREE from 'three';
+import { Signals } from './cruces.js';
 import { groundDetail } from './relieve.js';
 export const HALF = 6480, U = .2;
 const CH = 128, NC = 102, ORG = -6528, CELL = 16, NF = NC * CH / CELL;   // suelo
@@ -166,23 +167,30 @@ export class City {
     for (let q = 6; q >= 0; q--) for (const e of D.e) if (e.cls === q) {
       line(e.p); c.strokeStyle = map ? (q < 3 ? '#f2e6d0' : q < 5 ? '#b9b0cf' : '#857da3') : q === 5 ? '#938d86' : '#5f5d5e'; c.lineWidth = Math.max(map ? 2.2 : 0, e.w * k); c.stroke();
     }
-    if (map) { c.fillStyle = '#2a2540'; for (const b of D.b) { poly([b.p]); c.fill(); } return; }
+    if (map) { for (const p of D.p) if (p.t === 1) { line(p.p); c.strokeStyle = '#2fe08a'; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = '#2a2540'; for (const b of D.b) { poly([b.p]); c.fill(); } return; }
     c.lineCap = 'butt';
     if (lod) {
       for (const p of D.p) if (p.t === 5) { line(p.p); c.strokeStyle = '#8b857b'; c.lineWidth = 3 * k; c.setLineDash([.18 * k, .3 * k]); c.stroke(); c.setLineDash([]); }
       for (const e of D.e) {                                     // carriles
         if (e.cls > 4 || e.w < 5.5) continue; const n = Math.round(e.w / 3.2); if (n < 2) continue;
-        const t0 = this.deg[e.a] > 2 ? 10 : 0, t1 = this.deg[e.b] > 2 ? 10 : 0; if (e.len - t0 - t1 < 6) continue;
+        const g0 = e.sg?.[0], g1 = e.sg?.[1], t0 = g0 ? g0.sb : this.deg[e.a] > 2 ? 10 : 0, t1 = g1 ? g1.sb : this.deg[e.b] > 2 ? 10 : 0; if (e.len - t0 - t1 < 6) continue;
         for (let i = 1; i < n; i++) {
           const off = (i / n - .5) * e.w, mid = !e.one && Math.abs(off) < .4;
           c.beginPath(); let o = {}, first = true;
           for (let s = t0; ; s += 6) { const q = Math.min(s, e.len - t1); this.at(e, q, o); const x = (o.x - o.dz * off - X) * k, z = (o.z + o.dx * off - Z) * k; first ? c.moveTo(x, z) : c.lineTo(x, z); first = false; if (q >= e.len - t1) break; }
           c.strokeStyle = 'rgba(236,234,226,.85)'; c.lineWidth = .13 * k; c.setLineDash(mid ? [] : [2.6 * k, 3.6 * k]); c.stroke();
         } c.setLineDash([]);
-        if (t1 && e.cls < 5) { const o = this.at(e, e.len - t1 + 1), w = e.w / 2 - .3, u = e.one ? -w : 0; c.beginPath(); c.moveTo((o.x - o.dz * u - X) * k, (o.z + o.dx * u - Z) * k); c.lineTo((o.x - o.dz * w - X) * k, (o.z + o.dx * w - Z) * k); c.lineWidth = .4 * k; c.stroke(); }
+        if (t1 && !g1 && e.cls < 5) { const o = this.at(e, e.len - t1 + 1), w = e.w / 2 - .3, u = e.one ? -w : 0; c.beginPath(); c.moveTo((o.x - o.dz * u - X) * k, (o.z + o.dx * u - Z) * k); c.lineTo((o.x - o.dz * w - X) * k, (o.z + o.dx * w - Z) * k); c.lineWidth = .4 * k; c.stroke(); }
       }
     }
-    for (const p of D.p) if (p.t === 1) { line(p.p); c.strokeStyle = '#8c5548'; c.lineWidth = 2.4 * k; c.stroke(); if (lod) { c.strokeStyle = '#efe9dc'; c.lineWidth = 2.4 * k; c.globalAlpha = .9; c.lineWidth = .1 * k; c.setLineDash([1 * k, 1 * k]); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; } }
+    if (lod) for (const e of D.e) for (const h of e.sg || []) {       // línea de detención y, delante, la zona avanzada de las motos
+      if (!h) continue; const o = {}, dir = h.end ? 1 : -1, ln = (s, u, w, th, dash) => { this.at(e, h.end ? e.len - s : s, o); const f = q => [(o.x - o.dz * dir * q - X) * k, (o.z + o.dx * dir * q - Z) * k]; c.beginPath(); c.moveTo(...f(u)); c.lineTo(...f(w)); c.strokeStyle = 'rgba(243,241,234,.92)'; c.lineWidth = th * k; c.setLineDash(dash || []); c.stroke(); }, w1 = e.w / 2 - .3, w0 = e.one ? -w1 : .1; ln(h.sb, w0, w1, .42);
+      if (h.box) { ln(h.sb + h.box, w0, w1, .32); const n = Math.max(1, Math.round((w1 - w0) / 3.1)); for (let i = 0; i < n; i++) { const u = w0 + (i + .5) / n * (w1 - w0); this.at(e, h.end ? e.len - h.sb - h.box / 2 : h.sb + h.box / 2, o); c.save(); c.translate((o.x - o.dz * dir * u - X) * k, (o.z + o.dx * dir * u - Z) * k); c.rotate(Math.atan2(o.dz * dir, o.dx * dir) + Math.PI / 2); c.scale(k, k); c.strokeStyle = c.fillStyle = 'rgba(243,241,234,.85)'; c.lineWidth = .16; for (const q of [-.55, .55]) { c.beginPath(); c.arc(q, .35, .3, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.55, .3); c.lineTo(-.15, -.2); c.lineTo(.35, -.2); c.lineTo(.55, .3); c.moveTo(.35, -.2); c.lineTo(.3, -.6); c.lineTo(.1, -.65); c.lineWidth = .24; c.stroke(); c.restore(); } }
+    } c.setLineDash([]);
+    for (const p of D.p) if (p.t === 1) {                              // carril bici: rojo, con bordes, eje y pictogramas
+      line(p.p); if (lod) { c.strokeStyle = 'rgba(240,236,226,.9)'; c.lineWidth = 2.75 * k; c.stroke(); } c.strokeStyle = '#97473a'; c.lineWidth = (lod ? 2.5 : 2.6) * k; c.stroke(); if (!lod) continue; c.strokeStyle = 'rgba(243,238,226,.9)'; c.lineWidth = .1 * k; c.setLineDash([1 * k, 1.4 * k]); c.stroke(); c.setLineDash([]);
+      let acc = 9; for (let i = 2; i < p.p.length; i += 2) { const ax = p.p[i - 2], az = p.p[i - 1], dx = p.p[i] - ax, dz = p.p[i + 1] - az, l = Math.hypot(dx, dz) || 1; let s = acc; for (; s < l; s += 24) for (const q of [1, -1]) { const x = ax + dx / l * s - dz / l * .62 * q, z = az + dz / l * s + dx / l * .62 * q; c.save(); c.translate((x - X) * k, (z - Z) * k); c.rotate(Math.atan2(dz * q, dx * q) + Math.PI / 2); c.scale(k * .86, k * 1.25); c.strokeStyle = c.fillStyle = 'rgba(248,245,236,.95)'; c.lineWidth = .075; for (const w of [-.27, .27]) { c.beginPath(); c.arc(w, .2, .2, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.27, .2); c.lineTo(-.10, -.12); c.lineTo(.17, -.12); c.lineTo(.02, .2); c.closePath(); c.moveTo(.27, .2); c.lineTo(.15, -.24); c.lineTo(.28, -.26); c.moveTo(-.17, -.2); c.lineTo(-.03, -.2); c.stroke(); c.beginPath(); c.moveTo(0, -1.5); c.lineTo(.2, -1.12); c.lineTo(.06, -1.12); c.lineTo(.06, -.65); c.lineTo(-.06, -.65); c.lineTo(-.06, -1.12); c.lineTo(-.2, -1.12); c.fill(); c.restore(); } acc = s - l; }
+    }
     for (const p of D.p) if (p.t === 2 || p.t === 3) { if (p.t === 2) { line(p.p); c.strokeStyle = '#6d8a4a'; c.lineWidth = 2.8 * k; c.stroke(); } if (lod) { line(p.p); c.strokeStyle = '#3a3733'; c.lineWidth = 1.6 * k; c.stroke(); c.strokeStyle = p.t === 2 ? '#6d8a4a' : '#7c746b'; c.lineWidth = 1.4 * k; c.stroke(); } }
     if (lod) {
       for (const p of D.p) if (p.t === 0) { line(p.p); c.strokeStyle = 'rgba(243,241,234,.93)'; c.lineWidth = 3.4 * k; c.setLineDash([.5 * k, .5 * k]); c.stroke(); } c.setLineDash([]);
@@ -192,6 +200,8 @@ export class City {
   }
   canvas(w) { const c = document.createElement('canvas'); c.width = c.height = w; return c; }
   buildGround(low) {
+    for (const p of this.paths) if (p.t === 3) { let n = 0, m = 0; const q = p.p; for (let i = 2; i < q.length; i += 2) for (const u of [.25, .75]) { const r = this.near(q[i - 2] + (q[i] - q[i - 2]) * u, q[i - 1] + (q[i + 1] - q[i - 1]) * u, 14, 5); m++; if (r && r.d < r.e.w / 2) n++; } if (n > m * .2) p.t = -1; }      // vías que en realidad van en túnel bajo la calle
+    this.sig = new Signals(this);
     const lowC = this.canvas(low ? 2048 : 4096), S = NC * CH; this.paint(lowC.getContext('2d'), ORG, ORG, lowC.width / S, this.all, false);
     this.mapC = this.canvas(2048); this.Rn = low ? 330 : this.q < 2 ? 470 : 620; this.Rd = low ? 170 : this.q < 2 ? 230 : 360; this.paint(this.mapC.getContext('2d'), ORG, ORG, 2048 / S, this.all, false, true); this.mapK = 2048 / S; this.ORG = ORG;
     this.lowTex = new THREE.CanvasTexture(lowC); this.lowTex.colorSpace = THREE.SRGBColorSpace; this.lowTex.anisotropy = this.aniso || 4;
@@ -360,8 +370,9 @@ export class City {
     const T = this.S('trees'), V = this.view, vis = (x, z, w) => { if (!V) return false; const [a, b, c, d] = V, L = Math.hypot(c - a, d - b), u = ((x - a) * (c - a) + (z - b) * (d - b)) / L, v = Math.abs((x - a) * (d - b) - (z - b) * (c - a)) / L; return u > -12 && u < L && v < w + Math.max(0, u) * .16; };      // vista despejada desde la salida
     this.vis = vis; for (let i = 0; i < T.length; i += 2) if (!vis(T[i] * U, T[i + 1] * U, 5)) get(T[i] * U, T[i + 1] * U).t.push(T[i] * U, T[i + 1] * U);
     const o = {}; for (const e of this.edges) if (e.cls < 5 && e.len > 24) for (let s = 14; s < e.len - 8; s += 30) { this.at(e, s, o); const sd = (s / 30 | 0) % 2 ? 1 : -1, d = e.w / 2 + .9, x = o.x - o.dz * d * sd, z = o.z + o.dx * d * sd, q = this.near(x, z, 6, 6); if (q && q.d < q.e.w / 2 + .3 || this.inside(x, z) || vis(x, z, 4)) continue; get(x, z).l.push(x, z, Math.atan2(o.dz * sd, -o.dx * sd)); }
-    for (const e of this.edges) if ((e.cls === 4 || e.cls === 3) && e.w >= 6 && e.len > 34 && rnd(e.id * 7) < .62) { const sd = rnd(e.id) < .5 && !e.one ? -1 : 1; for (let s = 14; s < e.len - 13; s += 5.1) { if (rnd(e.id * 31 + s) < .42) continue; this.at(e, s, o); const d = e.w / 2 - .75, x = o.x - o.dz * d * sd, z = o.z + o.dx * d * sd; if (this.inside(x, z)) continue; get(x, z).pk.push([x, z, Math.atan2(o.dx * sd, o.dz * sd)]); } }
-    for (const [k, t] of [['signals', 0], ['bench', 1], ['bikes', 2], ['bins', 3], ['bus', 4], ['font', 5]]) { const P = this.S(k); for (let i = 0; i < P.length; i += 2) { const x = P[i] * U, z = P[i + 1] * U; if (this.inside(x, z)) continue; const n = this.near(x, z, 30, 6); let X = x, Zz = z, a = 0; if (n) { this.at(n.e, n.s, o); a = Math.atan2(o.dx, o.dz); if (t === 0) { const d = n.e.w / 2 + .5; X = o.x - o.dz * d; Zz = o.z + o.dx * d; } } get(X, Zz).pr.push([t, X, Zz, a]); } }
+    for (const e of this.edges) if ((e.cls === 4 || e.cls === 3) && e.w >= 6 && e.len > 34 && rnd(e.id * 7) < .62) { const sd = rnd(e.id) < .5 && !e.one ? -1 : 1; for (let s = 14; s < e.len - 13; s += 5.1) { if (rnd(e.id * 31 + s) < .42) continue; this.at(e, s, o); const d = e.w / 2 - .75, x = o.x - o.dz * d * sd, z = o.z + o.dx * d * sd; if (e.bk != null && Math.abs(e.bk - d * sd) < 2.3 || this.inside(x, z)) continue; get(x, z).pk.push([x, z, Math.atan2(o.dx * sd, o.dz * sd)]); } }
+    for (const h of this.sig.H) if (!this.inside(h.x, h.z)) get(h.x, h.z).pr.push([0, h.x, h.z, h.a]);
+    for (const [k, t] of [['bench', 1], ['bikes', 2], ['bins', 3], ['bus', 4], ['font', 5]]) { const P = this.S(k); for (let i = 0; i < P.length; i += 2) { const x = P[i] * U, z = P[i + 1] * U; if (this.inside(x, z)) continue; const n = this.near(x, z, 30, 6); let X = x, Zz = z, a = 0; if (n) { this.at(n.e, n.s, o); a = Math.atan2(o.dx, o.dz); } get(X, Zz).pr.push([t, X, Zz, a]); } }
     const lf = this.canvas(256), c = lf.getContext('2d'); for (let i = 0; i < 420; i++) { const a = rnd(i) * 6.28, d = Math.sqrt(rnd(i + 1)) * 112, g = 120 + rnd(i + 5) * 105 - d * .25; c.fillStyle = `rgb(${g * (.70 + rnd(i * 3) * .16) | 0},${g | 0},${g * .40 | 0})`; c.save(); c.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); c.rotate(rnd(i + 3) * 7); c.beginPath(); c.ellipse(0, 0, 13, 6.5, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(20,40,0,.25)'; c.lineWidth = 1.5; c.stroke(); c.restore(); }
     const lt = new THREE.CanvasTexture(lf); lt.colorSpace = THREE.SRGBColorSpace;
     this.leafM = new THREE.MeshStandardMaterial({ map: lt, alphaTest: .4, side: THREE.DoubleSide, roughness: .95, vertexColors: true, envMapIntensity: .4 }); this.leafM.onBeforeCompile = s => { s.uniforms.uT = this.uni.t; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz+=sin(uT*1.4+instanceMatrix[3][0]*.3+position.y*1.3+position.x)*.07;'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal*=faceDirection;'); }; this.woodM = new THREE.MeshStandardMaterial({ color: 0xa59c8c, roughness: 1, envMapIntensity: .6 }); this.woodM.onBeforeCompile = s => { s.uniforms.uNz = { value: this.noise }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=vec3(atan(position.z,position.x),position.y,instanceMatrix[3][0]);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;uniform sampler2D uNz;').replace('#include <map_fragment>', 'float bk=texture2D(uNz,vec2(vB.x*.012+vB.z*.13,vB.y*.012)).r;diffuseColor.rgb*=mix(vec3(.62,.60,.46),vec3(1.28,1.22,1.02),smoothstep(.46,.54,bk))*mix(.62,1.,smoothstep(0.,1.2,vB.y));'); };
@@ -379,7 +390,7 @@ export class City {
     this.metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .25 });
     this.lampG = merge([paint(cyl(.06, .1, 7, 6, 0, 3.5, 0), 0x3c4044), paint(boxG(1.7, .08, .1, .8, 7, 0), 0x3c4044), paint(boxG(.6, .1, .26, 1.6, 6.95, 0), 0xf5efdd)]);
     this.propG = [
-      merge([paint(cyl(.06, .08, 3.4, 6, 0, 1.7, 0), 0xe5b21b), paint(boxG(.32, .95, .28, 0, 3.1, 0), 0x202224), paint(boxG(.2, .2, .04, 0, 3.4, -.15), 0xd3322c), paint(boxG(.2, .2, .04, 0, 3.1, -.15), 0x6a4a10), paint(boxG(.2, .2, .04, 0, 2.8, -.15), 0x35d07a)]),
+      merge([paint(cyl(.06, .08, 3.4, 6, 0, 1.7, 0), 0xe5b21b), paint(boxG(.32, .95, .28, 0, 3.1, 0), 0x202224), ...[[3.4, 0x3a1512], [3.1, 0x352a0c], [2.8, 0x0e2f1e]].flatMap(([y, q]) => [paint(boxG(.21, .21, .03, 0, y - .03, -.15), q), paint(boxG(.26, .03, .16, 0, y + .10, -.20), 0x202224)])]),
       merge([paint(boxG(.5, .06, 1.7, 0, .45, 0), 0x9a6a3c), paint(boxG(.06, .5, 1.7, .25, .75, 0), 0x9a6a3c), paint(boxG(.45, .42, .08, 0, .22, .6), 0x333333), paint(boxG(.45, .42, .08, 0, .22, -.6), 0x333333)]),
       merge([paint(boxG(.5, 1.3, .3, 0, .65, -3.6), 0xd22730), ...[0, 1, 2, 3, 4, 5].flatMap(i => [paint(boxG(.12, .7, .3, .5, .35, -2.6 + i), 0x8a8d90), paint(new THREE.TorusGeometry(.32, .035, 5, 12).rotateY(Math.PI / 2).translate(0, .34, -2.6 + i).rotateY(0), 0x1b1b1b), paint(boxG(.06, .5, .6, 0, .72, -2.45 + i), 0xd22730)])]),
       merge([[0xe8c320, -2.6], [0x2d6fb5, -.9], [0x3f8f4a, .8], [0x8a5a33, 2.5]].map(([q, z]) => [paint(boxG(1.2, 1.4, 1.5, 0, .75, z), 0x7d8286), paint(boxG(1.25, .22, 1.52, 0, 1.52, z), q)]).flat()),
