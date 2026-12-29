@@ -16,7 +16,7 @@
 <div id="hud">
   <div id="izq">
     <button id="miniB" class="desnudo"><canvas id="mini" width="184" height="184"></canvas></button>
-    <div id="barrio"></div>
+    <div id="barrio"></div><div id="corones"><i></i><i></i><i></i></div>
     <div id="movil"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#6a35ff"/><path d="M8 48c0-10 7-15 16-15s16 5 16 15z" fill="#fff6e4"/><path d="m24 34-3 4 3 9 3-9z" fill="#ff5436"/><ellipse cx="24" cy="21" rx="10" ry="12" fill="#f0b48c"/><path d="M13 19c-1-9 5-13 11-13 7 0 12 4 11 12-2-4-5-5-11-5s-9 2-11 6z" fill="#3a2418"/><path d="M16 26c3-3 6-2 8-1 2-1 5-2 8 1-2 3-5 3-8 2-3 1-6 1-8-2z" fill="#3a2418"/><circle cx="20" cy="20" r="1.700" fill="#170f22"/><circle cx="28" cy="20" r="1.700" fill="#170f22"/><path d="m16.500 15.500 5.500 2M31.500 15.500l-5.500 2" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/><path d="M35 19v6c0 4-3 6-7 6" fill="none" stroke="#170f22" stroke-width="2.200"/><rect x="33" y="16" width="5" height="9" rx="2.500" fill="#170f22"/></svg><img alt=""><div><small></small><p></p></div></div>
     <div id="meta" class="ficha"><small></small><b></b><i class="barra"><i></i></i><em></em></div>
   </div>
@@ -26,9 +26,11 @@
   </div>
   <div id="der">
     <div id="din">0 €</div>
+    <div id="niv"><b id="nivN">1</b><i class="barra"><i></i></i></div><div id="bat"></div>
     <div id="evo"><img alt=""><i class="barra"><i></i></i><img alt=""></div>
     <div id="evento" class="ficha"><small></small><b></b><em></em></div>
     <div id="mini-bot">
+      <button id="bProg" data-k="T"><svg viewBox="0 0 24 24"><path d="m12 2 2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200 5.900 20.600l1.400-6.800L2.200 9.100l6.900-.8z"/></svg></button>
       <button id="bTaller" data-k="G"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6 6.4 21l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-2.9 2.9-2.6-.6-.6-2.6z"/></svg></button>
       <button id="bMapa" data-k="M"><svg viewBox="0 0 24 24"><path d="M9 3 3 5.5v15.6L9 18.6l6 2.4 6-2.4V3l-6 2.4zm0 2.3 6 2.4v11l-6-2.4z" fill-rule="evenodd"/></svg></button>
       <button id="bCam" data-k="C"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zm9 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></svg></button>
@@ -57,6 +59,7 @@
   <div id="barraC"><i class="barra"><i></i></i><small></small></div>
   <div id="pie">
     <div id="diaria" class="ficha"><small></small><ol></ol></div>
+    <div id="nivT" class="ficha" hidden><b class="disc"></b><b></b><i class="barra"><i></i></i><img alt=""><small></small></div>
     <div id="retoT" class="ficha"><small></small><b></b><em></em></div>
     <div id="vuelta" class="ficha"><img alt=""><b></b><i class="barra"><i></i></i></div>
   </div>
@@ -64,6 +67,7 @@
 </section>
 
 <section id="taller" class="panel" hidden></section>
+<section id="prog" class="panel" hidden></section>
 <section id="mapaG" class="panel" hidden><canvas></canvas><p></p><button class="cerrar"></button></section>
 <section id="pausa" class="panel" hidden></section>
 <section id="adios" class="panel" hidden></section>

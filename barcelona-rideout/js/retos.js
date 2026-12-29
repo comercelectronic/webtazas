@@ -36,7 +36,7 @@ export class Jobs {
   end(ok, why) {
     const G = this.G, c = this.cur, S = G.story; if (!c) return; c.m.free(); this.cur = null; this.fires = null; G.clearRoute(); G.ui.job(null); this.t = c.k === 'd' ? 1.6 : 4; if (c.k === 't') G.conv.clear();
     if (!ok) { G.snd.bad(); if (c.k === 'd' && !why) { const v = S.cold(); G.ui.toast(t('cold'), v && !S.coop ? t('coldB', eur(v)) : '', true); } else { S.rc = 0; G.ui.toast(t(why || 'jobKo'), '', true); } if (c.k === 'r') { G.conv.clear(); G.truce(20); } return; }
-    G.S.st.jobs = (G.S.st.jobs || 0) + 1; G.S.k.job = 1; G.count('job', 1); G.snd.win(); G.happy(c.k === 'r' ? 1 : .5);
+    G.S.st.jobs = (G.S.st.jobs || 0) + 1; G.S.k.job = 1; G.count('job', 1); G.prog.job(c.to); G.snd.win(); G.happy(c.k === 'r' ? 1 : .5);
     if (c.k === 'r') { G.earn(PAY.rideout); G.ui.toast(t('rideOk'), '+' + eur(PAY.rideout)); G.truce(45); S.rolled(G.conv.L.length + 1); setTimeout(() => G.conv.clear(), 5000); return; }
     if (c.k === 'd') { const p = S.paid(PAY.order, Math.round(PAY.tipSec * c.left), c.heat); G.earn(p.net); G.ui.toast('★'.repeat(p.st) + '☆'.repeat(5 - p.st), `+${eur(p.net)}${p.rc > 1 ? ' · ' + t('streak', p.rc) : ''}`); return; }
     const pay = Math.round((c.k === 'f' ? PAY.mission * 1.35 : PAY.mission) + PAY.tipSec * c.left); G.earn(pay); G.ui.toast(t('jobOk'), '+' + eur(pay));
@@ -57,11 +57,11 @@ export class Daily {
   text(e = this.e) { return e.kind === 'd' ? t('evD', e.goal, e.n) : t('evR', e.sec, e.n, e.fn); }
   inZone() { const e = this.e, { x, z } = this.G.P; if (e.kind !== 'd') return false; const bx = e.b[0] - e.a[0], bz = e.b[1] - e.a[1], k = clamp(((x - e.a[0]) * bx + (z - e.a[1]) * bz) / (bx * bx + bz * bz || 1), 0, 1); return dist(x, z, e.a[0] + bx * k, e.a[1] + bz * k) < e.r; }
   spot() { const e = this.e, C = this.G.C, p = e.kind === 'd' ? [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2] : e.from, q = C.near(p[0], p[1], 220, 7); return q ? [q.x, q.z] : p; }
-  win() { const G = this.G; G.S.evd = this.day; G.earn(PAY.event); G.ui.toast(t('evDone'), '+' + eur(PAY.event)); G.snd.win(); G.happy(1); this.run = null; this.m?.free(); this.m = null; if (G.routeBy === 'ev') G.clearRoute(); }
+  win() { const G = this.G; G.S.evd = this.day; G.earn(PAY.event); G.prog.xp(250); G.ui.toast(t('evDone'), '+' + eur(PAY.event)); G.snd.win(); G.happy(1); this.run = null; this.m?.free(); this.m = null; if (G.routeBy === 'ev') G.clearRoute(); }
   drift(m) { if (!this.done && this.e.kind === 'd' && this.inZone()) { this.p += m; if (this.p >= this.e.goal) this.win(); } }
   step(dt, tm) {
     const G = this.G, P = G.P, e = this.e, on = G.S.k.ev; this.refresh(); if (!on) { G.ui.event(null); return; } if (this.done) { G.ui.event({ a: t('evDone'), b: t('endsIn', ''), c: this.hms() }); return; }
-    if (e.kind === 'd') { const z = this.inZone(); G.ui.event({ a: z ? t('evZone', e.n) : t('todayEv'), b: this.text(), c: z || this.p ? `${Math.floor(this.p)} / ${e.goal} m` : '+' + eur(PAY.event) }); return; }
+    if (e.kind === 'd') { const z = this.inZone(); G.ui.event({ z, a: z ? t('evZone', e.n) : t('todayEv'), b: this.text(), c: z || this.p ? `${Math.floor(this.p)} / ${e.goal} m` : '+' + eur(PAY.event) }); return; }
     if (this.run) { const r = this.run; r.left -= dt; r.m.step(tm, G.cam); const d = dist(r.to[0], r.to[1], P.x, P.z); G.ui.job({ a: t('evRun', e.n), b: `${Math.round(d)} m`, t: clock(Math.max(0, r.left)), hurry: r.left < 10, dir: G.dir() }); if (d < 9) { r.m.free(); G.ui.job(null); G.clearRoute(); this.win(); } else if (r.left <= 0) { r.m.free(); this.run = null; G.ui.job(null); G.clearRoute(); G.ui.toast(t('jobKo'), '', true); G.snd.bad(); } return; }
     if (!this.m) { const [x, z] = this.spot(); this.m = new Marker(G.scene, 's', COL.s, 4).at(x, G.ground(x, z), z); } this.m.step(tm, G.cam); const d = dist(this.m.x, this.m.z, P.x, P.z); G.ui.event({ a: t('todayEv'), b: this.text(), c: '+' + eur(PAY.event) });
     if (d < 4.6 && P.on && !G.jobs.cur) { const q = G.C.near(e.to[0], e.to[1], 160, 8), to = q ? [q.x, q.z] : e.to; this.run = { to, left: e.sec, m: new Marker(G.scene, 'm', COL.s, 7).at(to[0], G.ground(...to), to[1]) }; this.m.free(); this.m = null; for (const j of [...G.jobs.L]) G.jobs.drop(j); G.route(to[0], to[1], HEX.s); G.ui.toast(t('evRun', e.n), clock(e.sec)); G.snd.coin(5); }
@@ -75,7 +75,7 @@ const GL = [
 export class Goals {
   constructor(G) { this.G = G; this.c = null; this.w = 0; }
   pick() { const G = this.G, n = G.S.goal | 0; let q, i = n, g = 0; do { q = GL[i++ % GL.length]; } while (g++ < 12 && ((q.need && !G.S.k[q.need]) || (q.sea && !(G.S.barrio && /Barceloneta|Port|Mediterrani|Fòrum|Vila/.test(G.S.barrio))) || (q.k === 'speed' && q.v(n) > G.topKmh() * .97))); const v = q.v(n); this.c = { q, v, p: 0, pay: Math.round((150 + Math.min(n, 30) * 22) / 10) * 10, txt: t('g_' + q.k, q.k === 'combo' ? eur(v) : v) }; }
-  add(k, v) { const c = this.c; if (!c || c.done || c.q.k !== k) return; c.p = c.q.best ? Math.max(c.p, v) : c.p + v; if (c.p >= c.v) { c.done = true; this.w = 2.2; this.G.earn(c.pay); this.G.ui.pop('+' + eur(c.pay), 'azul'); this.G.snd.coin(8); this.G.S.goal = (this.G.S.goal | 0) + 1; } }
-  step(dt) { if (!this.G.S.k.goals) return this.G.ui.goal(null); if (this.c?.done && (this.w -= dt) <= 0) this.c = null; if (!this.c) this.pick(); this.G.ui.goal({ txt: this.c.txt, pay: this.c.pay, p: this.c.p / this.c.v, done: this.c.done }); }
+  add(k, v) { this.G.prog.count(k, v); const c = this.c; if (!c || c.done || c.q.k !== k) return; c.p = c.q.best ? Math.max(c.p, v) : c.p + v; if (c.p >= c.v) { c.done = true; this.w = 2.2; this.G.earn(c.pay); this.G.ui.pop('+' + eur(c.pay), 'azul'); this.G.snd.coin(8); this.G.S.goal = (this.G.S.goal | 0) + 1; } }
+  step(dt) { if (!this.G.S.k.goals) return this.G.ui.goal(null); const pr = this.G.prog, m = this.G.S.k.mis && !(this.c?.done) && pr.active; if (m) { this.c = null; return this.G.ui.goal({ day: t('today', pr.done), txt: pr.mtxt(m), pay: m.pay, p: m.p / m.v }); } if (this.c?.done && (this.w -= dt) <= 0) this.c = null; if (!this.c) this.pick(); this.G.ui.goal({ txt: this.c.txt, pay: this.c.pay, p: this.c.p / this.c.v, done: this.c.done }); }
 }
 export const barrioAt = (x, z) => { let b = null, d = 1e12; for (const q of BARRIOS) { const e = (q.p[0] - x) ** 2 + (q.p[1] - z) ** 2; if (e < d) { d = e; b = q; } } return b.n; };

@@ -2,8 +2,8 @@
 import { $ } from './interfaz.js';
 export const I = { st: 0, gas: 0, brake: 0, drift: 0, hb: 0, nitro: 0, run: 0, x: 0, y: 0, touch: false, lx: 0, ly: 0 };
 const K = new Set(), T = { gas: 0, drift: 0, hb: 0, nitro: 0, sx: 0, sy: 0, e: 0 }; let ON = () => { }, act = () => true;
-const GAME = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'KeyC', 'KeyG', 'KeyM', 'KeyR', 'KeyH', 'Tab'];
-const ONE = { KeyE: 'e', KeyC: 'cam', KeyG: 'garage', KeyM: 'map', KeyR: 'reset', KeyH: 'horn', Escape: 'esc', KeyP: 'esc', KeyN: 'mute' };
+const GAME = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'KeyC', 'KeyG', 'KeyM', 'KeyR', 'KeyH', 'KeyT', 'Tab'];
+const ONE = { KeyE: 'e', KeyC: 'cam', KeyG: 'garage', KeyM: 'map', KeyT: 'prog', KeyR: 'reset', KeyH: 'horn', Escape: 'esc', KeyP: 'esc', KeyN: 'mute' };
 export function bind(on, active) {
   ON = on; act = active;
   addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (GAME.includes(e.code) && act()) e.preventDefault(); if (e.repeat) return; K.add(e.code); on('any', e.code); if (ONE[e.code]) on(ONE[e.code]); if (e.code === 'Space') on('hb'); if (e.code.startsWith('Shift')) on('drift'); });

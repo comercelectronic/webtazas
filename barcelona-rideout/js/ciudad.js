@@ -216,7 +216,7 @@ export class City {
   patch(X, Z, c, n) {
     const P = [], N = [], UV = [], UL = [], I = [], S = NC * CH, q = c / CELL, i0 = (X - ORG) / CELL, j0 = (Z - ORG) / CELL, H = (u, v) => this.HF[clamp(v, 0, NF) * (NF + 1) + clamp(u, 0, NF)], v = new THREE.Vector3();
     for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
-      const gi = i0 + a * q, gj = j0 + b * q; const ov = v => v === 0 ? -.05 : v === n ? .05 : 0; P.push(X + a * c + ov(a), H(gi, gj), Z + b * c + ov(b)); v.set(H(gi - q, gj) - H(gi + q, gj), 2 * c, H(gi, gj - q) - H(gi, gj + q)).normalize(); N.push(v.x, v.y, v.z);
+      const gi = i0 + a * q, gj = j0 + b * q; const ov = v => v === 0 ? -.12 : v === n ? .12 : 0; P.push(X + a * c + ov(a), H(gi, gj), Z + b * c + ov(b)); v.set(H(gi - q, gj) - H(gi + q, gj), 2 * c, H(gi, gj - q) - H(gi, gj + q)).normalize(); N.push(v.x, v.y, v.z);
       UV.push(a / n, 1 - b / n); UL.push((X + a * c - ORG) / S, 1 - (Z + b * c - ORG) / S);
       if (a < n && b < n) { const k = b * (n + 1) + a; I.push(k, k + n + 2, k + 1, k, k + n + 1, k + n + 2); }
     }
