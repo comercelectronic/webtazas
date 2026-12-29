@@ -29,19 +29,23 @@ name = lambda r: ((r.get('names') or {}).get('primary') or '')
 # ---------- calles por las que se circula ----------
 CLS = {'motorway':0,'trunk':0,'primary':1,'secondary':2,'tertiary':3,'residential':4,'unclassified':4,'living_street':5,'service':6,'pedestrian':7,'track':8}
 WID = [13, 13, 11, 8.5, 6.5, 5, 4, 7, 4.5]
-segs = load('segment'); names = ['']; nidx = {'':0}; nodes = {}; npos = []; edges = []; ways = []; drive = []; bad = {'is_tunnel','is_indoor','is_abandoned','is_under_construction'}
+WALK = {'footway','path','cycleway','steps','bridleway','unknown'}      # paseos con nombre: van a la red como clase 9 (ya se pintan en «paths»)
+segs = load('segment'); names = ['']; nidx = {'':0}; nodes = {}; npos = []; edges = []; ways = []; drive = []; low = []; tun = []; bad = {'is_tunnel','is_indoor','is_abandoned','is_under_construction'}
 use = collections.Counter()
-road = []
+road = []; RN = {name(s) for s in segs if s['class'] in CLS and not flags(s) & bad}      # nombres que ya tiene una calle
 for s in segs:
     c = s['class']
-    if s['subtype'] != 'road' or c not in CLS or flags(s) & bad: continue
-    if s['subclass'] in ('parking_aisle','driveway'): continue
+    walk = c in WALK and name(s) and name(s) not in RN and s['subclass'] not in ('sidewalk','crosswalk')
+    if s['subtype'] != 'road' or not (c in CLS or walk): continue
+    f = flags(s); t = 'is_tunnel' in f and c in CLS and CLS[c] < 6 and not f & {'is_indoor','is_abandoned','is_under_construction'}
+    if f & bad and not t: continue
+    if s['subclass'] in ('parking_aisle','driveway') and not name(s): continue
     g = geo(s)
     if not g.intersects(BOX): continue
     road.append((s, g))
     for k in s['connectors']: use[k['connector_id']] += 1
 for s, g in road:
-    k = CLS[s['class']]; w = WID[k]
+    k = CLS.get(s['class'], 9); w = WID[k] if k < 9 else 3; tn = 'is_tunnel' in flags(s)
     if s['subclass'] == 'link': w = 6
     for r in s['width_rules'] or []:
         if r['value'] and 2.5 <= r['value'] <= 30: w = r['value']
@@ -58,13 +62,53 @@ for s, g in road:
         for c, p in ((a, l.coords[0]), (b, l.coords[-1])):
             if c['connector_id'] not in nodes: nodes[c['connector_id']] = len(npos); npos.append(p)
             ids.append(nodes[c['connector_id']])
+        if tn: tun.append((ids, k, one, False, w, nidx[nm], l)); continue
         edges.append((ids, k, one, 'is_bridge' in flags(s), w, nidx[nm], l))
         if k < 6: drive.append(l.buffer(1.5))
+        else: low.append(l.buffer(1.5 if k < 9 else 1.1))
+# las calles sin nombre heredan el de la calle de la que son continuación
+for _ in range(6):
+    at = collections.defaultdict(list); ch = 0
+    for i, e in enumerate(edges):
+        for n in e[0]: at[n].append(i)
+    for i, e in enumerate(edges):
+        if e[5] or e[1] > 5: continue
+        c = [edges[j][5] for n in e[0] for j in at[n] if edges[j][5] and edges[j][1] == e[1]]
+        if c: edges[i] = e[:5] + (collections.Counter(c).most_common(1)[0][0], e[6]); ch += 1
+    if not ch: break
+# las islas de calles peatonales se enlazan con la red (en la realidad las une un paso de peatones)
+def comps():
+    par = list(range(len(npos)))
+    def fd(x):
+        while par[x] != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    for e in edges: par[fd(e[0][0])] = fd(e[0][1])
+    return [fd(i) for i in range(len(npos))]
+bw = STRtree([geo(r) for r in load('building')]); bwg = bw.geometries
+used = {n for e in edges for n in e[0]}
+for it in range(4):
+    C = comps(); main = collections.Counter(C[n] for n in used).most_common(1)[0][0]
+    mn_ = [n for n in used if C[n] == main]; mt = STRtree([shapely.Point(npos[n]) for n in mn_]); isl = collections.defaultdict(list); add = 0
+    for n in used:
+        if C[n] != main: isl[C[n]].append(n)
+    for ns in isl.values():
+        cand = sorted((math.dist(npos[n], npos[mn_[j]]), n, mn_[j]) for n in ns for j in mt.query(shapely.Point(npos[n]).buffer(60 + it*60)))
+        for d, a, b in cand[:40]:
+            l = shapely.LineString([npos[a], npos[b]])
+            if d < .5 or (it < 3 and sum(l.intersection(bwg[j]).length for j in bw.query(l)) > .5): continue
+            edges.append(([a, b], 9, False, False, 3, 0, l)); add += 1; break
+    print('islas', len(isl), 'enlazadas', add)
 o = []
 for (a, b), k, one, br, w, n, l in edges:
     o += [a, b, k | one << 4 | br << 5, qh(w), n, len(l.coords)]
     for x, y in l.coords: o += [q(x), q(y)]
 sec['edges'] = o
+print('nodos', len(npos), 'tramos', len(edges), 'túneles', len(tun), round(sum(e[6].length for e in tun)))
+o = []
+for (a, b), k, one, br, w, n, l in tun:
+    o += [a, b, k | one << 4, qh(w), n, len(l.coords)]
+    for x, y in l.coords: o += [q(x), q(y)]
+sec['tun'] = o
 sec['nodes'] = [v for p in npos for v in (q(p[0]), q(p[1]))]
 
 # ---------- pasos de cebra, carriles bici, paseos, vias ----------
@@ -106,10 +150,14 @@ print('agua', round(water.area), 'areas', collections.Counter(t for t, _ in ar))
 # ---------- edificios ----------
 B = load('building'); P = load('building_part'); parts = collections.defaultdict(list)
 for p in P: parts[p['building_id']].append(p)
-tr = STRtree(drive); o = []; nb = 0; allb = []; rep = {}
+tr = STRtree(drive); tl = STRtree(low); o = []; nb = 0; allb = []; rep = {}
 ROOF = {'pyramidal':1,'dome':2,'onion':2,'gabled':3,'hipped':3}
 def emit(g, h, mn, style, roof, rh):
     global nb
+    if mn <= 3:                              # lo que corta una calle se levanta (porche) o se recorta
+        cut = [t_[1][i] for t_ in ((tr, drive), (tl, low)) for i in t_[0].query(g) if t_[1][i].intersection(g).area > 4]
+        if cut and h > 6: mn = 4.8
+        elif cut: g = g.difference(shapely.union_all(cut).buffer(.4))
     for p in polys(g.simplify(.35)):
         if p.area < 14 and h < 60: continue
         r = ring(shapely.geometry.polygon.orient(p, 1).exterior)
@@ -149,7 +197,14 @@ for r in B:
     if h > 6:
         for i in tr.query(g):
             if drive[i].intersection(g).area > 12: mn = 4.8; break
+        if not mn:                       # pasajes y porches: la calle pasa por debajo
+            for i in tl.query(g):
+                if low[i].intersection(g).area > 8: mn = 4.8; break
     elif any(drive[i].intersection(g).area > 6 for i in tr.query(g)): continue
+    else:
+        cut = [low[i] for i in tl.query(g) if low[i].intersection(g).area > 3]
+        if cut: g = g.difference(shapely.union_all(cut).buffer(.4))
+        if g.is_empty: continue
     emit(g, h, mn, st, 2 if st == 10 else 0, 52 if st == 10 else 0)
 sec['bld'] = o; print('edificios', nb)
 

@@ -1,5 +1,5 @@
 // CrazyGames SDK v3 (solo si el juego corre dentro de CrazyGames) y guardado. Fuera de ahí todo sigue funcionando con localStorage.
-let K = null; const KEY = 'barna-beasts';
+let K = null; const KEY = 'barcelona-drift';
 export const cg = { on: false, info: null, hasAccounts: false, logged: false, mute: false };
 const go = f => { try { return K ? f(K) : undefined; } catch { return undefined; } };
 export async function initCG() {

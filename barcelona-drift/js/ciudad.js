@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Signals } from './cruces.js';
 import { groundDetail } from './relieve.js';
+import { Tunnels } from './tunels.js';
 export const HALF = 6480, U = .2;
 const CH = 128, NC = 102, ORG = -6528, CELL = 16, NF = NC * CH / CELL;   // suelo
 const BC = 256;                                                        // edificios y árboles
@@ -20,6 +21,7 @@ export class City {
     this.relief(S('height')); this.graph(S('nodes'), S('edges'));
     this.paths = this.lines(S('paths')); this.areas = this.polys(S('areas')); this.readBuildings(S('bld'));
     this.gridPaint(); this.walls = new Map(); this.key = (x, z) => ((x + 8000) >> 4) * 2000 + ((z + 8000) >> 4);
+    this.low1 = false; this.tn = new Tunnels(this); this.gridTun();
   }
   // ---------- relieve ----------
   relief(H) {
@@ -32,7 +34,9 @@ export class City {
       f[j * (NF + 1) + i] = s;
     }
   }
-  h(x, z) {
+  // altura para quien circula: con low1 (el jugador va por un túnel) es la calzada de abajo; en las rampas, la rampa
+  h(x, z) { if (!this.tn) return this.hr(x, z); if (this.low1) { const y = this.tn.y(x, z); if (y != null) return y; } return this.hr(x, z) - this.tn.ramp(x, z); }
+  hr(x, z) {
     const u = clamp((x - ORG) / CELL, 0, NF - .001), v = clamp((z - ORG) / CELL, 0, NF - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * (NF + 1) + i, f = this.HF;
     const p = f[k], q = f[k + 1], r = f[k + NF + 1], s = f[k + NF + 2];
     return a > b ? p + (q - p) * a + (s - q) * b : p + (r - p) * b + (s - r) * a;
@@ -67,7 +71,7 @@ export class City {
   }
   route(x0, z0, x1, z1) {        // Dijkstra con montículo; un patinete puede ir en contra dirección
     const A = this.near(x0, z0, 200), B = this.near(x1, z1, 200); if (!A || !B) return [[x0, z0], [x1, z1]];
-    const D = new Float32Array(this.nn).fill(1e9), from = new Int32Array(this.nn).fill(-1), H = [];
+    const D = new Float32Array(this.nn).fill(1e9), from = new Array(this.nn), H = [];
     const push = (d, n) => { let i = H.length; H.push([d, n]); while (i) { const p = i - 1 >> 1; if (H[p][0] <= H[i][0]) break;[H[p], H[i]] = [H[i], H[p]]; i = p; } };
     const pop = () => { const r = H[0], l = H.pop(); if (H.length) { H[0] = l; let i = 0; for (; ;) { let c = i * 2 + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= H[i][0]) break;[H[c], H[i]] = [H[i], H[c]]; i = c; } } return r; };
     const g = n => Math.hypot(this.nx(n) - x1, this.nz(n) - z1);
@@ -75,11 +79,11 @@ export class City {
     const done = new Uint8Array(this.nn);
     while (H.length) {
       const n = pop()[1]; if (done[n]) continue; done[n] = 1; if (n === B.e.a || n === B.e.b) { B.n = n; break; }
-      for (const e of this.adj[n]) { const m = e.a === n ? e.b : e.a, d = D[n] + e.len * (e.cls === 6 ? 1.4 : e.cls === 0 ? 1.3 : 1); if (d < D[m]) { D[m] = d; from[m] = e.id; push(d + g(m), m); } }
+      for (const e of this.tn.adj.has(n) ? [...this.adj[n], ...this.tn.adj.get(n)] : this.adj[n]) { const m = e.a === n ? e.b : e.a, d = D[n] + e.len * (e.cls === 6 ? 1.4 : e.cls === 9 ? 1.6 : e.cls === 0 ? 1.3 : 1); if (d < D[m]) { D[m] = d; from[m] = e; push(d + g(m), m); } }
     }
     if (B.n === undefined) return [[x0, z0], [x1, z1]];
     const out = [[x1, z1], [B.x, B.z]]; let n = B.n;
-    while (from[n] >= 0) { const e = this.edges[from[n]], fwd = e.b === n, p = e.p, m = p.length / 2; for (let k = 0; k < m; k++) { const i = fwd ? m - 1 - k : k; out.push([p[i * 2], p[i * 2 + 1]]); } n = fwd ? e.a : e.b; }
+    while (from[n]) { const e = from[n], fwd = e.b === n, p = e.p, m = p.length / 2; for (let k = 0; k < m; k++) { const i = fwd ? m - 1 - k : k; out.push([p[i * 2], p[i * 2 + 1]]); } n = fwd ? e.a : e.b; }
     out.push([A.x, A.z]); return out.reverse();
   }
   lines(P) { const o = []; for (let i = 0; i < P.length;) { const t = P[i], n = P[i + 1], p = new Float32Array(n * 2); i += 2; for (let k = 0; k < n * 2; k++) p[k] = P[i++] * U; o.push({ t, p }); } return o; }
@@ -109,6 +113,7 @@ export class City {
     for (const e of this.blds) { e.bb = this.box(e.p); add('b', e, e.bb, 3); }
     this.all = { e: this.edges, p: this.paths, a: this.areas, b: this.blds };
   }
+  gridTun() { for (const c of this.cells) c.t = []; for (const e of this.tn.E) if (!e.gap) { const s = new Set(); for (let k = 0; k < e.p.length; k += 2) s.add(this.cell(e.p[k], e.p[k + 1])); for (const c of s) this.cells[c].t.push(e); } this.all.t = this.tn.E.filter(e => !e.gap); }
   put(k, v) { const a = this.walls.get(k); a ? a.push(v) : this.walls.set(k, [v]); }
   solid(b) {            // paredes en celdas de 16 m
     if (b.mn > 3) return; const p = b.p, n = p.length;
@@ -119,7 +124,7 @@ export class City {
     }
   }
   hit(x, z, r, cb) {       // empuja el círculo fuera de las paredes; devuelve la posición corregida
-    let nx = 0, nz = 0, any = false;
+    if (this.low1) return this.tn.hit(x, z, r); let nx = 0, nz = 0, any = false;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
       const L = this.walls.get(this.key(x + a * 16, z + b * 16)); if (!L) continue;
       for (let i = L.length - 1; i >= 0; i--) {
@@ -134,9 +139,10 @@ export class City {
     if (!any) return null; const l = Math.hypot(nx, nz) || 1; return { x, z, nx: nx / l, nz: nz / l };
   }
   breakProp(w) { w.gone = true; const M = new THREE.Matrix4().makeScale(0, 0, 0); for (const im of w.ims || [w.im]) { im.setMatrixAt(w.i, M); im.instanceMatrix.needsUpdate = true; } }
-  inside(x, z) { for (const b of this.cells[this.cell(x, z)].b) { if (b.mn > 3 || x < b.bb[0] || x > b.bb[2] || z < b.bb[1] || z > b.bb[3]) continue; if (this.pip(b.p, x, z)) return b; } return null; }
+  inside(x, z) { if (this.low1) { const q = this.tn.near(x, z); return !q || q.m > -.4 && !this.tn.ramp(x, z); } for (const b of this.cells[this.cell(x, z)].b) { if (b.mn > 3 || x < b.bb[0] || x > b.bb[2] || z < b.bb[1] || z > b.bb[3]) continue; if (this.pip(b.p, x, z)) return b; } return null; }
   pip(p, x, z) { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c; }
   water(x, z) {
+    if (this.low1) return false;
     let w = false; for (const a of this.cells[this.cell(x, z)].a) if (a.t === 9 && this.pip(a.r[0], x, z) && !a.r.slice(1).some(r => this.pip(r, x, z))) { w = true; break; }
     if (!w) return x > 2000 && z > 2000 && (Math.abs(x) > 6490 || Math.abs(z) > 6490); const n = this.near(x, z, 14); return !(n && n.d < n.e.w / 2 + 1.5) && !this.cells[this.cell(x, z)].p.some(p => p.t < 6 && this.lineDist(p.p, x, z) < 2.5);
   }
@@ -167,7 +173,7 @@ export class City {
     for (let q = 6; q >= 0; q--) for (const e of D.e) if (e.cls === q) {
       line(e.p); c.strokeStyle = map ? (q < 3 ? '#f2e6d0' : q < 5 ? '#b9b0cf' : '#857da3') : q === 5 ? '#938d86' : '#5f5d5e'; c.lineWidth = Math.max(map ? 2.2 : 0, e.w * k); c.stroke();
     }
-    if (map) { for (const p of D.p) if (p.t === 1) { line(p.p); c.strokeStyle = '#2fe08a'; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = '#2a2540'; for (const b of D.b) { poly([b.p]); c.fill(); } return; }
+    if (map) { for (const p of D.p) if (p.t === 1) { line(p.p); c.strokeStyle = '#2fe08a'; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = '#2a2540'; for (const b of D.b) { poly([b.p]); c.fill(); } c.lineCap = 'butt'; for (const e of D.t || []) { line(e.p); c.setLineDash([Math.max(3, 8 * k), Math.max(2, 6 * k)]); c.strokeStyle = '#ffd98a'; c.lineWidth = Math.max(1.2, 3.2 * k); c.stroke(); } c.setLineDash([]); return; }
     c.lineCap = 'butt';
     if (lod) {
       for (const p of D.p) if (p.t === 5) { line(p.p); c.strokeStyle = '#8b857b'; c.lineWidth = 3 * k; c.setLineDash([.18 * k, .3 * k]); c.stroke(); c.setLineDash([]); }
@@ -237,17 +243,17 @@ export class City {
   }
   tile(i, j) {            // mosaico de minimapa: 256 m a 1 px/m
     const T = this.tiles ||= new Map(), k = j * 100 + i; let t = T.get(k); if (t) return t; if (i < 0 || j < 0 || i >= NC / 2 || j >= NC / 2) return null;
-    const D = { e: new Set(), p: new Set(), a: new Set(), b: new Set() }; for (const o of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = this.cells[(j * 2 + o[1]) * NC + i * 2 + o[0]]; for (const q in D) for (const e of c[q]) D[q].add(e); }
+    const D = { e: new Set(), p: new Set(), a: new Set(), b: new Set(), t: new Set() }; for (const o of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = this.cells[(j * 2 + o[1]) * NC + i * 2 + o[0]]; for (const q in D) for (const e of c[q]) D[q].add(e); }
     for (const q in D) D[q] = [...D[q]]; const a = new Map(this.areas.map((v, n) => [v, n])); D.a.sort((u, v) => a.get(u) - a.get(v));
     t = this.canvas(256); this.paint(t.getContext('2d'), ORG + i * 256, ORG + j * 256, 1, D, false, true); if (T.size > 60) T.delete(T.keys().next().value); T.set(k, t); return t;
   }
   groundMat(tex, far) {
     const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .93, metalness: 0 });
     m.onBeforeCompile = s => {
-      s.uniforms.uP = this.uP; s.uniforms.uT = this.uni.t; s.uniforms.uNz = { value: this.noise }; s.uniforms.uN = this.uni.n; s.uniforms.uSky = this.uni.sky; s.uniforms.uDt = { value: this.det };
+      s.uniforms.uP = this.uP; s.uniforms.uT = this.uni.t; s.uniforms.uNz = { value: this.noise }; s.uniforms.uN = this.uni.n; s.uniforms.uSky = this.uni.sky; s.uniforms.uDt = { value: this.det }; s.uniforms.uRn = this.tn.u.n; s.uniforms.uRa = this.tn.u.a; s.uniforms.uRw = this.tn.u.w;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform vec3 uP;uniform float uT,uN;uniform sampler2D uNz;uniform vec3 uSky;uniform sampler2D uDt;float gWat,gRg;vec2 gWn,gDn;')
-        .replace('#include <map_fragment>', (far ? 'if(distance(vW.xz,uP.xy)<uP.z)discard;' : '') + `vec4 g=texture2D(map,vMapUv);gWat=1.-smoothstep(.35,.65,g.a);vec3 gc=g.rgb/max(g.a,.02);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform vec3 uP;uniform float uT,uN;uniform sampler2D uNz;uniform vec3 uSky;uniform sampler2D uDt;uniform int uRn;uniform vec4 uRa[24];uniform float uRw[24];float gWat,gRg;vec2 gWn,gDn;')
+        .replace('#include <map_fragment>', 'for(int i=0;i<24;i++){if(i>=uRn)break;vec2 d=uRa[i].zw-uRa[i].xy,q=vW.xz-uRa[i].xy;float l=length(d);d/=l;float t=dot(q,d);if(t>0.&&t<l&&abs(q.y*d.x-q.x*d.y)<uRw[i])discard;}' + (far ? 'if(distance(vW.xz,uP.xy)<uP.z)discard;' : '') + `vec4 g=texture2D(map,vMapUv);gWat=1.-smoothstep(.35,.65,g.a);vec3 gc=g.rgb/max(g.a,.02);
           float ds=distance(cameraPosition,vW),nr=1.-smoothstep(12.,60.,ds);
           float n1=texture2D(uNz,vW.xz*.55).r,n2=texture2D(uNz,vW.xz*.021).r,n3=texture2D(uNz,vW.xz*.13).r;
           gc*=.80+.28*n2+.14*n3; gc*=1.+(n1-.5)*.16*nr;

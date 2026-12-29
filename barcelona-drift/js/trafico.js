@@ -37,7 +37,7 @@ export class Traffic {
   }
   next(c) {                     // siguiente calle al llegar a un cruce
     const n = c.dir > 0 ? c.e.b : c.e.a, o = this.c.at(c.e, c.dir > 0 ? c.e.len : 0, {}), L = []; for (const e of this.c.adj[n]) { if (e.cls > 5) continue; for (const d of e.a === n ? [1] : [-1]) { if (d < 0 && e.one) continue; if (e === c.e) continue; const p = this.c.at(e, d > 0 ? 0 : e.len, {}), dt = (o.dx * p.dx + o.dz * p.dz) * d * c.dir; if (dt > -.7) L.push([e, d, Math.max(.05, dt + .5) * (e.cls < 4 ? 1.6 : 1)]); } }
-    if (!L.length) { if (!c.e.one) { c.dir *= -1; c.off = this.lane(c.e, c.dir); return true; } return false; } let r = Math.random() * L.reduce((s, q) => s + q[2], 0); for (const [e, d, w] of L) { r -= w; if (r <= 0) { const same = e.one === c.e.one && Math.abs(e.w - c.e.w) < 1; c.e = e; c.dir = d; c.s = d > 0 ? 0 : e.len; if (!same) c.off = this.lane(e, d); return true; } } return false;
+    if (!L.length) { if (this.c.tn.adj.has(n)) return false; if (!c.e.one) { c.dir *= -1; c.off = this.lane(c.e, c.dir); return true; } return false; } let r = Math.random() * L.reduce((s, q) => s + q[2], 0); for (const [e, d, w] of L) { r -= w; if (r <= 0) { const same = e.one === c.e.one && Math.abs(e.w - c.e.w) < 1; c.e = e; c.dir = d; c.s = d > 0 ? 0 : e.len; if (!same) c.off = this.lane(e, d); return true; } } return false;
   }
   hitCar(c, ix, iz, sp) { c.mode = 'phys'; c.vx = ix; c.vz = iz; c.sp = sp; c.t = 0; }
   step(dt, P) {                 // P: x z v phi seen water on
