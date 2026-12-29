@@ -19,6 +19,11 @@ export const token = async () => { try { return cg.logged ? await K.user.getUser
 export const sala = (s, priv) => go(k => s ? k.game.updateRoom({ roomId: s, isJoinable: !!priv, ...(priv ? { inviteParams: { sala: s } } : {}) }) : k.game.leftRoom());
 export const convidat = () => go(k => k.game.inviteParams) || null, onConvida = f => go(k => k.game.addJoinRoomListener(f));
 export const enllac = s => go(k => k.game.inviteLink({ sala: s })) || (() => { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('sala', s); return u.href; })();
+/** Anuncio con premio. Apagado en el primer lanzamiento (Basic Launch no admite anuncios): al pasar a Full Launch, poner ANUNCIS a true y ya está. */
+export const ANUNCIS = false || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]anuncis\b/.test(location.search);
+export const anunci = () => ANUNCIS && !!K;
+/** Pide el anuncio y dice si se ha visto entero. para(true/false) calla y congela el juego mientras dura. */
+export const premiat = para => new Promise(ok => { let fet = false; const fi = v => { if (fet) return; fet = true; para(false); ok(v); }; try { para(true); K.ad.requestAd('rewarded', { adStarted() { }, adFinished: () => fi(true), adError: () => fi(false) }); } catch { fi(false); } });
 const parse = s => { try { return JSON.parse(s) || null; } catch { return null; } };
 export function load() { let a = null, b = null; try { a = parse(localStorage.getItem(KEY)); } catch { /* bloqueado */ } b = parse(go(k => k.data.getItem(KEY)) || 'null'); return !a ? b : !b ? a : (b.tot || 0) >= (a.tot || 0) ? b : a; }
 let last = ''; export function save(o) { const s = JSON.stringify(o); if (s === last) return; last = s; try { localStorage.setItem(KEY, s); } catch { /* lleno o bloqueado */ } go(k => k.data.setItem(KEY, s)); }
