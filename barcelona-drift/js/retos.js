@@ -40,10 +40,10 @@ export class Jobs {
   end(ok, why) {
     const G = this.G, c = this.cur, S = G.story; if (!c) return; c.m.free(); this.cur = null; if (c.k === 'v') G.lones(null, ok); this.fires = null; G.clearRoute(); G.ui.job(null); this.t = c.k === 'd' ? 1.6 : 4; if (c.k === 't') G.conv.clear();
     if (!ok) { G.snd.bad(); if (c.k === 'd' && !why) { const v = S.cold(); G.ui.toast(t('cold'), v && !S.coop ? t('coldB', eur(v)) : '', true); } else { S.rc = 0; G.ui.toast(t(why || 'jobKo'), '', true); } if (c.k === 'r') { G.conv.clear(); G.truce(20); } return; }
-    G.S.st.jobs = (G.S.st.jobs || 0) + 1; G.S.k.job = 1; G.count('job', 1); G.prog.job(c.to); G.snd.win(); G.happy(c.k === 'r' ? 1 : .5);
+    const X = G.rush() * G.week.mult('job'); G.week.add('job', 1); G.S.st.jobs = (G.S.st.jobs || 0) + 1; G.S.k.job = 1; G.count('job', 1); G.prog.job(c.to); G.snd.win(); G.happy(c.k === 'r' ? 1 : .5);
     if (c.k === 'r') { G.earn(PAY.caravana); G.ui.toast(t('rideOk'), '+' + eur(PAY.caravana)); G.truce(45); S.rolled(G.conv.L.length + 1); setTimeout(() => G.conv.clear(), 5000); return; }
-    if (c.k === 'd') { const p = S.paid(PAY.order, Math.round(PAY.tipSec * c.left), c.heat); G.earn(p.net); G.ui.toast('★'.repeat(p.st) + '☆'.repeat(5 - p.st), `+${eur(p.net)}${p.rc > 1 ? ' · ' + t('streak', p.rc) : ''}`); return; }
-    const pay = Math.round((c.k === 'f' ? PAY.mission * 1.35 : c.k === 'v' ? PAY.mission * 1.6 : PAY.mission) + PAY.tipSec * c.left); G.earn(pay); if (c.k === 'v') { const n = S.painted(); G.ui.toast(n < 3 ? t('v_n', n) : n === 3 ? t('v_win') : t('jobOk'), '+' + eur(pay)); return; } G.ui.toast(t('jobOk'), '+' + eur(pay));
+    if (c.k === 'd') { const p = S.paid(PAY.order * X, Math.round(PAY.tipSec * c.left * X), c.heat); G.earn(p.net); G.ui.toast('★'.repeat(p.st) + '☆'.repeat(5 - p.st), `+${eur(p.net)}${p.rc > 1 ? ' · ' + t('streak', p.rc) : ''}`); return; }
+    const pay = Math.round((c.k === 'f' ? PAY.mission * 1.35 : c.k === 'v' ? PAY.mission * 1.6 : PAY.mission) + PAY.tipSec * c.left) * X; G.earn(pay); if (c.k === 'v') { const n = S.painted(); G.ui.toast(n < 3 ? t('v_n', n) : n === 3 ? t('v_win') : t('jobOk'), '+' + eur(pay)); return; } G.ui.toast(t('jobOk'), '+' + eur(pay));
   }
   step(dt, tm) {
     const G = this.G, P = G.P, S = G.story; S.tick(dt); for (const j of [...this.L]) { j.m.step(tm, G.cam); if (j.r) { j.r.walk(tm * 2, .12); j.r.L.r.a.rotation.set(0, 0, 2.4 + Math.sin(tm * 9) * .3); j.r.g.rotation.y = Math.atan2(P.x - j.r.g.position.x, P.z - j.r.g.position.z); } const d = G.C.mt.sub ? 300 : dist(j.x, j.z, P.x, P.z); if (d > 420 || (S.finale && j.k !== 'r')) this.drop(j); else if (d < j.m.r + .6 && P.on && !this.cur && !G.ev.run && !G.busy() && !(S.close > 0)) { this.start(j); if (this.cur) return; } }
@@ -74,7 +74,7 @@ export class Daily {
 }
 // ---------- retos rápidos: uno a la vez, siempre alcanzable en 1–2 minutos ----------
 const GL = [
-  { k: 'drift', v: n => 40 + Math.min(12, n) * 15, best: 1 }, { k: 'trick', v: n => 2 + Math.min(6, n / 3 | 0) }, { k: 'mult', v: n => [2, 2.5, 3, 3.5, 4, 4.5, 5][Math.min(6, n / 4 | 0)], best: 1 }, { k: 'smash', v: n => 5 + Math.min(20, n) }, { k: 'close', v: n => 2 + Math.min(6, n / 3 | 0) }, { k: 'combo', v: n => 250 + Math.min(20, n) * 120, best: 1 }, { k: 'speed', v: n => 65 + Math.min(10, n) * 4, best: 1 }, { k: 'job', v: () => 1, need: 'jobs' }, { k: 'air', v: n => [.9, 1.1, 1.3, 1.5][Math.min(3, n / 6 | 0)], best: 1 }, { k: 'sea', v: n => 60 + Math.min(10, n) * 15, sea: 1 },
+  { k: 'drift', v: n => 40 + Math.min(12, n) * 15, best: 1 }, { k: 'whee', v: n => [3, 5, 7, 9, 12, 15][Math.min(5, n / 5 | 0)], best: 1 }, { k: 'trick', v: n => 2 + Math.min(6, n / 3 | 0) }, { k: 'mult', v: n => [2, 2.5, 3, 3.5, 4, 4.5, 5][Math.min(6, n / 4 | 0)], best: 1 }, { k: 'smash', v: n => 5 + Math.min(20, n) }, { k: 'close', v: n => 2 + Math.min(6, n / 3 | 0) }, { k: 'combo', v: n => 250 + Math.min(20, n) * 120, best: 1 }, { k: 'speed', v: n => 65 + Math.min(10, n) * 4, best: 1 }, { k: 'job', v: () => 1, need: 'jobs' }, { k: 'air', v: n => [.9, 1.1, 1.3, 1.5][Math.min(3, n / 6 | 0)], best: 1 }, { k: 'sea', v: n => 60 + Math.min(10, n) * 15, sea: 1 },
 ];
 export class Goals {
   constructor(G) { this.G = G; this.c = null; this.w = 0; }

@@ -27,7 +27,8 @@ export const PAY = {
   home: [60, 400],       // «mi calle»: euros de derrape que hacen falta y premio diario
   base: 12,              // €/s de un derrape normal a 14 m/s y 30°
   chainUp: .28, chainMax: 5, chainHold: 3.2,
-  first: 150,            // premio del primer derrape
+  whee: 13,              // €/s de un caballito a 40 km/h con la rueda en la zona dulce
+  first: 150,            // premio del primer derrape y del primer caballito
   order: 650, tipSec: 14, mission: 750,      // pedido, propina por segundo que sobra, otros trabajos
   caravana: 3000, papers: 1200, papersCut: .5,
   escape: 180, bustCut: .2,

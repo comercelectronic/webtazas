@@ -10,7 +10,9 @@ export const xpFor = n => n <= 1 ? 0 : Math.round(26 * (n - 1) ** 2.32), MAXL = 
 export const TRAILS = { foc: [1, .30, .05], gel: [.35, .9, 1], acid: [.65, 1, .10], xiclet: [1, .25, .70], senyera: 'S', or: [1, .72, .12], arc: 'A', fantasma: [.75, .6, 1] };
 export const HORNS = ['campana', 'vaixell', 'vuit', 'grall', 'sirena', 'gavina'];
 /** Pinturas especiales: van detrás de las normales en el taller. */
-export const RARE = { nit: { c: 0x14121f, e: 0x5a1fd0, m: .5, r: .25 }, crom: { c: 0xdfe6ee, m: 1, r: .08 }, perla: { c: 0xf2e6ff, m: .1, r: .15, i: 1 }, camaleo: { c: 0x1fa58c, m: .7, r: .18, i: 1 }, gold: { c: 0xffc02a, m: 1, r: .16 } };
+export const RARE = { nit: { c: 0x14121f, e: 0x5a1fd0, m: .5, r: .25 }, crom: { c: 0xdfe6ee, m: 1, r: .08 }, perla: { c: 0xf2e6ff, m: .1, r: .15, i: 1 }, camaleo: { c: 0x1fa58c, m: .7, r: .18, i: 1 }, gold: { c: 0xffc02a, m: 1, r: .16 },
+  // las de la semana: se ganan con el tema semanal, no por nivel
+  neo: { c: 0x37e61c, e: 0x1c8f0a, m: .3, r: .3 }, motxilla: { c: 0x6a2bff, e: 0x260a70, m: .4, r: .25 }, coure: { c: 0xc8693a, m: 1, r: .22 }, tempesta: { c: 0x2b3a55, m: .9, r: .15, i: 1 }, sucre: { c: 0xff7ac8, m: .1, r: .12, i: 1 }, pedra: { c: 0xa3a7ac, m: 0, r: .95 } };
 // qué se desbloquea en cada nivel; los múltiplos de 5 dan rango y un 2 % más de dinero; el resto, dinero
 const G = { 2: ['tr', 'foc'], 3: ['h', 'gat'], 6: ['b', 'campana'], 7: ['h', 'barretina'], 8: ['tr', 'gel'], 9: ['p', 'nit'], 11: ['h', 'cotorra'], 12: ['b', 'vaixell'], 13: ['tr', 'acid'], 16: ['h', 'senglar'], 17: ['p', 'crom'], 18: ['b', 'vuit'], 19: ['tr', 'xiclet'], 21: ['h', 'tauro'], 23: ['b', 'grall'], 24: ['tr', 'senyera'], 26: ['h', 'ratpenat'], 27: ['p', 'perla'], 29: ['b', 'sirena'], 31: ['h', 'panot'], 32: ['tr', 'or'], 34: ['p', 'camaleo'], 36: ['b', 'gavina'], 39: ['h', 'drac'], 42: ['tr', 'arc'], 46: ['p', 'gold'], 51: ['tr', 'fantasma'], 58: ['h', 'corona'] };
 export const gift = n => G[n] || (n % 5 === 0 ? ['r', Math.min(11, n / 5 - 1)] : ['e', n * 120]);
@@ -24,7 +26,7 @@ export const PDEF = { xp: 0, lv: 1, days: 0, bz: {}, mi: null, egg: null, pets: 
 const SEA = new Set(['Mediterrani', 'Port']); export const LAND = [...new Set(BARRIOS.map(b => b.n))].filter(n => !SEA.has(n));
 export const CROWN = { drift: 1500, jobs: 2, panots: 3 };
 // misiones del día: una fácil, una de recorrer la ciudad y una difícil
-const EASY = [['metres', l => 400 + l * 14], ['trick', l => 6 + (l / 5 | 0)], ['smash', l => 20 + l], ['close', l => 6 + (l / 4 | 0)]], MID = [['job', l => 2 + (l > 12)], ['panot', () => 2], ['bici', () => 640], ['zona', l => 250 + l * 10]], HARD = [['combo', l => 900 + l * 110, 1], ['escape', () => 1], ['crown', () => 1], ['mult', l => l < 12 ? 3 : 4, 1]];
+const EASY = [['metres', l => 400 + l * 14], ['trick', l => 6 + (l / 5 | 0)], ['smash', l => 20 + l], ['close', l => 6 + (l / 4 | 0)], ['wsec', l => 15 + l]], MID = [['job', l => 2 + (l > 12)], ['panot', () => 2], ['bici', () => 640], ['zona', l => 250 + l * 10]], HARD = [['combo', l => 900 + l * 110, 1], ['escape', () => 1], ['crown', () => 1], ['mult', l => l < 12 ? 3 : 4, 1]];
 const NEED = [1, 2, 3, 3, 4, 4, 5];
 
 export class Progres {
@@ -77,7 +79,7 @@ export class Progres {
   step(dt, tm) {
     const G = this.G, { P, S, C } = G, p = this.p; if (P.on && p.bat > 0) p.bat = Math.max(0, p.bat - dt);
     this.tk = (this.tk || 0) - dt; if (this.tk <= 0) { this.tk = .5; this.now = barrioAt(P.x, P.z); const q = this.B[this.now]; if (this.acc > 0) { if (q) { this.bz(this.now)[0] += this.acc; this.check(this.now); } this.acc = 0; } this.L = []; for (const n of this.names) { const b = this.B[n]; if (Math.abs(b.x - P.x) > 1200 || Math.abs(b.z - P.z) > 1200) continue; const m = p.bz[n]?.[2] || 0; for (const k of b.P) if (!(m & 1 << k.i) && Math.hypot(k.x - P.x, k.z - P.z) < 190) this.L.push(k); } }
-    if (!C.mt.sub) for (const k of this.L) { const d = Math.hypot(k.x - P.x, k.z - P.z); if (d < 55 && !S.k.pan && S.k.d1) { S.k.pan = 1; G.hint(t('panH'), 5); } if (d < 2.4) { const b = this.bz(k.n); b[2] |= 1 << k.i; this.L = this.L.filter(q => q !== k); const c = (b[2] & 1) + (b[2] >> 1 & 1) + (b[2] >> 2 & 1); G.earn(150); this.xp(60); G.ui.pop(`${t('panot')} ${c}/3 +${eur(150)}`); G.snd.coin(7); G.burst(k.x, k.z); S.st.panot = (S.st.panot || 0) + 1; this.count('panot', 1); this.check(k.n); break; } }
+    if (!C.mt.sub) for (const k of this.L) { const d = Math.hypot(k.x - P.x, k.z - P.z); if (d < 55 && !S.k.pan && S.k.d1) { S.k.pan = 1; G.hint(t('panH'), 5); } if (d < 2.4) { const b = this.bz(k.n); b[2] |= 1 << k.i; this.L = this.L.filter(q => q !== k); const c = (b[2] & 1) + (b[2] >> 1 & 1) + (b[2] >> 2 & 1); const pv = 150 * G.week.mult('panot'); G.earn(pv); this.xp(60); G.week.add('panot', 1); G.ui.pop(`${t('panot')} ${c}/3 +${eur(pv)}`); G.snd.coin(7); G.burst(k.x, k.z); S.st.panot = (S.st.panot || 0) + 1; this.count('panot', 1); this.check(k.n); break; } }
     this.pan?.draw(this.L, tm, (x, z) => C.h(x, z));
     // avisos en cola: nunca dos a la vez ni encima de otro
     this.w = (this.w || 0) - dt; if (this.w <= 0 && this.q.length && !G.busy()) { const [a, b] = this.q.shift(); this.w = 2.7; G.ui.toast(a, b); }
