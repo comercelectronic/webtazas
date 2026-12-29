@@ -7,7 +7,7 @@ import { build, need, hasBeast, free } from './vehiculos.js';
 import { poseGeo } from './vida.js';
 import { CHARS, toon, outlineMat } from './gente.js';
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; };
-export const EMO = ['👋', '😂', '🔥', '👏', '😱', '❤️'];
+export const EMO = ['👋', '😂', '🔥', '👏', '😱', '❤️', '🤘', '🛴'];
 const NOMS = ['Laia', 'Pau', 'Nour', 'Biel', 'Aya', 'Marc', 'Ona', 'Izan', 'Júlia', 'Omar', 'Mei', 'Arnau'], PNJ = [['gat', 1, 0, 'julia'], ['gat', 2, 3, 'samir'], ['cotorra', 1, 0, 'vera'], ['gat', 1, 5, 'nil'], ['tauro', 1, 0, 'samir'], ['cotorra', 2, 0, 'julia'], ['gat', 3, 0, 'vera'], ['senglar', 1, 0, 'nil'], ['gat', 1, 8, 'samir'], ['tauro', 2, 0, 'vera'], ['senglar', 2, 0, 'julia'], ['gat', 2, 6, 'nil']];
 // ---------- modelo ligero: patinete y piloto fundidos en una sola malla de color por vértice ----------
 const GEO = {}, C0 = new THREE.Color(), V = new THREE.Vector3(), Nn = new THREE.Matrix3();

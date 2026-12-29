@@ -3,11 +3,13 @@ import { $ } from './interfaz.js';
 export const I = { st: 0, gas: 0, brake: 0, drift: 0, hb: 0, nitro: 0, run: 0, x: 0, y: 0, touch: false, lx: 0, ly: 0 };
 const K = new Set(), T = { gas: 0, drift: 0, hb: 0, nitro: 0, sx: 0, sy: 0, e: 0 }; let ON = () => { }, act = () => true;
 const GAME = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'KeyC', 'KeyG', 'KeyM', 'KeyR', 'KeyH', 'KeyT', 'KeyF', 'Tab'];
-const ONE = { KeyF: 'whee', KeyE: 'e', KeyC: 'cam', KeyG: 'garage', KeyM: 'map', KeyT: 'prog', KeyR: 'reset', KeyH: 'horn', Escape: 'esc', KeyP: 'esc', KeyN: 'mute', KeyJ: 'amics', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Digit6: 'g5' };
+/** Algunos teclados y marcos incrustados no dan e.code: se saca de e.key. */
+const cod = e => e.code || ({ ' ': 'Space', Shift: 'ShiftLeft' })[e.key] || (/^[a-z]$/i.test(e.key) ? 'Key' + e.key.toUpperCase() : /^\d$/.test(e.key) ? 'Digit' + e.key : e.key || '');
+const ONE = { Space: 'whee', KeyF: 'hb', Tab: 'altra', KeyE: 'e', KeyC: 'cam', KeyG: 'garage', KeyM: 'map', KeyT: 'prog', KeyR: 'reset', KeyH: 'horn', Escape: 'esc', KeyP: 'esc', KeyN: 'mute', KeyJ: 'amics', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Digit6: 'g5', Digit7: 'g6', Digit8: 'g7' };
 export function bind(on, active) {
   ON = on; act = active;
-  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (GAME.includes(e.code) && act()) e.preventDefault(); if (e.repeat) return; K.add(e.code); on('any', e.code); if (ONE[e.code]) on(ONE[e.code]); if (e.code === 'Space') on('hb'); if (e.code.startsWith('Shift')) on('drift'); });
-  addEventListener('keyup', e => { K.delete(e.code); if (e.code === 'Space') on('hbUp'); }); addEventListener('blur', () => { K.clear(); for (const k in T) T[k] = 0; });
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^(input|textarea|select)$/i.test(e.target.tagName)) return; const c = cod(e); if (GAME.includes(c) && act()) e.preventDefault(); if (e.repeat) return; K.add(c); on('any', c); if (ONE[c]) on(ONE[c]); if (c.startsWith('Shift')) on('drift'); });
+  addEventListener('keyup', e => { const c = cod(e); K.delete(c); if (c === 'KeyF') on('hbUp'); }); addEventListener('blur', () => { K.clear(); for (const k in T) T[k] = 0; });
   const hold = (id, k, dn, up) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); T[k] = 1; b.classList.add('p'); if (dn) on(dn); }); const u = e => { if (!T[k]) return; T[k] = 0; b.classList.remove('p'); if (up) on(up); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('lostpointercapture', u); b.addEventListener('contextmenu', e => e.preventDefault()); };
   hold('#tG', 'gas'); hold('#tD', 'drift', 'drift'); hold('#tF', 'hb', 'hb', 'hbUp'); hold('#tN', 'nitro'); hold('#tE', 'e', 'e'); hold('#tW', 'w', 'whee');
   // palanca flotante en la mitad izquierda; arrastrar en la derecha mueve la cámara
@@ -17,8 +19,8 @@ export function bind(on, active) {
   const up = e => { if (e.pointerId === sid) { sid = null; T.sx = T.sy = 0; nub.style.transform = ''; } if (e.pointerId === lid) lid = null; }; c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
 }
 let gp = {}; export function read() {
-  const k = (...a) => a.some(c => K.has(c)) ? 1 : 0; let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), y = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), g = k('KeyW', 'ArrowUp'), b = k('KeyS', 'ArrowDown'), d = k('ShiftLeft', 'ShiftRight'), h = k('Space'), n = k('KeyQ');
-  if (I.touch) { const f = v => Math.sign(v) * Math.max(0, Math.abs(v) - .12) / .88; x ||= Math.max(-1, Math.min(1, f(T.sx) * 1.15)); y ||= -f(T.sy); d ||= T.drift; g ||= T.gas || T.drift || T.nitro; h ||= T.hb; n ||= T.nitro; if (T.sy > .8 && Math.abs(T.sx) < .5 && !g) b = 1; }
+  const k = (...a) => a.some(c => K.has(c)) ? 1 : 0; let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), y = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), g = k('KeyW', 'ArrowUp'), b = k('KeyS', 'ArrowDown'), d = k('ShiftLeft', 'ShiftRight'), h = k('KeyF'), n = k('KeyQ');
+  if (I.touch) { const f = v => Math.sign(v) * Math.max(0, Math.abs(v) - .12) / .88; x ||= Math.max(-1, Math.min(1, f(T.sx) * 1.15)); y ||= -f(T.sy); d ||= T.drift; g ||= T.gas || T.drift || T.nitro; h ||= T.hb; n ||= T.nitro; if (T.sy > .8 && Math.abs(T.sx) < .5 && !g) b = 1; const c = T.gas && T.sy > .7 && Math.abs(T.sx) < .6 ? 1 : 0; if (c && !T.cav) ON('wheeG'); T.cav = c; }      // palanca abajo con GAS: caballito
   const p = navigator.getGamepads ? [...navigator.getGamepads()].find(q => q?.connected && q.mapping === 'standard') : null; if (p) { const a = p.axes[0], B = i => p.buttons[i]?.pressed ? 1 : 0, dz = Math.abs(a) > .15 ? a : 0; x ||= dz; if (Math.abs(p.axes[1]) > .2) y ||= -p.axes[1]; g ||= p.buttons[7]?.value > .1 ? 1 : 0; b ||= p.buttons[6]?.value > .1 ? 1 : 0; d ||= B(5) || B(0); h ||= B(1); n ||= B(2); const e = { hb: B(1), drift: B(5) || B(0), e: B(3), whee: B(4), cam: B(11), esc: B(9), map: B(8), garage: B(12) }; for (const q in e) { if (e[q] && !gp[q]) { ON('any', 'pad'); ON(q); } if (!e[q] && gp[q] && q === 'hb') ON('hbUp'); } gp = e; }
   I.st = Math.max(-1, Math.min(1, x)); I.x = I.st; I.y = y; I.gas = g; I.brake = b; I.drift = d; I.hb = h; I.nitro = n; I.run = d; return I;
 }

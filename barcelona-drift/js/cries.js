@@ -17,7 +17,7 @@ const MAT = () => OL.m ||= toon(new THREE.MeshToonMaterial({ vertexColors: true,
 function obj(n, pal = PAL[n]) { const g = model(n, pal), G = new THREE.Group(), a = new THREE.Mesh(g, MAT()), b = new THREE.Mesh(g, LIN()); a.castShadow = true; G.add(a, b); return G; }
 export const HATS = ['gat', 'cotorra', 'senglar', 'tauro', 'ratpenat', 'drac', 'barretina', 'corona', 'panot'], PETS = ['gat', 'cotorra', 'senglar', 'tauro', 'ratpenat', 'drac'];
 /** Casco puesto en la cabeza del piloto (los modelos están en coordenadas del cuerpo de pie). */
-export function hat(id, rider) { const G = obj('h_' + id); G.position.y = -1.43; rider.head.add(G); rider.hat.value = id === 'corona' ? 0 : 1; return G; }
+export function hat(id, rider) { if (!D) return null; const G = obj('h_' + id); G.position.y = -1.43; rider.head.add(G); rider.hat.value = id === 'corona' ? 0 : 1; return G; }
 const RAR = { gat: [0x2a2433, 0xffe14a, 0xffc21a], cotorra: [0xf6f4ff, 0xffb8dc, 0x3fb6ff], senglar: [0xf0e6ff, 0xffffff, 0xff9ac4], tauro: [0xffc21a, 0xfff6d0, 0xb06a00], ratpenat: [0xf4f6ff, 0x9fd8ff, 0x3fb6ff], drac: [0xe0301a, 0xffd23a, 0xffd23a] };
 export const pet = (id, rar) => obj('c_' + id, rar ? RAR[id] : undefined), egg = (i, crack) => obj(crack ? 'ou2' : 'ou', [...OU[i % 6], 0]);
 /** Lo que asoma por la mochila: la cría sentada encima o el huevo dentro de su nido. */

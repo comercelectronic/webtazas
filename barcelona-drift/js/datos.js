@@ -4,7 +4,7 @@ export const ll = (lon, lat) => [(lon - LON) * KX, (LAT - lat) * KY];
 
 // Los siete tipos de patinete (la gaviota no se vende: se gana el cuarto día). v = velocidad punta (m/s), a = aceleración, g = giro, d = facilidad de derrape, m = peso (empujones), j = salto, w = velocidad en el agua
 export const VEH = {
-  gat: { price: 0, up: 350, v: 21, a: 10, g: 2.7, d: 1.0, m: .5, j: 1, w: .72, bars: [2, 2, 3, 2], forms: ['Gat de Carrer', 'Gat Esquerp', 'Gran Gat del Raval'], col: 0xff7a1f, acc: [0x2a2230, 0x3a1d10, 0xfff1d6], neon: [0xffc04d, 0xff9a1f, 0xffc21a], eye: [0xf6ffb0, 0xc6ff3a, 0x8dff2a], pal: ['#ff7a1f', '#ffb52e', '#e4451a', '#3a2033', '#fff1d6'] },
+  gat: { price: 0, up: 120, v: 21, a: 10, g: 2.7, d: 1.0, m: .5, j: 1, w: .72, bars: [2, 2, 3, 2], forms: ['Gat de Carrer', 'Gat Esquerp', 'Gran Gat del Raval'], col: 0xff7a1f, acc: [0x2a2230, 0x3a1d10, 0xfff1d6], neon: [0xffc04d, 0xff9a1f, 0xffc21a], eye: [0xf6ffb0, 0xc6ff3a, 0x8dff2a], pal: ['#ff7a1f', '#ffb52e', '#e4451a', '#3a2033', '#fff1d6'] },
   cotorra: { price: 3000, up: 600, v: 23, a: 12, g: 3.1, d: 1.05, m: .4, j: 1.6, w: .7, bars: [2, 3, 3, 5], forms: ['Cotorra', 'Cotorra Punk', 'Reina Cotorra'], col: 0x39c21f, acc: [0x1f6fe0, 0xffd21a, 0xffd21a], neon: [0xd8ff3a, 0xff3d8b, 0xff2f8f], eye: [0xffffff, 0xfff27a, 0xffe23a], pal: ['#35b51d', '#8be02a', '#1f6fe0', '#ff3d8b', '#ffe14a'] },
   gavina: { price: 0, dia: 4, up: 900, v: 25, a: 13, g: 3.0, d: 1.1, m: .6, j: 2.0, w: 1.0, bars: [3, 3, 3, 5], forms: ['Gavina', 'Gavina Lladre', 'Almiralla del Port'], col: 0xf1f3f0, acc: [0xffb21a, 0xffa41a, 0xffc21a], neon: [0x7fd0e8, 0x35c8ee, 0xff5a3c], eye: [0xfff0a0, 0xffe23a, 0xff7a2a], pal: ['#f4f5f0', '#dfe6e8', '#2f8fc2', '#8b99a6', '#ffb21a'] },
   senglar: { price: 9000, up: 1100, v: 24, a: 13, g: 2.45, d: 1.15, m: 1.7, j: 1.25, w: .62, bars: [3, 4, 3, 3], forms: ['Garrí', 'Senglar', 'Bèstia de Collserola'], col: 0x7a4a30, acc: [0x2f6b45, 0x2f8a52, 0x37a862], neon: [0xe07a5a, 0xff6a2a, 0xff5a1a], eye: [0xffe9b8, 0xffb02a, 0xff3a1a], pal: ['#6b3f2a', '#a86c42', '#2f7d4c', '#d9a066', '#f0e2c8'] },
@@ -29,17 +29,17 @@ export const STYLES = [[1, 0], [1.5, 7500], [2, 25000], [3, 75000]];
 export const PAY = {
   venda: 15,          // cartel de Voltor Capital arrancado
   home: [60, 500],       // «mi calle»: euros de derrape que hacen falta y premio diario
-  base: 8,               // €/s de un derrape normal a 14 m/s y 30°
-  chainUp: .16, chainMax: 3, chainHold: 3.2,
-  whee: 8,               // €/s de un caballito a 40 km/h con la rueda en la zona dulce
-  first: 150,            // premio del primer derrape y del primer caballito
+  base: 5,               // €/s de un derrape normal a 14 m/s y 30°
+  chainUp: .08, chainMax: 2.5, chainHold: 3.2,
+  whee: 8,               // da unos 10 €/s con el patinete de salida y la rueda en la zona dulce
+  first: 100,            // premio del primer derrape y del primer caballito
   order: 160, tipSec: 3, mission: 260,       // pedido, propina por segundo que sobra, otros trabajos
   caravana: 3000, papers: 2500, papersCut: .5,
   escape: 200, escDia: 1500, bustCut: .2,      // escapar; la primera huida del día, además, es reto diario
   event: 2000, daily: [1000, 2500, 5000, 7500, 10000, 25000, 50000], dailyVeh: { 4: 'gavina' },      // el cuarto día, patinete exclusivo; si ya lo tienes, el dinero
   level: 100,            // € por número de nivel al subir
   prova: 300,            // segundos de prueba de un patinete que aún no es tuyo, una al día
-  junts: 1.25, rang: [10000, 5000, 2500, 1000], graceSec: [300, 120, 60],      // segundos de juego sin policía en la 1.ª, 2.ª y siguientes sesiones
+  junts: 1.25, rang: [10000, 5000, 2500, 1000], graceSec: [45, 20, 10],      // segundos sin policía al empezar la 1.ª, 2.ª y siguientes sesiones
 };
 
 // Lugares: destinos de entregas y de turistas, y rótulos del mapa. mir = mirador

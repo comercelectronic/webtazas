@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import { rnd, merge } from './ciudad.js';
 import { VEH } from './datos.js';
 import { outlineMat } from './gente.js';
+import { dades } from './dades.js';
 const PK = {}, META = {}, WAIT = {};
 export const hasBeast = id => !!META[id + 1];
 export function addPack(buf) {
   const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n; for (const k in h) if (k !== '_') PK[k] = { q: h[k], buf, o }; Object.assign(META, h._);
 }
 /** Descarga el modelo de un patinete la primera vez que hace falta. */
-export const need = id => hasBeast(id) ? Promise.resolve() : (WAIT[id] ||= fetch(`datos/${id}.bin`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(addPack).catch(e => { delete WAIT[id]; throw e; }));
+export const need = id => hasBeast(id) ? Promise.resolve() : (WAIT[id] ||= dades(id).then(addPack).catch(e => { delete WAIT[id]; throw e; }));
 const uvBox = g => { const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); u[i * 2] = ax > ay && ax > az ? p.getZ(i) : p.getX(i); u[i * 2 + 1] = ay >= ax && ay >= az ? p.getZ(i) : p.getY(i); } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; };
 function geo(k) {              // se descomprime la primera vez que hace falta
   const e = PK[k]; if (!e) return null; if (e.geo) return e.geo; const { q, buf, o } = e, g = new THREE.BufferGeometry(), I = new Int16Array(buf, o + q.p, q.n * 3), P = new Float32Array(q.n * 3); for (let i = 0; i < P.length; i++) P[i] = I[i] * q.k;

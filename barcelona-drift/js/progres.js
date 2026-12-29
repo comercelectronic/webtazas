@@ -86,7 +86,7 @@ export class Progres {
     // avisos en cola: nunca dos a la vez ni encima de otro
     this.w = (this.w || 0) - dt; if (this.w <= 0 && this.q.length && !G.busy()) { const [a, b] = this.q.shift(); this.w = 2.7; G.ui.toast(a, b); }
     if (S.k.job && !p.egg && !p.pets.length && !G.jobs.cur && this.give()) { this.q.push([t('eggNew'), t('eggTom')]); }
-    if (!S.k.mis && S.k.goals && ((S.goal | 0) >= 2 || S.ses > 1)) { S.k.mis = 1; this.day0(); this.q.push([t('miT'), t('miH')]); }
+    if (S.k.mis && !p.mi) this.day0();
   }
   /** Coronas del barrio para el marcador. */
   hud() { const b = this.p.bz[this.now]; return this.B[this.now] ? [b?.[3] || 0, b ? clamp(b[0] / CROWN.drift, 0, 1) : 0] : null; }
