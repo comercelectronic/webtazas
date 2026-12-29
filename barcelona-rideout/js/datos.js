@@ -48,17 +48,17 @@ export const BARRIOS = [['Sagrada Família', 2.1745, 41.4040], ["Dreta de l'Eixa
 const Z = (id, n, a, b, r, goal) => ({ kind: 'd', id, n, a: ll(...a), b: ll(...b), r, goal }), R = (id, n, from, to, sec, fn) => ({ kind: 'r', id, n, from: ll(...from), to: ll(...to), sec, fn });
 export const EVENTS = [
   Z('rambla', 'La Rambla', [2.1702, 41.3860], [2.1776, 41.3764], 55, 500),
-  R('montjuic', 'Castell de Montjuïc', [2.1493, 41.3752], [2.1650, 41.3646], 150, "Plaça d'Espanya"),
+  R('montjuic', 'Castell de Montjuïc', [2.1493, 41.3752], [2.1650, 41.3646], 220, "Plaça d'Espanya"),
   Z('sagrada', 'Sagrada Família', [2.1743, 41.4035], [2.1743, 41.4035], 210, 700),
   Z('barceloneta', 'La Barceloneta', [2.1885, 41.3755], [2.1960, 41.3855], 130, 600),
-  R('guell', 'Park Güell', [2.1622, 41.3951], [2.1530, 41.4133], 130, 'La Pedrera'),
+  R('guell', 'Park Güell', [2.1622, 41.3951], [2.1530, 41.4133], 175, 'La Pedrera'),
   Z('gracia', 'Passeig de Gràcia', [2.1690, 41.3885], [2.1590, 41.3975], 45, 700),
   Z('diagonal', 'Avinguda Diagonal', [2.1440, 41.3925], [2.1600, 41.3978], 60, 800),
-  R('tibidabo', 'Tibidabo', [2.1325, 41.4110], [2.1196, 41.4214], 170, 'Avinguda del Tibidabo'),
+  R('tibidabo', 'Tibidabo', [2.1325, 41.4110], [2.1196, 41.4214], 300, 'Avinguda del Tibidabo'),
   Z('glories', 'Glòries', [2.1880, 41.4035], [2.1880, 41.4035], 230, 700),
   Z('espanya', "Plaça d'Espanya", [2.1493, 41.3750], [2.1515, 41.3712], 120, 600),
-  R('bunkers', 'Búnkers del Carmel', [2.1744, 41.4116], [2.1609, 41.4186], 110, 'Sant Pau'),
-  R('mar', 'Fòrum', [2.1935, 41.3785], [2.2215, 41.4080], 130, 'Barceloneta'),
+  R('bunkers', 'Búnkers del Carmel', [2.1744, 41.4116], [2.1609, 41.4186], 190, 'Sant Pau'),
+  R('mar', 'Fòrum', [2.1935, 41.3785], [2.2215, 41.4080], 260, 'Barceloneta'),
   Z('collserola', 'Collserola', [2.1190, 41.4215], [2.1250, 41.4180], 420, 800),
   Z('campnou', 'Camp Nou', [2.1228, 41.3809], [2.1228, 41.3809], 300, 700),
 ];
