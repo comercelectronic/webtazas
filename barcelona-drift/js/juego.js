@@ -58,7 +58,7 @@ async function boot() {
   setLang(q.get('lang') || S.opt.lang || pickLang(cg.info?.countryCode && !cg.info?.locale ? '' : cg.info?.locale || '')); I.touch = cg.info ? cg.info.device?.type !== 'desktop' : matchMedia('(pointer:coarse) and (hover:none)').matches; ui.body('dedo', I.touch); $('#gira b').textContent = t('rotate'); labels();
   Q = S.opt.q === 'a' ? (/swiftshader|llvmpipe|software|basic render/i.test(gl) ? 0 : I.touch ? (/apple/i.test(gl) || (navigator.deviceMemory || 6) >= 4 && (navigator.hardwareConcurrency || 6) >= 6 ? 1 : 0) : /intel|mali|adreno|cros/i.test(gl + navigator.userAgent) && !/arc|iris xe/i.test(gl) ? 1 : 2) : +S.opt.q; if (q.has('q')) Q = +q.get('q');
   // para empezar basta con las calles, la gente, tu patinete y los edificios de alrededor; lo demás llega mientras conduces (despres)
-  const p0 = q.get('p')?.split(',').map(Number), st = p0 ? ll(...p0) : S.pos && Math.abs(S.pos[0]) < 6300 ? S.pos : INICI, Z0 = City.prop(...st, 420); let got = 0; const sum = 4.7e6 + Z0.length * 1.1e5, B = f => dades(f, n => { got += n; ui.load(Math.min(.74, .05 + got / sum * .69)); });
+  const p0 = q.get('p')?.split(',').map(Number), st = p0 ? ll(...p0) : S.pos && Math.abs(S.pos[0]) < 6300 ? S.pos : INICI.map(v => v + Math.random() * 4 - 2), Z0 = City.prop(...st, 420); let got = 0; const sum = 4.7e6 + Z0.length * 1.1e5, B = f => dades(f, n => { got += n; ui.load(Math.min(.74, .05 + got / sum * .69)); });
   const [bC, bG, bT, bP, bV, terra, ...bZ] = await Promise.all([B('ciudad'), B('gente'), B('trafico'), B(S.cur), B('vida'), imatge('terra'), ...Z0.map(z => B('z' + z)), document.fonts?.load('20px Bowlby').catch(() => { })]); setPeople(unpack(bG)); setVida(bV); addPack(bT); addPack(bP); ui.load(.76); await nextFrame();
   Rider.lite = Q === 0; r = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = Q > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = true;
   $('#c').addEventListener('webglcontextlost', e => { e.preventDefault(); keep(); location.reload(); });
@@ -223,7 +223,7 @@ function ride(dt) {
 // ---------- caballito: un botón levanta la rueda y W/S la mantienen ----------
 const WT = [3, 5, 8, 12, 17, 23, 30, 40, 50, 60];
 function whee() {
-  if (!P.on || P.air || P.water || P.stun > 0 || P.bail > 0 || port.st) return; if (cav.on) return cav.drop(); if (P.v < 3.2) { P.wq = tm + 2; return I.gas || hint(t(I.touch ? 'wheeVm' : 'wheeV'), 2.5); } P.wq = 0;
+  if (!P.on || P.water || port.st) return; if (P.air || P.stun > 0 || P.bail > 0) { if (!(P.wq > tm)) P.wq = tm + 1.6; return; } if (cav.on) return cav.drop(); if (P.v < 3.2) { P.wq = tm + 2; return I.gas || hint(t(I.touch ? 'wheeVm' : 'wheeV'), 2.5); } P.wq = 0;
   if (P.dr) { P.dr = false; P.dm = 0; cb.m = Math.min(PAY.chainMax, cb.m + .35); say(t('link')); } const n = S.st.nw | 0, m = stats().V.m; cav.start(Math.max(0, 1 - n * .22), clamp(.85 + m * .22, .9, 1.25)); cav.v0 = P.v; cav.e = 0; cav.i = 0; snd.trick(1); snd.boost();
 }
 function wheeStep(dt, nitro) {

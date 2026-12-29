@@ -16,7 +16,7 @@ export class Sky {
   constructor(scene, renderer, uni, low) {
     this.uni = uni; this.scene = scene; this.r = renderer; this.low = low; this.time = .24;
     this.sun = new THREE.DirectionalLight(0xffffff, 3); this.hemi = new THREE.HemisphereLight(0xffffff, 0x998877, 1); scene.add(this.sun, this.sun.target, this.hemi);
-    if (renderer.shadowMap.enabled) { const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(low ? 1024 : 2048); const d = this.sd = low ? 48 : 85; Object.assign(s.camera, { left: -d, right: d, top: d, bottom: -d, near: 1, far: 520 }); s.bias = -.0004; s.normalBias = .06; }
+    if (renderer.shadowMap.enabled) { const s = this.sun.shadow; this.sun.castShadow = true; const mida = this.mida = low ? 1024 : renderer.capabilities.maxTextureSize >= 8192 ? 3072 : 2048; s.mapSize.setScalar(mida); const d = this.sd = low ? 48 : 85; Object.assign(s.camera, { left: -d, right: d, top: d, bottom: -d, near: 1, far: 520 }); s.bias = -.0004; s.normalBias = .06; }
     this.u = { top: { value: C(0) }, hor: { value: C(0) }, sunC: { value: C(0) }, dir: { value: new THREE.Vector3(0, 1, 0) }, n: uni.n, t: uni.t };
     const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.u, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
       fragmentShader: `varying vec3 d;uniform vec3 top,hor,sunC,dir;uniform float n,t;
@@ -39,7 +39,7 @@ export class Sky {
     this.time = time; const t = time % 1; let i = 0; while (KEY[i + 1].t < t) i++; const a = KEY[i], b = KEY[i + 1], k = (t - a.t) / (b.t - a.t), L = q => a[q] + (b[q] - a[q]) * k, X = (o, q) => o.set(a[q]).lerp(C(b[q]), k);
     X(this.u.top.value, 'top'); X(this.u.hor.value, 'hor'); X(this.u.sunC.value, 'sun'); X(this.sun.color, 'sun'); X(this.hemi.color, 'amb'); X(this.hemi.groundColor, 'gr'); X(this.scene.fog.color, 'fog'); this.sun.intensity = L('si'); this.hemi.intensity = L('ai') * 1.15;
     const el = L('el'), az = this.az, d = this.u.dir.value.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)); this.uni.n.value = L('n'); this.uni.sky.value.copy(this.u.hor.value).lerp(this.u.top.value, .35);
-    const q = (this.sd || 60) * 2 / 2048 * 6, x = Math.round(P.x / q) * q, z = Math.round(P.z / q) * q; this.sun.target.position.set(x, P.y, z); this.sun.position.set(x, P.y, z).addScaledVector(d, 260);
+    const q = (this.sd || 60) * 2 / (this.mida || 2048) * 6, x = Math.round(P.x / q) * q, z = Math.round(P.z / q) * q; this.sun.target.position.set(x, P.y, z); this.sun.position.set(x, P.y, z).addScaledVector(d, 260);
     if (Math.abs(time - this.last) > .012) { this.last = time; this.eg.color.copy(this.hemi.groundColor).multiplyScalar(.5); const tm = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; const o = this.env; this.env = this.pm.fromScene(this.es, .02, .1, 200); this.scene.environment = this.env.texture; this.scene.environmentIntensity = .55; o?.dispose(); this.r.toneMapping = tm; }
   }
 }

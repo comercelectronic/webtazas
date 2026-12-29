@@ -29,7 +29,7 @@ export class Normes {
     if (s === 'vorera' && v > 2.9) { bad = true; if (pol && this.w && this.dur > 1.1) this.fault('vorera'); }
     if (s === 'ronda') { bad = true; if (this.dur > 1) { if (!S.k.ronda) { S.k.ronda = 1; this.G.hint(t('rondaH'), 6); } if (pol) { if (this.w) this.fault('ronda'); else heat.t += D * .04; } this.rk = (this.rk || 0) + v * D; if (this.rk > 250) { this.rk = 0; this.G.earn(30); ui.pop(`${t('rondaP')} +${eur(30)}`, 'azul'); S.st.ronda = (S.st.ronda || 0) + 250; } } }
     if (pol && this.w && s === 'via' && k > lim * 1.5 + 9) { this.sp = (this.sp || 0) + D; if (this.sp > 1) this.fault('velocitat'); } else this.sp = 0;
-    if (pol && v > 5) for (const r of C.sig.radars) { if (r.cd > 0) { r.cd -= D; continue; } if (Math.abs(r.x - P.x) > 16 || Math.abs(r.z - P.z) > 16) continue; if (k > r.lim + 7) { r.cd = 14; ui.flash(); this.G.snd.shutter(); this.fault('radar', `${Math.round(k)} km/h`); } }
+    if (pol && v > 5) for (const r of C.sig.radars) { if (r.cd > 0) { r.cd -= D; continue; } if (Math.abs(r.x - P.x) > 16 || Math.abs(r.z - P.z) > 16) continue; if (k > r.lim + 7) { r.cd = 14; ui.flash(); this.G.snd.radar(); this.fault('radar', `${Math.round(k)} km/h`); } }
     ui.via({ k: tag, lim, over: lim > 0 && k > lim * 1.15 + 3 && s !== 'mar', bad, eye: pol && this.w });
   }
   /** Adelantar rozando o por la derecha con la patrulla delante. */

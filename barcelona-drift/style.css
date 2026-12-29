@@ -184,7 +184,7 @@ body.dedo #amics { right: auto; left: 50%; transform: translate(-50%, -50%); } @
 #vel .vida { height: calc(var(--u) * .75) !important; margin-top: 4px; } #vel .vida > i { background: linear-gradient(90deg, #ff5436, #ffc81f 45%, #2fe08a 80%) !important; animation: none !important; } #vel.mal .vida { animation: late .5s infinite; }
 #pops b.gros { left: calc(var(--u) * -9); font-size: calc(var(--u) * 2.3); animation-duration: 1.9s; }
 #fita { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .2s; } #fita.si { opacity: 1; } #fita i { position: absolute; left: -13px; top: -30px; width: 26px; height: 26px; background: #ff2f92; border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 0 0 2px var(--tinta); } #fita b { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; font: 900 13px/1 Rubik, sans-serif; color: #fff; -webkit-text-stroke: 4px var(--tinta); paint-order: stroke fill; } #fita.vora i { background: var(--sol); } body.tapado #fita, body.capa #fita { opacity: 0; }
-#movil { position: absolute; left: 0; top: calc(var(--u) * 19); }
+#movil { position: absolute; left: 0; top: calc(var(--u) * 21); } #izq:has(#movil.si) :is(#carrer, #barrio, #corones) { display: none; }
 #tacto #tW { font-size: calc(var(--b) * .15); display: grid; place-content: center; justify-items: center; gap: 2px; color: #fff; } #tacto #tW svg { width: calc(var(--b) * .46); height: calc(var(--b) * .46); } #tacto #tW b { font: inherit; -webkit-text-stroke: 3px var(--tinta); paint-order: stroke fill; }
 
 /* ---------- entrada: ya estás montado; la portada se va con el primer toque o tecla ---------- */
@@ -203,7 +203,7 @@ body.capa #pista { font-size: calc(var(--u) * 2.4); background: var(--coral); le
 body.cav #aviso { top: auto; bottom: calc(var(--u) * 6 + var(--sb)); } body.cav #aviso b { font-size: calc(var(--u) * 3); }
 /* móvil apaisado */
 @media (max-height: 520px) and (orientation: landscape) {
-  body.dedo #dalt { width: calc(var(--u) * 25); } body.dedo #aviso { top: 40%; } body.dedo #risc { left: 60%; top: 12px; } body.dedo.cav #aviso { top: auto; bottom: 8px; left: 20%; right: 44%; } body.dedo.cav #aviso b { font-size: 21px; } body.dedo #reptes ul, body.dedo #reptes > small { display: none; } body.dedo #reptes { width: auto; padding: 5px 10px; } body.dedo #reptes > b { font-size: 12px; } #titulo { padding-top: 24px; padding-bottom: 6px; gap: 6px; } #titulo h1 { font-size: 58px; } #titulo #lema { font-size: 14px; margin-top: 4px; } #pie { gap: 5px; padding-bottom: 12px; } #pie .ficha { padding: 3px 8px; } #setT, #retoT { display: none; } #movil { top: calc(var(--u) * 13); max-width: 40vw; }
+  body.dedo #dalt { width: calc(var(--u) * 25); } body.dedo #aviso { top: 40%; } body.dedo #risc { left: 60%; top: 12px; } body.dedo.cav #aviso { top: auto; bottom: 8px; left: 20%; right: 44%; } body.dedo.cav #aviso b { font-size: 21px; } body.dedo #reptes ul, body.dedo #reptes > small { display: none; } body.dedo #reptes { width: auto; padding: 5px 10px; } body.dedo #reptes > b { font-size: 12px; } #titulo { padding-top: 24px; padding-bottom: 6px; gap: 6px; } #titulo h1 { font-size: 58px; } #titulo #lema { font-size: 14px; margin-top: 4px; } #pie { gap: 5px; padding-bottom: 12px; } #pie .ficha { padding: 3px 8px; } #setT, #retoT { display: none; } #movil { top: calc(var(--u) * 14.5); max-width: 40vw; }
   body.dedo #izq:has(#movil.si) :is(#carrer, #barrio, #corones) { display: none; }
 }
 /* móvil vertical */
