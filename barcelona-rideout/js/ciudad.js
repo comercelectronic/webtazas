@@ -325,11 +325,12 @@ export class City {
     for (const b of list) {
       const p = b.p, n = p.length / 2, s = (p[0] * 10 | 0) * 73856 ^ (p[1] * 10 | 0) * 19349, R = rnd(s); let lo = 1e9, av = 0;
       for (let i = 0; i < n; i++) { const g = this.h(p[i * 2], p[i * 2 + 1]); lo = Math.min(lo, g); av += g / n; }
-      const spec = b.st >= 6, res = b.st < 6 && (b.h < 9.5 || av > 95) && b.st !== 3 ? 16 : 0, col = b.st === 5 || spec ? (b.st === 5 ? [240 - R * 40, 226 - R * 50, 214 - R * 60] : [245, 242, 238]) : PAL[R * PAL.length | 0], bot = b.mn ? av + b.mn : lo - .6, top = av + b.h - (b.rf ? b.rh : 0);
+      const spec = b.st >= 6, res0 = b.st < 6 && (b.h < 9.5 || av > 95) && b.st !== 3 ? 16 : 0, col = b.st === 5 || spec ? (b.st === 5 ? [240 - R * 40, 226 - R * 50, 214 - R * 60] : [245, 242, 238]) : PAL[R * PAL.length | 0], bot = b.mn ? av + b.mn : lo - .6, top = av + b.h - (b.rf ? b.rh : 0);
       if (top <= bot) continue; let cum = 0;
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n, x0 = p[i * 2], z0 = p[i * 2 + 1], x1 = p[j * 2], z1 = p[j * 2 + 1], l = Math.hypot(x1 - x0, z1 - z0); if (l < .05) continue;
-        const nx = (z1 - z0) / l, nz = -(x1 - x0) / l; let u0, u1;
+        const nx = (z1 - z0) / l, nz = -(x1 - x0) / l; let u0, u1; const res = res0 || (b.st < 6 && l > 2 && !this.near((x0 + x1) / 2 + nx * 4, (z0 + z1) / 2 + nz * 4, 16, 7) ? 16 : 0);      // los bajos que no dan a una calle no llevan tiendas
+       
         if (b.st === 10 || (n > 12 && l < 4)) { u0 = 90 - cum / 3.2; cum += l; u1 = 90 - cum / 3.2; } else { const k = Math.round(l / 3.2); if (k < 1 && b.st < 8) u0 = u1 = -999; else { u1 = i * 2 % 7; u0 = u1 + Math.max(k, .4); } }
         const a = v(x0, bot, z0, nx, 0, nz, u0, bot - av, top - bot, ...col, b.st + res); v(x1, bot, z1, nx, 0, nz, u1, bot - av, top - bot, ...col, b.st + res); v(x1, top, z1, nx, 0, nz, u1, top - av, 0, ...col, b.st + res); v(x0, top, z0, nx, 0, nz, u0, top - av, 0, ...col, b.st + res);
         I.push(a, a + 2, a + 1, a, a + 3, a + 2);
