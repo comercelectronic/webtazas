@@ -4,7 +4,7 @@ export const ll = (lon, lat) => [(lon - LON) * KX, (LAT - lat) * KY];
 
 // Los seis tipos de patinete. v = velocidad punta (m/s), a = aceleración, g = giro, d = facilidad de derrape, m = peso (empujones), j = salto, w = velocidad en el agua
 export const VEH = {
-  gat: { price: 0, up: 240, v: 21, a: 10, g: 2.7, d: 1.0, m: .5, j: 1, w: .72, bars: [2, 2, 3, 2], forms: ['Gat de Carrer', 'Gat Esquerp', 'Gran Gat del Raval'], col: 0xff7a1f, acc: [0x2a2230, 0x3a1d10, 0xfff1d6], neon: [0xffc04d, 0xff9a1f, 0xffc21a], eye: [0xf6ffb0, 0xc6ff3a, 0x8dff2a], pal: ['#ff7a1f', '#ffb52e', '#e4451a', '#3a2033', '#fff1d6'] },
+  gat: { price: 0, up: 300, v: 21, a: 10, g: 2.7, d: 1.0, m: .5, j: 1, w: .72, bars: [2, 2, 3, 2], forms: ['Gat de Carrer', 'Gat Esquerp', 'Gran Gat del Raval'], col: 0xff7a1f, acc: [0x2a2230, 0x3a1d10, 0xfff1d6], neon: [0xffc04d, 0xff9a1f, 0xffc21a], eye: [0xf6ffb0, 0xc6ff3a, 0x8dff2a], pal: ['#ff7a1f', '#ffb52e', '#e4451a', '#3a2033', '#fff1d6'] },
   cotorra: { price: 1800, up: 420, v: 23, a: 12, g: 3.1, d: 1.05, m: .4, j: 1.6, w: .7, bars: [2, 3, 3, 5], forms: ['Cotorra', 'Cotorra Punk', 'Reina Cotorra'], col: 0x39c21f, acc: [0x1f6fe0, 0xffd21a, 0xffd21a], neon: [0xd8ff3a, 0xff3d8b, 0xff2f8f], eye: [0xffffff, 0xfff27a, 0xffe23a], pal: ['#35b51d', '#8be02a', '#1f6fe0', '#ff3d8b', '#ffe14a'] },
   senglar: { price: 4500, up: 750, v: 24, a: 13, g: 2.45, d: 1.15, m: 1.7, j: 1.25, w: .62, bars: [3, 4, 3, 3], forms: ['Garrí', 'Senglar', 'Bèstia de Collserola'], col: 0x7a4a30, acc: [0x2f6b45, 0x2f8a52, 0x37a862], neon: [0xe07a5a, 0xff6a2a, 0xff5a1a], eye: [0xffe9b8, 0xffb02a, 0xff3a1a], pal: ['#6b3f2a', '#a86c42', '#2f7d4c', '#d9a066', '#f0e2c8'] },
   tauro: { price: 8500, up: 1150, v: 27, a: 13, g: 2.6, d: 1.4, m: .9, j: .9, w: 1.25, bars: [3, 3, 5, 2], forms: ['Tauronet', 'Tauró', 'Megalodon'], col: 0x2f7fc2, acc: [0x173a5e, 0x0fd6d0, 0xff5a4a], neon: [0x6fe0ff, 0x18e0ff, 0x18f0e0], eye: [0xffffff, 0x9dfff2, 0xff4a3a], pal: ['#1f6fb5', '#4fb3e0', '#0f3f73', '#18c9c0', '#f2f6f4'] },
@@ -12,7 +12,7 @@ export const VEH = {
   drac: { price: 28000, up: 2800, v: 37, a: 18, g: 2.7, d: 1.45, m: 1.4, j: 1.3, w: .95, bars: [5, 5, 5, 4], forms: ['Sargantana', 'Drac', 'Drac de Trencadís'], col: 0x14a37c, acc: [0x0e5a4a, 0xffb703, 0xffb703], neon: [0xff9a3d, 0xff5a1f, 0xff4a12], eye: [0xfff2c4, 0xffc02a, 0xff7a12], pal: ['#12926f', '#25b8c8', '#f3a712', '#e4502e', '#f7f0dc'] },
 };
 export const ORDER = Object.keys(VEH);
-export const UPS = ['motor', 'ruedas', 'nitro'], UPK = [1, 2.1, 4.2], EVO = [0, 3, 7];     // niveles acumulados para evolucionar
+export const UPS = ['motor', 'ruedas', 'nitro'], UPK = [1, 2.4, 5], EVO = [0, 3, 7];     // niveles acumulados para evolucionar
 export const upCost = (id, lvl) => Math.round(VEH[id].up * UPK[lvl] / 10) * 10;
 export const levels = o => UPS.reduce((s, k) => s + (o[k] || 0), 0);
 export const form = o => { const n = levels(o); return n >= EVO[2] ? 3 : n >= EVO[1] ? 2 : 1; };

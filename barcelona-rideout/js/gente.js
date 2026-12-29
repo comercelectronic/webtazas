@@ -13,7 +13,7 @@ export const outlineMat = (w = 1, c = 0x140d1c) => { const m = new THREE.MeshBas
 const ramp = () => { const d = new Uint8Array(24 * 4); for (let i = 0; i < 24; i++) { const t = i / 23, q = t < .46 ? 92 : t < .56 ? 92 + (t - .46) / .1 * 128 : t < .93 ? 220 : 255; d.set([q, q, q, 255], i * 4); } const x = new THREE.DataTexture(d, 24, 1); x.magFilter = x.minFilter = THREE.LinearFilter; x.needsUpdate = true; return x; };
 const rampT = ramp(); const MATS = ['skin', 'hair', 'top', 'trim', 'leg', 'shoe', 'sole', 'acc', 'bag'];
 export const CHARS = {
-  nil: { price: 0, skin: 0xe2a47c, hair: 0x2a1712, top: 0x1d1e26, trim: 0xc6ff2e, leg: 0x4b5a4a, shoe: 0xf6f5f0, sole: 0xc6ff2e, acc: 0xc6ff2e, bag: 0x2b2e3a, eye: '#6b4a24', brow: '#24130f' },
+  nil: { price: 0, skin: 0xe2a47c, hair: 0x2a1712, top: 0x24262f, trim: 0xc6ff2e, leg: 0x4b5a4a, shoe: 0xf6f5f0, sole: 0xc6ff2e, acc: 0xc6ff2e, bag: 0xff5a2e, eye: '#6b4a24', brow: '#24130f' },
   julia: { price: 0, skin: 0xf0bd9c, hair: 0xff5fa8, top: 0x18b7b0, trim: 0xffffff, leg: 0x2a2440, shoe: 0xffffff, sole: 0xff5fa8, acc: 0x232030, bag: 0xffc21a, eye: '#1f8f9c', brow: '#8a2c58', f: 1, fr: 1 },
   samir: { price: 1500, skin: 0x8a5636, hair: 0x17100d, top: 0xf2efe6, trim: 0x1c4fa0, leg: 0x23262f, shoe: 0xff6a1a, sole: 0xffffff, acc: 0xff6a1a, bag: 0x1c4fa0, eye: '#3a2212', brow: '#120b08' },
   vera: { price: 3500, skin: 0xcb8a62, hair: 0x6a35d9, top: 0x6a35d9, trim: 0x23e0c8, leg: 0x15151c, shoe: 0x17171d, sole: 0x23e0c8, acc: 0x121218, bag: 0x23e0c8, eye: '#8b3df0', brow: '#371a70', f: 1 },

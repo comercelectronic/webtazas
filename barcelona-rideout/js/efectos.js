@@ -6,9 +6,9 @@ const KEY = [
   { t: 0, top: 0x2f7fd6, hor: 0xbfe0ee, sun: 0xfff0d2, si: 3.3, amb: 0xdfe3ea, ai: 1.75, gr: 0xcdb89a, el: .95, n: 0, fog: 0xbcd8e4 },
   { t: .26, top: 0x3c78c4, hor: 0xffd9a8, sun: 0xffd08a, si: 3.5, amb: 0xe2dcdc, ai: 1.6, gr: 0xd0aa84, el: .42, n: 0, fog: 0xe8cfb0 },
   { t: .38, top: 0x39468f, hor: 0xff9a62, sun: 0xff9a50, si: 3.0, amb: 0xccb2c4, ai: 1.25, gr: 0xb88874, el: .17, n: .35, fog: 0xe59c7c },
-  { t: .47, top: 0x1c2358, hor: 0xc7608a, sun: 0xb48ad8, si: .8, amb: 0x6a6cb8, ai: .72, gr: 0x5a4c70, el: .3, n: .85, fog: 0x7f5a8c },
-  { t: .56, top: 0x080d26, hor: 0x2c3a6e, sun: 0x9fb6ff, si: .75, amb: 0x54649e, ai: .7, gr: 0x3c3a58, el: .6, n: 1, fog: 0x28345e },
-  { t: .8, top: 0x0b1130, hor: 0x3a4a82, sun: 0x9fb6ff, si: .7, amb: 0x54649e, ai: .7, gr: 0x3c3a58, el: .5, n: 1, fog: 0x2c3a66 },
+  { t: .47, top: 0x1c2358, hor: 0xc7608a, sun: 0xb48ad8, si: .8, amb: 0x8a82c8, ai: 1.15, gr: 0x7a6088, el: .3, n: .85, fog: 0x7f5a8c },
+  { t: .56, top: 0x080d26, hor: 0x2c3a6e, sun: 0x9fb6ff, si: 1.1, amb: 0x6f7fc4, ai: 1.35, gr: 0x54507a, el: .6, n: 1, fog: 0x28345e },
+  { t: .8, top: 0x0b1130, hor: 0x3a4a82, sun: 0x9fb6ff, si: 1.05, amb: 0x6f7fc4, ai: 1.35, gr: 0x54507a, el: .5, n: 1, fog: 0x2c3a66 },
   { t: .88, top: 0x4a6fc0, hor: 0xffb48c, sun: 0xffc08a, si: 2.2, amb: 0xb4b2d4, ai: 1.15, gr: 0xb09a8c, el: .2, n: .3, fog: 0xe6b8a4 },
   { t: 1, top: 0x2f7fd6, hor: 0xbfe0ee, sun: 0xfff0d2, si: 3.3, amb: 0xdfe3ea, ai: 1.75, gr: 0xcdb89a, el: .95, n: 0, fog: 0xbcd8e4 },
 ];
