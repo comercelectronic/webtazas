@@ -60,7 +60,7 @@ def skin(v, kind):
         lo = np.clip((1.02-v[:, 1])/.12, 0, 1)*(1-s); W[:, 0] = lo; W[:, 1] = 1-s-lo
     ix = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, ix, 1); w /= w.sum(1, keepdims=True); b = np.round(w*255).astype(int); b[:, 0] += 255-b.sum(1); return ix.astype('u1'), b.astype('u1')
 def make(a):
-    name, lod = a; c = CH[name]; P = []; q = (lambda n: n) if not lod else (lambda n: max(60, n//lod)); vx = .0042 if not lod else .009; B = ((-.5, 0, -.36), (.5, 1.95, .28))
+    name, lod = a; c = CH[name]; P = []; q = (lambda n: n) if not lod else (lambda n: max(60 if lod < 20 else 26, n//lod)); vx = .0042 if not lod else .009 if lod < 20 else .014; B = ((-.5, 0, -.36), (.5, 1.95, .28))
     def add(mat, f, kind, n, lo=B[0], hi=B[1], v=vx): m = mesh(f, lo, hi, v, q(n)); m is not None and P.append((mat, m, kind))
     hd = head(c['fem']); add('skin', S(hd, lambda x, y, z: 1.44-y) if 0 else hd, 'neck', 3600, (-.2, 1.36, -.2), (.2, 1.83, .2)); add('hair', hair(name), 'head', 3600, (-.24, 1.28, -.36), (.24, 1.92, .22))
     add('top', c['top'](), 'top', 3600, (-.3, .84, -.26), (.3, 1.5, .24)); add('top', sym(arm(.077, .066, .012)), 'arm', 2600, (-.55, .85, -.12), (.55, 1.46, .12)); hem = 1.0+(.07 if name == 'julia' else .05 if name == 'vera' else 0)
@@ -82,7 +82,7 @@ MAT = ['skin', 'hair', 'top', 'trim', 'leg', 'shoe', 'sole', 'acc', 'bag']
 if __name__ == '__main__':
     pk = Pack()
     with Pool(4) as pool:
-        for name, lod, P in pool.imap(make, [(n, 0) for n in CH]+[('nil', 11), ('vera', 11), ('samir', 11)], 1):
+        for name, lod, P in pool.imap(make, [(n, 0) for n in CH]+[(n, k) for k in (11, 46) for n in ('nil', 'vera', 'samir')], 1):
             v, n, t = join([m for _, m, _ in P]); ma = np.concatenate([np.full(len(m[0]), MAT.index(k), 'u1') for k, m, _ in P]); sk = [skin(m[0], kd) for _, m, kd in P]; hd = np.concatenate([np.full(len(m[0]), 255 if (k == 'skin' and kd == 'neck') else 0, 'u1') for k, m, kd in P])
-            pk.add(name+('_p' if lod else ''), (v, n, t), m=ma, f=hd, j=np.concatenate([s[0] for s in sk]), w=np.concatenate([s[1] for s in sk])); print(name, lod, len(v), len(t))
+            pk.add(name+('_q' if lod > 20 else '_p' if lod else ''), (v, n, t), m=ma, f=hd, j=np.concatenate([s[0] for s in sk]), w=np.concatenate([s[1] for s in sk])); print(name, lod, len(v), len(t))
     pk.save(sys.argv[1])

@@ -11,7 +11,7 @@ export function unpack(buf) {          // lee los modelos esculpidos (herramient
 }
 export const outlineMat = (w = 1, c = 0x140d1c) => { const m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position;{float q=-(modelViewMatrix*vec4(position,1.)).z;transformed+=normal*clamp(q*.0017,.0028,.03)*${w.toFixed(2)};}`); }; m.customProgramCacheKey = () => 'ol' + w; return m; };
 const ramp = () => { const d = new Uint8Array(24 * 4); for (let i = 0; i < 24; i++) { const t = i / 23, q = t < .46 ? 92 : t < .56 ? 92 + (t - .46) / .1 * 128 : t < .93 ? 220 : 255; d.set([q, q, q, 255], i * 4); } const x = new THREE.DataTexture(d, 24, 1); x.magFilter = x.minFilter = THREE.LinearFilter; x.needsUpdate = true; return x; };
-const rampT = ramp(); const MATS = ['skin', 'hair', 'top', 'trim', 'leg', 'shoe', 'sole', 'acc', 'bag'];
+export const rampT = ramp(); const MATS = ['skin', 'hair', 'top', 'trim', 'leg', 'shoe', 'sole', 'acc', 'bag'];
 export const CHARS = {
   nil: { price: 0, skin: 0xe2a47c, hair: 0x2a1712, top: 0x24262f, trim: 0xc6ff2e, leg: 0x4b5a4a, shoe: 0xf6f5f0, sole: 0xc6ff2e, acc: 0xc6ff2e, bag: 0xff5a2e, eye: '#6b4a24', brow: '#24130f' },
   julia: { price: 0, skin: 0xf0bd9c, hair: 0xff5fa8, top: 0x18b7b0, trim: 0xffffff, leg: 0x2a2440, shoe: 0xffffff, sole: 0xff5fa8, acc: 0x232030, bag: 0xffc21a, eye: '#1f8f9c', brow: '#8a2c58', f: 1, fr: 1 },
@@ -30,7 +30,7 @@ function face(c) {                     // cara pintada: ojos grandes, cejas y so
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 export const toon = (m, rim = .55) => { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{float q=1.-saturate(dot(normalize(vViewPosition),normal));float w=smoothstep(.62,.74,q);outgoingLight+=w*${rim.toFixed(2)}*(diffuseColor.rgb*.8+.12)*(reflectedLight.directDiffuse.g+reflectedLight.indirectDiffuse.g+.05);}\n#include <opaque_fragment>`); }; return m; };
-let PK = null; const texF = {}; export const setPeople = p => { PK = p; };
+export let PK = null; const texF = {}; export const setPeople = p => { PK = p; };
 export class Rider {
   constructor(id = 'nil') {
     const c = CHARS[id], src = PK[id], g = this.g = new THREE.Group(), geo = src.clone(), at = src.userData.at, m = at('m'), n = m.length, col = new Float32Array(n * 3), pal = MATS.map(k => new THREE.Color(c[k])); for (let i = 0; i < n; i++) { const q = pal[m[i]]; col[i * 3] = q.r; col[i * 3 + 1] = q.g; col[i * 3 + 2] = q.b; }
@@ -59,32 +59,65 @@ export class Rider {
     for (const [q, i] of [[this.L.r, 0], [this.L.l, 1]]) { const fr = i === 1, out = d * Math.max(0, q.s * sd); p.set(q.s * .035 + out * q.s * .40, S.y + .075 - out * .13 + tuck * (.16 + whip * .16), S.z + (fr ? .17 : -.19) + out * (fr ? .06 : .42)); this.hip.worldToLocal(this.g.localToWorld(p)); this.reach(q.l, q.n, p, .41, .40, pole.set(q.s * (.30 + d * .3), 0, 1)); }
   }
 }
+// ---------- peatones ----------
+const SW = [0, 0, 0, -.7, -.8, .7, .8, 1, 1.05, -1, -1.05];
+/** Modelo de peatón listo para instanciar: sw = cuánto se balancea cada vértice al andar, gr = qué color de los cuatro usa. */
+export function walkGeo(kd, lod) {
+  const src = PK[kd + lod], g = src.clone(), mm = src.userData.at('m'), J = src.userData.at('j'), W = src.userData.at('w'), n = mm.length, sw = new Float32Array(n), gr = new Float32Array(n), p = g.attributes.position;
+  for (let i = 0; i < n; i++) { let q = 0; for (let k = 0; k < 4; k++) q += W[i * 4 + k] / 255 * SW[J[i * 4 + k]]; sw[i] = q; gr[i] = mm[i] === 0 ? 1 : mm[i] === 1 ? 2 : mm[i] === 4 ? 3 : mm[i] === 5 || mm[i] === 6 ? 4 : mm[i] === 7 && kd !== 'samir' ? 2 : 0; }
+  for (let i = 0; i < n; i++) { const b = J[i * 4]; if (b >= 3 && b <= 6) { const s = b < 5 ? 1 : -1, x = p.getX(i) - s * .165, y = p.getY(i) - 1.35, c = Math.cos(.45), k = Math.sin(.45) * s; p.setXY(i, s * .165 + x * c + y * k, 1.35 - x * k + y * c); } }
+  g.setAttribute('sw', new THREE.BufferAttribute(sw, 1)); g.setAttribute('gr', new THREE.BufferAttribute(gr, 1)); return g;
+}
+export function peopleMat() {
+  const m = toon(new THREE.MeshToonMaterial({ gradientMap: rampT }), .5), f0 = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f0(s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sw,gr;attribute vec3 c1,c2,c3,c4;attribute vec3 ph;varying vec3 vC;').replace('#include <begin_vertex>', 'vec3 transformed=position;vC=gr<.5?c1:gr<1.5?c4:gr<2.5?c3:gr<3.5?c2:vec3(.85);{float h=abs(sw)<.9?1.35:.86,l=max(0.,h-position.y);float a=sin(ph.x)*sw*ph.y;transformed.z+=a*l;transformed.y+=abs(a)*.1*l;float u=max(0.,position.y-.9);transformed.z+=u*u*ph.z*.6;transformed.y-=u*u*ph.z*.22;}'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>', 'diffuseColor.rgb*=vC;'); }; return m;
+}
+const HA = [0x1c120d, 0x4a2b18, 0xb98a4a, 0x5e2c18, 0x2b2b30, 0x6a4a30], SK = [0xe8b08a, 0xc98d62, 0x8a5636, 0xf2c6a6, 0x6b4128], LE = [0x26314f, 0x1b1b22, 0x6b6250, 0x3d4a5c, 0xc9bfa8], CC = new THREE.Color();
+export function dress(r, o) { o ||= {};        // ropa y tonos de una persona, siempre los mismos para la misma semilla: 12 números
+  const a = [], put = h => { CC.set(h); a.push(CC.r, CC.g, CC.b); }; if (o.top != null) put(o.top); else { CC.setHSL(rnd(r), .25 + .6 * rnd(r + 3), .3 + rnd(r * 11) * .5); a.push(CC.r, CC.g, CC.b); } put(o.leg ?? LE[rnd(r + 5) * 5 | 0]); put(o.hair ?? HA[rnd(r + 7) * 6 | 0]); put(o.skin ?? SK[rnd(r + 9) * 5 | 0]); return a;
+}
+// quién pasea por la calle: [peso, velocidad, talla, encorvado, complemento, despiste 0-1]
+const WHO = { gent: [30, 1.15, 1, 0, null, .1], mobil: [13, .95, 1, .10, 'mobil', .95], avi: [11, .55, .94, .42, 'basto', .6], carret: [9, .8, .95, .16, 'carret', .5], gos: [9, 1, 1, 0, 'gos', .4], turista: [14, .7, 1, 0, 'barret', .8], maleta: [7, 1.2, 1, .05, 'maleta', .5], corre: [5, 3.1, 1, .12, null, .1], nen: [4, 1.4, .70, 0, null, .4], butaner: [2, 1, 1.02, .2, 'bombona', .2] }, WK = Object.entries(WHO), WT = WK.reduce((s, [, w]) => s + w[0], 0);
 export class Crowd {
-  constructor(scene, city, n, uni) {
-    this.c = city; this.n = n; this.P = []; const kinds = ['nil', 'vera', 'samir'], per = this.per = Math.ceil(n / 3); this.os = []; this.phs = []; const col = new THREE.Color(), HA = [0x1c120d, 0x4a2b18, 0xb98a4a, 0x8a3b1c, 0x2b2b30, 0xd8d2c8], SK = [0xe8b08a, 0xc98d62, 0x8a5636, 0xf2c6a6, 0x6b4128];
-    kinds.forEach((kd, ki) => {
-      const src = PK[kd + '_p'], g = src.clone(), mm = src.userData.at('m'), J = src.userData.at('j'), Wt = src.userData.at('w'), nv = mm.length, sw = new Float32Array(nv), gr = new Float32Array(nv);
-      for (let i = 0; i < nv; i++) { let q = 0; for (let k = 0; k < 4; k++) { const b = J[i * 4 + k], w = Wt[i * 4 + k] / 255; q += w * ([0, 0, 0, -.7, -.8, .7, .8, 1, 1.05, -1, -1.05][b]); } sw[i] = q; gr[i] = mm[i] === 0 ? 1 : mm[i] === 1 ? 2 : mm[i] === 4 ? 3 : mm[i] === 5 || mm[i] === 6 ? 4 : mm[i] === 7 && kd !== 'samir' ? 2 : 0; }
-      const p = g.attributes.position; for (let i = 0; i < nv; i++) { const b = J[i * 4]; if (b >= 3 && b <= 6) { const s = b < 5 ? 1 : -1, x = p.getX(i) - s * .165, y = p.getY(i) - 1.35, c = Math.cos(.45), k = Math.sin(.45) * s; p.setXY(i, s * .165 + x * c + y * k, 1.35 - x * k + y * c); } }
-      g.setAttribute('sw', new THREE.BufferAttribute(sw, 1)); g.setAttribute('gr', new THREE.BufferAttribute(gr, 1)); for (const a of ['c1', 'c2', 'c3', 'c4']) g.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array(per * 3), 3)); const ph = new THREE.InstancedBufferAttribute(new Float32Array(per * 2), 2); ph.setUsage(THREE.DynamicDrawUsage); g.setAttribute('ph', ph); this.phs.push(ph);
-      const m = toon(new THREE.MeshToonMaterial({ gradientMap: rampT }), .5), f0 = m.onBeforeCompile, sh = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sw,gr;attribute vec3 c1,c2,c3,c4;attribute vec2 ph;varying vec3 vC;').replace('#include <begin_vertex>', 'vec3 transformed=position;vC=gr<.5?c1:gr<1.5?c4:gr<2.5?c3:gr<3.5?c2:vec3(.85);{float h=abs(sw)<.9?1.35:.86,l=max(0.,h-position.y);float a=sin(ph.x)*sw*ph.y;transformed.z+=a*l;transformed.y+=abs(a)*.1*l;}'); }; m.onBeforeCompile = (s, r) => { f0(s, r); sh(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>', 'diffuseColor.rgb*=vC;'); };
-      const o = new THREE.InstancedMesh(g, m, per); o.castShadow = true; o.frustumCulled = false; scene.add(o); this.os.push(o); const set = (a, i, h) => { col.set(h); g.attributes[a].setXYZ(i, col.r, col.g, col.b); };
-      for (let i = 0; i < per; i++) { const r = i * 13 + ki * 101; col.setHSL(rnd(r), .25 + .6 * rnd(r + 3), .3 + rnd(r * 11) * .5); g.attributes.c1.setXYZ(i, col.r, col.g, col.b); set('c2', i, [0x26314f, 0x1b1b22, 0x6b6250, 0x3d4a5c, 0xc9bfa8][rnd(r + 5) * 5 | 0]); set('c3', i, HA[rnd(r + 7) * 6 | 0]); set('c4', i, SK[rnd(r + 9) * 5 | 0]); this.P.push({ x: 1e9, z: 0, a: 0, t: 0, v: 1, j: 0, r: rnd(r * 3), o, ph, i }); }
-    }); this.n = this.P.length; this.M = new THREE.Matrix4(); this.E = new THREE.Euler(); this.Q = new THREE.Quaternion(); this.Vv = new THREE.Vector3(); this.Sc = new THREE.Vector3();
+  constructor(scene, city, n, uni, acc) {
+    this.c = city; this.n = n; this.P = []; this.acc = acc; this.G = {}; const m = peopleMat(), cap = Math.ceil(n * .62);
+    for (const kd of ['nil', 'vera', 'samir']) for (const l of ['_p', '_q']) { const g = walkGeo(kd, l), o = new THREE.InstancedMesh(g, m, cap); for (const a of ['c1', 'c2', 'c3', 'c4', 'ph']) { const b = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, b); } o.castShadow = l === '_p'; o.receiveShadow = false; o.frustumCulled = false; o.count = 0; scene.add(o); this.G[kd + l] = { o, g, n: 0, cap, who: [] }; }
+    for (let i = 0; i < n; i++) { const p = { x: 1e9, z: 0, a: 0, t: rnd(i) * 9, v: 1, j: 0, k: 0, r: rnd(i * 3), i }; this.cast(p, i); this.P.push(p); }
+    this.M = new THREE.Matrix4(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.Q = new THREE.Quaternion(); this.V = new THREE.Vector3(); this.Sc = new THREE.Vector3(); this.big = 1;
+  }
+  cast(p, i) {                 // reparte papeles; cada 17 hay un grupo de turistas con guía
+    const g = i % 23; if (this.n > 30 && i < 46 && g < 7) { p.who = g ? 'turista' : 'guia'; p.lead = g ? this.P[i - g] : null; p.ox = g ? [-.7, .7, -1.1, .2, 1.1, -.3][g - 1] : 0; p.oz = g ? -1.1 - (g + 1 >> 1) * .75 : 0; }
+    else if (i % 5 === 3 && this.P[i - 1] && !this.P[i - 1].lead && this.P[i - 1].who !== 'guia') { p.who = this.P[i - 1].who === 'corre' ? 'corre' : 'gent'; p.lead = this.P[i - 1]; p.ox = .72; p.oz = .06; }
+    else { let q = rnd(i * 7 + 1) * WT; p.who = WK.find(([, w]) => (q -= w[0]) <= 0)[0]; }
+    const w = WHO[p.who] || [0, .8, 1, 0, 'para', .3], r = i * 13; p.sp = w[1] * (.88 + p.r * .24); p.s = w[2] * (.95 + p.r * .1); p.hu = w[3]; p.ac = p.lead && p.who === 'gent' ? null : p.who === 'turista' && p.r < .4 ? 'motxilla' : w[4]; p.dis = w[5]; p.kd = ['nil', 'vera', 'samir'][i % 3];
+    p.col = dress(r, p.who === 'avi' ? { hair: 0xd8d6d2, leg: 0x55504a, top: [0x7a8a6a, 0x8a6a5a, 0x5a6a8a][i % 3] } : p.who === 'butaner' ? { top: 0xff7a1a, leg: 0x2b3a5a } : p.who === 'turista' ? { skin: p.r < .5 ? 0xf09a80 : null, leg: 0xc9bfa8 } : p.who === 'guia' ? { top: 0xffe04a } : p.who === 'corre' ? { top: [0xc6ff2e, 0xff5fa8, 0x18b7b0][i % 3], leg: 0x15151d } : {}); p.ci = i;
   }
   spawn(p, x, z, far) {         // en la acera de una calle cercana
-    const cs = this.c.cellsAt(x, z, 1); for (let k = 0; k < 6; k++) { const c = cs[Math.random() * cs.length | 0]; if (!c.e.length) continue; const e = c.e[Math.random() * c.e.length | 0]; if (e.cls === 8 || e.cls === 0) continue; const o = this.c.at(e, Math.random() * e.len), s = Math.random() < .5 ? 1 : -1, d = e.cls >= 5 ? (Math.random() - .5) * e.w * .8 : (e.w / 2 + 1.6 + Math.random() * 1.6) * s, X = o.x - o.dz * d, Z = o.z + o.dx * d, D = Math.hypot(X - x, Z - z); if (D > far || D < (this.boot ? 45 : 6) || this.c.inside(X, Z) || this.c.water(X, Z)) continue; p.x = X; p.z = Z; p.e = e; p.a = Math.atan2(o.dx, o.dz) + (Math.random() < .5 ? Math.PI : 0); p.v = .9 + Math.random() * .7; p.j = 0; return; } p.x = 1e9;
+    if (p.lead) { const q = p.lead; if (q.x > 1e8) { p.x = 1e9; return; } p.x = q.x + Math.cos(q.a) * p.ox + Math.sin(q.a) * p.oz; p.z = q.z - Math.sin(q.a) * p.ox + Math.cos(q.a) * p.oz; p.a = q.a; return; }
+    const cs = this.c.cellsAt(x, z, 1); for (let k = 0; k < 6; k++) { const c = cs[Math.random() * cs.length | 0]; if (!c.e.length) continue; const e = c.e[Math.random() * c.e.length | 0]; if (e.cls === 8 || e.cls === 0) continue; const o = this.c.at(e, Math.random() * e.len), s = Math.random() < .5 ? 1 : -1, d = e.cls >= 5 ? (Math.random() - .5) * e.w * .8 : (e.w / 2 + 1.7 + Math.random() * 1.4) * s, X = o.x - o.dz * d, Z = o.z + o.dx * d, D = Math.hypot(X - x, Z - z); if (D > far || D < (this.boot ? 45 : 6) || this.c.inside(X, Z) || this.c.water(X, Z)) continue; p.x = X; p.z = Z; p.e = e; p.a = Math.atan2(o.dx, o.dz) + (Math.random() < .5 ? Math.PI : 0); p.j = p.k = 0; return; } p.x = 1e9;
   }
-  step(dt, X, Z, vx, vz, onDodge) {
-    const sp = Math.hypot(vx, vz), F = 95; let q = 0; for (let i = 0; i < this.n; i++) {
-      const p = this.P[i]; let dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > F + 15) { if (q++ < 3) this.spawn(p, X, Z, F); }
+  flee(x, z, X, Z) { let b = null, bd = 30; for (const p of this.P) { if (p.lead) continue; const d = p.x > 1e8 ? 1e6 : Math.hypot(p.x - X, p.z - Z); if (d > bd && p.j <= 0) { bd = d; b = p; } } if (!b) return; const a = Math.atan2(x - X, z - Z) + (Math.random() - .5); b.x = x; b.z = z; b.a = a; b.jx = Math.sin(a) * 6; b.jz = Math.cos(a) * 6; b.j = .75; b.k = 0; }
+  step(dt, X, Z, vx, vz, onDodge, onHit, yaw) {
+    const sp = Math.hypot(vx, vz), F = 105, C = this.c; let q = 0; for (const k in this.G) this.G[k].n = 0; this.acc?.begin();
+    const fx = Math.sin(yaw ?? 0), fz = Math.cos(yaw ?? 0);
+    for (const p of this.P) {
+      const dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > F + 15) { if (p.lead ? p.lead.x < 1e8 : q++ < 3) this.spawn(p, X, Z, F); if (p.x > 1e8) continue; }
       else {
-        if (p.j <= 0 && sp > 5 && d < 3 + sp * .42 && (dx * vx + dz * vz) > 0) { const s = dx * vz - dz * vx > 0 ? 1 : -1, l = sp; p.jx = vz / l * s * 6.5; p.jz = -vx / l * s * 6.5; p.j = .75; p.a = Math.atan2(p.jx, p.jz); if (d < 3.4 + sp * .1) onDodge?.(p); p.n = 0; }
-        if (p.j > 0) { p.j -= dt; p.x += p.jx * dt; p.z += p.jz * dt; const h = this.c.hit(p.x, p.z, .3); if (h) { p.x = h.x; p.z = h.z; } } else { const a = p.a, nx = p.x + Math.sin(a) * p.v * dt, nz = p.z + Math.cos(a) * p.v * dt; const h = this.c.hit(nx, nz, .35); if (h) { p.a += 1.8 + Math.random(); p.x = h.x; p.z = h.z; } else { p.x = nx; p.z = nz; } }
-        p.t += dt * (p.j > 0 ? 16 : p.v * 4.6);
+        if (p.k > 0) p.k -= dt;
+        else {
+          if (sp > 5 && p.j <= 0 && d < 1.7 + sp * (.42 - p.dis * .28) + (1 - p.dis) * 1.3 && dx * vx + dz * vz > 0) { const s = dx * vz - dz * vx > 0 ? 1 : -1, l = sp; p.jx = vz / l * s * 6.5; p.jz = -vx / l * s * 6.5; p.j = .75; p.a = Math.atan2(p.jx, p.jz); if (d < 3.4 + sp * .1) onDodge?.(p); }
+          if (d < .62 && sp > 4 && onHit) { p.k = 2.6; p.j = 0; p.x += vx * .06; p.z += vz * .06; p.a = Math.atan2(-vx, -vz); onHit(p); }
+          else if (p.j > 0) { p.j -= dt; p.x += p.jx * dt; p.z += p.jz * dt; const h = C.hit(p.x, p.z, .3); if (h) { p.x = h.x; p.z = h.z; } }
+          else if (p.lead && p.lead.k <= 0) { const l = p.lead, tx = l.x + Math.cos(l.a) * p.ox + Math.sin(l.a) * p.oz, tz = l.z - Math.sin(l.a) * p.ox + Math.cos(l.a) * p.oz, ex = tx - p.x, ez = tz - p.z, e = Math.hypot(ex, ez); if (e > 14) { p.x = tx; p.z = tz; } else if (e > .04) { const v = Math.min(e * 2.2, l.sp + .9) * dt; p.x += ex / e * Math.min(v, e); p.z += ez / e * Math.min(v, e); } p.a += Math.atan2(Math.sin(l.a - p.a), Math.cos(l.a - p.a)) * Math.min(1, dt * 4); }
+          else { const a = p.a, nx = p.x + Math.sin(a) * p.sp * dt, nz = p.z + Math.cos(a) * p.sp * dt, h = C.hit(nx, nz, .35); if (h) { p.a += 1.8 + Math.random(); p.x = h.x; p.z = h.z; } else { p.x = nx; p.z = nz; } }
+          p.t += dt * (p.j > 0 ? 16 : p.sp * (p.who === 'corre' ? 3.6 : 4.6) / p.s);
+        }
       }
-      if (p.x > 1e8) { this.M.makeScale(0, 0, 0); } else { const j = p.j > 0 ? Math.sin((.75 - p.j) / .75 * Math.PI) * .8 : 0, s = .92 + p.r * .16; this.M.compose(this.Vv.set(p.x, this.c.h(p.x, p.z) + j, p.z), this.Q.setFromEuler(this.E.set(p.j > 0 ? .5 : 0, p.a, 0)), this.Sc.set(s, s, s)); }
-      p.o.setMatrixAt(p.i, this.M); p.ph.setXY(p.i, p.t, p.j > 0 ? 1.2 : .42);
-    } this.os.forEach((o, i) => { o.instanceMatrix.needsUpdate = this.phs[i].needsUpdate = true; });
+      if (d > 15 && dx * fx + dz * fz < -4) continue;           // detrás de la cámara
+      const g = this.G[p.kd + (d < 34 * this.big ? '_p' : '_q')]; if (g.n >= g.cap) continue; const i = g.n++, dn = p.k > 0 ? Math.min(1, (2.6 - p.k) * 5, p.k * 2.2) : 0, j = p.j > 0 ? Math.sin((.75 - p.j) / .75 * Math.PI) * .8 : 0, y = C.h(p.x, p.z);
+      this.M.compose(this.V.set(p.x, y + j - dn * .42 * p.s, p.z), this.Q.setFromEuler(this.E.set(p.j > 0 ? .5 : -dn * .95, p.a, 0)), this.Sc.setScalar(p.s)); g.o.setMatrixAt(i, this.M); const A = g.g.attributes;
+      if (g.who[i] !== p.i) { g.who[i] = p.i; g.dirty = true; for (let c = 0; c < 4; c++) A['c' + (c + 1)].setXYZ(i, p.col[c * 3], p.col[c * 3 + 1], p.col[c * 3 + 2]); } A.ph.setXYZ(i, p.t, dn ? 1.1 : p.j > 0 ? 1.2 : p.who === 'corre' ? .85 : .42, p.hu);
+      if (p.ac && this.acc && d < 62 && !dn) this.acc.add(p.ac, p, y + j, dt);
+    }
+    for (const k in this.G) { const g = this.G[k]; g.o.count = g.n; g.o.instanceMatrix.needsUpdate = g.g.attributes.ph.needsUpdate = true; if (g.dirty) { g.dirty = false; for (let c = 1; c < 5; c++) g.g.attributes['c' + c].needsUpdate = true; } } this.acc?.end();
   }
 }

@@ -24,6 +24,8 @@ export class Sound {
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, .4, .1, 'triangle', f, i * .085); this.tone(f / 2, .4, .05, 'square', f / 2, i * .085); }); }
   ding(boss) { if (boss) { this.tone(740, .09, .10, 'square', 740); this.tone(988, .16, .10, 'square', 988, .10); } else { this.tone(1047, .12, .09, 'triangle'); this.tone(1568, .22, .08, 'triangle', 1568, .09); } }
   grunt() { const f = 170 + Math.random() * 130; this.tone(f, .13, .10, 'sawtooth', f * 1.35); this.tone(f * 1.2, .16, .10, 'sawtooth', f * .8, .15); }
+  wings(d = 0) { for (let i = 0; i < 9; i++) this.noise(.05, .10 * Math.max(.2, 1 - d / 40), 900 + Math.random() * 700, 1.4, i * .055 + Math.random() * .03); }
+  oink() { const f = 95 + Math.random() * 40; for (let i = 0; i < 3; i++) { this.tone(f, .09, .12, 'sawtooth', f * .7, i * .11); this.noise(.08, .10, 420, 2, i * .11); } }
   printer() { for (let i = 0; i < 9; i++) this.noise(.05, .13, 2600 + (i % 3) * 500, 3, i * .085); this.tone(1319, .3, .09, 'triangle', 1319, .85); }
   bad() { [330, 294, 247, 196].forEach((f, i) => this.tone(f, .32, .12, 'sawtooth', f * .97, i * .15)); }
   hit(k) { this.noise(.28, .25 + k * .3, 420, .6, 0, 'lowpass'); this.noise(.16, .16 * k, 2600, 1.5); this.tone(110, .2, .22 * k, 'sine', 45); }
