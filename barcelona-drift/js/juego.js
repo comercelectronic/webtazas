@@ -41,7 +41,7 @@ import { Xarxa, codi, okS, nomDe } from './xarxa.js';
 import { cg, initCG, onMute, loaded, playing, happy, login, load, save, token, sala as cgSala, enllac, convidat, onConvida, anunci, premiat } from './cg.js';
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, ex = (k, dt) => 1 - Math.exp(-k * dt), wrap = a => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; }, sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), nextFrame = () => new Promise(r => setTimeout(r, 0));
 // ---------- estado guardado ----------
-const VER = 3;            // sube con cada versión que traiga novedades: quien vuelve las ve una vez
+const VER = 4;            // sube con cada versión que traiga novedades: quien vuelve las ve una vez
 const cav = new Cavallet(); let week = null, rushOn = 0, placa = null, colla = null, festa = null, xarxa = null, junts = 0;
 const DEF = { v: 1, eur: 0, tot: 0, own: { gat: {}, colom: {} }, cur: 'gat', ch: 'nil', chs: {}, day: 0, streak: 0, evd: 0, k: {}, ses: 0, goal: 0, st: {}, acc: 0, opt: { snd: 1, mus: 1, q: 'a', lang: '' } };
 const ROSA = '#ff3fa4';            // la ruta que eliges tú, siempre rosa
