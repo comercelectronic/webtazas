@@ -26,11 +26,12 @@
   </div>
   <div id="der">
     <div id="din">0 €</div>
-    <div id="niv"><b id="nivN">1</b><i class="barra"><i></i></i></div><div id="rush"></div><div id="bat"></div>
+    <div id="niv"><b id="nivN">1</b><i class="barra"><i></i></i></div><div id="rush"></div><div id="prova"></div><div id="bat"></div>
     <div id="evo"><img alt=""><i class="barra"><i></i></i><img alt=""></div>
     <div id="evento" class="ficha"><small></small><b></b><em></em></div>
     <div id="mini-bot">
       <button id="bProg" data-k="T"><svg viewBox="0 0 24 24"><path d="m12 2 2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200 5.900 20.600l1.400-6.800L2.200 9.100l6.900-.8z"/></svg></button>
+      <button id="bAmics" data-k="J"><svg viewBox="0 0 24 24"><circle cx="8.500" cy="8" r="4"/><path d="M1 20c0-4.500 3-7 7.500-7s7.500 2.500 7.500 7z"/><circle cx="17" cy="9" r="3"/><path d="M17.500 20H23c0-3.800-2.200-6-5.500-6-.8 0-1.500.1-2.100.3 1.400 1.300 2.100 3.200 2.100 5.700z"/></svg><i></i></button>
       <button id="bTaller" data-k="G"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6 6.4 21l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-2.9 2.9-2.6-.6-.6-2.6z"/></svg></button>
       <button id="bMapa" data-k="M"><svg viewBox="0 0 24 24"><path d="M9 3 3 5.5v15.6L9 18.6l6 2.4 6-2.4V3l-6 2.4zm0 2.3 6 2.4v11l-6-2.4z" fill-rule="evenodd"/></svg></button>
       <button id="bCam" data-k="C"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zm9 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></svg></button>
@@ -38,13 +39,16 @@
     </div>
   </div>
   <div id="combo"><b id="cEur"></b><span id="cMul"></span><i class="barra"><i></i></i><small id="cTxt"></small></div>
+  <div id="risc"></div>
   <div id="pops" aria-live="off"></div>
   <div id="aviso" aria-live="polite"><b></b><span></span></div>
   <div id="nomina" aria-live="polite"></div>
   <div id="agarre"><i></i></div>
   <div id="equi"><b class="k">W</b><i class="z"></i><i class="n"></i><b class="k">S</b><em>0</em></div>
   <div id="postal" aria-live="polite"></div>
+  <div id="pas"><i></i><i></i><i></i></div>
   <div id="pista" aria-live="polite"></div>
+  <button id="treu" hidden><img alt=""><b></b><kbd>E</kbd></button>
   <div id="via"><i></i><b></b><em></em></div><b id="lim"></b>
   <div id="multa" aria-live="polite"><small></small><b></b><em></em></div>
   <div id="vel"><b>0</b><small>km/h</small><i class="barra nit"><i></i></i></div>
@@ -56,6 +60,7 @@
   <button id="tW" aria-label="Wheelie"><svg viewBox="0 0 48 48"><g transform="rotate(-34 13 36)" fill="none" stroke="#170f22" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="37" r="4.500" fill="#fff"/><circle cx="37" cy="37" r="4.500" fill="#fff"/><path d="M18 35h13l4-23h-6M35 12l3 20"/></g><path d="M34 34c4-3 7-8 7-14m-4 3 4-5 4 5" fill="none" stroke="#170f22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
+<div id="ma" aria-hidden="true"><svg viewBox="0 0 64 72"><path d="M22 34V11a6 6 0 0 1 12 0v17l15 3.500c4.500 1 7 4.500 6.300 9L52 56c-1.200 7-6 11-13 11h-7c-5 0-8.500-2-11.500-6L9 44.500c-2-3 .5-7.500 4.500-7 3 .3 5.500 2 8.500 5z" fill="#fff" stroke="#170f22" stroke-width="4.500" stroke-linejoin="round"/></svg></div>
 <section id="titulo">
   <h1><span>Barcelona</span><b>Drift</b></h1>
   <p id="lema"></p>
@@ -74,6 +79,7 @@
 <section id="taller" class="panel" hidden></section>
 <section id="prog" class="panel" hidden></section>
 <section id="mapaG" class="panel" hidden><canvas></canvas><p></p><button class="cerrar"></button><div id="busca"><input type="search" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><ul></ul></div></section>
+<section id="amics" hidden></section>
 <section id="pausa" class="panel" hidden></section>
 <section id="adios" class="panel" hidden></section>
 <section id="cuenta" class="panel" hidden></section>

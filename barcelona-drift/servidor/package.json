@@ -1,0 +1,8 @@
+{
+  "name": "barcelona-drift-servidor",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node servidor.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}

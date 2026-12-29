@@ -71,6 +71,7 @@ const POSE = {
   cambrer: b => { b.ra.rotation.set(-.55, 0, .30); b.rf.rotation.x = -2.05; b.la.rotation.set(.15, 0, -.18); b.lf.rotation.x = -1.2; b.rl.rotation.x = -.22; b.ll.rotation.x = .20; b.head.rotation.y = .3; },
   escala: b => { b.ra.rotation.set(-2.75, 0, .25); b.rf.rotation.x = -.35; b.la.rotation.set(-2.1, 0, -.45); b.lf.rotation.x = -1.0; b.rl.rotation.set(-1.15, 0, .55); b.rn.rotation.x = 1.5; b.ll.rotation.set(-.25, 0, -.2); b.ln.rotation.x = .3; b.head.rotation.x = -.35; },
   venedor: b => { b.la.rotation.set(-2.6, 0, -.30); b.lf.rotation.x = -.12; b.ra.rotation.set(-.50, 0, -.12); b.rf.rotation.x = -1.35; b.head.rotation.y = -.25; },
+  patinet: b => { b.hip.position.set(0, .975, -.13); b.hip.rotation.set(.12, .30, 0); b.torso.rotation.set(.24, -.28, 0); b.head.rotation.x = -.20; for (const [a, f, s] of [['ra', 'rf', 1], ['la', 'lf', -1]]) { b[a].rotation.set(-1.12, 0, s * .34); b[f].rotation.set(-.30, 0, s * -.25); } b.rl.rotation.set(.10, 0, 0); b.rn.rotation.x = .22; b.ll.rotation.set(-.42, 0, 0); b.ln.rotation.x = .34; },
   bici0: b => ped(b, 0), bici1: b => ped(b, 1), bici2: b => ped(b, 2), bici3: b => ped(b, 3),
   music: b => { b.ra.rotation.set(-.65, 0, .15); b.rf.rotation.set(-1.45, 0, -.5); b.la.rotation.set(-.75, 0, -.5); b.lf.rotation.set(-1.25, 0, .3); b.head.rotation.set(.22, -.2, 0); },
 };
@@ -93,7 +94,7 @@ export const seated = (sit, h) => people(sit.flatMap(([[x, z], ry, q, busy = .8]
 /** Camareros: camisa blanca, pantalón negro y la bandeja en alto. */
 let trayG = null, trayM = null; export const staff = (L, h) => { const W = L.map(([x, z, a, q]) => ({ x, y: h(x, z) + .02, z, a, pose: 'cambrer', kd: KD[q % 3], r: q * 5, o: { top: 0xf6f3ec, leg: 0x15151d } })), O = people(W); trayG ||= merge([P(new THREE.CylinderGeometry(.19, .17, .025, 12), 0xb9bec2), ...[[-.07, .05, 0xe0502a], [.06, .06, 0xf4d36a], [0, -.08, 0x8a2a1e]].map(([a, b, c]) => P(new THREE.CylinderGeometry(.032, .026, .13, 6).translate(a, .075, b), c))]); trayM ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .2 }); const im = new THREE.InstancedMesh(trayG, trayM, W.length), M = new THREE.Matrix4(); W.forEach((p, i) => { const c = Math.cos(p.a), s = Math.sin(p.a), u = -.30, v = .20; im.setMatrixAt(i, M.makeRotationY(p.a).setPosition(p.x + c * u + s * v, p.y + 1.53, p.z - s * u + c * v)); }); im.computeBoundingSphere(); O.push(im); return O; };
 /** Más plazas con castell: [lon, lat, colla, personas por piso, pisos]. */
-const CASTELLS = [[2.17040, 41.38700, 1, 4, 5], [2.17470, 41.40270, 0, 4, 5], [2.18080, 41.39000, 2, 3, 5], [2.18960, 41.38010, 1, 3, 4], [2.20250, 41.39960, 0, 3, 5], [2.18990, 41.43540, 2, 4, 4], [2.13620, 41.37610, 1, 4, 5], [2.16880, 41.37960, 2, 4, 4], [2.16210, 41.42880, 0, 3, 4], [2.12120, 41.39930, 1, 3, 4]];
+const CASTELLS = [[2.16986, 41.38715, 1, 4, 5], [2.17470, 41.40270, 0, 4, 5], [2.18080, 41.39000, 2, 3, 5], [2.18960, 41.38010, 1, 3, 4], [2.20250, 41.39960, 0, 3, 5], [2.18990, 41.43540, 2, 4, 4], [2.13620, 41.37610, 1, 4, 5], [2.16880, 41.37960, 2, 4, 4], [2.16210, 41.42880, 0, 3, 4], [2.12120, 41.39930, 1, 3, 4]];
 // ---------- escenas fijas de la ciudad ----------
 export class Scenes {
   constructor(scene, city, q) {

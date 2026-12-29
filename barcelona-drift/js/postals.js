@@ -78,6 +78,7 @@ export class Postals {
 // ---------- nombres de las bestias: en catalán son de aquí; en otros idiomas, que se entiendan ----------
 const FORMS = {
   gat: { es: ['Gato Callejero', 'Gato Arisco', 'Gran Gato del Raval'], en: ['Alley Cat', 'Feisty Cat', 'Big Cat of El Raval'] }, cotorra: { es: ['Cotorra', 'Cotorra Punk', 'Reina Cotorra'], en: ['Parakeet', 'Punk Parakeet', 'Parakeet Queen'] },
+  gavina: { es: ['Gaviota', 'Gaviota Ladrona', 'Almirante del Puerto'], en: ['Seagull', 'Snack Thief', 'Admiral of the Harbour'] },
   senglar: { es: ['Jabato', 'Jabalí', 'Bestia de Collserola'], en: ['Piglet', 'Wild Boar', 'Beast of the Hills'] }, tauro: { es: ['Tiburoncito', 'Tiburón', 'Megalodón'], en: ['Little Shark', 'Shark', 'Megalodon'] },
   ratpenat: { es: ['Murciélago', 'Murciélago Cazador', 'Rey de la Noche'], en: ['Bat', 'Hunter Bat', 'King of the Night'] }, drac: { es: ['Lagartija', 'Dragón', 'Dragón de Mosaico'], en: ['Gecko', 'Dragon', 'Mosaic Dragon'] },
 };

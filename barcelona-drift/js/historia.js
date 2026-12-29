@@ -40,7 +40,7 @@ export class Story {
     const h = this.h, st = heat > .55 ? 5 : heat > .33 ? 4 : heat > .14 ? 3 : 2, k = 1 + Math.min(.5, this.rc * .1); this.rc++; const net = Math.round(base * k + tip), gross = Math.round((base * k) / (1 - this.com)); h.n++; h.tot++; h.g += gross; h.com += gross - Math.round(base * k); h.tip += tip; h.st += st;
     if (h.n < turnoLen(h.s) || Math.random() < .5) this.boss(st > 4 ? 'q_ok5' : 'q_ok', { d: 1.4 }); if (h.n >= turnoLen(h.s)) this.close = 3.2; return { net, st, rc: this.rc };
   }
-  cold() { this.rc = 0; this.boss('q_frio', { d: .8 }); const v = Math.min(this.G.S.eur, 60); if (!this.coop && v > 0) { this.G.earn(-v); this.h.mu += v; } return v; }
+  cold() { this.rc = 0; this.boss('q_frio', { d: .8 }); const v = Math.min(this.G.S.eur, 40); if (!this.coop && v > 0) { this.G.earn(-v); this.h.mu += v; } return v; }
   fine(v) { this.h.mu += v; this.rc = 0; this.boss('q_multa', { d: 1.6 }); }
   complain() { this.h.q++; }
   /** La caravana llegó a la plaza: todos juntos */
@@ -48,7 +48,7 @@ export class Story {
   /** Fin de turno: nómina, plus y el siguiente capítulo de la historia */
   tick(dt) { if (this.close > 0 && !this.G.busy() && (this.close -= dt) <= 0) this.endShift(); }
   endShift() {
-    const h = this.h, G = this.G, q = this.coop ? 0 : Math.min(200, h.q * 15), rent = this.rent, plus = 600 + Math.min(h.s, 12) * 150, left = Math.max(0, h.g + h.tip - h.com - h.mu - q - rent), hrs = h.sec / 840 * 24, n = h.s + 1; if (q + rent) G.earn(-Math.min(q + rent, G.S.eur)); G.earn(plus);
+    const h = this.h, G = this.G, q = this.coop ? 0 : Math.min(200, h.q * 15), rent = this.rent, plus = 750 + Math.min(h.s, 12) * 150, left = Math.max(0, h.g + h.tip - h.com - h.mu - q - rent), hrs = h.sec / 840 * 24, n = h.s + 1; if (q + rent) G.earn(-Math.min(q + rent, G.S.eur)); G.earn(plus);
     G.ui.slip({ coop: this.coop, n, rows: [[t('s_ped', h.n), h.g], [t('s_tip'), h.tip], this.com && [t('s_com', Math.round(this.com * 100)), -h.com], h.mu && [t('s_mul'), -h.mu], q && [t('s_que', h.q), -q], rent && [t('s_llo'), -rent], !rent && h.vd >= BLOC && [t('s_llo'), 0]].filter(Boolean), left, plus, hrs: `${hrs | 0} h ${String(hrs * 60 % 60 | 0).padStart(2, '0')} min`, st: (h.st / Math.max(1, h.n)).toFixed(1).replace('.', lang() === 'en' ? '.' : ',') }); G.snd.printer?.();
     const cap = 'h' + n; h.s++; h.n = h.g = h.tip = h.com = h.mu = h.q = h.sec = h.st = 0; if (n === 2) G.S.k.pap = 1; if (n < COOP) this.say(cap, { who: this.mate(n - 1), d: 3.5, max: 7, force: 1 }); if (n < 4) this.land('v0' + n, { d: 2.5, max: 6.5, force: 1 }); if (n === COOP) { this.Q = []; this.say('h6', { who: this.mate(), d: 2, max: 7, force: 1 }); this.say('q_curro', { d: 5, max: 6, force: 1 }); G.found(); } G.keep();
   }
@@ -100,7 +100,7 @@ const txT = new Map(); function bubble(s, mad) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData = { a: w / 84 }; if (txT.size > 40) { const [k0, t0] = txT.entries().next().value; t0.dispose(); txT.delete(k0); } txT.set(k, t); return t;
 }
 export class Bubbles {
-  constructor(scene, n = 5) { this.L = Array.from({ length: n }, () => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, fog: false, toneMapped: false })); o.visible = false; o.renderOrder = 8; o.center.set(.5, 0); o.userData.sub = 1; scene.add(o); return { o, t: 0 }; }); this.n = 0; }
+  constructor(scene, n = 8) { this.L = Array.from({ length: n }, () => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, fog: false, toneMapped: false })); o.visible = false; o.renderOrder = 8; o.center.set(.5, 0); o.userData.sub = 1; scene.add(o); return { o, t: 0 }; }); this.n = 0; }
   show(p, s, mad = true) { const b = this.L.find(q => q.t <= 0) || this.L.reduce((a, q) => q.t < a.t ? q : a); b.p = p; b.t = 1.9; b.o.material.map = bubble(s, mad); b.o.material.needsUpdate = true; b.a = b.o.material.map.userData.a; }
   step(dt, cam, h) { for (const b of this.L) { if (b.t <= 0) { b.o.visible = false; continue; } b.t -= dt; const p = b.p, d = Math.hypot(p.x - cam.position.x, p.z - cam.position.z), k = Math.min(1, (1.9 - b.t) * 7), e = k < 1 ? k * (1.6 - .6 * k) : 1, q = clamp(d * .066, .52, 2.6) * e; if (p.x > 1e8) { b.t = 0; continue; } b.o.visible = true; b.o.position.set(p.x, (p.my ?? h(p.x, p.z)) + 2.0 + (1.9 - b.t) * .12, p.z); b.o.scale.set(q * b.a, q, 1); b.o.material.opacity = Math.min(1, b.t * 4); } }
 }

@@ -1,7 +1,7 @@
 // Lo que da ganas de volver: nivel de rider, barrios por conquistar, panots dorados, misiones del día y el huevo que madura de un día para otro.
 // Regla de la casa: faltar un día nunca quita nada. La racha sigue donde estaba y el huevo espera.
 import { t, eur } from './textos.js';
-import { BARRIOS, dayNo } from './datos.js';
+import { BARRIOS, dayNo, PAY } from './datos.js';
 import { barrioAt } from './retos.js';
 import { PETS } from './cries.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = n => { let x = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); x = Math.imul(x ^ x >>> 12, 0x297a2d39); return ((x ^ x >>> 15) >>> 0) / 4294967296; };
@@ -12,10 +12,12 @@ export const HORNS = ['campana', 'vaixell', 'vuit', 'grall', 'sirena', 'gavina']
 /** Pinturas especiales: van detrás de las normales en el taller. */
 export const RARE = { nit: { c: 0x14121f, e: 0x5a1fd0, m: .5, r: .25 }, crom: { c: 0xdfe6ee, m: 1, r: .08 }, perla: { c: 0xf2e6ff, m: .1, r: .15, i: 1 }, camaleo: { c: 0x1fa58c, m: .7, r: .18, i: 1 }, gold: { c: 0xffc02a, m: 1, r: .16 },
   // las de la semana: se ganan con el tema semanal, no por nivel
-  neo: { c: 0x37e61c, e: 0x1c8f0a, m: .3, r: .3 }, motxilla: { c: 0x6a2bff, e: 0x260a70, m: .4, r: .25 }, coure: { c: 0xc8693a, m: 1, r: .22 }, tempesta: { c: 0x2b3a55, m: .9, r: .15, i: 1 }, sucre: { c: 0xff7ac8, m: .1, r: .12, i: 1 }, pedra: { c: 0xa3a7ac, m: 0, r: .95 } };
+  neo: { c: 0x37e61c, e: 0x1c8f0a, m: .3, r: .3 }, motxilla: { c: 0x6a2bff, e: 0x260a70, m: .4, r: .25 }, coure: { c: 0xc8693a, m: 1, r: .22 }, tempesta: { c: 0x2b3a55, m: .9, r: .15, i: 1 }, sucre: { c: 0xff7ac8, m: .1, r: .12, i: 1 }, pedra: { c: 0xa3a7ac, m: 0, r: .95 },
+  // las de cada fiesta: llevan dibujo y se ganan encontrando sus diez objetos (temporada.js pone la textura en t)
+  f_reis: { c: 0x4a1a8a, m: .2, r: .3 }, f_carnaval: { c: 0xff5fa8, m: .1, r: .3 }, f_mona: { c: 0x5a3118, m: .1, r: .3 }, f_santjordi: { c: 0xd01a36, m: .1, r: .3 }, f_musica: { c: 0x8a5bff, m: .3, r: .25 }, f_santjoan: { c: 0xff7a1a, m: .2, r: .3 }, f_estiu: { c: 0x3fd8ff, m: .1, r: .25 }, f_merce: { c: 0xffd23a, m: .3, r: .25 }, f_castanyada: { c: 0xff8a2a, m: .1, r: .4 }, f_tio: { c: 0xb02632, m: .1, r: .5 } };
 // qué se desbloquea en cada nivel; los múltiplos de 5 dan rango y un 2 % más de dinero; el resto, dinero
 const G = { 2: ['tr', 'foc'], 3: ['h', 'gat'], 6: ['b', 'campana'], 7: ['h', 'barretina'], 8: ['tr', 'gel'], 9: ['p', 'nit'], 11: ['h', 'cotorra'], 12: ['b', 'vaixell'], 13: ['tr', 'acid'], 16: ['h', 'senglar'], 17: ['p', 'crom'], 18: ['b', 'vuit'], 19: ['tr', 'xiclet'], 21: ['h', 'tauro'], 23: ['b', 'grall'], 24: ['tr', 'senyera'], 26: ['h', 'ratpenat'], 27: ['p', 'perla'], 29: ['b', 'sirena'], 31: ['h', 'panot'], 32: ['tr', 'or'], 34: ['p', 'camaleo'], 36: ['b', 'gavina'], 39: ['h', 'drac'], 42: ['tr', 'arc'], 46: ['p', 'gold'], 51: ['tr', 'fantasma'], 58: ['h', 'corona'] };
-export const gift = n => G[n] || (n % 5 === 0 ? ['r', Math.min(11, n / 5 - 1)] : ['e', n * 120]);
+export const gift = n => G[n] || (n % 5 === 0 ? ['r', Math.min(11, n / 5 - 1)] : ['e', n * PAY.level]);
 export const giftTxt = g => g[0] === 'e' ? '+' + eur(g[1]) : g[0] === 'r' ? `${t('rk' + (g[1] + 1))} · ${t('perk')}` : `${t('u_' + g[0])}: ${t(`${g[0]}_${g[1]}`)}`;
 export const rank = lv => t('rk' + Math.min(12, Math.floor(lv / 5)));
 export const has = (lv, k, id) => { for (const n in G) if (G[n][0] === k && G[n][1] === id) return lv >= +n; return false; };
@@ -24,9 +26,9 @@ export const owned = (lv, k) => Object.entries(G).filter(([, g]) => g[0] === k).
 export const PDEF = { xp: 0, lv: 1, days: 0, bz: {}, mi: null, egg: null, pets: [], pet: '', hat: '', tr: '', horn: '', bat: 0, seen: 0 };
 // barrios de tierra firme: los de mar no se conquistan
 const SEA = new Set(['Mediterrani', 'Port']); export const LAND = [...new Set(BARRIOS.map(b => b.n))].filter(n => !SEA.has(n));
-export const CROWN = { drift: 1500, jobs: 2, panots: 3 };
+export const CROWN = { drift: 350, jobs: 2, panots: 3 };
 // misiones del día: una fácil, una de recorrer la ciudad y una difícil
-const EASY = [['metres', l => 400 + l * 14], ['trick', l => 6 + (l / 5 | 0)], ['smash', l => 20 + l], ['close', l => 6 + (l / 4 | 0)], ['wsec', l => 15 + l]], MID = [['job', l => 2 + (l > 12)], ['panot', () => 2], ['bici', () => 640], ['zona', l => 250 + l * 10]], HARD = [['combo', l => 900 + l * 110, 1], ['escape', () => 1], ['crown', () => 1], ['mult', l => l < 12 ? 3 : 4, 1]];
+const EASY = [['wsec', l => 15 + l], ['metres', l => 400 + l * 14], ['trick', l => 6 + (l / 5 | 0)], ['smash', l => 20 + l], ['close', l => 6 + (l / 4 | 0)]], MID = [['job', l => 2 + (l > 12)], ['panot', () => 2], ['bici', () => 640], ['zona', l => 80 + l * 4]], HARD = [['combo', l => 200 + l * 25, 1], ['crown', () => 1], ['mult', l => l < 12 ? 2 : 2.8, 1], ['wbest', l => 8 + Math.min(20, l / 2 | 0), 1]];
 const NEED = [1, 2, 3, 3, 4, 4, 5];
 
 export class Progres {
@@ -34,9 +36,9 @@ export class Progres {
   // ---------- XP ----------
   xp(v) { const p = this.p; p.xp += v * (p.pet === 'drac' ? 1.05 : 1); while (p.xp >= xpFor(p.lv + 1)) this.up(); }
   up() {
-    const p = this.p, G = this.G, n = ++p.lv, g = gift(n); if (g[0] === 'e') G.S.eur += g[1]; else if (g[0] === 'h') { if (!p.pk?.h) p.hat = g[1]; } else if (g[0] === 'tr') { if (!p.pk?.tr) p.tr = g[1]; } else if (g[0] === 'b' && !p.pk?.b) p.horn = g[1];   // si lo elegiste tú, no se cambia solo
+    const p = this.p, G = this.G, n = ++p.lv, g = gift(n), e = Math.min(n, 30) * PAY.level * (n % 5 ? 1 : 3); G.S.eur += e; if (g[0] === 'e') { } else if (g[0] === 'h') { if (!p.pk?.h) p.hat = g[1]; } else if (g[0] === 'tr') { if (!p.pk?.tr) p.tr = g[1]; } else if (g[0] === 'b' && !p.pk?.b) p.horn = g[1];   // si lo elegiste tú, no se cambia solo
     if (g[0] === 'h' || g[0] === 'tr') G.wear(); p.seen = 0;
-    this.q.push([t('lvUp', n), giftTxt(g)]); G.snd.win(); G.happy(n % 5 ? .4 : 1); G.keep();
+    this.q.push([t('lvUp', n), `+${eur(e)}${g[0] === 'e' ? '' : ' · ' + giftTxt(g)}`]); G.snd.win(); G.happy(n % 5 ? .4 : 1); G.keep();
   }
   get frac() { const p = this.p, a = xpFor(p.lv), b = xpFor(p.lv + 1); return (p.xp - a) / (b - a); }
   /** Multiplicador de lo que pagan derrapes y trucos: rango, barrios completos, cría y batería cargada. */
@@ -52,14 +54,14 @@ export class Progres {
   crowns(n) { const b = this.p.bz[n]; return b ? (b[3] & 1) + (b[3] >> 1 & 1) + (b[3] >> 2 & 1) : 0; }
   count0() { this.tot = 0; this.full = 0; for (const n of this.names) { const c = this.crowns(n); this.tot += c; if (c === 3) this.full++; } }
   check(n) {
-    const b = this.bz(n), G = this.G, ok = [b[0] >= CROWN.drift, b[1] >= CROWN.jobs, b[2] === 7]; for (let i = 0; i < 3; i++) if (ok[i] && !(b[3] & 1 << i)) { b[3] |= 1 << i; const c = this.crowns(n); G.S.k.bz = 1; this.count0(); if (c === 3) { G.earn(2500); this.xp(400); this.q.push([t('bzFull', n), `+${eur(2500)} · +1 %`]); G.happy(1); } else { G.earn(500); this.xp(120); this.q.push([t('bzC', c), `${n} · ${t('bz' + i)}`]); } G.snd.coin(9); this.count('crown', 1); G.keep(); }
+    const b = this.bz(n), G = this.G, ok = [b[0] >= CROWN.drift, b[1] >= CROWN.jobs, b[2] === 7]; for (let i = 0; i < 3; i++) if (ok[i] && !(b[3] & 1 << i)) { b[3] |= 1 << i; const c = this.crowns(n); G.S.k.bz = 1; this.count0(); if (c === 3) { G.earn(3000); this.xp(400); this.q.push([t('bzFull', n), `+${eur(3000)} · +1 %`]); G.happy(1); } else { G.earn(500); this.xp(120); this.q.push([t('bzC', c), `${n} · ${t('bz' + i)}`]); } G.snd.coin(9); this.count('crown', 1); G.keep(); }
   }
   drift(v) { this.acc += v; }                              // se vuelca al barrio dos veces por segundo
   job([x, z]) { const n = barrioAt(x, z); if (!this.B[n]) return; this.bz(n)[1]++; this.check(n); }
   // ---------- misiones del día ----------
   day0() {
     const p = this.p, d = dayNo(); if (p.mi?.d === d) return false; const l = p.lv, pick = (L, s) => L[(d * 5 + s) % L.length], M = [pick(EASY, 1), pick(MID, 2), pick(HARD, 0)]; let z = null; if (M[1][0] === 'zona') z = this.names[(d * 11 + 4) % this.names.length];
-    if (M[2][0] === 'escape' && !this.G.S.k.pol) M[2] = HARD[0]; p.mi = { d, L: M.map(([k, f, best], i) => ({ k, v: f(l), p: 0, best: best || 0, z: i === 1 ? z : null, pay: Math.round([500, 900, 1400][i] * (1 + l * .03) / 10) * 10, xp: [120, 200, 320][i] + l * 6 })) }; return true;
+    p.mi = { d, L: M.map(([k, f, best], i) => ({ k, v: f(l), p: 0, best: best || 0, z: i === 1 ? z : null, pay: Math.round([400, 700, 1200][i] * (1 + l * .03) / 10) * 10, xp: [120, 200, 320][i] + l * 6 })) }; return true;
   }
   mtxt(m) { return t('mi_' + m.k, m.k === 'combo' ? eur(m.v) : m.k === 'mult' ? '×' + m.v : m.v, m.z); }
   get active() { return this.p.mi?.L.find(m => m.p < m.v); }
