@@ -23,11 +23,11 @@ const bloc = async p => { for (; ;) { const e = document.getElementById(p); if (
 const bytes = s => { const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
 /** Baja y abre un archivo. tick(bytes) avisa de lo que va llegando; si falla la red lo intenta tres veces. */
 export async function dades(f, tick) {
-  if (U) { const o = bytes(await bloc(`datos/${f}.bin`)); tick?.(o.length); return obre(o.buffer); }
+  if (U && !U.fora) { const o = bytes(await bloc(`datos/${f}.bin`)); tick?.(o.length); return obre(o.buffer); }
   for (let k = 0; ; k++) try {
     const res = await fetch(`datos/${f}.bin`); if (!res.ok) throw Error(f + ' ' + res.status); if (!tick || !res.body) return obre(await res.arrayBuffer());
     const rd = res.body.getReader(), L = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; L.push(value); n += value.length; tick(value.length); } const o = new Uint8Array(n); let i = 0; for (const p of L) { o.set(p, i); i += p.length; } return obre(o.buffer);
   } catch (e) { if (k > 1) throw e; await new Promise(r => setTimeout(r, 700 * (k + 1))); }
 }
 /** Imagen ya descodificada, con los mismos reintentos. */
-export async function imatge(n) { if (U) { const i = new Image(); i.src = URL.createObjectURL(new Blob([bytes(await bloc(`img/${n}.webp`))], { type: 'image/webp' })); await i.decode(); return i; } for (let k = 0; ; k++) try { const i = new Image(); i.src = `img/${n}.webp`; await i.decode(); return i; } catch (e) { if (k > 1) throw e; await new Promise(r => setTimeout(r, 700 * (k + 1))); } }
+export async function imatge(n) { if (U && !U.fora) { const i = new Image(); i.src = URL.createObjectURL(new Blob([bytes(await bloc(`img/${n}.webp`))], { type: 'image/webp' })); await i.decode(); return i; } for (let k = 0; ; k++) try { const i = new Image(); i.src = `img/${n}.webp`; await i.decode(); return i; } catch (e) { if (k > 1) throw e; await new Promise(r => setTimeout(r, 700 * (k + 1))); } }
