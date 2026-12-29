@@ -1,6 +1,6 @@
 // Personaje del jugador (articulado) y peatones (instanciados, animados en el shader).
 import * as THREE from 'three';
-import { rnd } from './ciudad.js';
+import { rnd, lessIx } from './ciudad.js';
 import { tur, fans } from './datos.js';
 const mat = (c, r = .8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
 export function unpack(buf) {          // lee los modelos esculpidos (herramientas/esculpir.py)
@@ -43,7 +43,7 @@ export class Rider {
     const sk = new THREE.Skeleton([B.hip, B.torso, B.head, B.ra, B.rf, B.la, B.lf, B.rl, B.rn, B.ll, B.ln]); g.updateMatrixWorld(true); sk.calculateInverses();
     const tx = texF[id] ||= face(c), mt = toon(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: rampT }), .7), f0 = mt.onBeforeCompile;
     mt.onBeforeCompile = (s, r) => { f0(s, r); s.uniforms.uFace = { value: tx }; s.uniforms.uHat = hatU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fc;uniform float uHat;varying float vF;varying vec3 vR;varying float vNz;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HATV + '\nvF=fc;vR=position;vNz=normal.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vF;varying vec3 vR;varying float vNz;uniform sampler2D uFace;').replace('#include <color_fragment>', '#include <color_fragment>\nif(vF>.9&&vNz>.05&&vR.z>.03){vec4 q=texture2D(uFace,vec2(vR.x/.34+.5,(vR.y-1.46)/.34));diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb,q.a);}'); };
-    const ol = outlineMat(1), f1 = ol.onBeforeCompile; ol.onBeforeCompile = (s, r) => { f1(s, r); s.uniforms.uHat = hatU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fc;uniform float uHat;').replace('vec3 transformed=position;', 'vec3 transformed=position;' + HATV); }; ol.customProgramCacheKey = () => 'olh'; for (const q of [mt, ol]) { const o = new THREE.SkinnedMesh(geo, q); o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; o.castShadow = q === mt; o.receiveShadow = q === mt; g.add(o); }
+    const ol = outlineMat(1), f1 = ol.onBeforeCompile; ol.onBeforeCompile = (s, r) => { f1(s, r); s.uniforms.uHat = hatU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fc;uniform float uHat;').replace('vec3 transformed=position;', 'vec3 transformed=position;' + HATV); }; ol.customProgramCacheKey = () => 'olh'; const thin = new THREE.BufferGeometry(); for (const k in geo.attributes) thin.setAttribute(k, geo.attributes[k]); thin.setIndex(lessIx(geo, .022)); if (Rider.lite) geo.setIndex(lessIx(geo, .012)); for (const q of [mt, ol]) { const o = new THREE.SkinnedMesh(q === ol ? thin : geo, q); o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; o.castShadow = q === mt; o.receiveShadow = q === mt; g.add(o); }
     this.v = [0, 1, 2, 3].map(() => new THREE.Vector3());
   }
   reach(root, el, tgt, l1, l2, pole) {          // IK de dos huesos, tgt en coordenadas del padre de root; el hueso cuelga hacia -y

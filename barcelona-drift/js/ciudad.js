@@ -237,7 +237,9 @@ export class City {
     this.noise = new THREE.CanvasTexture(nz); this.noise.wrapS = this.noise.wrapT = THREE.RepeatWrapping; this.noise.anisotropy = 4; this.det = groundDetail(this.aniso || 8);
     this.gMat = this.groundMat(this.lowTex); this.gm = new Map();
     this.low = low; const fc = this.q < 2 ? 128 : 64, g = this.patch(ORG, ORG, fc, S / fc, true), m = new THREE.Mesh(g, this.groundMat(this.lowTex, true)); m.position.y = -.7; m.frustumCulled = false; this.group.add(m);
-    const sea = new THREE.Mesh(new THREE.RingGeometry(1, 60000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2f7f98, roughness: .3 })); sea.position.set(0, -3, 0); this.group.add(sea);
+    // mar de fuera del mapa: un marco, sin triángulos enormes bajo la ciudad (sus aristas asomaban como rayas de puntos)
+    const sg = new THREE.BufferGeometry(), sP = [], sN = [], a = ORG + 20, b = ORG + S - 20, sX = [-60000, -26000, -12000, a, b, 12000, 26000, 60000]; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (i !== 3 || j !== 3) { const [x, X, z, Z] = [sX[i], sX[i + 1], sX[j], sX[j + 1]]; sP.push(x, 0, z, x, 0, Z, X, 0, z, X, 0, z, x, 0, Z, X, 0, Z); for (let k = 0; k < 6; k++) sN.push(0, 1, 0); } sg.setAttribute('position', new THREE.Float32BufferAttribute(sP, 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(sN, 3));
+    const sea = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0x2f7f98, roughness: .3 })); sea.position.set(0, -3, 0); this.group.add(sea);
   }
   patch(X, Z, c, n) {
     const P = [], N = [], UV = [], UL = [], I = [], S = NC * CH, q = c / CELL, i0 = (X - ORG) / CELL, j0 = (Z - ORG) / CELL, H = (u, v) => this.HF[clamp(v, 0, NF) * (NF + 1) + clamp(u, 0, NF)], v = new THREE.Vector3();
@@ -434,7 +436,7 @@ export class City {
       merge([paint(boxG(1.9, 2.1, 3.0, .5, 1.05, 0), 0x2c5a48), paint(boxG(.05, 1.0, 2.5, -.47, 1.5, 0), 0x1b2a26), paint(boxG(2.3, .18, 3.4, .4, 2.2, 0), 0x1f4536), ...[0, 1, 2, 3, 4].map(i => paint(boxG(1.0, .06, .6, -.95, 2.12, -1.2 + i * .6), i % 2 ? 0xffffff : 0xe8402f)), ...[0, 1, 2, 3, 4, 5].flatMap(i => [paint(boxG(.42, .5, .44, -.85, .25, -1.25 + i * .5), 0x5b4632), paint(boxG(.4, .26, .4, -.85, .62, -1.25 + i * .5), [0xff4f7a, 0xffc21a, 0xe23b2e, 0xffffff, 0xa24fd6, 0xff8a2a][i])])]),
       ...[[0xff5436, 0xfff4e0, 0x18b7b0], [0x1d6fd1, 0xffffff, 0xffc21a]].map(([a, b, t]) => merge([paint(cyl(.03, .03, 2.1, 5, 0, 1.05, 0), 0xf2ead8), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => paint(new THREE.ConeGeometry(1.35, .5, 1, 1, true, i * Math.PI / 4, Math.PI / 4).translate(0, 2.05, 0), i % 2 ? a : b)), paint(boxG(.8, .05, 1.8, 1.3, .05, .2), t), paint(boxG(.7, .12, .3, 1.3, .1, -.6), b)])),
     ];
-    if (this.tall.length) { this.farM = this.bMat.clone(); this.farM.onBeforeCompile = s => { this.bMat.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth*.22);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);'); }; this.farM.customProgramCacheKey = () => 'tall'; const by = new Map(); for (const b of this.tall) { const k = Math.floor(b.p[0] / 1600) * 100 + Math.floor(b.p[1] / 1600); by.has(k) ? by.get(k).push(b) : by.set(k, [b]); } for (const L of by.values()) { const m = new THREE.Mesh(this.chunkGeo(L), this.farM); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m); } }
+    if (this.tall.length) { this.farM = this.bMat.clone(); this.farM.onBeforeCompile = s => { this.bMat.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth*mix(.22,1.,smoothstep(45.,150.,cameraPosition.y)));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);'); }; this.farM.customProgramCacheKey = () => 'tall'; const by = new Map(); for (const b of this.tall) { const k = Math.floor(b.p[0] / 1600) * 100 + Math.floor(b.p[1] / 1600); by.has(k) ? by.get(k).push(b) : by.set(k, [b]); } for (const L of by.values()) { const m = new THREE.Mesh(this.chunkGeo(L), this.farM); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m); } }
   }
   forest(c) {             // árboles de Collserola y Montjuïc, siempre los mismos
     const X = c.cx - BC / 2, Z = c.cz - BC / 2, st = this.maxHi < 20 ? 17 : 12.5, W = new Set(); for (const [a, b] of [[64, 64], [192, 64], [64, 192], [192, 192]]) for (const w of this.cells[this.cell(X + a, Z + b)].a) if (w.t === 10) W.add(w);
@@ -503,6 +505,12 @@ export class City {
   dress(m) { const s = m.userData.xl || m.userData.hi; m.material = s ? s.mat : this.gMat; m.geometry.setAttribute('uv', s ? m.geometry.userData.hi : m.geometry.userData.lo); }
 }
 // ---------- utilidades de geometría ----------
+/** Índice reducido para verlo de lejos: junta los vértices que caen en la misma celda de s metros y tira los triángulos aplastados. Comparte los atributos. */
+export function lessIx(g, s, by = 'color') {
+  const k = 'lo' + s; if (g.userData[k]) return g.userData[k]; const p = g.attributes.position, c = g.attributes[by], n = p.count, m = new Map(), R = new Uint32Array(n), I = []; for (let i = 0; i < n; i++) { const q = `${Math.round(p.getX(i) / s)},${Math.round(p.getY(i) / s)},${Math.round(p.getZ(i) / s)},${c ? Math.round(c.getX(i) * 30) + (c.itemSize > 1 ? Math.round(c.getY(i) * 30) * 40 : 0) : 0}`; if (!m.has(q)) m.set(q, i); R[i] = m.get(q); }
+  const ix = g.index, T = ix ? ix.count : n, seen = new Set(); for (let t = 0; t < T; t += 3) { const [a, b, d] = [0, 1, 2].map(e => R[ix ? ix.getX(t + e) : t + e]); if (a === b || b === d || a === d) continue; const q = [a, b, d].sort((u, v) => u - v).join(); if (seen.has(q)) continue; seen.add(q); I.push(a, b, d); }
+  return g.userData[k] = new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1);
+}
 export function merge(L) {
   const at = ['position', 'normal', 'uv', 'color'].filter(a => L.every(g => g.attributes[a])), out = new THREE.BufferGeometry(), G = L.map(g => g.index ? g.toNonIndexed() : g);
   for (const a of at) { const s = G[0].attributes[a].itemSize, n = G.reduce((q, g) => q + g.attributes[a].count, 0), A = new Float32Array(n * s); let o = 0; for (const g of G) { A.set(g.attributes[a].array, o); o += g.attributes[a].count * s; } out.setAttribute(a, new THREE.BufferAttribute(A, s)); } return out;

@@ -1,6 +1,6 @@
 // Botigues: los locales de la planta baja (escaparate con fondo de verdad, rótulo, banderola) y la publicidad de la calle. Marcas inventadas.
 import * as THREE from 'three';
-import { rnd, merge, paint, boxG, cyl } from './ciudad.js';
+import { rnd, merge, paint, boxG, cyl, lessIx } from './ciudad.js';
 const F = 'Bowlby, "Arial Black", sans-serif', G = 'Rubik, Arial, sans-serif', TAU = Math.PI * 2;
 // clave, color del marco, [rótulos: texto, fondo, letra, estilo], banderola (o -1)
 export const TYPES = [
@@ -256,7 +256,7 @@ export class Shops {
   /** InstancedMesh con atributos propios por pieza. L: [x,y,z,ry,sx,sy,sz,(color)], A: {nombre: [tamaño, valores]} */
   inst(G, m, L, A = {}, cast = false) {
     const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); if (G.index) g.setIndex(G.index); for (const k in A) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(A[k][1]), A[k][0]));
-    const im = new THREE.InstancedMesh(g, m, L.length), M = this.M ||= new THREE.Matrix4(), Q = this.Q ||= new THREE.Quaternion(), V = this.V ||= new THREE.Vector3(), S = this.S ||= new THREE.Vector3(), Y = this.Y ||= new THREE.Vector3(0, 1, 0); L.forEach((t, k) => { im.setMatrixAt(k, M.compose(V.set(t[0], t[1], t[2]), Q.setFromAxisAngle(Y, t[3]), S.set(t[4], t[5], t[6]))); if (t[7]) im.setColorAt(k, t[7]); }); im.castShadow = cast; im.receiveShadow = true; im.matrixAutoUpdate = false; im.computeBoundingSphere(); im.userData.own = g; return im;
+    const im = new THREE.InstancedMesh(g, m, L.length), M = this.M ||= new THREE.Matrix4(), Q = this.Q ||= new THREE.Quaternion(), V = this.V ||= new THREE.Vector3(), S = this.S ||= new THREE.Vector3(), Y = this.Y ||= new THREE.Vector3(0, 1, 0); L.forEach((t, k) => { im.setMatrixAt(k, M.compose(V.set(t[0], t[1], t[2]), Q.setFromAxisAngle(Y, t[3]), S.set(t[4], t[5], t[6]))); if (t[7]) im.setColorAt(k, t[7]); }); im.castShadow = cast; im.receiveShadow = true; im.matrixAutoUpdate = false; im.computeBoundingSphere(); im.userData.own = g; if (G.attributes.position.count > 100) im.userData.lod = lo => { g.setIndex(lo ? lessIx(G, .14) : G.index); im.castShadow = cast && !lo; }; return im;
   }
 }
 export { ID };

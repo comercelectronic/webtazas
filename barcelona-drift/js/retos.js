@@ -13,7 +13,8 @@ export class Jobs {
   // qué trabajos hay abiertos: siempre reparto; turistas e incendios llegan con los pedidos; en el quinto turno, la caravana
   open() { const S = this.G.story; if (S.finale) return ['r']; const n = S.h.tot; return n < 2 ? ['d'] : n < 5 ? ['d', 't'] : n < 8 ? ['d', 't', 'f'] : ['d', S.h.vd < 3 || this.G.S.st.jobs % 2 ? 'v' : 'f', 't']; }
   offer() {
-    const G = this.G, P = G.P, k = this.open().find(k => !this.L.some(j => j.k === k)); if (!k) return; const first = !this.L.length, q = this.road(P.x, P.z, first ? 45 : 90, first ? 110 : 240); if (!q || this.L.some(j => dist(j.x, j.z, q.x, q.z) < 45)) return;
+    const G = this.G, P = G.P, k = this.open().find(k => !this.L.some(j => j.k === k)); if (!k) return; const first = !this.L.length, q = this.road(P.x, P.z, first ? 45 : 90, first ? 110 : 240) || first && (this.road(P.x, P.z, 90, 280) || this.road(P.x, P.z, 200, 650, 6));      // en parques y montaña no hay calle a mano: más lejos
+    if (!q || this.L.some(j => dist(j.x, j.z, q.x, q.z) < 45)) return;
     const j = { k, x: q.x, z: q.z, m: new Marker(G.scene, k, COL[k]).at(q.x, G.ground(q.x, q.z), q.z) }; if (k === 't') { const L = Object.keys(CHARS).filter(c => c !== G.S.ch); j.who = L[Math.random() * L.length | 0]; j.r = new Rider(j.who); const s = 2.4; j.r.g.position.set(q.x + s, G.C.h(q.x + s, q.z), q.z); G.scene.add(j.r.g); } this.L.push(j);
     if (k !== 'd' && k !== 'r' && !G.S.k['n' + k]) { G.S.k['n' + k] = 1; G.hint(t(k === 't' ? 'newT' : k === 'v' ? 'newV' : 'newF1'), 5); if (k === 'v') G.story.say('v_in', { who: G.story.mate(), d: 5, max: 7, force: 1 }); } if ((k === 'd' && G.story.h.tot < 2) || k === 'r') { G.route(j.x, j.z, HEX[k]); G.routeBy = 'cita'; }
   }
