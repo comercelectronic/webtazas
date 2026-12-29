@@ -15,6 +15,7 @@
 | Motivo | Dinero | **Una historia**: el repartidor precario que acaba montando una cooperativa |
 | Normas | — | **Las del patinete de verdad**: acera, carril bici, semáforo, radar, papeles |
 | Mañana | — | Reto del día, misiones, un huevo que madura de noche y «mi calle» |
+| Además | — | Metro por la vía, contenedores donde esconderse, un rocódromo y 32 postales |
 
 ## 2. El mapa por zonas
 
@@ -25,15 +26,21 @@
 | **Eixample** | Sagrada Família, Dreta, Esquerra | Inicio. Calles anchas y chaflanes: la escuela del derrape |
 | **Ciutat Vella** | Gòtic, Raval, Born, Barceloneta, Port Vell | Callejones, turistas, la Rambla. Despistar a los Mossos |
 | **Litoral** | Vila Olímpica, Poblenou, Glòries, Fòrum, Diagonal Mar | Hotel Vela, Torre Glòries (Agbar), playas, rectas largas |
-| **Montjuïc** | Montjuïc, Poble-sec | Curvas de subida, Font Màgica, castillo y miradores |
+| **Montjuïc** | Montjuïc, Poble-sec | Curvas de subida, Font Màgica, castillo, miradores y **la Foixarda**, donde te bajas y escalas |
+| **Port i Zona Franca** | Zona Franca | Terminal de contenedores. Hay 29 abiertos: te metes en uno, se cierran las puertas y la policía pasa de largo |
 | **Gràcia y colinas** | Gràcia, Park Güell, Carmel, Guinardó, Horta | Cuestas, búnkers, saltos |
 | **Zona alta y oeste** | Sarrià, Sant Gervasi, Pedralbes, Les Corts, Sants | Camp Nou, Diagonal, Sants |
 | **Norte y vecinos** | Clot, Sagrera, Sant Andreu, Nou Barris, L'Hospitalet, Badalona… | Barrio de verdad: puertas, talleres y persianas |
 | **Collserola** | Tibidabo, Vallvidrera, pistas forestales | Tierra, bajadas y **jabalíes** que te persiguen |
 | **Mar** | Puerto y costa | El patinete flota: más lento, sin tráfico ni policía cerca |
-| **Rondas** | Ronda de Dalt y Litoral | Rápidas, con atascos y **prohibidas** para patinetes: suman búsqueda |
+| **Rondas** | Ronda de Dalt y Litoral | Coches a 80 km/h. Están **prohibidas** para patinetes: suben la búsqueda, pagan más y te pueden atropellar |
+| **Metro** | Líneas y estaciones reales | Se entra por las bocas y se circula por andenes y vías. Es delito, pasan trenes y paga |
 
 Son 37 barrios conquistables y unos 36 edificios icónicos hechos sobre su planta real.
+
+**Para quien no conoce Barcelona** hay 32 **postales**: pasas junto a un sitio famoso y te llevas su foto, qué es y un dato en una frase. En el mapa cada sitio sale con su miniatura y su tipo («iglesia», «playa», «estadio»), y el buscador entiende «beach» o «estadio».
+
+**Lo que la hace Barcelona:** chaflanes, persianas grafiteadas, terrazas llenas, guiris con flotador, culés cerca del Camp Nou, castellers en la plaza, senyeres y estelades, contenedores de cinco colores, bicis públicas, fuentes, quioscos, vendedores de lotería, cruces verdes de farmacia, motos aparcadas que caen en dominó y jabalíes. Todos los carteles están en catalán. El fondo que compra edificios, **Voltor Capital**, es inventado.
 
 ## 3. Vehículos y precios
 
@@ -62,16 +69,20 @@ Las columnas suman desde cero por el camino más barato, repartiendo las mejoras
 | Primer derrape de la vida | +150 € |
 | Encadenar sin chocar | El multiplicador sube 0,28 por segundo, tope ×5. Dura 3,2 s entre derrapes. Un choque lo rompe |
 | Truco en el aire | Sube el multiplicador 0,3 y recarga nitro |
-| Rozar un coche | 18 € × multiplicador |
+| Rozar un coche | 18 € × multiplicador; 45 € en la ronda |
+| Aguantar en la ronda | +30 € cada 250 m |
+| Motos en dominó | +6 € más por cada moto que cae |
 | Reparto | 650 € de base + 14 € por segundo que sobra, y más si encadenas pedidos |
 | Llevar turista / apagar incendio | 750 € de base |
 | Caravana de repartidores | 3.000 € |
 | Escapar de los Mossos | 180 € × nivel de búsqueda |
 | Que te pillen | −20 % de lo ganado en la sesión, la mitad si tienes los papeles |
+| Postal nueva | 150 €, y 2.000 / 5.000 / 12.000 € al llegar a 10, 20 y 30 |
+| Escalar una vía de la Foixarda | 120 / 300 / 750 € la primera vez; 30 / 70 / 160 € después |
 | Evento diario | 2.500 € |
 | Recompensa diaria | 200 → 350 → 500 → 700 → 900 → 1.200 → 2.500 € |
 
-**Ritmo.** La primera recompensa llega con el primer derrape, la primera mejora sobre los 10 s y la forma 2 antes del primer minuto. El segundo patinete cae a los 3–5 minutos. Son tiempos de un bot que juega sin parar: una persona irá más despacio, y habrá que ajustarlos con jugadores reales.
+**Ritmo.** La primera recompensa llega con el primer derrape, la primera mejora sobre los 10 s y la forma 2 antes del primer minuto. El segundo patinete cae sobre los 3 minutos y medio, y en 9 minutos se ganan entre 22.000 y 28.000 €. Son tiempos de un bot que juega sin parar: una persona irá más despacio, y habrá que ajustarlos con jugadores reales.
 
 ## 5. Trabajos
 
@@ -105,11 +116,15 @@ La policía solo te multa si **te ve** una patrulla, un radar o una cámara. La 
 | ★★★★ | Controles que cortan calles, siempre con un hueco para un patinete |
 | ★★★★★ | Helicóptero con foco |
 
+Para despistarlos: callejones, el mar, el metro o un contenedor del puerto.
+
 **Dificultad suave:** sin policía los primeros 420 s de la primera sesión, 200 s de la segunda y 75 s de las siguientes. La primera sesión no pasa de ★★; la segunda y la tercera, de ★★★, salvo que ya tengas mucho nivel.
 
 ## 8. La historia
 
 Trabajas para **TOTJA** («tot ja», todo ya), una app inventada. Hay seis turnos, y cada uno acaba con una nómina: lo que has facturado, lo que se queda la app (del 25 % al 40 %) y las multas. Julia, Samir y Vera te meten en el grupo, llega la caravana y al final la app es vuestra, sin jefe y sin comisión.
+
+Tu casero también aprieta: **Voltor Capital** se queda un alquiler de cada nómina y quiere vender tu bloque. Si pintas tres de sus lonas, el bloque se salva y dejas de pagarlo.
 
 **De dónde sale:**
 
@@ -141,6 +156,7 @@ El juego no sermonea. Lo cuenta con la nómina, las multas y los mensajes.
 | Freno de mano y salto | Espacio | SALTO |
 | Nitro | Q | NITRO |
 | Subir / bajar | E | SUBIR / BAJAR |
+| Escalar (a pie, contra la pared) | WASD, y Shift para saltar | Joystick y SALTO grande |
 | Mapa · progreso · taller · cámara | M · T · G · C | Iconos de arriba |
 
 ## 11. Técnica
@@ -149,11 +165,15 @@ Three.js y WebGL2 sin paso de compilación, un solo código para PC y móvil, tr
 
 | Medido el 29-12-2026 | Resultado |
 |---|---|
-| Descarga hasta jugar | 14,1 MB (objetivo: < 20 MB) |
-| Peso total | ~21 MB en ~90 archivos |
-| Calidad móvil | ≤ 420.000 triángulos y ≤ 230 dibujos por fotograma |
-| Calidad alta | ≤ 2,05 M de triángulos y ≤ 640 dibujos |
+| Descarga hasta jugar | 14,4 MB en 47 archivos, sin comprimir (objetivo: < 20 MB) |
+| Peso total del juego | 21,6 MB en 129 archivos |
+| Calidad móvil | ≤ 551.000 triángulos y ≤ 260 dibujos por fotograma. El peor punto es la Rambla |
+| Calidad media | ≤ 1,48 M de triángulos y ≤ 473 dibujos |
+| Calidad alta | ≤ 2,36 M de triángulos y ≤ 646 dibujos |
+| Lógica por fotograma | Entre 0,3 y 1,6 ms en calidad móvil |
 | Texto más pequeño a 800×450 | 11 px |
 | Idiomas | Español, catalán e inglés. Cualquier otro idioma cae a inglés |
 
-**Sin medir:** los 60 fps en un móvil de gama media. Aquí no hay GPU ni teléfono, así que es lo primero que toca probar.
+**Sin medir:** los 60 fps en un móvil de gama media y en un Chromebook de 4 GB. Aquí no hay GPU ni teléfono, así que es lo primero que toca probar.
+
+**Fallo conocido:** 5 de las 237 bocas de túnel no encajan bien con la calle.
