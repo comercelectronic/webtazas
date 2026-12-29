@@ -149,3 +149,13 @@ Lo que se vio en una partida real de 25 minutos, y en otra larga simulada, y có
 - **Dibujos de los premios**: gorros, aspectos y estelas se veían vacíos o negros porque compartían clase con las fotos del mapa. Las próximas formas de cada personaje se ven con cara.
 - **Idioma**: al cambiarlo en Ajustes, la portada se queda entera en el idioma nuevo.
 - **Dificultad**: en el primer mundo no suben los rivales aunque se gane con tres estrellas, la pareja juega mejor y los niveles de monedas, dianas o aguante piden menos cada vez que se pierden.
+
+## Segunda actualización: la partida no se pierde
+
+- **Trofeos a cero**: al entrar en una cuenta de CrazyGames con otra partida, o con el juego abierto en dos pestañas, una partida borraba a la otra. Ahora se juntan (`une` en `src/guardado.mjs`): niveles, trofeos, experiencia y premios de las dos.
+- **Botones sueltos de Globo y Remate** (se activan en Ajustes): el panel de órdenes tapaba el de Globo en vertical, y el de Remate a los zurdos en horizontal.
+- **Paquete sin subcarpetas**: la música va suelta con el resto, para poder arrastrar los archivos al panel.
+
+### El embudo del primer día (28 de diciembre)
+
+9.400 impresiones, unas 203 visitas, 101 jugadores, unos 71 pasan del minuto y unos 11 de los diez. Las visitas salen de cruzar los clics (2,2 %) con los dos porcentajes del panel (34,98 % y 5,42 %), que solo encajan con 203. La mitad se va antes de que cuente como partida, así que arreglar solo el tutorial no puede pasar del 50 % de conversión.

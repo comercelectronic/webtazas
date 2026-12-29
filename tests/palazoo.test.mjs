@@ -506,7 +506,7 @@ test('cada personaje tiene su manera de correr, de esperar, de celebrar y de enf
 });
 
 import * as Q from '../juegos/palazoo/src/misiones.mjs';
-import { mejor } from '../juegos/palazoo/src/guardado.mjs';
+import { mejor, une } from '../juegos/palazoo/src/guardado.mjs';
 test('primera vez: se elige entre tres, otro es la pareja y el tercero, el rival que se une al pasar el nivel 3', () => {
   for (const k of Q.INI) { const p = Q.PAREJA[k], r = Q.rivalDe(k); assert.deepEqual([k, p, r].sort(), [...Q.INI].sort()); assert.equal(Q.unido(k, []), false); assert.equal(Q.unido(k, [1, 1, 1]), true);
     for (const i of [0, 2]) { const o = N.setup(N.levelAt(i), k, p, POOL, r); assert.equal(o.cast[2], r, `rival del nivel ${i + 1}`); assert.equal(new Set(o.cast).size, o.cast.length); } assert.ok(!N.setup(N.levelAt(5), k, p, POOL, r).cast.includes(r), 'en el jefe no sale'); }
@@ -520,6 +520,13 @@ test('misiones: tres por personaje, avanzan, pagan una vez y las tres dan el col
 });
 test('partida guardada: entre la del portal y la del aparato gana la que lleva más jugado', () => {
   const a = JSON.stringify({ games: 4, st: [3, 2] }), b = JSON.stringify({ games: 4, st: [3, 3] }); assert.equal(mejor(a, b), b); assert.equal(mejor(b, a), b); assert.equal(mejor(a, ''), a); assert.equal(mejor(null, a), a); assert.equal(mejor('{roto', a), a); assert.equal(mejor(null, ''), ''); assert.equal(mejor('[]', '3'), '[]');
+});
+test('partida guardada: al entrar en una cuenta o jugar en dos pestañas no se pierde nada de ninguna de las dos', () => {
+  const J = JSON.stringify, P = (o) => ({ v: 2, lang: 'es', who: 'zorro', games: 5, st: [3, 2], open: 0, coins: 50, cup: 0, xp: { zorro: 40 }, hats: [], tips: { gym: 1 }, seen: ['intro'], ami: { id: 'a' }, copa: { d: '2026-12-29', i: 1, n: 0 }, sea: { m: 5, p: 3, got: [] }, ...o });
+  const inv = P({ cup: 32, run: 1, wins: 3, xp: { zorro: 90, rana: 5 }, hats: ['gorro'], tips: { gym: 1, live: 1 }, ami: { id: 'b' }, lang: 'en' }), cta = P({ games: 25, st: [3, 1, 2], open: 1, coins: 400, hats: ['banda'], copa: { d: '2026-12-28', i: 3, n: 2 }, sea: { m: 5, p: 9, got: ['trail:jade'] } });
+  for (const [a, b] of [[inv, cta], [cta, inv]]) { const u = JSON.parse(une(J(a), J(b))); assert.equal(u.cup, 32, 'los trofeos ganados antes de entrar en la cuenta siguen'); assert.deepEqual(u.st, [3, 2, 2]); assert.deepEqual(u.xp, { zorro: 90, rana: 5 }); assert.deepEqual([...u.hats].sort(), ['banda', 'gorro']); assert.equal(u.coins, 400); assert.equal(u.open, 1); assert.equal(u.games, 25); assert.equal(u.lang, 'es', 'los ajustes, de la que lleva más jugado'); assert.equal(u.tips.live, 0, 'un partido en línea a medias de la otra no cuenta como derrota'); assert.deepEqual(u.copa, { d: '2026-12-29', i: 1, n: 2 }); assert.deepEqual(u.sea, { m: 5, p: 9, got: ['trail:jade'] }); assert.equal(u.ami.id, 'a'); }
+  const antes = P({ games: 9, cup: 60, coins: 300 }), luego = P({ games: 10, cup: 54, coins: 20, hats: ['gorro'] }); for (const [a, b] of [[antes, luego], [luego, antes]]) { const u = JSON.parse(une(J(a), J(b))); assert.equal(u.cup, 54, 'la misma partida más tarde: perder trofeos o gastar monedas vale'); assert.equal(u.coins, 20); assert.deepEqual(u.hats, ['gorro']); }
+  const u = JSON.parse(une(J(P({ games: 5 })), J(P({ games: 5, cup: 32 })), true)); assert.equal(u.cup, 32, 'dos pestañas a la vez: vale lo mejor'); assert.equal(une(J(inv), null), J(inv)); assert.equal(une('', J(inv)), J(inv)); assert.equal(une(null, ''), ''); assert.equal(une('{roto', J(inv)), J(inv)); assert.equal(une(J(inv), J(inv)), J(inv));
 });
 /** Partido con una regla concreta y ya en juego. */
 const regla = (rule, cast = FOUR) => new S.Match({ cast, rule, rng: seeded(3) }), juega = (m, last = 0) => { Object.assign(m, { phase: 'play', last, lastId: last ? 2 : 0, bounces: 0, rally: 1, serve: false, hitAt: m.t }); Object.assign(m.ball, { held: 0, team: last }); };

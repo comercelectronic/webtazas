@@ -247,6 +247,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 @media(orientation:portrait){.touch.zur #bP{right:auto;left:7px}.touch.zur:not(.bts) #bP{right:auto;left:17px}.touch.zur #bM,.touch.zur #gri{left:calc(50% + 4px)}.touch.zur #rest{left:auto;right:calc(15px + var(--r))}}@media(orientation:portrait) and (max-height:720px){.touch.zur #btns{transform-origin:0 100%}}
 /* El cartel del punto cabe entre los paneles de los lados. */
 @media(orientation:landscape) and (max-height:559px),(orientation:landscape) and (max-width:899px){#say{--w:calc(100vw - 420px)}.touch #say{--w:calc(100vw - 378px)}#say.pto #sB{font-size:min(calc(var(--w)*2.1/var(--n)),78px)}#say.pto #sS{max-width:min(var(--w),440px);font-size:17px;padding:6px 12px}}
+/* botones sueltos de Globo y Remate: Globo va junto a Remate, por encima del panel de órdenes. Zurdos en horizontal: las órdenes, al otro lado */
+@media(orientation:portrait){.touch.bts #bL{right:92px;bottom:146px;width:78px;height:78px}.touch.bts.zur #bL{right:auto;left:92px}}
+@media(orientation:landscape){.touch.zur #bM,.touch.zur #gri{left:auto;right:calc(10px + var(--r))}}
 </style>
 </head>
 <body data-mode="load">
