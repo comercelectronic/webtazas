@@ -5,6 +5,8 @@ export const INI = ['zorro', 'gorila', 'rana'], PAREJA = { zorro: 'gorila', gori
 export const rivalDe = (ini) => (PAREJA[ini] ? INI.find((k) => k !== ini && k !== PAREJA[ini]) : '');
 /** Si el tercero ya se ha unido: al pasar el nivel 3, o siempre en las partidas antiguas. */
 export const unido = (ini, st) => !rivalDe(ini) || !!st[JOIN];
+/** Quien entra por primera vez juega ya, con Zas. Elige personaje al acabar el primer partido, y se lleva lo ganado. */
+export const pasa = (xp, de, a) => { if (de !== a) { xp[a] = (xp[a] | 0) + (xp[de] | 0); xp[de] = 0; } };
 /** Alguien que no ha jugado nunca. */
 export const nuevo = (s) => !s.ini && !s.games && !s.st.some(Boolean) && !(s.tips && s.tips.gym);
 

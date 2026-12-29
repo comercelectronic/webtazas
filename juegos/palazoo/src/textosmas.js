@@ -13,7 +13,7 @@ export const MAS = {
     },
     pj: { t: (a) => `Órdenes a ${a}`, net: 'A la red', auto: 'Libre', back: 'Atrás', mia: 'Mía', tuya: 'Tuya', globo: 'Globo', pod: 'Poder', tip: [(n) => `Dile a ${n} dónde ponerse con estos botones`, (n) => `Ahora también puedes gritarle a ${n}: «Mía», «Tuya»…`], t2: ['Grítale', 'a'], no: (n) => `Aún no: ${n} %`, say: { net: '¡Subo a la red!', auto: '¡Voy a mi aire!', back: '¡Me quedo atrás!', mia: '¡Toda tuya!', tuya: '¡La tengo!', globo: '¡Va globo!', pod: '¡Allá va!' }, esc: 'Pausa', help: ['Botones de tu pareja', 'T: a la red. G: libre. B: atrás'], help2: ['Gritarle a tu pareja', 'Y: mía. H: tuya. N: globo. U: poder'] },
     priv: { t: 'Privacidad', p: ['Tu partida se guarda en este navegador y, si has entrado en tu cuenta de CrazyGames, también en ella.', 'Al jugar en línea, los demás ven tu apodo, tu personaje y tus trofeos. Los partidos van directos entre los navegadores, así que se intercambian las direcciones de red.', 'En el ranking mundial solo sales si lo eliges, y puedes dejar de salir cuando quieras. Tu ficha (apodo, personaje, trofeos y nivel) se deja en servidores públicos y caduca a los 60 días.', 'No pedimos tu nombre, tu correo ni tu edad.'] },
-    man: { t: 'Mañana te espera', cash: (n) => `${n} monedas de regalo`, day: 'tres retos nuevos', cup: 'una copa nueva', evo: (a) => `${a}, a un nivel de evolucionar` },
+    man: { corto: (n, h) => `En ${h} h: +${n} monedas y Copa nueva`, t: 'Mañana te espera', cash: (n) => `${n} monedas de regalo`, day: 'tres retos nuevos', cup: 'una copa nueva', evo: (a) => `${a}, a un nivel de evolucionar` },
     av: { b: 'Vídeo: monedas x2', ok: (n) => `+${n} monedas`, no: 'Ahora no hay vídeo. Prueba luego.' },
   },
   en: {
@@ -29,7 +29,7 @@ export const MAS = {
     },
     pj: { t: (a) => `Orders for ${a}`, net: 'Net', auto: 'Free', back: 'Back', mia: 'Mine', tuya: 'Yours', globo: 'Lob', pod: 'Power', tip: [(n) => `Tell ${n} where to stand with these buttons`, (n) => `Now you can shout to ${n} too: “Mine”, “Yours”…`], t2: ['Shout', 'to'], no: (n) => `Not yet: ${n}%`, say: { net: 'Going to the net!', auto: 'My call!', back: 'Staying back!', mia: 'All yours!', tuya: 'I’ve got it!', globo: 'Lob coming!', pod: 'Here it goes!' }, esc: 'Pause', help: ['Your partner’s buttons', 'T: go to the net. G: free. B: stay back'], help2: ['Shout to your partner', 'Y: mine. H: yours. N: lob. U: power'] },
     priv: { t: 'Privacy', p: ['Your game is saved in this browser and, if you are signed in, in your CrazyGames account too.', 'When you play online, others see your nickname, your character and your trophies. Matches go straight from browser to browser, so network addresses are exchanged.', 'You only appear in the world ranking if you choose to, and you can leave it at any time. Your card (nickname, character, trophies and level) is kept on public servers and expires after 60 days.', 'We never ask for your name, your email or your age.'] },
-    man: { t: 'Waiting for you tomorrow', cash: (n) => `${n} gift coins`, day: 'three new challenges', cup: 'a new cup', evo: (a) => `${a}, one level from evolving` },
+    man: { corto: (n, h) => `In ${h} h: +${n} coins and a new Cup`, t: 'Waiting for you tomorrow', cash: (n) => `${n} gift coins`, day: 'three new challenges', cup: 'a new cup', evo: (a) => `${a}, one level from evolving` },
     av: { b: 'Video: coins x2', ok: (n) => `+${n} coins`, no: 'No video right now. Try later.' },
   },
   ca: {
@@ -45,7 +45,7 @@ export const MAS = {
     },
     pj: { t: (a) => `Ordres a ${a}`, net: 'Xarxa', auto: 'Lliure', back: 'Enrere', mia: 'Meva', tuya: 'Teva', globo: 'Globus', pod: 'Poder', tip: [(n) => `Digues a ${n} on posar-se amb aquests botons`, (n) => `Ara també pots cridar-li a ${n}: «Meva», «Teva»…`], t2: ['Crida-li', 'a'], no: (n) => `Encara no: ${n} %`, say: { net: 'Pujo a la xarxa!', auto: 'Vaig al meu aire!', back: 'Em quedo enrere!', mia: 'Tota teva!', tuya: 'La tinc!', globo: 'Va globus!', pod: 'Allà va!' }, esc: 'Pausa', help: ['Botons de la teva parella', 'T: a la xarxa. G: lliure. B: enrere'], help2: ['Cridar a la teva parella', 'Y: meva. H: teva. N: globus. U: poder'] },
     priv: { t: 'Privacitat', p: ['La teva partida es desa en aquest navegador i, si has entrat al teu compte de CrazyGames, també allà.', 'Quan jugues en línia, els altres veuen el teu àlies, el teu personatge i els teus trofeus. Els partits van directes entre els navegadors, així que s’intercanvien les adreces de xarxa.', 'Al rànquing mundial només hi surts si ho tries, i pots deixar de sortir-hi quan vulguis. La teva fitxa (àlies, personatge, trofeus i nivell) es deixa en servidors públics i caduca als 60 dies.', 'No demanem el teu nom, el teu correu ni la teva edat.'] },
-    man: { t: 'Demà t’espera', cash: (n) => `${n} monedes de regal`, day: 'tres reptes nous', cup: 'una copa nova', evo: (a) => `${a}, a un nivell d’evolucionar` },
+    man: { corto: (n, h) => `En ${h} h: +${n} monedes i Copa nova`, t: 'Demà t’espera', cash: (n) => `${n} monedes de regal`, day: 'tres reptes nous', cup: 'una copa nova', evo: (a) => `${a}, a un nivell d’evolucionar` },
     av: { b: 'Vídeo: monedes x2', ok: (n) => `+${n} monedes`, no: 'Ara no hi ha vídeo. Prova-ho després.' },
   },
 };

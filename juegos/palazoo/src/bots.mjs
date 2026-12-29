@@ -4,9 +4,10 @@ import * as S from './sim.mjs';
 const { clamp, side, W, L } = S, hyp = Math.hypot;
 
 export class Bot {
-  constructor(id, s, rng = Math.random) { Object.assign(this, { id, s, rng, in: {}, seen: -1, plan: null, t: 0, wait: 0 }); }
+  /** suave: de 0 a 1, cuánto se lo ponen fácil a quien está empezando: se la tiran cerca, sin globos ni trucos, y fallan más cuando va perdiendo. */
+  constructor(id, s, rng = Math.random) { Object.assign(this, { id, s, rng, in: {}, seen: -1, plan: null, t: 0, wait: 0, suave: 0 }); }
   think(m, dt) {
-    const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = (.035 + (1 - s) * .1) * (m.men.filter((k) => k.team === b.team).length === 1 && !b.boss ? 1 + (1 - s) * 1.1 : 1);
+    const b = m.men[this.id], inp = this.in, s = this.s, r = this.rng, sd = side(b.team), q = m.ball; b.bot = true; b.err = (1 - s) * .75; b.wild = (.035 + (1 - s) * .1) * (m.men.filter((k) => k.team === b.team).length === 1 && !b.boss ? 1 + (1 - s) * 1.1 : 1) + (m.rule.type === 'points' ? this.suave : 0) * (m.pts[b.team] > m.pts[1 - b.team] ? .3 : m.pts[b.team] === m.pts[1 - b.team] ? .16 : .06);
     Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, smash: false, power: false });
     if (m.gym && b.team) { inp.ax = 0; inp.hit = m.phase === 'serve' && m.phaseT > .55 && m.phaseT < .7; return inp; }
     if (m.phase === 'serve') { if (m.serverId !== b.id) return inp; if (!this.wait) this.wait = m.rule.type === 'sets' ? .7 + r() * .5 : .52 + r() * .2; if (m.phaseT > this.wait) { inp.hit = m.phaseT < this.wait + .15 + s * .4; inp.ax = this.sx === undefined ? (this.sx = r() * 2 - 1) : this.sx; } return inp; }
@@ -58,11 +59,11 @@ export class Bot {
     const tuya = this.quien === 'tuya'; if (mate && this.quien === 'mia') return null; // «¡Mía!»: se aparta
     const mine = best(b); let me = !!mine; if (mate) { const o = tuya ? null : best(mate); if (o && mine) { const land = pts[Math.min(pts.length - 1, Math.max(0, Math.round(mine.t * 60)))].p[0], bias = (land * b.home > 0 ? -.35 : .35) + (mate.bot ? 0 : land * mate.home > 0 ? .5 : -.1); me = mine.cost + bias < o.cost || (mine.cost + bias === o.cost && b.id < mate.id); } else if (!mine && !o) { const e = pts[pts.length - 1].p; me = tuya || hyp(e[0] - b.x, e[2] - b.z) < hyp(e[0] - mate.x, e[2] - mate.z); if (me) return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; } } else if (!mine) { const e = pts[pts.length - 1].p; return { x: e[0], z: clamp(e[2] * sd, .7, L - .5) * sd, t: pts[pts.length - 1].t, mine: true, late: true, h: .5 }; }
     if (!me || !mine) return null; const foes = m.men.filter((k) => k.team !== b.team), up = foes.every((k) => Math.abs(k.z) < 5.6);
-    if (this.lobFor !== m.hitAt) { this.lobFor = m.hitAt; this.lob = this.rng() < (mine.smash ? 0 : up ? .2 + s * .35 : mine.late ? .4 : .07); this.short = this.rng() < (up ? 0 : s * .13); this.pared = this.rng() < (mine.late ? .16 + s * .3 : .05 + s * .07); } if (this.glo) this.short = false; return { ...mine, mine: true, lob: this.glo || this.lob || this.short, pared: this.pared && !this.glo && !mine.smash && mine.n === 1 };
+    if (this.lobFor !== m.hitAt) { this.lobFor = m.hitAt; this.lob = this.rng() < (mine.smash ? 0 : up ? .2 + s * .35 : mine.late ? .4 : .07); this.short = this.rng() < (up ? 0 : s * .13); this.pared = this.rng() < (mine.late ? .16 + s * .3 : .05 + s * .07); } if (this.suave) { const f = this.suave > this.rng(); if (f) this.lob = this.short = this.pared = false; } if (this.glo) this.short = false; return { ...mine, mine: true, lob: this.glo || this.lob || this.short, pared: this.pared && !this.glo && !mine.smash && mine.n === 1 };
   }
   /** Al hueco: tan lejos como se pueda del rival mejor colocado. */
   aim(m, b, p) {
-    const foes = m.men.filter((k) => k.team !== b.team), sd = side(b.team), r = this.rng; let bx = 0, bs = -9; for (const x of [-1, -.6, -.2, .2, .6, 1]) { const X = x * W * .8, d = Math.min(...foes.map((k) => hyp(k.x + k.vx * .3 - X, (k.z + sd * 8.5) * .35))) + r() * (1 - this.s) * 7; if (d > bs) { bs = d; bx = x; } } this.ax = bx; this.az = this.short && p.lob ? -sd : 0;
+    const foes = m.men.filter((k) => k.team !== b.team), sd = side(b.team), r = this.rng; if (this.suave && r() < this.suave) { const k = foes.find((f) => !f.bot) || foes[0]; this.ax = clamp(k.x / (W * S.AIM) + (r() - .5) * .3, -1, 1); this.az = 0; return; } let bx = 0, bs = -9; for (const x of [-1, -.6, -.2, .2, .6, 1]) { const X = x * W * .8, d = Math.min(...foes.map((k) => hyp(k.x + k.vx * .3 - X, (k.z + sd * 8.5) * .35))) + r() * (1 - this.s) * 7; if (d > bs) { bs = d; bx = x; } } this.ax = bx; this.az = this.short && p.lob ? -sd : 0;
   }
   /** Posición de espera: la pareja sube y baja junta. */
   post(m, b, mate) {

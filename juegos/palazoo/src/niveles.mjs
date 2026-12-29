@@ -1,15 +1,16 @@
 import { GIMS, MUTS } from './sim.mjs';
 /* Aventura: nueve mundos de seis niveles cortos, cada uno con su regla. El sexto es un jefe gigante. Los cinco primeros son el primer
    acto (la Llave) y los otros cuatro, el segundo (la pluma negra).
+   En el primero, cada nivel trae una sola cosa nueva: jugar, dianas, portales, bomba, gigantes con cajas y el jefe.
    t: tipo de reto; to: meta; time: segundos; sk: lo buenos que son los rivales; mut: cambio de reglas; solo: juegas sin pareja. */
 export const WORLDS = [
   { place: 'azotea', prize: 'toro', lv: [
-    { t: 'points', to: 3, sk: .02, foes: ['rana', 'gorila'], items: ['big', 'ban', 'star'] },
-    { t: 'target', to: 5, time: 80, sk: .06, foes: ['toro', 'gorila'] },
-    { t: 'points', to: 3, sk: .08, foes: ['lobo', 'rana'], items: ['big', 'small', 'star', 'ban'] },
-    { t: 'points', to: 4, sk: .11, foes: ['gorila', 'camaleon'], mut: 'bomb' },
-    { t: 'points', to: 3, sk: .18, foes: ['pulpo', 'rana'], mut: 'giant', items: ['star'] },
-    { t: 'boss', hp: 4, sk: .13, foes: ['toro'] },
+    { t: 'points', to: 3, sk: 0, foes: ['rana', 'gorila'] },
+    { t: 'target', to: 5, time: 80, sk: .03, foes: ['toro', 'gorila'] },
+    { t: 'points', to: 3, sk: .05, foes: ['lobo', 'rana'] },
+    { t: 'points', to: 3, sk: .1, foes: ['gorila', 'camaleon'], mut: 'bomb' },
+    { t: 'points', to: 3, sk: .16, foes: ['pulpo', 'rana'], mut: 'giant', items: ['star', 'big'] },
+    { t: 'boss', hp: 4, sk: .07, foes: ['toro'] },
   ] },
   { place: 'playa', prize: 'pulpo', lv: [
     { t: 'points', to: 4, sk: .2, foes: ['camaleon', 'gorila'], mut: 'coco', items: ['star', 'big'] },
@@ -76,6 +77,8 @@ export const WORLDS = [
     { t: 'boss', hp: 10, sk: .9, foes: ['cuervo'] },
   ] },
 ];
+/** Cuánto aflojan los rivales en los primeros niveles (ver Bot.suave): el primer partido casi no se puede perder. */
+export const SUAVE = [1, 0, 1, 1, .4];
 export const PER = 6, TOTAL = WORLDS.length * PER;
 export const levelAt = (i) => ({ ...WORLDS[Math.floor(i / PER)].lv[i % PER], world: Math.floor(i / PER), n: i % PER, i, place: WORLDS[Math.floor(i / PER)].place });
 /** Tras perder n veces seguidas un nivel que no va de puntos, pide un poco menos: ahí no ayuda que los rivales jueguen peor. */
@@ -83,7 +86,7 @@ export const alivia = (lv, n) => (n > 0 && /^(target|coins|rally|paint|streak|pe
 /** Lo que hay que pasarle a Match para jugar un nivel. Si un rival es el tuyo o tu pareja, se cambia por otro. riv: tu primer rival, que sale en los niveles 1 y 3 hasta que se une. */
 export function setup(lv, who, mate, pool, riv = '') {
   const used = [who, ...(lv.solo ? [] : [mate])], foes = (riv && (lv.i === 0 || lv.i === 2) ? [riv, ...lv.foes.filter((k) => k !== riv)].slice(0, lv.foes.length) : lv.foes).map((k) => { const n = lv.t !== 'boss' && used.includes(k) ? pool.find((m) => !used.includes(m) && !lv.foes.includes(m)) || k : k; used.push(n); return n; });
-  return { cast: [who, ...(lv.solo ? [] : [mate]), ...foes], home: lv.solo ? 1 : 2, rule: { type: lv.t, to: lv.to, time: lv.time, hp: lv.hp, wheel: lv.wheel, move: lv.move }, mut: lv.mut || '', items: lv.items || [], gim: lv.t === 'boss' || lv.i < 2 ? '' : GIMS[lv.place] || '' };
+  return { cast: [who, ...(lv.solo ? [] : [mate]), ...foes], home: lv.solo ? 1 : 2, rule: { type: lv.t, to: lv.to, time: lv.time, hp: lv.hp, wheel: lv.wheel, move: lv.move }, mut: lv.mut || '', items: lv.items || [], gim: lv.t === 'boss' || lv.i < 2 || lv.i === 3 ? '' : GIMS[lv.place] || '' };
 }
 /** Modo locura: cada dos puntos cambian las reglas. */
 export const crazy = (cast, place) => ({ cast, rule: { type: 'points', to: 7, wheel: 1 }, items: 1, gim: GIMS[place] || '' });

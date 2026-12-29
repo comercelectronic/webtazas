@@ -332,7 +332,7 @@ test('soltar en verde es golpe perfecto, y el verde es más ancho en los niveles
   assert.ok(tira(.95, 0).perf); assert.ok(!tira(.5, 0).perf); assert.ok(!tira(1.2, 0).perf); const m = new S.Match({ cast: FOUR, ease: 0 }), e = new S.Match({ cast: FOUR, ease: 1 }), [a, b] = [...m.men].sort((p, q) => p.control - q.control).flatMap((p, i, l) => (i === 0 || i === l.length - 1 ? [p] : [])); assert.ok(m.sweet(b) < m.sweet(a)); assert.ok(e.sweet(e.men[0]) < m.sweet(m.men[0])); assert.equal(S.easeOf(.35), 0); assert.ok(S.easeOf(.1) > .5);
 });
 test('entreno: las lecciones se superan apuntando y midiendo la fuerza, y a ciegas no', () => {
-  const TODO = [...S.LESSON, ...S.TRUCOS]; assert.ok(S.LESSON.length <= 6 && S.TRUCOS.length <= 4, 'cada parte, corta');
+  const TODO = [...S.LESSON, ...S.MINI.flatMap((k) => S.PASOS[k])]; assert.ok(S.LESSON.length <= 4 && Math.max(...S.LESSON.map((s) => s.p)) === 3 && S.MINI.every((k) => S.PASOS[k].length <= 2), 'cada parte, corta');
   const juega = (bien, balls) => { const m = new S.Match({ cast: ['zorro', 'gorila'], home: 1, items: [], rng: seeded(5), rule: balls ? { type: 'gym', balls } : { type: 'gym', steps: TODO, to: TODO.reduce((a, k) => a + k.n, 0) } }), c = new Bot(1, .5, seeded(9)), g = new Bot(0, .7, seeded(4)), inp = {}; const out = []; let plan = null, at = -1, done = 0;
     for (let i = 0; i < 200 / H && m.phase !== 'end'; i++) { const b = m.men[0], z = m.gym.zone, st = m.rule.steps && m.rule.steps[Math.min(m.gym.i, m.rule.steps.length - 1)]; Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, smash: false, power: false, ax: null }); const now = m.t - m.hitAt - m.pathT;
       if (m.phase === 'play' && m.last === 1) { if (at !== m.hitAt) { at = m.hitAt; done = 0; } plan = g.choose(m, b, null); if (plan) { const dx = plan.x - b.x, dz = plan.z - b.z, d = Math.hypot(dx, dz); if (d > .12) { inp.mx = dx / d * Math.min(1, d); inp.mz = dz / d * Math.min(1, d); } const f = !bien ? .4 : st ? (st.k === 'lob' ? .7 : .93) : Math.max(.05, Math.min(.97, (-z.z - 5) / 6.7)); { const key = bien && st ? ({ smash: 'smash', pared: 'smash', lob: 'lob' })[st.k] || 'hit' : 'hit'; if (plan.t - now < f * S.FULL + .25 && !done) { inp[key] = true; if (b.want && b.charge >= f * S.FULL) { inp[key] = false; done = 1; } } } } inp.ax = bien ? (z ? Math.max(-1, Math.min(1, z.x / (S.W * S.AIM))) : 0) : null; inp.power = !!st && st.k === 'pow' && b.energy >= 100; }
@@ -346,7 +346,7 @@ test('técnica: nota según golpes limpios, colocación y excesos, con un consej
   assert.equal(medal(0), 0); assert.equal(medal(MEDALS[3][1]), 4); assert.ok(MEDALS.every((m, i) => !i || m[1] > MEDALS[i - 1][1]));
 });
 test('cada poder explica qué hace, cuándo usarlo y cómo defenderse, en los tres idiomas', () => {
-  for (const l of ['es', 'en', 'ca']) { for (const { id } of S.CAST) { const p = TXT[l].pow[id]; assert.equal(p.length, 4, l + id); assert.ok(p[1].length > 25 && p[2].length > 12 && p[3].length > 8 && p[3].length < 44, l + id + p[3]); } for (const k of new Set([...S.LESSON, ...S.TRUCOS].map((s) => s.k))) assert.equal(TXT[l].gym[k.replace(/\d+$/, '')].length, 2, k); }
+  for (const l of ['es', 'en', 'ca']) { for (const { id } of S.CAST) { const p = TXT[l].pow[id]; assert.equal(p.length, 4, l + id); assert.ok(p[1].length > 25 && p[2].length > 12 && p[3].length > 8 && p[3].length < 44, l + id + p[3]); } for (const k of new Set(Object.values(S.PASOS).flat().map((s) => s.k))) assert.equal(TXT[l].gym[k.replace(/\d+$/, '')].length, 2, k); }
 });
 
 // ---------- Escuela de golpes y dianas para todos ----------
@@ -626,3 +626,15 @@ test('en teclados de otros países se enseñan las letras que llevan pintadas', 
     }
   } finally { pon('qwerty'); } assert.equal(teclado(), 'qwerty');
 });
+
+// ---------- Los primeros minutos ----------
+test('primer partido: quien no ha jugado nunca casi no lo puede perder, y con la segunda victoria evoluciona', () => {
+  const juega = (i, n) => { const r = A.dice('primero' + i + n), lv = N.levelAt(i), o = N.setup(lv, 'zorro', 'gorila', S.CAST.map((c) => c.id), 'rana'), M = new S.Match({ ...o, pure: 1, ease: S.easeOf(lv.sk), rng: r }); M.men.forEach((b) => { if (b.team) b.speed *= .84; else if (!b.id) { b.speed *= 1.08; b.reach += .12; } });
+    const bots = M.men.map((b) => (b.id ? new Bot(b.id, b.team ? lv.sk : .55, r) : null)), g = new Bot(0, .72, r), inp = {}; bots.forEach((b) => { if (b && M.men[b.id].team) b.suave = N.SUAVE[i]; }); let plan = null, path = null, t = 0, ve = 0, ox = 0;
+    while (M.phase !== 'end' && t < 300) { t += H; const b = M.men[0], now = M.t - M.hitAt - M.pathT; if (path !== M.path) { path = M.path; plan = M.phase === 'play' && M.last === 1 ? g.choose(M, b, M.men[1]) : null; ve = t + .42; ox = (r() - .5) * 2.2; } /* tarda en reaccionar, se coloca mal y no apunta */
+      Object.assign(inp, { mx: 0, mz: 0, hit: false, lob: false, smash: false, power: false, ax: null }); if (M.phase === 'serve') inp.hit = M.serverId === 0 && Math.floor(t * 1.6) % 2 === 0; else if (plan && plan.mine) { const dx = plan.x + ox - b.x, dz = plan.z - b.z; if (t > ve) { inp.mx = Math.abs(dx) > .5 ? Math.sign(dx) : 0; inp.mz = Math.abs(dz) > .5 ? Math.sign(dz) : 0; } inp.hit = plan.t - now < .4 && plan.t - now > -.1; }
+      M.step(H, M.men.map((_, k) => (k ? bots[k].think(M, H) : inp))); M.events.length = 0; } return M.win === 0 ? 1 : 0; };
+  let g = 0; for (let n = 0; n < 40; n++) g += juega(0, n); assert.ok(g >= 34, `gana ${g} de 40`);
+  assert.ok(G.levelOf(2 * G.earn(true, {})) < 3 && G.levelOf(G.earn(true, { hits: 5 }) + G.earn(true, { hits: 5 })) >= 3, 'dos victorias, primera evolución'); assert.deepEqual(G.result(20, false, { mine: 0, theirs: 5 }), { cup: 20, d: 0, up: 0 }, 'en Barrio no se pierden trofeos'); assert.ok(G.result(180, false).d < 0);
+});
+test('elegir personaje después del primer partido no pierde la experiencia ganada', () => { const xp = { zorro: 48, gorila: 24 }; Q.pasa(xp, 'zorro', 'rana'); assert.deepEqual(xp, { zorro: 0, gorila: 24, rana: 48 }); Q.pasa(xp, 'rana', 'rana'); assert.equal(xp.rana, 48); });

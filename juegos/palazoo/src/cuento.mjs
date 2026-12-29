@@ -26,7 +26,7 @@ export const CAPS = [['intro', 'tuto'], ...WORLDS.map((_, w) => ['w', 'd', 'm', 
 /** Escenas que tocan antes de jugar el nivel sel. all: también las de entrada, no solo las que quedan de victorias. riv: hay un primer rival, así que se cuenta cómo aparece y cómo se une. */
 export function due(st, seen, sel, all, riv) {
   const w = Math.floor(sel / 6), q = [], put = (k) => { if (SCENES[k] && !seen.includes(k)) q.push(k); }; if (st[0]) put('intro'); if (riv && st[2]) put('d0'); for (let k = 0; k < WORLDS.length; k++) if (st[k * 6 + 5]) put('f' + k);
-  if (all && !st[sel]) { if (sel % 6 === 0 && (w || riv)) put('w' + w); if (sel % 6 === 3) put('m' + w); if (sel % 6 === 5) put('b' + w); } return q;
+  if (all && !st[sel]) { if ((sel % 6 === 0 && (w || riv)) || (sel === 2 && riv)) put('w' + w); if (sel % 6 === 3) put('m' + w); if (sel % 6 === 5) put('b' + w); } return q;
 }
 /** Escenas de la Liga que tocan con la división d. */
 export const dueLiga = (seen, d) => ['l0', 'l3', 'l6'].filter((k) => +k[1] <= d && !seen.includes(k)).slice(0, d ? 3 : 1);

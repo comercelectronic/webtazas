@@ -32,10 +32,11 @@ export const MUTS = ['ice', 'moon', 'turbo', 'giant', 'mini', 'bomb', 'fat', 'co
 export const ITEMS = ['star', 'bomb', 'big', 'small', 'ban', 'x2', 'coco'];
 /** Zonas del entreno: centro y media anchura. */
 const ZONES = { left: { x: -4.3, z: -6.6, w: 2.3, h: 6.4 }, right: { x: 4.3, z: -6.6, w: 2.3, h: 6.4 }, golpe: null, perf: null, lob: null, pared: null, pow: null, smash: { x: 0, z: -7.6, w: 5.7, h: 5.2 }, sac: { x: -3, z: -6.4, w: 2.9, h: 2.3 }, run: { x: 0, z: -7, w: 5.7, h: 6 } };
-export const LESSON = [{ k: 'golpe', n: 1 }, { k: 'left', n: 1 }, { k: 'right', n: 1 }, { k: 'perf', n: 1 }, { k: 'sac', n: 1 }, { k: 'run', n: 1 }];
-/** La segunda parte, cuando ya se han jugado un par de partidos: quien entra nuevo tiene que estar jugando antes de un minuto. */
-export const TRUCOS = [{ k: 'lob', n: 1 }, { k: 'smash', n: 1 }, { k: 'pared', n: 1 }, { k: 'pow', n: 1 }];
-export const PASOS = { lesson: LESSON, trucos: TRUCOS };
+/** Lo justo para jugar, en tres pasos: golpear y apuntar, sacar y correr. p: el paso que se enseña. Quien entra nuevo tiene que estar jugando un partido antes de medio minuto. */
+export const LESSON = [{ k: 'golpe', n: 1, p: 1 }, { k: 'left', n: 1, p: 1 }, { k: 'sac', n: 1, p: 2 }, { k: 'run', n: 1, p: 3 }];
+/** Lo demás, una cosa nueva antes de cada uno de los partidos siguientes. */
+export const MINI = ['verde', 'poder', 'trucos', 'pared'];
+export const PASOS = { lesson: LESSON, verde: [{ k: 'perf', n: 1 }], poder: [{ k: 'pow', n: 1 }], trucos: [{ k: 'lob', n: 1 }, { k: 'smash', n: 1 }], pared: [{ k: 'pared', n: 1 }] };
 /** Escuela: diez bolas para dominar un golpe. want: cómo hay que cogerla ('air' sin que bote, 'high' por arriba, 'wall' después de tu cristal); z0: dónde se espera. n va de 0 a 1 y lo complica. */
 export const DRILLS = {
   saque: { want: '', z0: 10, sac: 1, feed: () => ({}), zone: (r, n, s, i) => ({ x: -(3 + s * (1.3 + n * .3)), z: i % 3 === 2 ? -5.5 : -7.2, w: 1.7 - n * .5, h: 1.1 - n * .3 }) },
