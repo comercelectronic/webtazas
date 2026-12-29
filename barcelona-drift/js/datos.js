@@ -66,3 +66,10 @@ export const EVENTS = [
 export const dayNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);      // día local
 export const eventOf = n => EVENTS[(n * 7 + 3) % EVENTS.length];
 export const toMidnight = () => { const d = new Date(), e = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return Math.max(0, (e - d) / 1000 | 0); };
+
+// Imanes de guiris: [lon, lat, radio en metros, fuerza]. De aquí salen los turistas, las terrazas a tope y las compras del fondo buitre.
+const IMANS = [[2.1743, 41.4036, 330, 1], [2.1708, 41.3870, 260, 1], [2.1733, 41.3822, 260, 1], [2.1757, 41.3790, 240, 1], [2.1760, 41.3834, 330, 1], [2.1825, 41.3848, 260, .9], [2.1890, 41.3790, 360, .95], [2.1945, 41.3805, 330, .9], [2.1786, 41.3760, 260, .9], [2.1652, 41.3918, 220, 1], [2.1622, 41.3951, 200, .9], [2.1530, 41.4135, 260, 1], [2.1809, 41.3906, 240, .6], [2.1512, 41.3718, 240, .7], [2.1650, 41.3646, 200, .6], [2.1204, 41.3815, 300, .6], [2.1609, 41.4186, 150, .8], [2.1190, 41.4220, 220, .6], [2.1893, 41.3702, 240, .8], [2.2000, 41.3875, 260, .7], [2.1648, 41.3738, 190, .6], [2.1744, 41.4085, 220, .5], [2.1690, 41.3800, 240, .6], [2.1572, 41.4008, 230, .5], [2.1950, 41.3920, 260, .5], [2.1640, 41.3890, 260, .7]].map(([a, b, r, k]) => [...ll(a, b), r, k]);
+/** Alrededores del estadio: 1 a sus puertas, 0 a más de un kilómetro. */
+const [FX, FZ] = ll(2.1228, 41.3809); export const fans = (x, z) => Math.min(1, Math.max(0, (980 - Math.hypot(x - FX, z - FZ)) / 420));
+/** Cuánto turismo hay en un punto, de 0 (barrio tranquilo) a 1 (la Rambla en agosto). */
+export const tur = (x, z) => { let m = .05; for (const [a, b, r, k] of IMANS) { const d = Math.hypot(x - a, z - b); if (d < r * 1.7) m = Math.max(m, k * Math.min(1, Math.max(0, (r * 1.7 - d) / (r * .7)))); } return m; };

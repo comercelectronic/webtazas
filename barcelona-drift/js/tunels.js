@@ -1,6 +1,6 @@
 // Túneles y rondas cubiertas: una segunda planta bajo la ciudad. Rampa a cielo abierto, boca y tubo; el suelo de arriba se recorta donde baja la rampa.
 import * as THREE from 'three';
-const U = .2, DEP = 5.7, ALT = 4.7, MAXR = 24, KC = (x, z, s) => (Math.floor(x / s) + 4000) * 10000 + Math.floor(z / s) + 4000;
+const U = .2, DEP = 5.7, ALT = 4.7, MAXR = 32, KC = (x, z, s) => (Math.floor(x / s) + 4000) * 10000 + Math.floor(z / s) + 4000;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sm = k => k * k * (3 - 2 * k);
 export class Tunnels {
   constructor(C) {
@@ -61,7 +61,7 @@ export class Tunnels {
   hit(x, z, r) { const q = this.near(x, z); if (!q || q.m <= -r) return null; if (this.ramp(x, z)) return null; const d = q.d || 1, nx = (q.x - x) / d, nz = (q.z - z) / d, k = q.e.w / 2 - r; return { x: q.x - nx * k, z: q.z - nz * k, nx, nz }; }
   /** Entra o sale: true si el jugador va por dentro del tubo. */
   step(P) { if (this.on) { const q = this.near(P.x, P.z); if (this.ramp(P.x, P.z) || !q || q.m > 9) this.on = false; } else if (!this.ramp(P.x, P.z) && P.y < this.C.hr(P.x, P.z) - 3) { const q = this.near(P.x, P.z); if (q && q.m < 1.5) this.on = true; } return this.on; }
-  uniforms(x, z) { let n = 0; for (const r of this.R.filter(r => Math.hypot(r.x - x, r.z - z) < 420).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))) for (const q of r.s) if (n < MAXR) { const e = .35 / q[6], dx = (q[2] - q[0]) * e, dz = (q[3] - q[1]) * e; this.u.a.value[n].set(q[0] - (q[4] ? dx : 0), q[1] - (q[4] ? dz : 0), q[2] + dx, q[3] + dz); this.u.w.value[n++] = r.w; } this.u.n.value = n; }
+  uniforms(x, z) { let n = 0; for (const [a, b, c, d, w] of this.C.mt.cuts(x, z)) { this.u.a.value[n].set(a, b, c, d); this.u.w.value[n++] = w; } for (const r of this.R.filter(r => Math.hypot(r.x - x, r.z - z) < 420).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))) for (const q of r.s) if (n < MAXR) { const e = .35 / q[6], dx = (q[2] - q[0]) * e, dz = (q[3] - q[1]) * e; this.u.a.value[n].set(q[0] - (q[4] ? dx : 0), q[1] - (q[4] ? dz : 0), q[2] + dx, q[3] + dz); this.u.w.value[n++] = r.w; } this.u.n.value = n; }
   // ---------- dibujo ----------
   mesh(scene) {
     this.g = new THREE.Group(); scene.add(this.g); const t = this.tex(); this.mt = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }); this.mt.color.setScalar(1.15); this.mr = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .9, side: THREE.DoubleSide }); this.M = new Map();
