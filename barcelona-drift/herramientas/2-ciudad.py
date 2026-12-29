@@ -31,6 +31,7 @@ CLS = {'motorway':0,'trunk':0,'primary':1,'secondary':2,'tertiary':3,'residentia
 WID = [13, 13, 11, 8.5, 6.5, 5, 4, 7, 4.5]
 WALK = {'footway','path','cycleway','steps','bridleway','unknown'}      # paseos con nombre: van a la red como clase 9 (ya se pintan en «paths»)
 segs = load('segment'); names = ['']; nidx = {'':0}; nodes = {}; npos = []; edges = []; ways = []; drive = []; low = []; tun = []; bad = {'is_tunnel','is_indoor','is_abandoned','is_under_construction'}
+bw = STRtree([geo(r) for r in load('building')]); bwg = bw.geometries
 use = collections.Counter()
 road = []; RN = {name(s) for s in segs if s['class'] in CLS and not flags(s) & bad}      # nombres que ya tiene una calle
 for s in segs:
@@ -62,7 +63,7 @@ for s, g in road:
         for c, p in ((a, l.coords[0]), (b, l.coords[-1])):
             if c['connector_id'] not in nodes: nodes[c['connector_id']] = len(npos); npos.append(p)
             ids.append(nodes[c['connector_id']])
-        if tn: tun.append((ids, k, one, False, w, nidx[nm], l)); continue
+        if tn and not (k >= 2 and l.length < 700 and sum(l.intersection(bwg[j]).length for j in bw.query(l)) > 4): tun.append((ids, k, one, False, w, nidx[nm], l)); continue      # los pasos bajo edificios quedan a pie de calle, con la casa encima
         edges.append((ids, k, one, 'is_bridge' in flags(s), w, nidx[nm], l))
         if k < 6: drive.append(l.buffer(1.5))
         else: low.append(l.buffer(1.5 if k < 9 else 1.1))
@@ -84,7 +85,6 @@ def comps():
         return x
     for e in edges: par[fd(e[0][0])] = fd(e[0][1])
     return [fd(i) for i in range(len(npos))]
-bw = STRtree([geo(r) for r in load('building')]); bwg = bw.geometries
 used = {n for e in edges for n in e[0]}
 for it in range(4):
     C = comps(); main = collections.Counter(C[n] for n in used).most_common(1)[0][0]
