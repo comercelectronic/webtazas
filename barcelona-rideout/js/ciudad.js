@@ -147,13 +147,15 @@ export class City {
   paint(c, X, Z, k, D, lod, map) {
     const line = p => { c.beginPath(); c.moveTo((p[0] - X) * k, (p[1] - Z) * k); for (let i = 2; i < p.length; i += 2) c.lineTo((p[i] - X) * k, (p[i + 1] - Z) * k); };
     const poly = rs => { c.beginPath(); for (const p of rs) { c.moveTo((p[0] - X) * k, (p[1] - Z) * k); for (let i = 2; i < p.length; i += 2) c.lineTo((p[i] - X) * k, (p[i + 1] - Z) * k); c.closePath(); } };
+    // contorno sin los lados que caen en el borde de un trozo: las áreas vienen recortadas y ahí se vería una raya
+    const onB = (a, b, o) => Math.abs(a - b) < .06 && Math.abs((a - o) / CH - Math.round((a - o) / CH)) * CH < .06, rim = rs => { c.beginPath(); for (const p of rs) { const n = p.length; let pen = false; for (let i = 0; i < n; i += 2) { const j = (i + 2) % n, x0 = p[i], z0 = p[i + 1], x1 = p[j], z1 = p[j + 1]; if (onB(x0, x1, ORG) || onB(z0, z1, ORG)) { pen = false; continue; } if (!pen) c.moveTo((x0 - X) * k, (z0 - Z) * k); c.lineTo((x1 - X) * k, (z1 - Z) * k); pen = true; } } };
     const C = map ? ['#3a3550', '#35604b', '#35604b', '#5b5a45', '#4a4463', '#3f6a5c', '#6a5a50', '#b39a6b', '#45405a', 0, '#2b5440'] : ['#b3aea6', '#6f8748', '#8f8b62', '#b59a6c', '#c0b8aa', '#3f8a63', '#b9834e', '#e2cd9d', '#7c746b', 0, '#59683a'];
     c.globalCompositeOperation = 'source-over'; c.lineJoin = 'round'; c.lineCap = 'butt'; c.setLineDash([]);
     c.fillStyle = C[0]; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
     for (const a of D.a) {
       poly(a.r);
-      if (a.t === 9) { if (map) { c.fillStyle = '#1d6f93'; c.fill('evenodd'); } else { if (lod) { c.strokeStyle = '#8d877d'; c.lineWidth = 1.2 * k; c.stroke(); } c.globalCompositeOperation = 'destination-out'; c.fill('evenodd'); c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(150,140,120,.3)'; c.lineWidth = 5 * k; c.stroke(); } }
-      else { c.fillStyle = C[a.t] || C[0]; c.fill('evenodd'); if (lod && a.t < 7 && a.t !== 4 && a.r[0].length < 400) { c.strokeStyle = 'rgba(214,206,190,.8)'; c.lineWidth = .25 * k; c.stroke(); } if (lod && a.t === 5) { c.strokeStyle = '#fff9'; c.lineWidth = .12 * k; c.stroke(); } }
+      if (a.t === 9) { if (map) { c.fillStyle = '#1d6f93'; c.fill('evenodd'); } else { if (lod) { rim(a.r); c.strokeStyle = '#8d877d'; c.lineWidth = 1.2 * k; c.stroke(); poly(a.r); } c.globalCompositeOperation = 'destination-out'; c.fill('evenodd'); c.globalCompositeOperation = 'source-over'; rim(a.r); c.strokeStyle = 'rgba(150,140,120,.3)'; c.lineWidth = 5 * k; c.stroke(); } }
+      else { c.fillStyle = C[a.t] || C[0]; c.fill('evenodd'); if (lod) rim(a.r); if (lod && a.t < 7 && a.t !== 4 && a.r[0].length < 400) { c.strokeStyle = 'rgba(214,206,190,.8)'; c.lineWidth = .25 * k; c.stroke(); } if (lod && a.t === 5) { c.strokeStyle = '#fff9'; c.lineWidth = .12 * k; c.stroke(); } }
     }
     c.lineCap = 'round';
     if (!map) for (const p of D.p) if (p.t === 4) { line(p.p); c.strokeStyle = '#bdb09a'; c.lineWidth = 2.2 * k; c.stroke(); }
@@ -209,7 +211,7 @@ export class City {
       if (a < n && b < n) { const k = b * (n + 1) + a; I.push(k, k + n + 2, k + 1, k, k + n + 1, k + n + 2); }
     }
     const m = n + 1; for (const f of [i => i, i => n * m + n - i, i => (n - i) * m, i => i * m + n]) for (let i = 0; i < n; i++) {      // faldón: tapa las grietas entre trozos
-      const a = f(i), b = f(i + 1), k = P.length / 3; for (const [v, d] of [[a, 0], [b, 0], [a, 2.5], [b, 2.5]]) { P.push(P[v * 3], P[v * 3 + 1] - d, P[v * 3 + 2]); N.push(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); UV.push(UV[v * 2], UV[v * 2 + 1]); UL.push(UL[v * 2], UL[v * 2 + 1]); } I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      const a = f(i), b = f(i + 1), k = P.length / 3; for (const [v, d] of [[a, .03], [b, .03], [a, 2.5], [b, 2.5]]) { P.push(P[v * 3], P[v * 3 + 1] - d, P[v * 3 + 2]); N.push(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); UV.push(UV[v * 2], UV[v * 2 + 1]); UL.push(UL[v * 2], UL[v * 2 + 1]); } I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UL, 2)); g.setIndex(I);
     g.userData = { hi: new THREE.Float32BufferAttribute(UV, 2), lo: g.attributes.uv }; g.computeBoundingSphere(); return g;

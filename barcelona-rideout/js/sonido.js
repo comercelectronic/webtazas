@@ -22,6 +22,9 @@ export class Sound {
   noise(d, v, f, q = 1, w = 0, ty = 'bandpass', dst = this.fx) { const x = this.x; if (!x) return; const t = x.currentTime + w, s = x.createBufferSource(), b = x.createBiquadFilter(), g = x.createGain(); s.buffer = this.nb; b.type = ty; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); s.connect(b).connect(g).connect(dst); s.start(t, Math.random()); s.stop(t + d); }
   coin(n = 0) { this.tone(880 * 1.0595 ** Math.min(12, n), .09, .07, 'square'); this.tone(1320 * 1.0595 ** Math.min(12, n), .22, .07, 'square', undefined, .06); }
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, .4, .1, 'triangle', f, i * .085); this.tone(f / 2, .4, .05, 'square', f / 2, i * .085); }); }
+  ding(boss) { if (boss) { this.tone(740, .09, .10, 'square', 740); this.tone(988, .16, .10, 'square', 988, .10); } else { this.tone(1047, .12, .09, 'triangle'); this.tone(1568, .22, .08, 'triangle', 1568, .09); } }
+  grunt() { const f = 170 + Math.random() * 130; this.tone(f, .13, .10, 'sawtooth', f * 1.35); this.tone(f * 1.2, .16, .10, 'sawtooth', f * .8, .15); }
+  printer() { for (let i = 0; i < 9; i++) this.noise(.05, .13, 2600 + (i % 3) * 500, 3, i * .085); this.tone(1319, .3, .09, 'triangle', 1319, .85); }
   bad() { [330, 294, 247, 196].forEach((f, i) => this.tone(f, .32, .12, 'sawtooth', f * .97, i * .15)); }
   hit(k) { this.noise(.28, .25 + k * .3, 420, .6, 0, 'lowpass'); this.noise(.16, .16 * k, 2600, 1.5); this.tone(110, .2, .22 * k, 'sine', 45); }
   pop() { this.noise(.12, .2, 1800, 1); this.tone(300, .1, .1, 'square', 120); }

@@ -26,6 +26,7 @@ export class Sky {
         c+=sunC*(pow(s,6.)*.22+pow(s,60.)*.5)*(.35+.65*day);c+=sunC*smoothstep(.9991,.9996,s)*mix(1.6,14.,day);
         if(v.y>.015){vec2 q=v.xz/(v.y+.12)*1.15+t*.004;float k=fb(q),k2=fb(q*2.3+4.);float m=smoothstep(.54,.80,k*.72+k2*.34)*smoothstep(.015,.16,v.y);vec3 cc=mix(hor*1.08,mix(vec3(1.),sunC,.35)*1.25,day*.8)+sunC*pow(s,8.)*.7;c=mix(c,mix(cc,top*1.6+hor*.2,n*.85),m*.72);
           if(n>.2){vec2 g=floor(v.xz/(v.y+.35)*170.);float r=h(g);c+=step(.9965,r)*n*(1.-m)*(.5+.5*sin(t*2.+r*900.))*smoothstep(.05,.3,v.y);}}
+        c=mix(c,vec3(.10,.10,.115)*(.25+.75*day),smoothstep(-.05,-.14,v.y));      // bajo el horizonte, suelo: nunca cielo por una rendija
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

@@ -26,8 +26,9 @@ export const PAY = {
   base: 12,              // €/s de un derrape normal a 14 m/s y 30°
   chainUp: .28, chainMax: 5, chainHold: 3.2,
   first: 150,            // premio del primer derrape
-  mission: 700, missionSec: 14,
-  escape: 180, bustCut: .25,
+  order: 650, tipSec: 14, mission: 750,      // pedido, propina por segundo que sobra, otros trabajos
+  rideout: 3000, papers: 1200, papersCut: .5,
+  escape: 180, bustCut: .2,
   event: 2500, daily: [200, 350, 500, 700, 900, 1200, 2500],
   graceSec: [420, 200, 75],      // segundos de juego sin policía en la 1.ª, 2.ª y siguientes sesiones
 };

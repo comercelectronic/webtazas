@@ -55,7 +55,7 @@ export class Rider {
   ride(S, o = {}) {
     const { lean = 0, crouch: c = .3, drift = 0, air = 0, whip = 0, spin = 0, t = 0, sp = 0 } = o, d = Math.abs(drift), sd = Math.sign(drift), b = Math.sin(t * 9) * Math.min(1, sp / 20) * .006, tuck = Math.max(whip, air * .7), V = this.w ||= [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], [p, pole] = V;
     const hy = S.y + .80 - c * .17 - d * .13 + tuck * .10 + b; this.hip.position.set(-lean * .06 + drift * .11, hy, S.z - .10 - c * .10 - d * .08); this.hip.rotation.set(.10 + c * .12, .42 * (1 - d * .5) + drift * .25, -drift * .16); this.torso.rotation.set(.16 + c * .42 + d * .06 + tuck * .12, -.40 * (1 - d * .5) - drift * .10, -lean * .20 - drift * .14); this.head.rotation.set(-.12 - c * .36, drift * .22 - lean * .1, lean * .26 + drift * .24); this.g.updateMatrixWorld(true);
-    for (const [q, i] of [[this.L.r, 0], [this.L.l, 1]]) { p.copy(S.hand[i]); if (!spin && S.dir) p.sub(S.A).applyQuaternion(S.dir.quaternion).add(S.A); if (spin > 0) { p.x += q.s * spin * .22; p.y += spin * .16; p.z -= spin * .16; } this.torso.worldToLocal(this.g.localToWorld(p)); this.reach(q.a, q.f, p, .26, .27, pole.set(q.s * .95, -.60, -.55)); }
+    for (const [q, i] of [[this.L.r, 0], [this.L.l, 1]]) { p.copy(S.hand[i]); if (!spin && S.dir) p.sub(S.A).applyQuaternion(S.dir.quaternion).add(S.A); if (spin > 0) { p.x += q.s * spin * .22; p.y += spin * .16; p.z -= spin * .16; } this.torso.worldToLocal(this.g.localToWorld(p)); this.reach(q.a, q.f, p, .26, .27, pole.set(q.s * (.42 + d * .35), -1, -.62)); }
     for (const [q, i] of [[this.L.r, 0], [this.L.l, 1]]) { const fr = i === 1, out = d * Math.max(0, q.s * sd); p.set(q.s * .035 + out * q.s * .40, S.y + .075 - out * .13 + tuck * (.16 + whip * .16), S.z + (fr ? .17 : -.19) + out * (fr ? .06 : .42)); this.hip.worldToLocal(this.g.localToWorld(p)); this.reach(q.l, q.n, p, .41, .40, pole.set(q.s * (.30 + d * .3), 0, 1)); }
   }
 }
@@ -79,7 +79,7 @@ export class Crowd {
     const sp = Math.hypot(vx, vz), F = 95; let q = 0; for (let i = 0; i < this.n; i++) {
       const p = this.P[i]; let dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > F + 15) { if (q++ < 3) this.spawn(p, X, Z, F); }
       else {
-        if (p.j <= 0 && sp > 5 && d < 3 + sp * .42 && (dx * vx + dz * vz) > 0) { const s = dx * vz - dz * vx > 0 ? 1 : -1, l = sp; p.jx = vz / l * s * 6.5; p.jz = -vx / l * s * 6.5; p.j = .75; p.a = Math.atan2(p.jx, p.jz); if (d < 3.4 + sp * .1) onDodge?.(); p.n = 0; }
+        if (p.j <= 0 && sp > 5 && d < 3 + sp * .42 && (dx * vx + dz * vz) > 0) { const s = dx * vz - dz * vx > 0 ? 1 : -1, l = sp; p.jx = vz / l * s * 6.5; p.jz = -vx / l * s * 6.5; p.j = .75; p.a = Math.atan2(p.jx, p.jz); if (d < 3.4 + sp * .1) onDodge?.(p); p.n = 0; }
         if (p.j > 0) { p.j -= dt; p.x += p.jx * dt; p.z += p.jz * dt; const h = this.c.hit(p.x, p.z, .3); if (h) { p.x = h.x; p.z = h.z; } } else { const a = p.a, nx = p.x + Math.sin(a) * p.v * dt, nz = p.z + Math.cos(a) * p.v * dt; const h = this.c.hit(nx, nz, .35); if (h) { p.a += 1.8 + Math.random(); p.x = h.x; p.z = h.z; } else { p.x = nx; p.z = nz; } }
         p.t += dt * (p.j > 0 ? 16 : p.v * 4.6);
       }
