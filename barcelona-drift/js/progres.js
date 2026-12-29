@@ -1,12 +1,12 @@
 // Lo que da ganas de volver: nivel de rider, barrios por conquistar, panots dorados, misiones del día y el huevo que madura de un día para otro.
 // Regla de la casa: faltar un día nunca quita nada. La racha sigue donde estaba y el huevo espera.
-import { t, eur } from './textos.js';
+import { t, eur, dec } from './textos.js';
 import { BARRIOS, dayNo, PAY } from './datos.js';
 import { barrioAt } from './retos.js';
 import { PETS } from './cries.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = n => { let x = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); x = Math.imul(x ^ x >>> 12, 0x297a2d39); return ((x ^ x >>> 15) >>> 0) / 4294967296; };
 /** XP acumulada para estar en el nivel n. Nivel 2 en el primer derrape, el 10 en media hora, el 30 en unas tres horas, el 60 en unas quince. */
-export const xpFor = n => n <= 1 ? 0 : Math.round(26 * (n - 1) ** 2.32), MAXL = 60;
+export const xpFor = n => n <= 1 ? 0 : Math.round(45 * (n - 1) ** 2.25), MAXL = 60;
 export const TRAILS = { foc: [1, .30, .05], gel: [.35, .9, 1], acid: [.65, 1, .10], xiclet: [1, .25, .70], senyera: 'S', or: [1, .72, .12], arc: 'A', fantasma: [.75, .6, 1] };
 export const HORNS = ['campana', 'vaixell', 'vuit', 'grall', 'sirena', 'gavina'];
 /** Pinturas especiales: van detrás de las normales en el taller. */
@@ -28,7 +28,7 @@ export const PDEF = { xp: 0, lv: 1, days: 0, bz: {}, mi: null, egg: null, pets: 
 const SEA = new Set(['Mediterrani', 'Port']); export const LAND = [...new Set(BARRIOS.map(b => b.n))].filter(n => !SEA.has(n));
 export const CROWN = { drift: 350, jobs: 2, panots: 3 };
 // misiones del día: una fácil, una de recorrer la ciudad y una difícil
-const EASY = [['wsec', l => 15 + l], ['metres', l => 400 + l * 14], ['trick', l => 6 + (l / 5 | 0)], ['smash', l => 20 + l], ['close', l => 6 + (l / 4 | 0)]], MID = [['job', l => 2 + (l > 12)], ['panot', () => 2], ['bici', () => 640], ['zona', l => 80 + l * 4]], HARD = [['combo', l => 200 + l * 25, 1], ['crown', () => 1], ['mult', l => l < 12 ? 2 : 2.8, 1], ['wbest', l => 8 + Math.min(20, l / 2 | 0), 1]];
+const EASY = [['wsec', l => 60 + l * 2], ['metres', l => 1200 + l * 30], ['trick', l => 14 + (l / 3 | 0)], ['smash', l => 40 + l], ['close', l => 14 + (l / 2 | 0)]], MID = [['job', l => 3 + (l > 12)], ['panot', () => 3], ['bici', () => 1600], ['zona', l => 220 + l * 10]], HARD = [['combo', l => 400 + l * 25, 1], ['crown', () => 1], ['mult', l => l < 12 ? 1.6 : 1.8, 1], ['wbest', l => 10 + Math.min(20, l / 2 | 0), 1]];
 const NEED = [1, 2, 3, 3, 4, 4, 5];
 
 export class Progres {
@@ -63,7 +63,7 @@ export class Progres {
     const p = this.p, d = dayNo(); if (p.mi?.d === d) return false; const l = p.lv, pick = (L, s) => L[(d * 5 + s) % L.length], M = [pick(EASY, 1), pick(MID, 2), pick(HARD, 0)]; let z = null; if (M[1][0] === 'zona') z = this.names[(d * 11 + 4) % this.names.length];
     p.mi = { d, L: M.map(([k, f, best], i) => ({ k, v: f(l), p: 0, best: best || 0, z: i === 1 ? z : null, pay: Math.round([400, 700, 1200][i] * (1 + l * .03) / 10) * 10, xp: [120, 200, 320][i] + l * 6 })) }; return true;
   }
-  mtxt(m) { return t('mi_' + m.k, m.k === 'combo' ? eur(m.v) : m.k === 'mult' ? '×' + m.v : m.v, m.z); }
+  mtxt(m) { return t('mi_' + m.k, m.k === 'combo' ? eur(m.v) : m.k === 'mult' ? '×' + dec(m.v) : m.v, m.z); }
   get active() { return this.p.mi?.L.find(m => m.p < m.v); }
   get done() { return this.p.mi ? this.p.mi.L.filter(m => m.p >= m.v).length : 0; }
   count(k, v) {

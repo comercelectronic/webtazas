@@ -7,7 +7,7 @@ export function rush(d = new Date()) { if (rush.f) return rush.f; const s = d.ge
 /** A qué hora local empieza la próxima, «18:00». */
 export const nextRush = (d = new Date()) => `${(d.getHours() + 1) % 24}:00`;
 // k: qué cuenta y paga la mitad más esa semana · p: la pintura que solo se gana entonces (vuelve seis semanas después)
-export const WEEKS = [{ k: 'whee', goal: 400, p: 'neo' }, { k: 'job', goal: 30, p: 'motxilla' }, { k: 'drift', goal: 20000, p: 'coure' }, { k: 'close', goal: 140, p: 'tempesta' }, { k: 'trick', goal: 180, p: 'sucre' }, { k: 'panot', goal: 25, p: 'pedra' }];
+export const WEEKS = [{ k: 'whee', goal: 700, p: 'neo' }, { k: 'job', goal: 45, p: 'motxilla' }, { k: 'drift', goal: 35000, p: 'coure' }, { k: 'close', goal: 240, p: 'tempesta' }, { k: 'trick', goal: 300, p: 'sucre' }, { k: 'panot', goal: 35, p: 'pedra' }];
 export const TIERS = [2500, 5000, 10000], WDEF = { n: -1, p: 0, t: 0, got: [], e: 0 };
 export const weekNo = (d = dayNo()) => Math.floor((d - 4) / 7), weekOf = n => WEEKS[((n - 2973) % WEEKS.length + WEEKS.length) % WEEKS.length];
 export class Week {
@@ -21,7 +21,7 @@ export class Week {
   leftTxt() { const s = this.left, d = s / 86400 | 0, h = (s / 3600 | 0) % 24; return d ? `${d} d ${h} h` : `${h} h ${(s / 60 | 0) % 60} min`; }
   /** Euros ganados en la calle esta semana: son los que cuentan en la clasificación de la colla. */
   money(v) { this.s.e = (this.s.e || 0) + v; }
-  mult(k) { return this.e.k === k ? 1.5 : 1; }
+  mult(k) { return this.e.k === k ? 1.25 : 1; }
   /** Suma a la semana. Tres premios por el camino; el último trae la pintura. */
   add(k, v) {
     if (k !== this.e.k) return; const G = this.G, s = this.s; s.p += v; while (s.t < 3 && s.p >= this.e.goal * (s.t + 1) / 3) {

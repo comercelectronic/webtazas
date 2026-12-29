@@ -19,5 +19,5 @@ export class Cavallet {
   end(r) { this.on = false; this.best = Math.max(this.best, this.t); return r; }
   get sweet() { return this.a > DOLC[0] && this.a < DOLC[1]; }
   /** Lo que paga cada instante respecto a la tarifa: poco si va baja, el máximo arriba del todo. */
-  get rate() { return this.a < DOLC[0] ? .45 + .4 * this.a : 1 + 1.1 * clamp((this.a - DOLC[0]) / (TOP - DOLC[0]), 0, 1); }
+  get rate() { return this.a < DOLC[0] ? .45 + .4 * this.a : 1 + .7 * clamp((this.a - DOLC[0]) / (TOP - DOLC[0]), 0, 1); }
 }

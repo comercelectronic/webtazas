@@ -10,7 +10,7 @@ export class Normes {
   constructor(G) { this.G = G; this.tk = 0; this.cd = {}; this.g = 0; this.sup = 'lliure'; this.w = false; this.dur = 0; this.bk = 0; this.o = {}; }
   bike(x, z) { const C = this.G.C; for (const p of C.cells[C.cell(x, z)].p) if (p.t === 1 && C.lineDist(p.p, x, z) < 1.8) return p; return null; }
   where(x, z) {
-    const { C } = this.G; if (C.water(x, z)) return ['mar']; if (Math.hypot(x - ESTRELLA[0], z - ESTRELLA[1]) < 78) { const q = C.near(x, z, 12, 5); if (!q || q.d > q.e.w / 2 + .25) return ['lliure', q]; } const q = C.near(x, z, 26, 7), b = this.bike(x, z); if (b) return ['bici', q]; if (!q) return ['lliure']; const e = q.e; if (q.d >= e.w / 2 + .25 && C.oct(x, z)) return ['lliure', q]; if (q.d < e.w / 2 + .25) return e.cls === 0 ? ['ronda', q] : e.cls === 7 ? ['vorera', q] : ['via', q];
+    const { C } = this.G; if (C.water(x, z)) return ['mar']; if (this.G.parcs?.at(x, z)) return ['lliure']; if (Math.hypot(x - ESTRELLA[0], z - ESTRELLA[1]) < 78) { const q = C.near(x, z, 12, 5); if (!q || q.d > q.e.w / 2 + .25) return ['lliure', q]; } const q = C.near(x, z, 26, 7), b = this.bike(x, z); if (b) return ['bici', q]; if (!q) return ['lliure']; const e = q.e; if (q.d >= e.w / 2 + .25 && C.oct(x, z)) return ['lliure', q]; if (q.d < e.w / 2 + .25) return e.cls === 0 ? ['ronda', q] : e.cls === 7 ? ['vorera', q] : ['via', q];
     if (e.cls <= 5 && e.cls > 0 && q.d < e.w / 2 + 6.5) { for (const a of C.cells[C.cell(x, z)].a) if ([1, 2, 5, 6, 7, 10].includes(a.t) && C.pip(a.r[0], x, z)) return ['lliure', q]; return ['vorera', q]; } return ['lliure', q];
   }
   /** ¿Hay una patrulla mirando? */

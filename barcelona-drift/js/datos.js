@@ -5,15 +5,15 @@ export const ll = (lon, lat) => [(lon - LON) * KX, (LAT - lat) * KY];
 // Los siete tipos de patinete (la gaviota no se vende: se gana el cuarto día). v = velocidad punta (m/s), a = aceleración, g = giro, d = facilidad de derrape, m = peso (empujones), j = salto, w = velocidad en el agua
 export const VEH = {
   gat: { price: 0, up: 120, v: 21, a: 10, g: 2.7, d: 1.0, m: .5, j: 1, w: .72, bars: [2, 2, 3, 2], forms: ['Gat de Carrer', 'Gat Esquerp', 'Gran Gat del Raval'], col: 0xff7a1f, acc: [0x2a2230, 0x3a1d10, 0xfff1d6], neon: [0xffc04d, 0xff9a1f, 0xffc21a], eye: [0xf6ffb0, 0xc6ff3a, 0x8dff2a], pal: ['#ff7a1f', '#ffb52e', '#e4451a', '#3a2033', '#fff1d6'] },
-  cotorra: { price: 3000, up: 600, v: 23, a: 12, g: 3.1, d: 1.05, m: .4, j: 1.6, w: .7, bars: [2, 3, 3, 5], forms: ['Cotorra', 'Cotorra Punk', 'Reina Cotorra'], col: 0x39c21f, acc: [0x1f6fe0, 0xffd21a, 0xffd21a], neon: [0xd8ff3a, 0xff3d8b, 0xff2f8f], eye: [0xffffff, 0xfff27a, 0xffe23a], pal: ['#35b51d', '#8be02a', '#1f6fe0', '#ff3d8b', '#ffe14a'] },
+  cotorra: { price: 5000, up: 600, v: 23, a: 12, g: 3.1, d: 1.05, m: .4, j: 1.6, w: .7, bars: [2, 3, 3, 5], forms: ['Cotorra', 'Cotorra Punk', 'Reina Cotorra'], col: 0x39c21f, acc: [0x1f6fe0, 0xffd21a, 0xffd21a], neon: [0xd8ff3a, 0xff3d8b, 0xff2f8f], eye: [0xffffff, 0xfff27a, 0xffe23a], pal: ['#35b51d', '#8be02a', '#1f6fe0', '#ff3d8b', '#ffe14a'] },
   gavina: { price: 0, dia: 4, up: 900, v: 25, a: 13, g: 3.0, d: 1.1, m: .6, j: 2.0, w: 1.0, bars: [3, 3, 3, 5], forms: ['Gavina', 'Gavina Lladre', 'Almiralla del Port'], col: 0xf1f3f0, acc: [0xffb21a, 0xffa41a, 0xffc21a], neon: [0x7fd0e8, 0x35c8ee, 0xff5a3c], eye: [0xfff0a0, 0xffe23a, 0xff7a2a], pal: ['#f4f5f0', '#dfe6e8', '#2f8fc2', '#8b99a6', '#ffb21a'] },
-  senglar: { price: 9000, up: 1100, v: 24, a: 13, g: 2.45, d: 1.15, m: 1.7, j: 1.25, w: .62, bars: [3, 4, 3, 3], forms: ['Garrí', 'Senglar', 'Bèstia de Collserola'], col: 0x7a4a30, acc: [0x2f6b45, 0x2f8a52, 0x37a862], neon: [0xe07a5a, 0xff6a2a, 0xff5a1a], eye: [0xffe9b8, 0xffb02a, 0xff3a1a], pal: ['#6b3f2a', '#a86c42', '#2f7d4c', '#d9a066', '#f0e2c8'] },
-  tauro: { price: 22000, up: 2000, v: 27, a: 13, g: 2.6, d: 1.4, m: .9, j: .9, w: 1.25, bars: [3, 3, 5, 2], forms: ['Tauronet', 'Tauró', 'Megalodon'], col: 0x2f7fc2, acc: [0x173a5e, 0x0fd6d0, 0xff5a4a], neon: [0x6fe0ff, 0x18e0ff, 0x18f0e0], eye: [0xffffff, 0x9dfff2, 0xff4a3a], pal: ['#1f6fb5', '#4fb3e0', '#0f3f73', '#18c9c0', '#f2f6f4'] },
-  ratpenat: { price: 50000, up: 3800, v: 33, a: 17, g: 2.6, d: 1.15, m: .8, j: 1.1, w: .75, bars: [5, 5, 3, 3], forms: ['Ratpenat', 'Ratpenat Caçador', 'Rei de la Nit'], col: 0x3a2466, acc: [0x15101f, 0x8a3df0, 0x1a1228], neon: [0xb04fff, 0xc23dff, 0xff2fd0], eye: [0xffe9b8, 0xff6ad8, 0xff2f7d], pal: ['#36205f', '#6a3bc0', '#e0389f', '#17122a', '#b9a4ff'] },
-  drac: { price: 120000, up: 7000, v: 37, a: 18, g: 2.7, d: 1.45, m: 1.4, j: 1.3, w: .95, bars: [5, 5, 5, 4], forms: ['Sargantana', 'Drac', 'Drac de Trencadís'], col: 0x14a37c, acc: [0x0e5a4a, 0xffb703, 0xffb703], neon: [0xff9a3d, 0xff5a1f, 0xff4a12], eye: [0xfff2c4, 0xffc02a, 0xff7a12], pal: ['#12926f', '#25b8c8', '#f3a712', '#e4502e', '#f7f0dc'] },
+  senglar: { price: 15000, up: 1100, v: 24, a: 13, g: 2.45, d: 1.15, m: 1.7, j: 1.25, w: .62, bars: [3, 4, 3, 3], forms: ['Garrí', 'Senglar', 'Bèstia de Collserola'], col: 0x7a4a30, acc: [0x2f6b45, 0x2f8a52, 0x37a862], neon: [0xe07a5a, 0xff6a2a, 0xff5a1a], eye: [0xffe9b8, 0xffb02a, 0xff3a1a], pal: ['#6b3f2a', '#a86c42', '#2f7d4c', '#d9a066', '#f0e2c8'] },
+  tauro: { price: 35000, up: 2000, v: 27, a: 13, g: 2.6, d: 1.4, m: .9, j: .9, w: 1.25, bars: [3, 3, 5, 2], forms: ['Tauronet', 'Tauró', 'Megalodon'], col: 0x2f7fc2, acc: [0x173a5e, 0x0fd6d0, 0xff5a4a], neon: [0x6fe0ff, 0x18e0ff, 0x18f0e0], eye: [0xffffff, 0x9dfff2, 0xff4a3a], pal: ['#1f6fb5', '#4fb3e0', '#0f3f73', '#18c9c0', '#f2f6f4'] },
+  ratpenat: { price: 75000, up: 3800, v: 33, a: 17, g: 2.6, d: 1.15, m: .8, j: 1.1, w: .75, bars: [5, 5, 3, 3], forms: ['Ratpenat', 'Ratpenat Caçador', 'Rei de la Nit'], col: 0x3a2466, acc: [0x15101f, 0x8a3df0, 0x1a1228], neon: [0xb04fff, 0xc23dff, 0xff2fd0], eye: [0xffe9b8, 0xff6ad8, 0xff2f7d], pal: ['#36205f', '#6a3bc0', '#e0389f', '#17122a', '#b9a4ff'] },
+  drac: { price: 150000, up: 7000, v: 37, a: 18, g: 2.7, d: 1.45, m: 1.4, j: 1.3, w: .95, bars: [5, 5, 5, 4], forms: ['Sargantana', 'Drac', 'Drac de Trencadís'], col: 0x14a37c, acc: [0x0e5a4a, 0xffb703, 0xffb703], neon: [0xff9a3d, 0xff5a1f, 0xff4a12], eye: [0xfff2c4, 0xffc02a, 0xff7a12], pal: ['#12926f', '#25b8c8', '#f3a712', '#e4502e', '#f7f0dc'] },
 };
 export const ORDER = Object.keys(VEH);
-export const UPS = ['motor', 'ruedas', 'nitro'], UPK = [1, 2.4, 5], EVO = [0, 3, 7];     // niveles acumulados para evolucionar
+export const UPS = ['motor', 'ruedas', 'nitro'], UPK = [1, 3.5, 9], EVO = [0, 3, 7];     // niveles acumulados para evolucionar
 export const upCost = (id, lvl) => Math.round(VEH[id].up * UPK[lvl] / 10) * 10;
 export const levels = o => UPS.reduce((s, k) => s + (o[k] || 0), 0);
 export const form = o => { const n = levels(o); return n >= EVO[2] ? 3 : n >= EVO[1] ? 2 : 1; };
@@ -27,11 +27,11 @@ export const PAINTS = [null, 0xf5f3ec, 0x17181d, 0x1c4fa0, 0xffc21a, 0xe8402a, 0
 export const STYLES = [[1, 0], [1.5, 7500], [2, 25000], [3, 75000]];
 // Regla de la economía: conducir paga poco a poco; lo grande llega de la diaria, los retos, los niveles y la semana (entre 10 y 20 veces más por minuto).
 export const PAY = {
-  venda: 15,          // cartel de Voltor Capital arrancado
+  venda: 8,          // cartel de Voltor Capital arrancado
   home: [60, 500],       // «mi calle»: euros de derrape que hacen falta y premio diario
-  base: 5,               // €/s de un derrape normal a 14 m/s y 30°
-  chainUp: .08, chainMax: 2.5, chainHold: 3.2,
-  whee: 8,               // da unos 10 €/s con el patinete de salida y la rueda en la zona dulce
+  base: 4,               // €/s de un derrape normal a 14 m/s y 30°
+  chainUp: .045, chainMax: 1.8, chainHold: 3.2,
+  whee: 6.5,               // da unos 10 €/s con el patinete de salida y la rueda en la zona dulce
   first: 100,            // premio del primer derrape y del primer caballito
   order: 160, tipSec: 3, mission: 260,       // pedido, propina por segundo que sobra, otros trabajos
   caravana: 3000, papers: 2500, papersCut: .5,

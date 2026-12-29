@@ -1,5 +1,6 @@
 // Postales: para quien no conoce Barcelona. Cada sitio famoso es una foto, qué es y un dato que no te esperas.
 // También da nombre a los tipos de lugar («iglesia», «estadio», «playa»…) que salen en el mapa, el buscador y los encargos.
+import { ruta } from './dades.js';
 import { lang, t, eur } from './textos.js';
 import { ll, PLACES, VEH } from './datos.js';
 const L3 = a => a[{ es: 0, ca: 1, en: 2 }[lang()] ?? 2];
@@ -48,7 +49,7 @@ export const kind = k => L3(K[k]);
 export const POSTALS = Object.entries(D).map(([id, [k, w, r, ...d]]) => { const p = typeof w === 'string' ? PLACES.find(q => q.n === w) : null, [x, z] = p ? p.p : ll(w[0], w[1]); return { id, k, n: p ? p.n : w[2], x, z, r, d }; });
 /** Tipo de un sitio por su nombre, en el idioma del jugador; '' si no es un sitio conocido. */
 const BY = new Map(POSTALS.map(p => [p.n, p])); export const tipus = n => { const p = BY.get(n), k = p?.k || REST[n]; return k ? kind(k) : ''; };
-export const dada = p => L3(p.d), foto = id => `img/p_${id}.webp`, postal = n => BY.get(n);
+export const dada = p => L3(p.d), foto = id => ruta(`img/p_${id}.webp`), postal = n => BY.get(n);
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** Sitios cuyo tipo o nombre casa con lo escrito: «playa», «beach», «stadium»… */
 export function perTipus(s, x, z) {

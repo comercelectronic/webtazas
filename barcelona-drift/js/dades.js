@@ -16,12 +16,18 @@ async function obre(b) {
   try { r = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); if (r.length < n) throw 0; } catch { r = infla(z, n + 1 & ~1); }
   if (u[2]) { const h = r.length >> 1, o = new Uint8Array(r.length); for (let i = 0; i < h; i++) { o[i * 2] = r[i]; o[i * 2 + 1] = r[h + i]; } r = o; } return r.byteLength === n && !r.byteOffset ? r.buffer : r.slice(0, n).buffer;
 }
+// En el HTML único (herramientas/10-unic.mjs) los archivos vienen dentro de la propia página: __U tiene las imágenes pequeñas y el resto son bloques que van llegando.
+const U = globalThis.__U; export const ruta = p => U?.[p] || p;
+/** Espera a que el bloque haya llegado entero y lo devuelve en base64. */
+const bloc = async p => { for (; ;) { const e = document.getElementById(p); if (e && (e.nextSibling || document.readyState !== 'loading')) { const s = e.textContent; e.remove(); return s; } if (!e && document.readyState !== 'loading') throw Error(p); await new Promise(r => setTimeout(r, 40)); } };
+const bytes = s => { const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
 /** Baja y abre un archivo. tick(bytes) avisa de lo que va llegando; si falla la red lo intenta tres veces. */
 export async function dades(f, tick) {
+  if (U) { const o = bytes(await bloc(`datos/${f}.bin`)); tick?.(o.length); return obre(o.buffer); }
   for (let k = 0; ; k++) try {
     const res = await fetch(`datos/${f}.bin`); if (!res.ok) throw Error(f + ' ' + res.status); if (!tick || !res.body) return obre(await res.arrayBuffer());
     const rd = res.body.getReader(), L = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; L.push(value); n += value.length; tick(value.length); } const o = new Uint8Array(n); let i = 0; for (const p of L) { o.set(p, i); i += p.length; } return obre(o.buffer);
   } catch (e) { if (k > 1) throw e; await new Promise(r => setTimeout(r, 700 * (k + 1))); }
 }
 /** Imagen ya descodificada, con los mismos reintentos. */
-export async function imatge(n) { for (let k = 0; ; k++) try { const i = new Image(); i.src = `img/${n}.webp`; await i.decode(); return i; } catch (e) { if (k > 1) throw e; await new Promise(r => setTimeout(r, 700 * (k + 1))); } }
+export async function imatge(n) { if (U) { const i = new Image(); i.src = URL.createObjectURL(new Blob([bytes(await bloc(`img/${n}.webp`))], { type: 'image/webp' })); await i.decode(); return i; } for (let k = 0; ; k++) try { const i = new Image(); i.src = `img/${n}.webp`; await i.decode(); return i; } catch (e) { if (k > 1) throw e; await new Promise(r => setTimeout(r, 700 * (k + 1))); } }
