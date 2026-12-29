@@ -15,7 +15,7 @@ export class Traffic {
       const ms = [new THREE.InstancedMesh(g.paint, pm, cap), new THREE.InstancedMesh(merge(dets), M.det, cap), new THREE.InstancedMesh(g.glass, M.glass, cap), new THREE.InstancedMesh(lg, this.lm ||= new THREE.MeshBasicMaterial({ vertexColors: true }), cap)]; ms.forEach((m, i) => { m.frustumCulled = false; m.castShadow = i < 2; scene.add(m); });
       const s = trafficGeo(id, 'mig', parts.length ? [] : []), lo = [new THREE.InstancedMesh(s.paint, pm, cap), new THREE.InstancedMesh(merge([s.det, ...extra.map(np), ...parts.map(([, , c], i) => np(paint(boxG(2 * g.half[1] + .02, .22, 1.5, 0, .66, i ? .9 : -.4), c)))]), M.det, cap), new THREE.InstancedMesh(s.glass, M.glass, cap), new THREE.InstancedMesh(lg, this.lm, cap)]; lo.forEach((m, i) => { m.frustumCulled = false; m.castShadow = i < 1 && n > 34; scene.add(m); }); T[k] = { ms, lo, half: g.half, cols, cap, n: 0, nl: 0 };
     };
-    mk('coche', 'coche', [], n + 6, col); mk('taxi', 'coche', [paint(boxG(.42, .15, .18, 0, 1.55, -.35), 0x48e05a)], n, [0x17181b], [['taxi', 'acc', 0xffc400]]); mk('furgo', 'furgo', [], Math.ceil(n * .5), [0xf4f4f2, 0xe8e4da, 0xffc21a, 0x3a6ea5]); mk('bus', 'bus', [], 6, [0xd21f26]);
+    mk('coche', 'coche', [], n + 6, col); mk('taxi', 'coche', [paint(boxG(.42, .15, .18, 0, 1.55, -.35), 0x48e05a)], n, [0x17181b], [['taxi', 'acc', 0xffc400]]); mk('furgo', 'furgo', [], Math.ceil(n * .5), [0xf4f4f2, 0xe8e4da, 0xffc21a, 0x3a6ea5]); mk('bus', 'bus', [], 6, [0xd21f26]); { const [a, b] = this.cartells(6); T.bus.ms.push(a); T.bus.lo.push(b); }
     mk('poli', 'coche', [paint(boxG(1.0, .1, .26, 0, 1.52, -.35), 0x24262c)], 8, [0xf5f6f8], [['poli', 'acc', 0x1b2f6e], ['poli', 'hot', 0xd3202c]]); { const [dm, sm] = this.rotul(T.poli.half, 8); T.poli.ms.push(dm); T.poli.lo.push(sm); }
     // motos: mitad de la ciudad va en moto y no respeta gran cosa. 'gu' = mossos en moto
     const pal = { paint: 0xffffff, dark: 0x17181c, chrome: 0xa8adb5, glass: 0x9fc4d6, coat: 0x2b2f3a, leg: 0x2a3350, helmet: 0xffffff, visor: 0x14161c, light: 0xfff4d0, case: 0x24262c, skin: 0x22242a, red: 0xff2a1c };
@@ -30,6 +30,13 @@ export class Traffic {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#1b2f6e'; x.fillRect(0, 0, 1024, 256); x.fillStyle = '#d3202c'; x.fillRect(0, 0, 1024, 26); x.fillRect(0, 230, 1024, 26); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 128px Rubik, sans-serif'; x.fillText("MOSSOS D'ESQUADRA", 512, 134, 980);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.MeshStandardMaterial({ map: t, roughness: .4, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), pl = (w, h, f) => { const g = new THREE.PlaneGeometry(w, h); f(g); return g.toNonIndexed(); };
     const g = merge([pl(1.84, .27, g => g.rotateY(Math.PI / 2).translate(hw + .015, .745, .05)), pl(1.84, .27, g => g.rotateY(-Math.PI / 2).translate(-hw - .015, .745, .05)), pl(1.15, .2, g => g.rotateX(-1.42).rotateY(Math.PI).translate(0, .985, hl - .72)), pl(1.1, .18, g => g.rotateY(Math.PI).translate(0, .98, -hl + .012))]);
+    return [0, 1].map(() => { const q = new THREE.InstancedMesh(g, m, cap); q.frustumCulled = false; this.scene.add(q); return q; });
+  }
+  /** Rótulos luminosos del bus: línea y destino delante, al lado y detrás. */
+  cartells(cap) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#0c0d10'; x.fillRect(0, 0, 1024, 256); x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillStyle = '#ffb020'; x.font = '800 92px Rubik, sans-serif'; x.fillText('V15  BARCELONETA', 512, 66, 980); x.fillText('V15', 160, 194); x.fillStyle = '#e9f7ee'; x.fillRect(330, 136, 694, 120); x.fillStyle = '#0f7a43'; x.font = '900 76px Rubik, sans-serif'; x.fillText('100 % ELÈCTRIC', 677, 200, 660);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .55, roughness: .4 }), pl = (w, h, u, f) => { const g = new THREE.PlaneGeometry(w, h), q = g.attributes.uv; for (let i = 0; i < 4; i++) q.setXY(i, u[0] + q.getX(i) * u[2], u[1] + q.getY(i) * u[3]); f(g); return g.toNonIndexed(); }, A = [0, .5, 1, .5], B = [0, 0, .31, .47], K = [.325, 0, .675, .47], W = 1.26, L = 5.7;
+    const g = merge([pl(2.0, .28, A, g => g.translate(0, 2.62, L + .045)), pl(.62, .26, B, g => g.rotateY(Math.PI).translate(0, 2.62, -L - .045)), pl(.9, .22, A, g => g.rotateY(Math.PI / 2).translate(W + .045, 2.30, 4.4)), pl(1.9, .32, K, g => g.rotateY(Math.PI / 2).translate(W + .012, .98, .4)), pl(1.9, .32, K, g => g.rotateY(-Math.PI / 2).translate(-W - .012, .98, -1.35))]);
     return [0, 1].map(() => { const q = new THREE.InstancedMesh(g, m, cap); q.frustumCulled = false; this.scene.add(q); return q; });
   }
   make(k, i) { const cs = this.T[k].cols; return { k, i, col: cs[rnd(i * 29) * cs.length | 0], x: 1e9, z: 0, a: 0, v: 0, y: 0, mode: 'out', hl: this.T[k].half[0], hw: this.T[k].half[1], m: k === 'bus' ? 5 : k === 'furgo' ? 1.7 : k === 'moto' || k === 'gu' ? .34 : 1, fl: 0, wild: rnd(i * 7 + 2) < .38, sd: rnd(i * 11) < .7 ? -1 : 1, fall: 0, w: 0, still: 0, vx: 0, vz: 0, sp: 0, pit: 0, rol: 0 }; }
@@ -131,4 +138,19 @@ export class Traffic {
   }
   /** Un coche aparcado que recibe un golpe pasa a ser un coche suelto. */
   loose(x, z, a, col) { if (this.cars.length > this.n + 14) return null; const c = this.make('coche', this.cars.length); c.x = x; c.z = z; c.a = a; c.y = this.c.h(x, z); c.col = col; c.mode = 'phys'; c.t = 0; this.cars.push(c); return c; }
+}
+/** Los coches aparcados son maquetas sencillas; los que tienes al lado se cambian por el modelo bueno del tráfico. */
+export class Parked {
+  constructor(scene, city, T, q) {
+    this.c = city; this.cap = [0, 10, 16][q]; this.R = [0, 20, 26][q]; this.S = new Set(); this.t = 0; this.M = new THREE.Matrix4(); this.Z = new THREE.Matrix4().makeScale(0, 0, 0); this.K = new THREE.Color(); if (!this.cap) return;
+    this.ms = T.T.coche.ms.slice(0, 3).map((m, i) => { const im = new THREE.InstancedMesh(m.geometry, m.material, this.cap); im.frustumCulled = false; im.castShadow = i < 2; im.receiveShadow = true; im.count = 0; scene.add(im); return im; });
+  }
+  hide(w) { w.hid = w.ims; w.ims[0].getMatrixAt(w.i, w.mx = new THREE.Matrix4()); for (const m of w.ims) { m.setMatrixAt(w.i, this.Z); m.instanceMatrix.needsUpdate = true; } }
+  show(w) { if (!w.gone && w.hid === w.ims) for (const m of w.ims) { m.setMatrixAt(w.i, w.mx); m.instanceMatrix.needsUpdate = true; } w.hid = null; }
+  step(dt, P) {
+    if (!this.cap) return; let dirty = false; for (const w of this.S) if (w.gone || w.hid !== w.ims) dirty = true; if ((this.t -= dt) > 0 && !dirty) return; this.t = .22; const C = this.c, L = [], R = this.R;
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const A = C.walls.get(C.key(P.x + a * 16, P.z + b * 16)); if (A) for (const w of A) if (w.kind === 20 && !w.gone && w.im && !L.some(q => q[1] === w)) { const d = Math.hypot(w.x - P.x, w.z - P.z); if (d < R + (this.S.has(w) ? 3 : 0)) L.push([d, w]); } } L.sort((a, b) => a[0] - b[0]); L.length = Math.min(L.length, this.cap); const N = new Set(L.map(q => q[1]));
+    for (const w of this.S) if (!N.has(w)) this.show(w); this.S = N; let n = 0; for (const w of N) { if (w.hid !== w.ims) this.hide(w); w.ims[0].getColorAt(w.i, this.K); for (const m of this.ms) m.setMatrixAt(n, w.mx); this.ms[0].setColorAt(n++, this.K); }
+    for (const m of this.ms) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; } if (this.ms[0].instanceColor) this.ms[0].instanceColor.needsUpdate = true;
+  }
 }
