@@ -1,7 +1,8 @@
 // Multijugador. Dos caminos con los mismos mensajes:
 //  · ciudad pública: por el servidor de /servidor (WebSocket). Nadie ve la dirección IP de nadie. Si no hay servidor puesto, se juega solo con la colla.
 //  · sala de amigos: con un código. Si hay servidor va por él; si no, directa entre navegadores (WebRTC, trystero).
-// No hay chat: solo seis gestos. Los nombres los pone el juego, salvo el de la cuenta de CrazyGames, que el servidor comprueba.
+// No hay chat: solo ocho gestos. Los nombres los pone el juego, salvo el de la cuenta de CrazyGames, que el servidor comprueba.
+import { okC } from './colles.js';
 import { VEH, PAINTS } from './datos.js';
 import { RARE } from './progres.js';
 import { CHARS } from './gente.js';
@@ -23,7 +24,7 @@ export function unpackS(dv, o = 0) { return { fl: dv.getUint8(o), x: dv.getFloat
 class Servidor {
   constructor(url, sala, hola, on) {
     this.on = on; this.priv = !!sala; const w = this.w = new WebSocket(`${url}/?v=1${sala ? '&sala=' + sala : ''}`); w.binaryType = 'arraybuffer'; w.onopen = () => w.send(JSON.stringify({ t: 'h', ...hola })); w.onclose = w.onerror = () => { if (!this.end) { this.end = 1; on.fi(); } };
-    w.onmessage = e => { if (typeof e.data !== 'string') { const d = new DataView(e.data), n = (d.byteLength - 1) / (BYTES + 1); if (d.byteLength < 1 || n !== Math.floor(n)) return; for (let i = 0; i < n; i++) on.st(d.getUint8(1 + i * (BYTES + 1)), unpackS(d, 2 + i * (BYTES + 1))); return; } let m; try { m = JSON.parse(e.data); } catch { return; } if (m.t === 'b') { this.id = m.id; on.dins(m.sala, m.u); for (const p of m.P) on.nou(p.id, p); } else if (m.t === 'e') on.nou(m.id, m); else if (m.t === 'a') on.adeu(m.id); else if (m.t === 'm') on.emo(m.id, m.e); else if (m.t === 'l') on.nou(m.id, m); else if (m.t === 'r') on.rang(m.L, m.y); };
+    w.onmessage = e => { if (typeof e.data !== 'string') { const d = new DataView(e.data), n = (d.byteLength - 1) / (BYTES + 1); if (d.byteLength < 1 || n !== Math.floor(n)) return; for (let i = 0; i < n; i++) on.st(d.getUint8(1 + i * (BYTES + 1)), unpackS(d, 2 + i * (BYTES + 1))); return; } let m; try { m = JSON.parse(e.data); } catch { return; } if (m.t === 'b') { this.id = m.id; on.dins(m.sala, m.u); for (const p of m.P) on.nou(p.id, p); } else if (m.t === 'e') on.nou(m.id, m); else if (m.t === 'a') on.adeu(m.id); else if (m.t === 'm') on.emo(m.id, m.e); else if (m.t === 'l') on.nou(m.id, m); else if (m.t === 'r') on.rang(m.L, m.y, m.C); };
   }
   bin(b) { if (this.w.readyState === 1 && this.w.bufferedAmount < 4000) this.w.send(b); }
   msg(m) { if (this.w.readyState === 1) this.w.send(JSON.stringify(m)); }
@@ -42,15 +43,15 @@ export class Xarxa {
   get L() { return [...this.J.values()]; }
   /** sala: código de amigos, o null para la ciudad pública. */
   async entra(sala = null) {
-    this.surt(true); if (!sala && !this.srv) { this.st = 'sol'; return; } this.st = 'va'; this.priv = !!sala; this.sala = sala; const G = this.G, tok = await G.token?.(), hola = { n: G.S.nid, l: G.look(), u: G.user || undefined, k: this.srv ? tok || undefined : undefined }, me = this.tk = {}, on = {
+    this.surt(true); if (!sala && !this.srv) { this.st = 'sol'; return; } this.st = 'va'; this.priv = !!sala; this.sala = sala; const G = this.G, tok = await G.token?.(), hola = { n: G.S.nid, l: G.look(), u: G.user || undefined, c: G.colla?.() || undefined, k: this.srv ? tok || undefined : undefined }, me = this.tk = {}, on = {
       dins: (s, u) => { if (this.tk !== me) return; this.st = 'on'; this.re = 0; this.sala = s; this.priv = !!sala; G.dins(s, !!sala); this.nom = u || G.user || nomDe(G.S.nid); }, fi: () => { if (this.tk !== me) return; this.J.clear(); this.st = 'ko'; this.c = null; this.again = 4 + Math.min(60, 4 * 2 ** this.re++); this.want = sala; G.canvi(); },
       nou: (id, p) => { if (this.tk !== me || this.J.size > 63) return; const l = okL(p.l) || ['gat', 1, 0, 'nil'], n = okU(p.u) || nomDe(p.n), j = this.J.get(id), lk = [l[0], l[1], l[2], l[3]]; if (j) { j.lk = lk; j.n = n; return; } this.J.set(id, { id, n, lk, real: 1, x: 1e9, z: 0, a: 0, v: 0, wh: 0, l: 0, up: 0, q: [] }); G.canvi(n); },
       adeu: id => { if (this.tk !== me) return; this.J.delete(id); G.canvi(); }, st: (id, s) => { const j = this.J.get(id); if (!j || this.tk !== me || !(Math.abs(s.x) < 8000 && Math.abs(s.z) < 8000)) return; s.t = performance.now() / 1000; j.q.push(s); if (j.q.length > 12) j.q.shift(); },
-      emo: (id, e) => { const j = this.J.get(id); if (j && this.tk === me && EMO[e] && j.x < 1e8 && !(j.et > performance.now() - 500)) { j.et = performance.now(); G.emote(j, e); } }, rang: (L, y) => { if (this.tk === me && Array.isArray(L)) { this.R = L.slice(0, 10).map(q => ({ n: okU(q[0]) || nomDe(q[0]), v: Math.max(0, +q[1] || 0), lk: okL(q[2]) || ['gat', 1, 0, 'nil'], real: 1, me: q[3] === 1 })); this.pos = y | 0; } },
+      emo: (id, e) => { const j = this.J.get(id); if (j && this.tk === me && EMO[e] && j.x < 1e8 && !(j.et > performance.now() - 500)) { j.et = performance.now(); G.emote(j, e); } }, rang: (L, y, C) => { if (this.tk === me && Array.isArray(L)) { this.RC = C && typeof C === 'object' ? Object.fromEntries(Object.entries(C).filter(e => okC(e[0])).map(([k, v]) => [k, Math.max(0, +v || 0)])) : null; this.R = L.slice(0, 10).map(q => ({ n: okU(q[0]) || nomDe(q[0]), v: Math.max(0, +q[1] || 0), lk: okL(q[2]) || ['gat', 1, 0, 'nil'], real: 1, me: q[3] === 1 })); this.pos = y | 0; } },
     }; if (this.tk !== me) return; this.c = this.srv ? new Servidor(this.srv, sala, hola, on) : new Directe(sala, hola, on);
   }
-  surt(q) { this.tk = null; this.c?.tanca(); this.c = null; this.J.clear(); this.sala = null; this.priv = false; this.R = null; this.st = 'off'; this.again = 0; if (!q) this.G.fora(); }
-  look() { this.c?.msg({ t: 'l', l: this.G.look() }); }
+  surt(q) { this.tk = null; this.c?.tanca(); this.c = null; this.J.clear(); this.sala = null; this.priv = false; this.R = this.RC = null; this.st = 'off'; this.again = 0; if (!q) this.G.fora(); }
+  look() { this.c?.msg({ t: 'l', l: this.G.look(), c: this.G.colla?.() || undefined }); }
   emo(e) { this.c?.msg({ t: 'm', e }); }
   punts(v) { if (!this.priv) this.c?.msg({ t: 'p', v: Math.round(v) }); }
   step(dt, me) {
