@@ -3,14 +3,14 @@ import * as THREE from 'three';
 const C = h => new THREE.Color(h), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // hora: 0 mediodía · .35 atardecer · .55 noche · .85 amanecer
 const KEY = [
-  { t: 0, top: 0x2f7fd6, hor: 0xbfe0ee, sun: 0xfff0d2, si: 3.3, amb: 0xdfe3ea, ai: 1.75, gr: 0xcdb89a, el: .95, n: 0, fog: 0xbcd8e4 },
-  { t: .26, top: 0x3c78c4, hor: 0xffd9a8, sun: 0xffd08a, si: 3.5, amb: 0xe2dcdc, ai: 1.6, gr: 0xd0aa84, el: .42, n: 0, fog: 0xe8cfb0 },
+  { t: 0, top: 0x1668d8, hor: 0x9fd2f2, sun: 0xffefcf, si: 3.5, amb: 0xdfe3ea, ai: 1.75, gr: 0xcdb89a, el: .95, n: 0, fog: 0xbcd8e4 },
+  { t: .26, top: 0x2a6fd0, hor: 0xffdcae, sun: 0xffd08a, si: 3.5, amb: 0xe2dcdc, ai: 1.6, gr: 0xd0aa84, el: .42, n: 0, fog: 0xe8cfb0 },
   { t: .38, top: 0x39468f, hor: 0xff9a62, sun: 0xff9a50, si: 3.0, amb: 0xccb2c4, ai: 1.25, gr: 0xb88874, el: .17, n: .35, fog: 0xe59c7c },
   { t: .47, top: 0x1c2358, hor: 0xc7608a, sun: 0xb48ad8, si: .8, amb: 0x8a82c8, ai: 1.15, gr: 0x7a6088, el: .3, n: .85, fog: 0x7f5a8c },
   { t: .56, top: 0x080d26, hor: 0x2c3a6e, sun: 0x9fb6ff, si: 1.1, amb: 0x6f7fc4, ai: 1.35, gr: 0x54507a, el: .6, n: 1, fog: 0x28345e },
   { t: .8, top: 0x0b1130, hor: 0x3a4a82, sun: 0x9fb6ff, si: 1.05, amb: 0x6f7fc4, ai: 1.35, gr: 0x54507a, el: .5, n: 1, fog: 0x2c3a66 },
   { t: .88, top: 0x4a6fc0, hor: 0xffb48c, sun: 0xffc08a, si: 2.2, amb: 0xb4b2d4, ai: 1.15, gr: 0xb09a8c, el: .2, n: .3, fog: 0xe6b8a4 },
-  { t: 1, top: 0x2f7fd6, hor: 0xbfe0ee, sun: 0xfff0d2, si: 3.3, amb: 0xdfe3ea, ai: 1.75, gr: 0xcdb89a, el: .95, n: 0, fog: 0xbcd8e4 },
+  { t: 1, top: 0x1668d8, hor: 0x9fd2f2, sun: 0xffefcf, si: 3.5, amb: 0xdfe3ea, ai: 1.75, gr: 0xcdb89a, el: .95, n: 0, fog: 0xbcd8e4 },
 ];
 export class Sky {
   constructor(scene, renderer, uni, low) {
@@ -24,7 +24,7 @@ export class Sky {
       float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.13+7.;a*=.5;}return s;}
       void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(smoothstep(0.,.62,y),.62));float s=max(dot(v,dir),0.);float day=1.-n;
         c+=sunC*(pow(s,6.)*.22+pow(s,60.)*.5)*(.35+.65*day);c+=sunC*smoothstep(.9991,.9996,s)*mix(1.6,14.,day);
-        if(v.y>.015){vec2 q=v.xz/(v.y+.12)*1.15+t*.004;float k=fb(q),k2=fb(q*2.3+4.);float m=smoothstep(.50,.78,k*.72+k2*.34)*smoothstep(.015,.16,v.y);vec3 cc=mix(hor*1.08,mix(vec3(1.),sunC,.35)*1.25,day*.8)+sunC*pow(s,8.)*.7;c=mix(c,mix(cc,top*1.6+hor*.2,n*.85),m*.72);
+        if(v.y>.015){vec2 q=v.xz/(v.y+.12)*1.15+t*.004;float k=fb(q),k2=fb(q*2.3+4.);float m=smoothstep(.54,.80,k*.72+k2*.34)*smoothstep(.015,.16,v.y);vec3 cc=mix(hor*1.08,mix(vec3(1.),sunC,.35)*1.25,day*.8)+sunC*pow(s,8.)*.7;c=mix(c,mix(cc,top*1.6+hor*.2,n*.85),m*.72);
           if(n>.2){vec2 g=floor(v.xz/(v.y+.35)*170.);float r=h(g);c+=step(.9965,r)*n*(1.-m)*(.5+.5*sin(t*2.+r*900.))*smoothstep(.05,.3,v.y);}}
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
@@ -57,7 +57,7 @@ export class Post {
         vec3 bl=texture2D(b,v).rgb;c+=bl*mix(.10,.20,n);
         if(sun.z>0.){vec2 q=(v-sun.xy)*vec2(as,1.);float r=length(q);c+=vec3(1.,.78,.5)*exp(-r*3.4)*.16*sun.z;}
         c=aces(c*ex*.86);c=pow(c,vec3(1./2.2));
-        float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.17);c=mix(c,c*c*(3.-2.*c),.22);c+=mix(vec3(.012,0.,-.016),vec3(-.004,-.004,.012),smoothstep(.7,.1,l))*.8;
+        float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.24);c=mix(c,c*c*(3.-2.*c),.22);c+=mix(vec3(.012,0.,-.016),vec3(-.004,-.004,.012),smoothstep(.7,.1,l))*.8;
         c*=1.-dot(d,d)*.5;c=mix(c,vec3(.75,.06,.05),hit*dot(d,d)*1.6);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)/255.;gl_FragColor=vec4(c,1.);}`);
   }
   size(w, h) {

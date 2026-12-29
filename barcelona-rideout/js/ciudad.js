@@ -1,5 +1,6 @@
 // Barcelona: lee datos/ciudad.bin y construye suelo, edificios, árboles y colisiones.
 import * as THREE from 'three';
+import { groundDetail } from './relieve.js';
 export const HALF = 6480, U = .2;
 const CH = 128, NC = 102, ORG = -6528, CELL = 16, NF = NC * CH / CELL;   // suelo
 const BC = 256;                                                        // edificios y árboles
@@ -190,14 +191,14 @@ export class City {
   canvas(w) { const c = document.createElement('canvas'); c.width = c.height = w; return c; }
   buildGround(low) {
     const lowC = this.canvas(low ? 2048 : 4096), S = NC * CH; this.paint(lowC.getContext('2d'), ORG, ORG, lowC.width / S, this.all, false);
-    this.mapC = this.canvas(2048); this.Rn = low ? 330 : 600; this.paint(this.mapC.getContext('2d'), ORG, ORG, 2048 / S, this.all, false, true); this.mapK = 2048 / S; this.ORG = ORG;
+    this.mapC = this.canvas(2048); this.Rn = low ? 330 : this.q < 2 ? 470 : 620; this.Rd = low ? 170 : this.q < 2 ? 230 : 360; this.paint(this.mapC.getContext('2d'), ORG, ORG, 2048 / S, this.all, false, true); this.mapK = 2048 / S; this.ORG = ORG;
     this.lowTex = new THREE.CanvasTexture(lowC); this.lowTex.colorSpace = THREE.SRGBColorSpace; this.lowTex.anisotropy = this.aniso || 4;
     this.hi = low ? 512 : 1024; this.maxHi = low ? 14 : 30; this.hiList = []; this.xlList = []; this.maxXl = low ? 0 : 5; this.Rg = low ? 420 : 640; this.uP = { value: new THREE.Vector3(0, 0, this.Rg - 100) };
     const nz = this.canvas(256), nc = nz.getContext('2d'), im = nc.createImageData(256, 256);
     for (let i = 0; i < 65536; i++) { const v = 128 + (rnd(i * 7 + 1) - .5) * 90 + (rnd((i >> 2) * 13 + 5) - .5) * 40; im.data.set([v, v, v, 255], i * 4); } nc.putImageData(im, 0, 0);
-    this.noise = new THREE.CanvasTexture(nz); this.noise.wrapS = this.noise.wrapT = THREE.RepeatWrapping; this.noise.anisotropy = 4;
+    this.noise = new THREE.CanvasTexture(nz); this.noise.wrapS = this.noise.wrapT = THREE.RepeatWrapping; this.noise.anisotropy = 4; this.det = groundDetail(this.aniso || 8);
     this.gMat = this.groundMat(this.lowTex); this.gm = new Map();
-    const g = this.patch(ORG, ORG, 64, S / 64, true), m = new THREE.Mesh(g, this.groundMat(this.lowTex, true)); m.position.y = -.7; m.frustumCulled = false; this.group.add(m);
+    this.low = low; const fc = this.q < 2 ? 128 : 64, g = this.patch(ORG, ORG, fc, S / fc, true), m = new THREE.Mesh(g, this.groundMat(this.lowTex, true)); m.position.y = -.7; m.frustumCulled = false; this.group.add(m);
     const sea = new THREE.Mesh(new THREE.RingGeometry(1, 60000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2f7f98, roughness: .3 })); sea.position.set(0, -3, 0); this.group.add(sea);
   }
   patch(X, Z, c, n) {
@@ -231,31 +232,34 @@ export class City {
   groundMat(tex, far) {
     const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .93, metalness: 0 });
     m.onBeforeCompile = s => {
-      s.uniforms.uP = this.uP; s.uniforms.uT = this.uni.t; s.uniforms.uNz = { value: this.noise }; s.uniforms.uN = this.uni.n; s.uniforms.uSky = this.uni.sky;
+      s.uniforms.uP = this.uP; s.uniforms.uT = this.uni.t; s.uniforms.uNz = { value: this.noise }; s.uniforms.uN = this.uni.n; s.uniforms.uSky = this.uni.sky; s.uniforms.uDt = { value: this.det };
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform vec3 uP;uniform float uT,uN;uniform sampler2D uNz;uniform vec3 uSky;float gWat;vec2 gWn;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform vec3 uP;uniform float uT,uN;uniform sampler2D uNz;uniform vec3 uSky;uniform sampler2D uDt;float gWat,gRg;vec2 gWn,gDn;')
         .replace('#include <map_fragment>', (far ? 'if(distance(vW.xz,uP.xy)<uP.z)discard;' : '') + `vec4 g=texture2D(map,vMapUv);gWat=1.-smoothstep(.35,.65,g.a);vec3 gc=g.rgb/max(g.a,.02);
           float ds=distance(cameraPosition,vW),nr=1.-smoothstep(12.,60.,ds);
           float n1=texture2D(uNz,vW.xz*.55).r,n2=texture2D(uNz,vW.xz*.021).r,n3=texture2D(uNz,vW.xz*.13).r;
-          gc*=.80+.28*n2+.14*n3; gc*=1.+(n1-.5)*.42*nr;
+          gc*=.80+.28*n2+.14*n3; gc*=1.+(n1-.5)*.16*nr;
           float lum=dot(gc,vec3(.33)),sat=max(gc.r,max(gc.g,gc.b))-min(gc.r,min(gc.g,gc.b));
-          float pan=smoothstep(.27,.36,lum)*(1.-smoothstep(.12,.2,sat))*(1.-smoothstep(8.,26.,ds));
-          vec2 tl=abs(fract(vW.xz*2.5)-.5);gc*=1.-pan*.24*smoothstep(.44,.49,max(tl.x,tl.y));
+          float gra=smoothstep(.012,.05,gc.g-max(gc.r,gc.b))*step(gc.b,gc.r+.02),flat_=1.-smoothstep(.12,.2,sat),pan=smoothstep(.27,.36,lum)*flat_*(1.-gra),rd=(1.-smoothstep(.15,.22,lum))*flat_*(1.-gra),mid=max(0.,1.-pan-rd-gra)*flat_;
+          vec2 du=vW.xz/2.4;vec4 wt=vec4(pan,rd,gra,mid);vec4 dt=texture2D(uDt,du),dt2=texture2D(uDt,vW.zx/9.7+.31);dt.g=mix(dt.g,dt2.g,.35);dt.b=mix(dt.b,dt2.b,.45);
+          float fd=1.-smoothstep(30.,95.,ds);gc*=mix(1.,.50+.76*dt.r,pan*fd);gc*=mix(1.,.62+.76*dt.g,rd*fd);gc*=mix(1.,.36+1.35*dt.b,gra*fd);gc*=mix(1.,.55+.75*dt.a,mid*fd);
+          gc=mix(gc,gc*mix(vec3(1.25,1.12,.62),vec3(.72,1.02,.70),n3),gra*.75);gc=mix(gc,gc*(1.05-.30*smoothstep(.55,.75,n3)),rd);
+          gRg=mix(.92,mix(.70,.86,n1),rd);gDn=vec2(0.);if(ds<34.){vec2 e=vec2(.0035,0.);vec4 dx=texture2D(uDt,du+e.xy)-texture2D(uDt,du-e.xy),dy=texture2D(uDt,du+e.yx)-texture2D(uDt,du-e.yx);gDn=vec2(dot(dx,wt),dot(dy,wt))*(1.-smoothstep(16.,34.,ds))*vec2(.85);}
           vec2 w=vW.xz;float sh=smoothstep(.02,.28,g.a);
           float w1=texture2D(uNz,w*.0045+uT*vec2(.004,.003)).r,w2=texture2D(uNz,w*.017-uT*vec2(.011,.006)).r,w3=texture2D(uNz,w*.06+uT*vec2(.02,-.016)).r;
           float wv=w1*.5+w2*.32+w3*.18;gWn=vec2(texture2D(uNz,w*.03+uT*.013).r-.5,texture2D(uNz,w.yx*.03-uT*.011+.37).r-.5)+vec2(w3-.5,w2-.5);
           float foam=smoothstep(.55,.62,wv+sh*.22*(.7+.5*sin(uT*1.1+w1*30.)))*(.25+sh*1.2)*step(.01,g.a)+smoothstep(.605,.64,wv)*.25;
           vec3 wc=mix(vec3(.004,.07,.13),vec3(.01,.25,.32),smoothstep(.38,.62,wv)+sh*.6)+uSky*.10+foam*vec3(.8,.85,.85);
           diffuseColor.rgb*=mix(gc,wc,gWat);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.14,gWat);')
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gWat>.01){float q=1.-smoothstep(60.,900.,distance(cameraPosition,vW));normal=normalize(mix(normal,normalize((viewMatrix*vec4(gWn.x*.55*(.25+.75*q),1.,gWn.y*.55*(.25+.75*q),0.)).xyz),gWat));}');
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gRg,.14,gWat);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal-(viewMatrix*vec4(gDn.x,0.,gDn.y,0.)).xyz);\nif(gWat>.01){float q=1.-smoothstep(60.,900.,distance(cameraPosition,vW));normal=normalize(mix(normal,normalize((viewMatrix*vec4(gWn.x*.55*(.25+.75*q),1.,gWn.y*.55*(.25+.75*q),0.)).xyz),gWat));}');
     }; m.customProgramCacheKey = () => far ? 'gf' : 'gn'; return m;
   }
   // ---------- fachadas ----------
   facades() {
     const N = 14, W = 512, data = new Uint8Array(N * W * W * 4), cv = this.canvas(W), c = cv.getContext('2d', { willReadFrequently: true });
     const wall = (col, no = 10) => { c.fillStyle = col; c.fillRect(0, 0, W, W); for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(${rnd(i) < .5 ? '0,0,0' : '255,255,255'},${rnd(i + 9) * .03})`; c.fillRect(rnd(i + 1) * W, rnd(i + 2) * W, rnd(i + 3) * 60, rnd(i + 4) * no); } };
-    const glass = (x, y, w, h, i) => { const g = c.createLinearGradient(x, y, x + w * .4, y + h); g.addColorStop(0, '#6f8794'); g.addColorStop(.5, '#2b3a45'); g.addColorStop(1, '#18222b'); c.fillStyle = g; c.fillRect(x, y, w, h); if (rnd(i * 31 + 3) > .55) { c.fillStyle = 'rgba(238,226,200,.55)'; c.fillRect(x, y, w * (.25 + rnd(i) * .3), h); } };
+    const glass = (x, y, w, h, i) => { const g = c.createLinearGradient(x, y, x + w * .4, y + h); g.addColorStop(0, '#6f8794'); g.addColorStop(.5, '#2b3a45'); g.addColorStop(1, '#18222b'); c.fillStyle = g; c.fillRect(x, y, w, h); c.fillStyle = 'rgba(8,6,16,.5)'; c.fillRect(x, y, w, 9); c.fillRect(x, y, 5, h); if (rnd(i * 31 + 3) > .55) { c.fillStyle = 'rgba(238,226,200,.55)'; c.fillRect(x, y, w * (.25 + rnd(i) * .3), h); } };
     const B = 256; let lit = [];
     const L = (x, y, w, h) => lit.push([x, y, w, h]);
     const bays = f => { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) f(i * B, j * B, i + j * 2); };
@@ -290,8 +294,8 @@ export class City {
     m.onBeforeCompile = s => {
       s.uniforms.uF = { value: fac }; s.uniforms.uN = this.uni.n; s.uniforms.uSky = this.uni.sky; s.uniforms.uNz = { value: this.noise };
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fuv;attribute vec4 tint;varying vec3 vF;varying vec4 vT;varying vec3 vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fuv;vT=tint;vWp=position;vWn=normal;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray;varying vec3 vF;varying vec4 vT;varying vec3 vWp,vWn;uniform sampler2DArray uF;uniform sampler2D uNz;uniform float uN;uniform vec3 uSky;vec3 gEm;float gGl;')
-        .replace('#include <map_fragment>', `gEm=vec3(0.);gGl=0.;float ly=floor(vT.a*255.+.5),rs=0.;if(ly>15.5&&ly<30.){ly-=16.;rs=1.;}vec2 id=floor(vT.rg*255.+.5);float dst=distance(cameraPosition,vWp);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray;varying vec3 vF;varying vec4 vT;varying vec3 vWp,vWn;uniform sampler2DArray uF;uniform sampler2D uNz;uniform float uN;uniform vec3 uSky;vec3 gEm;float gGl,gHt;\nfloat hh(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*437.585);}')
+        .replace('#include <map_fragment>', `gEm=vec3(0.);gGl=0.;gHt=0.;float ly=floor(vT.a*255.+.5),rs=0.;if(ly>15.5&&ly<30.){ly-=16.;rs=1.;}vec2 id=floor(vT.rg*255.+.5);float dst=distance(cameraPosition,vWp);
           if(ly>30.){float n=texture2D(uNz,vWp.xz*.07).r,n2=texture2D(uNz,vWp.xz*.6).r;diffuseColor.rgb*=vT.rgb*(.7+.4*n+.25*n2);}
           else{ bool gf=vF.y<3.9;bool big=ly>5.5;vec2 uv=vec2(vF.x*.5,(vF.y-3.9)/6.3);vec2 dx=dFdx(uv),dy=dFdy(uv);float la=ly;
             if(ly==8.||ly==10.){uv=vec2(vF.x*.4,vF.y/8.);}
@@ -299,12 +303,16 @@ export class City {
             vec4 f=textureGrad(uF,vec3(uv,la),dx,dy);float win=1.-step(.97,f.a);
             float blk=vF.x<-900.||(vF.y<0.&&ly<6.)?1.:0.;if(blk>.5){f=vec4(.8,.77,.72,1.);win=0.;}
             float gr=.86+.2*texture2D(uNz,vec2(vWp.x+vWp.z,vWp.y)*.03).r;
-            vec3 col=f.rgb*mix(mix(vT.rgb,vec3(1.),.25),vec3(1.),win)*gr;
+            gHt=dot(f.rgb,vec3(.33))*(1.-win)-win*.25;
+            vec3 rm=vec3(0.);float rin=0.;if(gf&&win>.5&&la>10.5&&la<12.5&&dst<70.&&(la>11.5||vF.y<2.95)){vec3 vn=normalize(vWn),vd=normalize(vWp-cameraPosition),rd=vec3(dot(vd,vec3(vn.z,0.,-vn.x)),vd.y,-dot(vd,vn));if(rd.z>.02){vec2 sh=vec2(uv.x*4.,0.);float si=floor(sh.x);vec3 ro=vec3(fract(sh.x)*2.2,vF.y,0.);float tx=rd.x>0.?(2.2-ro.x)/rd.x:-ro.x/min(rd.x,-1e-4),ty=rd.y>0.?(3.0-ro.y)/rd.y:(-.1-ro.y)/min(rd.y,-1e-4),tz=3.4/rd.z,tt=min(tx,min(ty,tz));vec3 h=ro+rd*tt;float k=hh(vec2(si,id.x)),fl=1.-h.z/6.;
+              vec3 wl=mix(vec3(.85,.66,.42),mix(vec3(.55,.72,.70),vec3(.86,.80,.70),step(.6,k)),step(.35,k));if(tt==ty)rm=rd.y>0.?mix(vec3(.9),vec3(3.2,2.7,1.9),step(.35,fract(h.z*.6))*step(abs(h.x-1.1),.5)):vec3(.42,.30,.20)*(.8+.2*step(.5,fract(h.x*2.)));else{vec2 g=tt==tz?h.xy*vec2(3.2+3.*k,2.3+.8*hh(vec2(si,3.))):vec2(h.z*3.,h.y*2.3);vec2 gi=floor(g),gg=fract(g);float it=step(.12,gg.x)*step(gg.x,.88)*step(.16,gg.y)*step(gg.y,.62+.3*hh(gi+si));float pr=hh(gi+si*3.1);vec3 pc=mix(mix(vec3(.62,.36,.16),vec3(.92,.80,.58),pr),.5+.42*cos(6.28*(k*3.+pr*.28+vec3(0.,.33,.67))),step(.45,k)*.75);rm=mix(wl*(.50+.12*step(.86,gg.y)),pc*(.75+.4*gg.y),it*step(.35,h.y)*step(h.y,2.45)*step(.18,hh(gi*1.7+k)));}rm*=fl*(.42+.26*k);rin=1.-smoothstep(50.,70.,dst);}}
+            vec3 col=mix(f.rgb*mix(mix(vT.rgb,vec3(1.),.25),vec3(1.),win)*gr,rm,rin*.86);
             if(ly<6.){ if(vF.z<.75&&!gf){col=mix(vT.rgb,vec3(1.),.45)*.85;win=0.;} else if(vF.z<1.05&&!gf)col*=.5; if(vF.y>3.72&&vF.y<4.05)col=vT.rgb*.8; }
             col*=mix(.62,1.,smoothstep(-.5,5.,vF.y));
             diffuseColor.rgb*=col; float hs=fract(sin(dot(floor(vec2(vF.x*.5,(vF.y-3.9)/6.3))+id*.37,vec2(12.99,78.23)))*437.585);
-            float on=step(f.a+hs*.55,.82)*win; if(gf)on=win*.9; gEm=vec3(1.,.72,.38)*on*uN*f.rgb*(gf?1.9:1.35)*(.55+.45*hs)+vec3(1.,.62,.30)*on*uN*.20; gGl=win*(ly==6.?1.:.55); }`)
+            float on=step(f.a+hs*.55,.82)*win; if(gf)on=win*.9; gEm=rm*rin*(.10+uN*1.1)+(1.-rin*.75)*vec3(1.,.72,.38)*on*uN*f.rgb*(gf?1.9:1.35)*(.55+.45*hs)+vec3(1.,.62,.30)*on*uN*.20; gGl=win*(ly==6.?1.:.55); }`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.25,gGl);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{float q=1.-smoothstep(25.,70.,distance(cameraPosition,vWp));if(q>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec2 dh=clamp(vec2(dFdx(gHt),dFdy(gHt)),-.25,.25)*.10*q;normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}}')
         .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=gEm;{vec3 vd=normalize(vWp-cameraPosition),r=reflect(vd,normalize(vWn));float fr=.12+.55*pow(1.-abs(dot(vd,normalize(vWn))),3.);totalEmissiveRadiance+=uSky*gGl*fr*(.35+.65*smoothstep(-.1,.5,r.y));}`);
     }; return m;
   }
@@ -345,7 +353,7 @@ export class City {
   prepChunks() {
     this.bMat = this.buildingMat(); this.chunks = new Map();
     const get = (x, z) => { const i = Math.floor((x - ORG) / BC), j = Math.floor((z - ORG) / BC), k = j * 100 + i; let c = this.chunks.get(k); if (!c) this.chunks.set(k, c = { b: [], t: [], l: [], pr: [], pk: [], cx: i * BC + ORG + BC / 2, cz: j * BC + ORG + BC / 2 }); return c; };
-    this.tall = []; for (const b of this.blds) { if (b.h > 55 || b.st === 8) { b.tall = 1; this.tall.push(b); } get(b.p[0], b.p[1]).b.push(b); }
+    this.tall = []; for (const b of this.blds) { if (this.hide?.(b)) { b.gone = b.tall = 1; get(b.p[0], b.p[1]).b.push(b); continue; } if (b.h > 55 || b.st === 8) { b.tall = 1; this.tall.push(b); } get(b.p[0], b.p[1]).b.push(b); }
     const T = this.S('trees'), V = this.view, vis = (x, z, w) => { if (!V) return false; const [a, b, c, d] = V, L = Math.hypot(c - a, d - b), u = ((x - a) * (c - a) + (z - b) * (d - b)) / L, v = Math.abs((x - a) * (d - b) - (z - b) * (c - a)) / L; return u > -12 && u < L && v < w + Math.max(0, u) * .16; };      // vista despejada desde la salida
     this.vis = vis; for (let i = 0; i < T.length; i += 2) if (!vis(T[i] * U, T[i + 1] * U, 5)) get(T[i] * U, T[i + 1] * U).t.push(T[i] * U, T[i + 1] * U);
     const o = {}; for (const e of this.edges) if (e.cls < 5 && e.len > 24) for (let s = 14; s < e.len - 8; s += 30) { this.at(e, s, o); const sd = (s / 30 | 0) % 2 ? 1 : -1, d = e.w / 2 + .9, x = o.x - o.dz * d * sd, z = o.z + o.dx * d * sd, q = this.near(x, z, 6, 6); if (q && q.d < q.e.w / 2 + .3 || this.inside(x, z) || vis(x, z, 4)) continue; get(x, z).l.push(x, z, Math.atan2(o.dz * sd, -o.dx * sd)); }
@@ -353,12 +361,12 @@ export class City {
     for (const [k, t] of [['signals', 0], ['bench', 1], ['bikes', 2], ['bins', 3], ['bus', 4], ['font', 5]]) { const P = this.S(k); for (let i = 0; i < P.length; i += 2) { const x = P[i] * U, z = P[i + 1] * U; if (this.inside(x, z)) continue; const n = this.near(x, z, 30, 6); let X = x, Zz = z, a = 0; if (n) { this.at(n.e, n.s, o); a = Math.atan2(o.dx, o.dz); if (t === 0) { const d = n.e.w / 2 + .5; X = o.x - o.dz * d; Zz = o.z + o.dx * d; } } get(X, Zz).pr.push([t, X, Zz, a]); } }
     const lf = this.canvas(256), c = lf.getContext('2d'); for (let i = 0; i < 420; i++) { const a = rnd(i) * 6.28, d = Math.sqrt(rnd(i + 1)) * 112, g = 120 + rnd(i + 5) * 105 - d * .25; c.fillStyle = `rgb(${g * (.70 + rnd(i * 3) * .16) | 0},${g | 0},${g * .40 | 0})`; c.save(); c.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); c.rotate(rnd(i + 3) * 7); c.beginPath(); c.ellipse(0, 0, 13, 6.5, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(20,40,0,.25)'; c.lineWidth = 1.5; c.stroke(); c.restore(); }
     const lt = new THREE.CanvasTexture(lf); lt.colorSpace = THREE.SRGBColorSpace;
-    this.leafM = new THREE.MeshStandardMaterial({ map: lt, alphaTest: .4, side: THREE.DoubleSide, roughness: .95, vertexColors: true, envMapIntensity: .4 }); this.leafM.onBeforeCompile = s => { s.uniforms.uT = this.uni.t; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz+=sin(uT*1.4+instanceMatrix[3][0]*.3+position.y*1.3+position.x)*.07;'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal*=faceDirection;'); }; this.woodM = new THREE.MeshStandardMaterial({ color: 0xa59c8c, roughness: 1, envMapIntensity: .6 });
+    this.leafM = new THREE.MeshStandardMaterial({ map: lt, alphaTest: .4, side: THREE.DoubleSide, roughness: .95, vertexColors: true, envMapIntensity: .4 }); this.leafM.onBeforeCompile = s => { s.uniforms.uT = this.uni.t; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz+=sin(uT*1.4+instanceMatrix[3][0]*.3+position.y*1.3+position.x)*.07;'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal*=faceDirection;'); }; this.woodM = new THREE.MeshStandardMaterial({ color: 0xa59c8c, roughness: 1, envMapIntensity: .6 }); this.woodM.onBeforeCompile = s => { s.uniforms.uNz = { value: this.noise }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=vec3(atan(position.z,position.x),position.y,instanceMatrix[3][0]);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;uniform sampler2D uNz;').replace('#include <map_fragment>', 'float bk=texture2D(uNz,vec2(vB.x*.012+vB.z*.13,vB.y*.012)).r;diffuseColor.rgb*=mix(vec3(.62,.60,.46),vec3(1.28,1.22,1.02),smoothstep(.46,.54,bk))*mix(.62,1.,smoothstep(0.,1.2,vB.y));'); };
     const crown = (L, n, sz) => { const P = [], N = [], UV = [], K = []; let k = 0; const v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(); for (const [cx, cy, cz, rx, ry] of L) for (let i = 0; i < n; i++) {
       const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + cx, rr = Math.sqrt(1 - y * y), nx = Math.cos(a) * rr, nz = Math.sin(a) * rr, s = sz * (.8 + rnd(k * 7) * .45); q.setFromEuler(e.set(rnd(k) * 6.3, rnd(k + 9) * 6.3, rnd(k + 5) * 6.3)); k++;
       for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { v.set((u - .5) * s, (w - .5) * s, 0).applyQuaternion(q); P.push(cx + nx * rx * .78 + v.x, cy + y * ry * .78 + v.y, cz + nz * rx * .78 + v.z); const l = Math.hypot(nx, y + .35, nz); N.push(nx / l, (y + .35) / l, nz / l); UV.push(u, w); const c = .5 + .5 * (y * .5 + .5) + rnd(k * 3) * .12; K.push(c, c, c * .95); }
     } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); return g; }, lo = this.maxHi < 20;
-    this.leafG = crown([[0, 6.7, 0, 2.3, 2.0], [1.3, 5.6, .6, 1.5, 1.2], [-1.2, 5.7, -.8, 1.5, 1.2]], lo ? 9 : 17, lo ? 2.7 : 2.1); this.pineG = crown([[0, 6, 0, 2.2, 1.5], [.3, 7.4, .2, 1.4, 1.1]], lo ? 8 : 13, 2.3); this.trunkG = merge([cyl(.10, .15, 4.6, 6, 0, 2.3, 0), cyl(.04, .08, 2.2, 5, .5, 4.9, .2, .5), cyl(.04, .08, 2.2, 5, -.4, 4.9, -.3, -.5)]);
+    this.leafG = crown([[0, 6.7, 0, 2.3, 2.0], [1.3, 5.6, .6, 1.5, 1.2], [-1.2, 5.7, -.8, 1.5, 1.2]], lo ? 9 : 17, lo ? 2.7 : 2.1); this.pineG = crown([[0, 6, 0, 2.2, 1.5], [.3, 7.4, .2, 1.4, 1.1]], lo ? 8 : 13, 2.3); { const tr = (a, b, h, n, x, y, z, r) => { const g = new THREE.CylinderGeometry(a, b, h, n, 1, true); if (r) g.rotateZ(-r); return g.translate(x, y, z); }; this.trunkG = merge(this.q > 1 ? [tr(.10, .15, 4.6, 7, 0, 2.3, 0), tr(.04, .08, 2.2, 4, .5, 4.9, .2, .5), tr(.04, .08, 2.2, 4, -.4, 4.9, -.3, -.5)] : [tr(.09, .15, 5.6, 5, 0, 2.8, 0)]); }
     this.palmM = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .7, envMapIntensity: .5 });
     { const P = [], N = [], K = [], nf = lo ? 9 : 15, nl = lo ? 6 : 10, V = (x, y, z, c, r, g, b) => { P.push(x, y, z); N.push(x * .12, 1, z * .12); K.push(r * c, g * c, b * c); };      // palmera: frondas de hojas sueltas
       for (let i = 0; i < nf; i++) { const a = i * 2.39996, up = i / nf, ca = Math.cos(a), sa = Math.sin(a), L = 2.7 + rnd(i) * .7, e0 = .15 + up * 1.15, at = u => { const x = L * u * (1 - .18 * u), y = 8.15 + x * e0 - x * x * (.20 + .10 * up); return [x, y]; }, c0 = .62 + up * .4;
@@ -399,12 +407,12 @@ export class City {
   }
   makeChunk(c) {
     if (!c.f) { this.street(c); this.forest(c); }
-    c.g = new THREE.Group(); c.near = new THREE.Group(); c.done = true;
+    c.g = new THREE.Group(); c.near = new THREE.Group(); c.det = new THREE.Group(); c.done = true;
     if (!c.reg) { for (const b of c.b) this.solid(b); for (let i = 0; i < c.t.length; i += 2) this.put(this.key(c.t[i], c.t[i + 1]), [c.t[i], c.t[i + 1]]); for (let i = 0; i < c.f.length; i += 2) this.put(this.key(c.f[i], c.f[i + 1]), [c.f[i], c.f[i + 1]]); }
     const near = c.b.filter(b => !b.tall);
     if (near.length) { const m = c.m = new THREE.Mesh(this.chunkGeo(near), this.bMat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; c.g.add(m); }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(), V = new THREE.Vector3(), col = new THREE.Color();
-    const inst = (g, m, list, cast, tint, kind) => { if (!list.length) return; const im = new THREE.InstancedMesh(g, m, list.length); list.forEach((t, i) => { M.compose(V.set(t[0], this.h(t[0], t[1]) - .03, t[1]), Q.setFromAxisAngle(Y, t[2]), S.set(t[3] || 1, t[4] || 1, t[3] || 1)); im.setMatrixAt(i, M); if (tint) im.setColorAt(i, col.setHSL(.19 + rnd(i + c.cx) * .1, .28, .66 + rnd(i * 3) * .3)); }); im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); if (kind !== undefined) { c.w ||= {}; if (!c.reg) { c.w[kind] = list.map((t, i) => { const w = { x: t[0], z: t[1], a: t[2], im, i, c, kind }; this.put(this.key(t[0], t[1]), w); return w; }); } else c.w[kind]?.forEach(w => { w.im = im; if (w.gone) im.setMatrixAt(w.i, M.makeScale(0, 0, 0)); }); } c.near.add(im); return im; };
+    const inst = (g, m, list, cast, tint, kind) => { if (!list.length) return; const im = new THREE.InstancedMesh(g, m, list.length); list.forEach((t, i) => { M.compose(V.set(t[0], this.h(t[0], t[1]) - .03, t[1]), Q.setFromAxisAngle(Y, t[2]), S.set(t[3] || 1, t[4] || 1, t[3] || 1)); im.setMatrixAt(i, M); if (tint) im.setColorAt(i, col.setHSL(.19 + rnd(i + c.cx) * .1, .28, .66 + rnd(i * 3) * .3)); }); im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); if (kind !== undefined) { c.w ||= {}; if (!c.reg) { c.w[kind] = list.map((t, i) => { const w = { x: t[0], z: t[1], a: t[2], im, i, c, kind }; this.put(this.key(t[0], t[1]), w); return w; }); } else c.w[kind]?.forEach(w => { w.im = im; if (w.gone) im.setMatrixAt(w.i, M.makeScale(0, 0, 0)); }); } (kind !== undefined ? c.det : c.near).add(im); return im; };
     const A = [], B = []; for (let i = 0; i < c.t.length; i += 2) { const x = c.t[i], z = c.t[i + 1], r = rnd(x * 91 ^ z * 37), k = .75 + r * .55, sea = x * .74 + z * .67 > 3480 && z < 4700; (sea || r > .95 ? B : A).push([x, z, r * 7, k, k * (.9 + rnd(x * 7) * .3)]); }
     const F = []; for (let i = 0; i < c.f.length; i += 2) { const r = rnd(c.f[i] * 91 ^ c.f[i + 1] * 37); F.push([c.f[i], c.f[i + 1], r * 7, .8 + r * .5, .75 + r * .7]); }
     inst(this.pineG, this.leafM, F, true, true); inst(this.trunkG, this.woodM, F, false);
@@ -412,10 +420,10 @@ export class City {
     const L = []; for (let i = 0; i < c.l.length; i += 3) L.push([c.l[i], c.l[i + 1], c.l[i + 2]]); inst(this.lampG, this.metal, L, true, false, 9);
     this.propG.forEach((g, t) => inst(g, this.metal, c.pr.filter(p => p[0] === t).map(p => [p[1], p[2], p[3]]), true, false, t));
     if (this.parkG && c.pk.length) {
-      const K = [0xf2f2f0, 0xc9ccd0, 0x2b2e34, 0x8c9096, 0x9c2a2a, 0x24427a, 0xd9c7a0, 0x5d7f6a], G = this.parkG, ims = G.map(([g, m]) => { const im = inst(g, m, c.pk, m !== G[2][1]); return im; }); c.pk.forEach((t, i) => ims[0].setColorAt(i, col.set(K[rnd(t[0] * 13 ^ t[1] * 7) * K.length | 0]))); if (!c.reg) c.pk.forEach((t, i) => { const w = { x: t[0], z: t[1], a: t[2], im: ims[0], ims, i, c, kind: 20 }; this.put(this.key(t[0], t[1]), w); (c.pw ||= []).push(w); }); else c.pw?.forEach(w => { w.ims = ims; w.im = ims[0]; if (w.gone) for (const m of ims) m.setMatrixAt(w.i, M.makeScale(0, 0, 0)); });
+      const K = [0xf2f2f0, 0xc9ccd0, 0x2b2e34, 0x8c9096, 0x9c2a2a, 0x24427a, 0xd9c7a0, 0x5d7f6a], G = this.parkG, ims = G.map(([g, m]) => { const im = inst(g, m, c.pk, m !== G[2][1]); if (im) c.det.add(im); return im; }); c.pk.forEach((t, i) => ims[0].setColorAt(i, col.set(K[rnd(t[0] * 13 ^ t[1] * 7) * K.length | 0]))); if (!c.reg) c.pk.forEach((t, i) => { const w = { x: t[0], z: t[1], a: t[2], im: ims[0], ims, i, c, kind: 20 }; this.put(this.key(t[0], t[1]), w); (c.pw ||= []).push(w); }); else c.pw?.forEach(w => { w.ims = ims; w.im = ims[0]; if (w.gone) for (const m of ims) m.setMatrixAt(w.i, M.makeScale(0, 0, 0)); });
     }
     if (L.length) { const p = []; for (const [x, z, a] of L) p.push(x + Math.cos(a) * 1.6, this.h(x, z) + 6.8, z - Math.sin(a) * 1.6); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); c.near.add(new THREE.Points(g, this.glowM)); if (this.poolM) { const im = new THREE.InstancedMesh(this.poolG ||= new THREE.PlaneGeometry(13, 13).rotateX(-Math.PI / 2), this.poolM, L.length); L.forEach(([x, z, a], i) => { const X = x + Math.cos(a) * 2, Z = z - Math.sin(a) * 2, e = 2, n = V.set(this.h(X - e, Z) - this.h(X + e, Z), 2 * e, this.h(X, Z - e) - this.h(X, Z + e)).normalize(); M.compose(new THREE.Vector3(X, this.h(X, Z) + .06, Z), Q.setFromUnitVectors(Y, n), S.set(1, 1, 1)); im.setMatrixAt(i, M); }); im.renderOrder = 1; im.computeBoundingSphere(); (c.pool = im).visible = false; c.near.add(im); } }
-    c.g.add(c.near); this.group.add(c.g); c.reg = true;
+    c.g.add(c.near, c.det); this.group.add(c.g); c.reg = true; c.cs = []; c.g.traverse(o => o.castShadow && c.cs.push(o)); c.sh = true;
   }
   update(x, z, far, budget = 5) {
     const t = performance.now(); let best = null, bd = 1e9; this.groundAt(x, z);
@@ -423,7 +431,7 @@ export class City {
       const d = Math.hypot(c.cx - x, c.cz - z);
       if (!c.done) { if (d < far + 150 && d < bd) { bd = d; best = c; } }
       else if (d > far + 700) { c.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh || o.isPoints) o.geometry.dispose(); }); this.group.remove(c.g); c.done = false; }
-      else { c.g.visible = d < far + 150; c.near.visible = d < this.Rn; if (c.pool) c.pool.visible = this.night && d < 420; }
+      else { c.g.visible = d < far + 150; c.near.visible = d < this.Rn; c.det.visible = d < this.Rd; const sh = d < 181 + (this.q < 2 ? 50 : 88); if (sh !== c.sh) { c.sh = sh; for (const o of c.cs) o.castShadow = sh; } if (c.pool) c.pool.visible = this.night && d < 420; }
     }
     if (best) this.makeChunk(best);
     let tex = null, td = 1e9; for (const m of this.gm.values()) { const u = m.userData; if (!u.hi && u.d < (this.maxHi < 20 ? 230 : 340) && u.d < td) { td = u.d; tex = m; } }
