@@ -230,7 +230,7 @@ Three.js y WebGL2, un solo código para PC y móvil, tres calidades automáticas
 
 **Sin medir:** los 60 fps en un móvil de gama media y en un Chromebook de 4 GB. Aquí no hay GPU ni teléfono, así que es lo primero que toca probar.
 
-**Fallo conocido:** 5 de las 237 bocas de túnel no encajan bien con la calle.
+**Túneles:** las 239 bocas probadas una a una; se entra y se baja por todas.
 
 ## 13. Tu lista de 29 puntos
 

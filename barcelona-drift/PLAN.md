@@ -22,7 +22,7 @@ Bloquea la publicación. Los plazos son para una persona a media jornada.
 1. **Probar en aparatos reales.** Un Android de gama media, un iPhone y un Chromebook de 4 GB. CrazyGames quita del Chromebook los juegos que no van finos ([requisitos técnicos](https://docs.crazygames.com/requirements/technical/)). Si no llega a 60 fps en la Rambla, se recorta gente y distancia en la calidad móvil.
 2. **Ver jugar a 5–8 adolescentes** sin explicarles nada. Mirar dónde se paran en los 3 primeros minutos y si entienden derrapar, evolucionar y esquivar a la policía. Con eso se ajustan los pagos: hoy están medidos con un bot.
 3. **Revisión legal** de nombres y edificios (abajo).
-4. **Arreglar** las 5 bocas de túnel que no encajan y lo que salga de las pruebas.
+4. **Arreglar** lo que salga de las pruebas en móviles reales.
 5. **Decidir el servidor.** La ciudad pública necesita alojar `servidor/` (instrucciones en su `LEEME.md`). Se puede publicar sin él: cada uno juega con la colla del juego y las salas de amigos funcionan igual.
 6. **Subir el ZIP** al portal y pasar su herramienta de control de calidad.
 
@@ -86,7 +86,7 @@ Una actualización cada una o dos semanas: es lo que devuelve el juego a los lis
 |---|---|
 | Juego (22,9 MB, 199 archivos) | Listo |
 | Portadas 1920×1080, 800×1200 y 800×800 | Listas, en `portadas/` |
-| Vídeos 16:9 y 2:3 | Grabándose |
+| Vídeos 16:9 (1920×1080) y 2:3 (1080×1620), 15,6 s, sin sonido | Listos, en `portadas/` |
 | Descripción y controles en inglés | Abajo |
 
 > **Spawn a scooter, pull wheelies for cash and explore Barcelona!**
