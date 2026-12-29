@@ -8,7 +8,8 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a = (a + Mat
 // pedidos por turno y comisión de la app en cada uno; tras el sexto la cooperativa es vuestra y no hay comisión
 export const TURNOS = [2, 3, 3, 4, 1, 4], COMISION = [.25, .25, .30, .35, .35, .40], COOP = 6;
 export const turnoLen = s => s < COOP ? TURNOS[s] : 5;
-export const HDEF = { s: 0, n: 0, g: 0, tip: 0, com: 0, mu: 0, q: 0, sec: 0, st: 0, tot: 0, pap: 0 };
+export const HDEF = { s: 0, n: 0, g: 0, tip: 0, com: 0, mu: 0, q: 0, sec: 0, st: 0, tot: 0, pap: 0, vd: 0 };
+export const BLOC = 3;            // lonas de Voltor Capital que hay que pintar para que tu bloque no se venda
 
 export class Story {
   constructor(G) { this.G = G; this.h = G.S.h = { ...HDEF, ...(G.S.h || {}) }; this.Q = []; this.w = 0; this.idle = 0; this.rc = 0; this.last = {}; this.qt = 0; }
@@ -18,9 +19,13 @@ export class Story {
   mate(i = 0) { const L = ['julia', 'samir', 'vera', 'nil'].filter(k => k !== this.G.S.ch); return L[i % L.length]; }
   /** Un mensaje al móvil. who: 'quim' (el jefe) o un compañero. Nunca más de dos en cola. */
   say(k, { who = 'quim', a = [], d = 0, max = 4.4, force } = {}) { if (!force && this.Q.length > 1) return; const n = this.last[k] = (this.last[k] ?? -1) + 1; this.Q.push({ who, s: any(k, n, ...a), d, max, force, old: 0 }); }
+  /** Tu casero: un fondo que también es dueño de TOTJA. */
+  land(k, o) { this.say(k, { ...o, who: 'voltor' }); }
+  get rent() { const h = this.h; return h.vd >= BLOC || h.s < 1 ? 0 : clamp(Math.round((h.g + h.tip - h.com) * .2 / 10) * 10, 0, 900); }
+  painted() { const h = this.h; h.vd++; if (h.vd < BLOC) this.land('v_' + h.vd, { d: 3, max: 6, force: 1 }); else if (h.vd === BLOC) { this.say('v_fi', { who: this.mate(), d: 2.5, max: 7, force: 1 }); this.land('v_ko', { d: 2, max: 6, force: 1 }); this.G.happy(1); } else if (Math.random() < .5) this.land('v_mes', { d: 3 }); this.G.keep(); return h.vd; }
   boss(k, o) { if (this.coop) { if (k !== 'q_ok5' && k !== 'q_frio') return; return this.say('c_' + k.slice(2), { ...o, who: this.mate(this.h.n) }); } this.say(k, o); }
   step(dt) {
-    const G = this.G; if (!G.busy()) this.h.sec += dt; this.qt -= dt; if (this.w > 0) { if ((this.w -= dt) <= 0) { G.ui.msg(null); this.gap = .5; } } for (const m of this.Q) m.old += dt; this.Q = this.Q.filter(m => m.force || m.old < m.d + 5); if (this.w <= 0 && (this.gap = (this.gap || 0) - dt) <= 0 && this.Q.length) { const m = this.Q[0]; if ((m.d -= dt) <= 0) { this.Q.shift(); this.w = Math.max(3, Math.min(m.max, 1.6 + m.s.length * .055)); G.ui.msg({ who: m.who, n: m.who === 'quim' ? 'Quim · TOTJA' : m.who[0].toUpperCase() + m.who.slice(1), s: m.s }); G.snd.ding(m.who === 'quim'); } }
+    const G = this.G; if (!G.busy()) this.h.sec += dt; this.qt -= dt; if (this.w > 0) { if ((this.w -= dt) <= 0) { G.ui.msg(null); this.gap = .5; } } for (const m of this.Q) m.old += dt; this.Q = this.Q.filter(m => m.force || m.old < m.d + 5); if (this.w <= 0 && (this.gap = (this.gap || 0) - dt) <= 0 && this.Q.length) { const m = this.Q[0]; if ((m.d -= dt) <= 0) { this.Q.shift(); this.w = Math.max(3, Math.min(m.max, 1.6 + m.s.length * .055)); G.ui.msg({ who: m.who, n: m.who === 'quim' ? 'Quim · TOTJA' : m.who === 'voltor' ? t('vNom') : m.who[0].toUpperCase() + m.who.slice(1), s: m.s }); G.snd.ding(m.who === 'quim'); } }
     if (G.S.k.jobs && !G.jobs.cur && !G.ev.run) { if ((this.idle += dt) > 55) { this.idle = -40; this.boss('q_idle'); } } else this.idle = 0;
   }
   hello() { if (!this.h.hi) { this.h.hi = 1; this.say('q_hola', { d: 1.2, max: 6 }); } else if (this.coop) this.say('c_hola', { who: this.mate(), d: 1.5 }); else this.say('q_vuelta', { d: 1.5 }); }
@@ -43,9 +48,9 @@ export class Story {
   /** Fin de turno: nómina, plus y el siguiente capítulo de la historia */
   tick(dt) { if (this.close > 0 && !this.G.busy() && (this.close -= dt) <= 0) this.endShift(); }
   endShift() {
-    const h = this.h, G = this.G, q = this.coop ? 0 : Math.min(200, h.q * 15), plus = 500 + Math.min(h.s, 12) * 120, left = Math.max(0, h.g + h.tip - h.com - h.mu - q), hrs = h.sec / 840 * 24, n = h.s + 1; if (q) G.earn(-Math.min(q, G.S.eur)); G.earn(plus);
-    G.ui.slip({ coop: this.coop, n, rows: [[t('s_ped', h.n), h.g], [t('s_tip'), h.tip], this.com && [t('s_com', Math.round(this.com * 100)), -h.com], h.mu && [t('s_mul'), -h.mu], q && [t('s_que', h.q), -q]].filter(Boolean), left, plus, hrs: `${hrs | 0} h ${String(hrs * 60 % 60 | 0).padStart(2, '0')} min`, st: (h.st / Math.max(1, h.n)).toFixed(1).replace('.', lang() === 'en' ? '.' : ',') }); G.snd.printer?.();
-    const cap = 'h' + n; h.s++; h.n = h.g = h.tip = h.com = h.mu = h.q = h.sec = h.st = 0; if (n === 2) G.S.k.pap = 1; if (n < COOP) this.say(cap, { who: this.mate(n - 1), d: 3.5, max: 7, force: 1 }); if (n === COOP) { this.Q = []; this.say('h6', { who: this.mate(), d: 2, max: 7, force: 1 }); this.say('q_curro', { d: 5, max: 6, force: 1 }); G.found(); } G.keep();
+    const h = this.h, G = this.G, q = this.coop ? 0 : Math.min(200, h.q * 15), rent = this.rent, plus = 600 + Math.min(h.s, 12) * 150, left = Math.max(0, h.g + h.tip - h.com - h.mu - q - rent), hrs = h.sec / 840 * 24, n = h.s + 1; if (q + rent) G.earn(-Math.min(q + rent, G.S.eur)); G.earn(plus);
+    G.ui.slip({ coop: this.coop, n, rows: [[t('s_ped', h.n), h.g], [t('s_tip'), h.tip], this.com && [t('s_com', Math.round(this.com * 100)), -h.com], h.mu && [t('s_mul'), -h.mu], q && [t('s_que', h.q), -q], rent && [t('s_llo'), -rent], !rent && h.vd >= BLOC && [t('s_llo'), 0]].filter(Boolean), left, plus, hrs: `${hrs | 0} h ${String(hrs * 60 % 60 | 0).padStart(2, '0')} min`, st: (h.st / Math.max(1, h.n)).toFixed(1).replace('.', lang() === 'en' ? '.' : ',') }); G.snd.printer?.();
+    const cap = 'h' + n; h.s++; h.n = h.g = h.tip = h.com = h.mu = h.q = h.sec = h.st = 0; if (n === 2) G.S.k.pap = 1; if (n < COOP) this.say(cap, { who: this.mate(n - 1), d: 3.5, max: 7, force: 1 }); if (n < 4) this.land('v0' + n, { d: 2.5, max: 6.5, force: 1 }); if (n === COOP) { this.Q = []; this.say('h6', { who: this.mate(), d: 2, max: 7, force: 1 }); this.say('q_curro', { d: 5, max: 6, force: 1 }); G.found(); } G.keep();
   }
 }
 
