@@ -1,4 +1,4 @@
-// Trabajos (reparto, turista, incendio y rideout), reto del día y retos rápidos. G es el contexto compartido de juego.js.
+// Trabajos (reparto, turista, incendio y caravana), reto del día y retos rápidos. G es el contexto compartido de juego.js.
 import * as THREE from 'three';
 import { t, any, eur } from './textos.js';
 import { PAY, PLACES, eventOf, dayNo, toMidnight, BARRIOS } from './datos.js';
@@ -9,7 +9,7 @@ const COL = { d: 0xffa62b, t: 0x2fd6a8, f: 0xff4a2a, s: 0xffd23a, m: 0xff5436, r
 export class Jobs {
   constructor(G) { this.G = G; this.L = []; this.t = 0; this.cur = null; }
   road(x, z, lo, hi, cls = 5) { const C = this.G.C; for (let k = 0; k < 30; k++) { const a = Math.random() * 6.28, r = lo + Math.random() * (hi - lo), q = C.near(x + Math.sin(a) * r, z + Math.cos(a) * r, 60, cls); if (!q || q.e.cls === 0 || q.e.br) continue; const d = dist(q.x, q.z, x, z); if (d < lo * .7 || d > hi * 1.2 || Math.abs(q.x) > 6200 || Math.abs(q.z) > 6200 || C.water(q.x, q.z)) continue; return q; } return null; }
-  // qué trabajos hay abiertos: siempre reparto; turistas e incendios llegan con los pedidos; en el quinto turno, el rideout
+  // qué trabajos hay abiertos: siempre reparto; turistas e incendios llegan con los pedidos; en el quinto turno, la caravana
   open() { const S = this.G.story; if (S.finale) return ['r']; const n = S.h.tot; return n < 2 ? ['d'] : n < 5 ? ['d', 't'] : ['d', 't', 'f']; }
   offer() {
     const G = this.G, P = G.P, k = this.open().find(k => !this.L.some(j => j.k === k)); if (!k) return; const first = !this.L.length, q = this.road(P.x, P.z, first ? 45 : 90, first ? 110 : 240); if (!q || this.L.some(j => dist(j.x, j.z, q.x, q.z) < 45)) return;
@@ -37,7 +37,7 @@ export class Jobs {
     const G = this.G, c = this.cur, S = G.story; if (!c) return; c.m.free(); this.cur = null; this.fires = null; G.clearRoute(); G.ui.job(null); this.t = c.k === 'd' ? 1.6 : 4; if (c.k === 't') G.conv.clear();
     if (!ok) { G.snd.bad(); if (c.k === 'd' && !why) { const v = S.cold(); G.ui.toast(t('cold'), v && !S.coop ? t('coldB', eur(v)) : '', true); } else { S.rc = 0; G.ui.toast(t(why || 'jobKo'), '', true); } if (c.k === 'r') { G.conv.clear(); G.truce(20); } return; }
     G.S.st.jobs = (G.S.st.jobs || 0) + 1; G.S.k.job = 1; G.count('job', 1); G.prog.job(c.to); G.snd.win(); G.happy(c.k === 'r' ? 1 : .5);
-    if (c.k === 'r') { G.earn(PAY.rideout); G.ui.toast(t('rideOk'), '+' + eur(PAY.rideout)); G.truce(45); S.rolled(G.conv.L.length + 1); setTimeout(() => G.conv.clear(), 5000); return; }
+    if (c.k === 'r') { G.earn(PAY.caravana); G.ui.toast(t('rideOk'), '+' + eur(PAY.caravana)); G.truce(45); S.rolled(G.conv.L.length + 1); setTimeout(() => G.conv.clear(), 5000); return; }
     if (c.k === 'd') { const p = S.paid(PAY.order, Math.round(PAY.tipSec * c.left), c.heat); G.earn(p.net); G.ui.toast('★'.repeat(p.st) + '☆'.repeat(5 - p.st), `+${eur(p.net)}${p.rc > 1 ? ' · ' + t('streak', p.rc) : ''}`); return; }
     const pay = Math.round((c.k === 'f' ? PAY.mission * 1.35 : PAY.mission) + PAY.tipSec * c.left); G.earn(pay); G.ui.toast(t('jobOk'), '+' + eur(pay));
   }

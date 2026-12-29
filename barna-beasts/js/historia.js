@@ -14,7 +14,7 @@ export class Story {
   constructor(G) { this.G = G; this.h = G.S.h = { ...HDEF, ...(G.S.h || {}) }; this.Q = []; this.w = 0; this.idle = 0; this.rc = 0; this.last = {}; this.qt = 0; }
   get coop() { return this.h.s >= COOP; }
   get com() { return this.coop ? 0 : COMISION[this.h.s]; }
-  get finale() { return this.h.s === 4; }          // el quinto «turno» es el rideout: una salida de todos los repartidores
+  get finale() { return this.h.s === 4; }          // el quinto «turno» es la caravana: una salida de todos los repartidores
   mate(i = 0) { const L = ['julia', 'samir', 'vera', 'nil'].filter(k => k !== this.G.S.ch); return L[i % L.length]; }
   /** Un mensaje al móvil. who: 'quim' (el jefe) o un compañero. Nunca más de dos en cola. */
   say(k, { who = 'quim', a = [], d = 0, max = 4.4, force } = {}) { if (!force && this.Q.length > 1) return; const n = this.last[k] = (this.last[k] ?? -1) + 1; this.Q.push({ who, s: any(k, n, ...a), d, max, force, old: 0 }); }
@@ -38,7 +38,7 @@ export class Story {
   cold() { this.rc = 0; this.boss('q_frio', { d: .8 }); const v = Math.min(this.G.S.eur, 60); if (!this.coop && v > 0) { this.G.earn(-v); this.h.mu += v; } return v; }
   fine(v) { this.h.mu += v; this.rc = 0; this.boss('q_multa', { d: 1.6 }); }
   complain() { this.h.q++; }
-  /** El rideout llegó a la plaza: todos juntos */
+  /** La caravana llegó a la plaza: todos juntos */
   rolled(n) { const h = this.h; h.s++; h.n = h.g = h.tip = h.com = h.mu = h.q = h.sec = h.st = 0; this.rc = 0; this.say('h5', { who: this.mate(), a: [n], d: 3, max: 7, force: 1 }); this.say('q_huelga', { d: 1, max: 5, force: 1 }); this.G.keep(); }
   /** Fin de turno: nómina, plus y el siguiente capítulo de la historia */
   tick(dt) { if (this.close > 0 && !this.G.busy() && (this.close -= dt) <= 0) this.endShift(); }
@@ -69,7 +69,7 @@ export class Bag {
   set(h, tm) { this.leds.forEach((l, i) => { const on = h != null && h * 5 > i, bl = h != null && h < .25 && Math.sin(tm * 14) > 0; if (h == null) this.c.set(0x2c2440); else if (on || (bl && i === 0)) this.c.setHSL(h > .5 ? .06 + (1 - h) * .1 : .12 + (.5 - h) * .9, 1, .55).multiplyScalar(2.2); else this.c.set(0x17101f); l.material.color.copy(this.c); }); }
 }
 
-// ---------- compañeros que te siguen: el turista en su propio patinete o el rideout entero ----------
+// ---------- compañeros que te siguen: el turista en su propio patinete o la caravana entera ----------
 // puesto de cada uno: metros por detrás (o por delante) y a un lado. Nadie entre la cámara y tú
 const SLOT = [[.7, -1.7], [.9, 1.8], [1.5, -1.9], [-2.4, 1.2], [-4.4, -1.3], [2.0, 3.3], [-6.8, .8], [1.6, -3.5]];
 export class Convoy {

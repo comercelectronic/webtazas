@@ -32,7 +32,8 @@ export class Progres {
   // ---------- XP ----------
   xp(v) { const p = this.p; p.xp += v * (p.pet === 'drac' ? 1.05 : 1); while (p.xp >= xpFor(p.lv + 1)) this.up(); }
   up() {
-    const p = this.p, G = this.G, n = ++p.lv, g = gift(n); if (g[0] === 'e') G.S.eur += g[1]; else if (g[0] === 'h') p.hat = g[1]; else if (g[0] === 'tr') p.tr = g[1]; else if (g[0] === 'b') p.horn = g[1]; if (g[0] === 'h' || g[0] === 'tr') G.wear(); p.seen = 0;
+    const p = this.p, G = this.G, n = ++p.lv, g = gift(n); if (g[0] === 'e') G.S.eur += g[1]; else if (g[0] === 'h') { if (!p.pk?.h) p.hat = g[1]; } else if (g[0] === 'tr') { if (!p.pk?.tr) p.tr = g[1]; } else if (g[0] === 'b' && !p.pk?.b) p.horn = g[1];   // si lo elegiste tú, no se cambia solo
+    if (g[0] === 'h' || g[0] === 'tr') G.wear(); p.seen = 0;
     this.q.push([t('lvUp', n), giftTxt(g)]); G.snd.win(); G.happy(n % 5 ? .4 : 1); G.keep();
   }
   get frac() { const p = this.p, a = xpFor(p.lv), b = xpFor(p.lv + 1); return (p.xp - a) / (b - a); }
@@ -69,7 +70,7 @@ export class Progres {
   get ripe() { const e = this.p.egg; return !!e && e.w >= e.need && dayNo() > e.d; }      // cada huevo pasa al menos una noche
   eggLeft() { const e = this.p.egg; return e ? Math.max(1, e.need - e.w) : 0; }
   hatch() { const p = this.p, e = p.egg, id = PETS[e.i]; p.pets.push(id + (e.rar ? '*' : '')); p.pet = id; p.rar = e.rar; p.egg = null; this.xp(250); this.G.keep(); return { id, rar: e.rar }; }
-  equip(k, id) { const p = this.p; if (k === 'pet') { p.pet = id.replace('*', ''); p.rar = id.endsWith('*') ? 1 : 0; } else p[{ h: 'hat', tr: 'tr', b: 'horn' }[k]] = id; this.G.wear(); this.G.keep(); }
+  equip(k, id) { const p = this.p; if (k === 'pet') { p.pet = id.replace('*', ''); p.rar = id.endsWith('*') ? 1 : 0; } else { p[{ h: 'hat', tr: 'tr', b: 'horn' }[k]] = id; (p.pk ||= {})[k] = 1; } this.G.wear(); this.G.keep(); }
   /** Al entrar cada día nuevo. Devuelve si no es el primero. */
   newDay() { const p = this.p; p.days++; this.day0(); if (p.days > 1) { p.bat = 300; if (p.egg) p.egg.w++; } return p.days > 1; }
   // ---------- cada fotograma ----------

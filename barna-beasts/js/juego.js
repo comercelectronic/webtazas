@@ -1,4 +1,4 @@
-// BARCELONA RIDEOUT — bucle principal: conducir, derrapar, cobrar, evolucionar.
+// BARNA BEASTS — bucle principal: conducir, derrapar, cobrar, evolucionar.
 import * as THREE from 'three';
 import { City } from './ciudad.js';
 import { Sky, Post, Puffs, Skids } from './efectos.js';
