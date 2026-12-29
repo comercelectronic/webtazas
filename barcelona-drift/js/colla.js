@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { VEH, PAINTS } from './datos.js';
 import { RARE } from './progres.js';
-import { build, need, hasBeast, free } from './vehiculos.js';
+import { build, need, hasBeast, algun, free } from './vehiculos.js';
 import { poseGeo } from './vida.js';
 import { CHARS, toon, outlineMat } from './gente.js';
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; };
@@ -34,7 +34,7 @@ class Avatar {
     mat ||= toon(new THREE.MeshToonMaterial({ vertexColors: true }), .5); out ||= outlineMat(1); const g = this.g = new THREE.Group(), t = this.t = new THREE.Group(); g.rotation.order = 'YXZ'; this.m = new THREE.Mesh(undefined, mat); this.o = q ? new THREE.Mesh(undefined, out) : null; this.m.castShadow = q > 0; t.add(this.m); if (this.o) t.add(this.o); g.add(t); this.s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: true, fog: false, toneMapped: false })); this.s.center.set(.5, 0); this.s.userData.sub = 1; scene.add(g, this.s); this.hide();
   }
   hide() { this.g.visible = this.s.visible = false; this.k = null; this.who = null; }
-  look(j) { const k = j.lk.join(); if (this.k === k) return; if (!hasBeast(j.lk[0])) { need(j.lk[0]).catch(() => { }); if (this.k) return; } const lk = hasBeast(j.lk[0]) ? j.lk : ['gat', 1, j.lk[2], j.lk[3]], g = lite(...lk), [y, z] = g.userData.rear; this.k = lk === j.lk ? k : 'x'; this.m.geometry = g; if (this.o) this.o.geometry = g; this.t.position.set(0, y, z); this.m.position.set(0, -y, -z); this.o?.position.set(0, -y, -z); }
+  look(j) { const k = j.lk.join(); if (this.k === k) return; if (!hasBeast(j.lk[0])) { need(j.lk[0]).catch(() => { }); if (this.k) return; } const lk = hasBeast(j.lk[0]) ? j.lk : [algun(), 1, j.lk[2], j.lk[3]], g = lite(...lk), [y, z] = g.userData.rear; this.k = lk === j.lk ? k : 'x'; this.m.geometry = g; if (this.o) this.o.geometry = g; this.t.position.set(0, y, z); this.m.position.set(0, -y, -z); this.o?.position.set(0, -y, -z); }
   put(j, y, cam, sl) {
     this.look(j); const g = this.g, d = Math.hypot(j.x - cam.x, j.z - cam.z); g.visible = d > 2.4 || j.real; g.position.set(j.x, y + (j.up || 0), j.z); g.rotation.set(sl || 0, j.a, -(j.l || 0)); this.t.rotation.x = -(j.wh || 0); this.s.visible = !Avatar.mut && d < 95 && d > 2.4; if (this.s.visible) { const m = tag(j.n, j.real); if (this.s.material.map !== m) { this.s.material.map = m; this.s.material.needsUpdate = true; } const q = clamp(d * .030, .20, 1.3); this.s.scale.set(q * m.userData.a, q, 1); this.s.position.set(j.x, g.position.y + 2.02 + (j.wh || 0) * .35, j.z); this.s.material.opacity = clamp((95 - d) / 25, 0, 1); }
   }

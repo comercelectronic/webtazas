@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { t, any, eur, lang } from './textos.js';
 import { Rider, CHARS, outlineMat, toon } from './gente.js';
-import { build } from './vehiculos.js';
+import { build , algun } from './vehiculos.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a = (a + Math.PI) % (Math.PI * 2); return a < 0 ? a + Math.PI : a - Math.PI; };
 // pedidos por turno y comisión de la app en cada uno; tras el sexto la cooperativa es vuestra y no hay comisión
 export const TURNOS = [2, 3, 3, 4, 1, 4], COMISION = [.25, .25, .30, .35, .35, .40], COOP = 6;
@@ -81,7 +81,7 @@ const SLOT = [[.7, -1.7], [.9, 1.8], [1.5, -1.9], [-2.4, 1.2], [-4.4, -1.3], [2.
 export class Convoy {
   constructor(G) { this.G = G; this.L = []; this.tr = []; this.s = 0; }
   add(who, o = {}) {
-    const G = this.G, r = o.rider || new Rider(who), v = build('gat', 1, o.col ?? null, false); r.g.parent?.remove(r.g); v.remove(v.userData.glow); v.userData.floats.visible = false; r.g.position.set(0, 0, 0); r.g.rotation.set(0, 0, 0); v.add(r.g); v.rotation.order = 'YXZ'; G.scene.add(v); const i = this.L.length, bg = o.bag ? new Bag(r, false) : null; this.L.push({ r, v, bg, sp: 0, d: 34 + i * 2, want: SLOT[o.many ? 1 + i % 7 : 0][0], off: SLOT[o.many ? 1 + i % 7 : 0][1], sl: 0, a: null, ph: Math.random() * 9, gone: 0 }); return this.L.at(-1);
+    const G = this.G, r = o.rider || new Rider(who), v = build(algun(), 1, o.col ?? null, false); r.g.parent?.remove(r.g); v.remove(v.userData.glow); v.userData.floats.visible = false; r.g.position.set(0, 0, 0); r.g.rotation.set(0, 0, 0); v.add(r.g); v.rotation.order = 'YXZ'; G.scene.add(v); const i = this.L.length, bg = o.bag ? new Bag(r, false) : null; this.L.push({ r, v, bg, sp: 0, d: 34 + i * 2, want: SLOT[o.many ? 1 + i % 7 : 0][0], off: SLOT[o.many ? 1 + i % 7 : 0][1], sl: 0, a: null, ph: Math.random() * 9, gone: 0 }); return this.L.at(-1);
   }
   clear(bye = true) { for (const f of this.L) if (bye) f.gone = f.gone || .01; else this.G.scene.remove(f.v); if (!bye) this.L = []; }
   step(dt, tm) {

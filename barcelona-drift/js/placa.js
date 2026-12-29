@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { merge, paint, boxG, cyl } from './ciudad.js';
 import { t, eur } from './textos.js';
 import { lite } from './colla.js';
-import { hasBeast } from './vehiculos.js';
+import { hasBeast, algun } from './vehiculos.js';
 export const ESTRELLA = [1255, 1665], INICI = [1263, 1677], MIRA = [1241, 1642];       // centro de la estrella, dónde apareces y hacia dónde miras
 const TAU = Math.PI * 2, P = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); return paint(g, c); };
 export class Placa {
@@ -27,7 +27,7 @@ export class Placa {
   draw(L, net, left) {
     const k = JSON.stringify([L.slice(0, 8), net, left, L.findIndex(q => q.me)]); if (k === this.k) return; this.k = k; const x = this.cv.getContext('2d'), W = 1024, H = 620; x.fillStyle = '#fff6e4'; x.fillRect(0, 0, W, H); x.fillStyle = '#6a35ff'; x.fillRect(0, 0, W, 104); x.textBaseline = 'middle'; x.fillStyle = '#c6ff2e'; x.font = '400 58px Bowlby, sans-serif'; x.fillText('LA COLLA', 34, 56); x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '800 27px Rubik, sans-serif'; x.fillText('Rànquing de la setmana', W - 34, 38); x.font = '700 24px Rubik, sans-serif'; x.fillText(left, W - 34, 74);
     const me = L.findIndex(q => q.me), R = L.slice(0, 7).map((q, i) => [q, i]); if (me > 6) R[6] = [L[me], me]; R.forEach(([q, i], j) => { const y = 142 + j * 69; if (q.me) { x.fillStyle = '#ffc81f'; x.beginPath(); x.roundRect(18, y - 31, W - 36, 62, 14); x.fill(); } x.textAlign = 'center'; x.fillStyle = ['#ffb81a', '#aeb8c2', '#c27a45'][i] || '#e6dac2'; x.beginPath(); x.arc(62, y, 25, 0, 7); x.fill(); x.strokeStyle = '#170f22'; x.lineWidth = 4; x.stroke(); x.fillStyle = '#170f22'; x.font = '400 26px Bowlby, sans-serif'; x.fillText(i + 1, 62, y + 2); x.textAlign = 'left'; x.font = '800 34px Rubik, sans-serif'; x.fillText(q.me ? `${q.n} (tu)` : q.n, 108, y + 2); if (q.real) { const w = x.measureText(q.me ? `${q.n} (tu)` : q.n).width; x.fillStyle = '#14c39a'; x.beginPath(); x.arc(126 + w, y, 9, 0, 7); x.fill(); } x.textAlign = 'right'; x.fillStyle = '#170f22'; x.font = '400 32px Bowlby, sans-serif'; x.fillText(eur(Math.round(q.v)), W - 40, y + 2); }); x.textAlign = 'left'; this.tx.needsUpdate = true;
-    for (const s of this.st) this.T.remove(s); this.st = L.slice(0, 3).map((q, i) => { const lk = hasBeast(q.lk[0]) ? q.lk : ['gat', 1, 0, q.lk[3]], ge = lite(lk[0], lk[1], 0, lk[3]), [ry, rz] = ge.userData.rear, o = new THREE.Group(), m = new THREE.Mesh(ge, this.met[i]); m.position.set(0, -ry, -rz); m.castShadow = true; o.add(m); o.position.set([0, -1.7, 1.7][i], [1.05, .74, .50][i] + ry, 1.45); o.rotation.set(-.55, .5, 0, 'YXZ'); this.T.add(o); return o; });
+    for (const s of this.st) this.T.remove(s); this.st = L.slice(0, 3).map((q, i) => { const lk = hasBeast(q.lk[0]) ? q.lk : [algun(), 1, 0, q.lk[3]], ge = lite(lk[0], lk[1], 0, lk[3]), [ry, rz] = ge.userData.rear, o = new THREE.Group(), m = new THREE.Mesh(ge, this.met[i]); m.position.set(0, -ry, -rz); m.castShadow = true; o.add(m); o.position.set([0, -1.7, 1.7][i], [1.05, .74, .50][i] + ry, 1.45); o.rotation.set(-.55, .5, 0, 'YXZ'); this.T.add(o); return o; });
   }
   step(dt, night, x, z) { this.aigua.uniforms.t.value = this.t += dt; this.aigua.uniforms.n.value = night; this.g.visible = Math.hypot(x - ESTRELLA[0], z - ESTRELLA[1]) < 420; }
 }
