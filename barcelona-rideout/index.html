@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Barcelona Rideout</title>
+<meta name="claude:search" content="Barcelona Rideout: juego de navegador en 3D con toda Barcelona abierta. Vas en patinete eléctrico, los derrapes y los trucos pagan, la Guàrdia Urbana te persigue y tu patinete-bestia (gato, cotorra, jabalí, tiburón, murciélago o dragón) evoluciona en tres formas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1d3fd1">
+<link rel="preload" href="fuentes/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
+</head>
+<body class="carga">
+<canvas id="c" tabindex="0" aria-label="Barcelona Rideout"></canvas>
+
+<div id="hud">
+  <div id="izq">
+    <button id="miniB" class="desnudo"><canvas id="mini" width="184" height="184"></canvas></button>
+    <div id="barrio"></div>
+    <div id="meta" class="ficha"><small></small><b></b><i class="barra"><i></i></i><em></em></div>
+  </div>
+  <div id="cen">
+    <div id="poli"><span id="estr"></span><i class="barra"><i></i></i><small></small></div>
+    <div id="trab" class="ficha"><b></b><span id="reloj"></span><small></small></div>
+  </div>
+  <div id="der">
+    <div id="din">0 €</div>
+    <div id="evo"><img alt=""><i class="barra"><i></i></i><img alt=""></div>
+    <div id="evento" class="ficha"><small></small><b></b><em></em></div>
+    <div id="mini-bot">
+      <button id="bTaller" data-k="G"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6 6.4 21l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-2.9 2.9-2.6-.6-.6-2.6z"/></svg></button>
+      <button id="bMapa" data-k="M"><svg viewBox="0 0 24 24"><path d="M9 3 3 5.5v15.6L9 18.6l6 2.4 6-2.4V3l-6 2.4zm0 2.3 6 2.4v11l-6-2.4z" fill-rule="evenodd"/></svg></button>
+      <button id="bCam" data-k="C"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zm9 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></svg></button>
+      <button id="bPausa" data-k="Esc"><svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zm7.500 0H18v16h-4.500z"/></svg></button>
+    </div>
+  </div>
+  <div id="combo"><b id="cEur"></b><span id="cMul"></span><i class="barra"><i></i></i><small id="cTxt"></small></div>
+  <div id="pops" aria-live="off"></div>
+  <div id="aviso" aria-live="polite"><b></b><span></span></div>
+  <div id="pista" aria-live="polite"></div>
+  <div id="vel"><b>0</b><small>km/h</small><i class="barra nit"><i></i></i></div>
+</div>
+
+<div id="tacto">
+  <div id="stick"><i></i></div>
+  <button id="tE"></button><button id="tN"></button><button id="tD"></button><button id="tF"></button><button id="tG"></button>
+</div>
+
+<section id="titulo">
+  <h1><span>Barcelona</span><b>Rideout</b></h1>
+  <p id="lema"></p>
+  <button id="jugar"><b></b><small></small></button>
+  <div id="barraC"><i class="barra"><i></i></i><small></small></div>
+  <div id="pie">
+    <div id="diaria" class="ficha"><small></small><ol></ol></div>
+    <div id="retoT" class="ficha"><small></small><b></b><em></em></div>
+    <div id="vuelta" class="ficha"><img alt=""><b></b><i class="barra"><i></i></i></div>
+  </div>
+  <p id="creditos"></p>
+</section>
+
+<section id="taller" class="panel" hidden></section>
+<section id="mapaG" class="panel" hidden><canvas></canvas><p></p><button class="cerrar"></button></section>
+<section id="pausa" class="panel" hidden></section>
+<section id="adios" class="panel" hidden></section>
+<section id="cuenta" class="panel" hidden></section>
+<div id="evol" hidden><small></small><b></b></div>
+<div id="gira"><b></b></div>
+<script type="module" src="js/juego.js"></script>
+</body>
+</html>

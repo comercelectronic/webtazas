@@ -1,0 +1,66 @@
+// Vehículos, economía, zonas, trabajos y eventos. Todo lo que se ajusta para equilibrar el juego está aquí.
+export const LAT = 41.402, LON = 2.155, KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 111132;
+export const ll = (lon, lat) => [(lon - LON) * KX, (LAT - lat) * KY];
+
+// Los seis tipos de patinete. v = velocidad punta (m/s), a = aceleración, g = giro, d = facilidad de derrape, m = peso (empujones), j = salto, w = velocidad en el agua
+export const VEH = {
+  gat: { price: 0, up: 240, v: 21, a: 10, g: 2.7, d: 1.0, m: .5, j: 1, w: .72, bars: [2, 2, 3, 2], forms: ['Gat de Carrer', 'Gat Esquerp', 'Gran Gat del Raval'], col: 0xff7a1f, acc: [0x2a2230, 0x3a1d10, 0xfff1d6], neon: [0xffc04d, 0xff9a1f, 0xffc21a], eye: [0xf6ffb0, 0xc6ff3a, 0x8dff2a], pal: ['#ff7a1f', '#ffb52e', '#e4451a', '#3a2033', '#fff1d6'] },
+  cotorra: { price: 1800, up: 420, v: 23, a: 12, g: 3.1, d: 1.05, m: .4, j: 1.6, w: .7, bars: [2, 3, 3, 5], forms: ['Cotorra', 'Cotorra Punk', 'Reina Cotorra'], col: 0x39c21f, acc: [0x1f6fe0, 0xffd21a, 0xffd21a], neon: [0xd8ff3a, 0xff3d8b, 0xff2f8f], eye: [0xffffff, 0xfff27a, 0xffe23a], pal: ['#35b51d', '#8be02a', '#1f6fe0', '#ff3d8b', '#ffe14a'] },
+  senglar: { price: 4500, up: 750, v: 24, a: 13, g: 2.45, d: 1.15, m: 1.7, j: 1.25, w: .62, bars: [3, 4, 3, 3], forms: ['Garrí', 'Senglar', 'Bèstia de Collserola'], col: 0x7a4a30, acc: [0x2f6b45, 0x2f8a52, 0x37a862], neon: [0xe07a5a, 0xff6a2a, 0xff5a1a], eye: [0xffe9b8, 0xffb02a, 0xff3a1a], pal: ['#6b3f2a', '#a86c42', '#2f7d4c', '#d9a066', '#f0e2c8'] },
+  tauro: { price: 8500, up: 1150, v: 27, a: 13, g: 2.6, d: 1.4, m: .9, j: .9, w: 1.25, bars: [3, 3, 5, 2], forms: ['Tauronet', 'Tauró', 'Megalodon'], col: 0x2f7fc2, acc: [0x173a5e, 0x0fd6d0, 0xff5a4a], neon: [0x6fe0ff, 0x18e0ff, 0x18f0e0], eye: [0xffffff, 0x9dfff2, 0xff4a3a], pal: ['#1f6fb5', '#4fb3e0', '#0f3f73', '#18c9c0', '#f2f6f4'] },
+  ratpenat: { price: 15000, up: 1800, v: 33, a: 17, g: 2.6, d: 1.15, m: .8, j: 1.1, w: .75, bars: [5, 5, 3, 3], forms: ['Ratpenat', 'Ratpenat Caçador', 'Rei de la Nit'], col: 0x3a2466, acc: [0x15101f, 0x8a3df0, 0x1a1228], neon: [0xb04fff, 0xc23dff, 0xff2fd0], eye: [0xffe9b8, 0xff6ad8, 0xff2f7d], pal: ['#36205f', '#6a3bc0', '#e0389f', '#17122a', '#b9a4ff'] },
+  drac: { price: 28000, up: 2800, v: 37, a: 18, g: 2.7, d: 1.45, m: 1.4, j: 1.3, w: .95, bars: [5, 5, 5, 4], forms: ['Sargantana', 'Drac', 'Drac de Trencadís'], col: 0x14a37c, acc: [0x0e5a4a, 0xffb703, 0xffb703], neon: [0xff9a3d, 0xff5a1f, 0xff4a12], eye: [0xfff2c4, 0xffc02a, 0xff7a12], pal: ['#12926f', '#25b8c8', '#f3a712', '#e4502e', '#f7f0dc'] },
+};
+export const ORDER = Object.keys(VEH);
+export const UPS = ['motor', 'ruedas', 'nitro'], UPK = [1, 2.1, 4.2], EVO = [0, 3, 7];     // niveles acumulados para evolucionar
+export const upCost = (id, lvl) => Math.round(VEH[id].up * UPK[lvl] / 10) * 10;
+export const levels = o => UPS.reduce((s, k) => s + (o[k] || 0), 0);
+export const form = o => { const n = levels(o); return n >= EVO[2] ? 3 : n >= EVO[1] ? 2 : 1; };
+export function evolveCost(id, o) {        // lo mínimo que falta gastar para la forma siguiente (0 si ya es la última)
+  const f = form(o); if (f === 3) return 0; let n = levels(o), c = 0; const l = UPS.map(k => o[k] || 0);
+  while (n < EVO[f]) { let b = -1; for (let i = 0; i < 3; i++) if (l[i] < 3 && (b < 0 || l[i] < l[b])) b = i; c += upCost(id, l[b]); l[b]++; n++; } return c;
+}
+export const PAINTS = [null, 0xf5f3ec, 0x17181d, 0x1c4fa0, 0xffc21a, 0xe8402a, 0x18a999, 0xf06ba8, 0x7bd13a, 0x9a9da3], PAINT_PRICE = 400;
+
+export const PAY = {
+  base: 12,              // €/s de un derrape normal a 14 m/s y 30°
+  chainUp: .28, chainMax: 5, chainHold: 3.2,
+  first: 150,            // premio del primer derrape
+  mission: 700, missionSec: 14,
+  escape: 180, bustCut: .25,
+  event: 2500, daily: [200, 350, 500, 700, 900, 1200, 2500],
+  graceSec: [420, 200, 75],      // segundos de juego sin policía en la 1.ª, 2.ª y siguientes sesiones
+};
+
+// Lugares: destinos de entregas y de turistas, y rótulos del mapa. mir = mirador
+export const PLACES = [
+  ['Sagrada Família', 2.1756, 41.4040], ['Arc de Triomf', 2.1809, 41.3906], ['Mirador de Colom', 2.1786, 41.3762, 1], ['Torre Glòries', 2.1883, 41.4031], ['Casa Batlló', 2.1652, 41.3918],
+  ['La Pedrera', 2.1622, 41.3951], ['Plaça de Catalunya', 2.1701, 41.3878], ['La Boqueria', 2.1724, 41.3820], ['Barceloneta', 2.1921, 41.3793], ['Hotel W', 2.1893, 41.3702], ['El Peix', 2.1961, 41.3862],
+  ['Font Màgica', 2.1512, 41.3718], ["Plaça d'Espanya", 2.1493, 41.3752], ['Castell de Montjuïc', 2.1650, 41.3646, 1], ['Mirador de Miramar', 2.1722, 41.3706, 1], ['Estadi Olímpic', 2.1537, 41.3660],
+  ['Park Güell', 2.1530, 41.4133, 1], ['Búnkers del Carmel', 2.1609, 41.4186, 1], ['Tibidabo', 2.1196, 41.4214, 1], ['Camp Nou', 2.1204, 41.3825], ['Hospital de Sant Pau', 2.1744, 41.4116], ['Estació de Sants', 2.1409, 41.3802],
+  ['Fòrum', 2.2195, 41.4113], ['Catedral', 2.1752, 41.3846], ['Plaça del Sol', 2.1569, 41.4013], ['Mercat del Born', 2.1836, 41.3853], ['Platja del Bogatell', 2.2047, 41.3940], ['La Sagrera', 2.1905, 41.4210], ["Parc de la Ciutadella", 2.1868, 41.3895], ['Plaça de Lesseps', 2.1500, 41.4065], ['Francesc Macià', 2.1439, 41.3925], ['Vallvidrera', 2.1052, 41.4158, 1], ['Observatori Fabra', 2.1247, 41.4182, 1], ['Carretera de les Aigües', 2.1180, 41.4110, 1], ['Torre de Collserola', 2.1147, 41.4168], ['Sant Pere Màrtir', 2.1000, 41.3945, 1], ['Port Olímpic', 2.2000, 41.3880], ['Palau Reial', 2.1182, 41.3862], ['Vall d’Hebron', 2.1425, 41.4275], ['Virrei Amat', 2.1745, 41.4299],
+].map(([n, a, b, m]) => ({ n, p: ll(a, b), mir: !!m }));
+
+export const BARRIOS = [['Sagrada Família', 2.1745, 41.4040], ["Dreta de l'Eixample", 2.1690, 41.3945], ["Esquerra de l'Eixample", 2.1555, 41.3880], ['Gòtic', 2.1765, 41.3825], ['El Raval', 2.1690, 41.3800], ['El Born', 2.1825, 41.3850], ['La Barceloneta', 2.1895, 41.3795], ['Port Vell', 2.1815, 41.3765], ['Vila Olímpica', 2.1965, 41.3895], ['Poblenou', 2.2020, 41.4000], ['Glòries', 2.1880, 41.4035], ['Fòrum', 2.2190, 41.4110], ['Montjuïc', 2.1600, 41.3655], ['Poble-sec', 2.1640, 41.3735], ['Sants', 2.1360, 41.3765], ['Les Corts', 2.1310, 41.3850], ['Gràcia', 2.1570, 41.4030], ['Park Güell', 2.1530, 41.4140], ['El Carmel', 2.1600, 41.4215], ['Sant Gervasi', 2.1400, 41.4030], ['Sarrià', 2.1210, 41.3990], ['Tibidabo', 2.1190, 41.4215], ['Horta', 2.1600, 41.4310], ['El Guinardó', 2.1720, 41.4170], ['El Clot', 2.1870, 41.4105], ['La Sagrera', 2.1900, 41.4220], ['Sant Andreu', 2.1900, 41.4350], ['Nou Barris', 2.1750, 41.4400], ['Collserola', 2.1100, 41.4300], ['Collserola', 2.0950, 41.4180], ['Collserola', 2.1300, 41.4400], ['Vallvidrera', 2.1050, 41.4150], ["L'Hospitalet", 2.1050, 41.3640], ['Esplugues', 2.0880, 41.3780], ['Santa Coloma', 2.2080, 41.4480], ['Badalona', 2.2280, 41.4380], ['Mediterrani', 2.2100, 41.3780], ['Mediterrani', 2.2250, 41.3900], ['Mediterrani', 2.2050, 41.3600], ['Zona Franca', 2.1400, 41.3580], ['Port', 2.1750, 41.3580], ['Pedralbes', 2.1130, 41.3900], ['Diagonal Mar', 2.2130, 41.4070]].map(([n, a, b]) => ({ n, p: ll(a, b) }));
+
+// Evento diario. kind d = derrapar X metros en la zona; r = llegar a un sitio en X segundos desde la salida
+const Z = (id, n, a, b, r, goal) => ({ kind: 'd', id, n, a: ll(...a), b: ll(...b), r, goal }), R = (id, n, from, to, sec, fn) => ({ kind: 'r', id, n, from: ll(...from), to: ll(...to), sec, fn });
+export const EVENTS = [
+  Z('rambla', 'La Rambla', [2.1702, 41.3860], [2.1776, 41.3764], 55, 500),
+  R('montjuic', 'Castell de Montjuïc', [2.1493, 41.3752], [2.1650, 41.3646], 150, "Plaça d'Espanya"),
+  Z('sagrada', 'Sagrada Família', [2.1743, 41.4035], [2.1743, 41.4035], 210, 700),
+  Z('barceloneta', 'La Barceloneta', [2.1885, 41.3755], [2.1960, 41.3855], 130, 600),
+  R('guell', 'Park Güell', [2.1622, 41.3951], [2.1530, 41.4133], 130, 'La Pedrera'),
+  Z('gracia', 'Passeig de Gràcia', [2.1690, 41.3885], [2.1590, 41.3975], 45, 700),
+  Z('diagonal', 'Avinguda Diagonal', [2.1440, 41.3925], [2.1600, 41.3978], 60, 800),
+  R('tibidabo', 'Tibidabo', [2.1325, 41.4110], [2.1196, 41.4214], 170, 'Avinguda del Tibidabo'),
+  Z('glories', 'Glòries', [2.1880, 41.4035], [2.1880, 41.4035], 230, 700),
+  Z('espanya', "Plaça d'Espanya", [2.1493, 41.3750], [2.1515, 41.3712], 120, 600),
+  R('bunkers', 'Búnkers del Carmel', [2.1744, 41.4116], [2.1609, 41.4186], 110, 'Sant Pau'),
+  R('mar', 'Fòrum', [2.1935, 41.3785], [2.2215, 41.4080], 130, 'Barceloneta'),
+  Z('collserola', 'Collserola', [2.1190, 41.4215], [2.1250, 41.4180], 420, 800),
+  Z('campnou', 'Camp Nou', [2.1228, 41.3809], [2.1228, 41.3809], 300, 700),
+];
+export const dayNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);      // día local
+export const eventOf = n => EVENTS[(n * 7 + 3) % EVENTS.length];
+export const toMidnight = () => { const d = new Date(), e = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return Math.max(0, (e - d) / 1000 | 0); };
