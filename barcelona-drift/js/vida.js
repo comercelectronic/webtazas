@@ -57,6 +57,8 @@ export class Acc {
   end() { for (const k in this.O) this.O[k].instanceMatrix.needsUpdate = true; this.dog.end(); const g = this.ln.geometry; g.setDrawRange(0, this.nl); g.attributes.position.needsUpdate = true; }
 }
 // ---------- posturas fijas (se calculan una vez moviendo los huesos) ----------
+/** Pedalear: cada pie sigue su pedal con dos ángulos (cadera y rodilla). */
+const ped = (b, k) => { const hy = 1.0, hz = -.23; b.hip.position.set(0, hy, hz); b.torso.rotation.x = .20; b.head.rotation.x = -.14; for (const [l, n, s] of [['rl', 'rn', 0], ['ll', 'ln', Math.PI]]) { const t = k * Math.PI / 2 + s, y = .46 + .16 * Math.cos(t) - hy + .02, z = -.05 + .16 * Math.sin(t) - hz, d = Math.min(.82, Math.hypot(y, z)), A = .41, B = .42; b[l].rotation.x = Math.atan2(-z, -y) - Math.acos((A * A + d * d - B * B) / (2 * A * d)); b[n].rotation.x = Math.PI - Math.acos((A * A + B * B - d * d) / (2 * A * B)); } for (const [a, f, s] of [['ra', 'rf', 1], ['la', 'lf', -1]]) { b[a].rotation.set(-1.02, 0, s * .22); b[f].rotation.x = -.42; } };
 const POSE = {
   dret: b => { b.ra.rotation.z = .12; b.la.rotation.z = -.12; b.rf.rotation.x = b.lf.rotation.x = -.15; },
   seu: b => { b.hip.position.y = .56; b.hip.rotation.x = -.06; for (const [l, n, s] of [['rl', 'rn', 1], ['ll', 'ln', -1]]) { b[l].rotation.set(-1.50, 0, s * .10); b[n].rotation.x = 1.45; } b.ra.rotation.set(-.75, 0, .16); b.rf.rotation.x = -1.35; b.la.rotation.set(-.45, 0, -.12); b.lf.rotation.x = -.75; b.head.rotation.set(.08, .25, 0); },
@@ -67,10 +69,12 @@ const POSE = {
   foto: b => { b.ra.rotation.set(-1.25, 0, -.12); b.rf.rotation.x = -.95; b.la.rotation.set(-1.25, 0, .12); b.lf.rotation.x = -.95; b.head.rotation.x = -.18; },
   anim: b => { b.ra.rotation.set(-2.85, 0, .22); b.rf.rotation.x = -.15; b.la.rotation.set(-2.75, 0, -.25); b.lf.rotation.x = -.2; b.head.rotation.x = -.16; b.rl.rotation.z = .10; b.ll.rotation.z = -.10; },
   cambrer: b => { b.ra.rotation.set(-.55, 0, .30); b.rf.rotation.x = -2.05; b.la.rotation.set(.15, 0, -.18); b.lf.rotation.x = -1.2; b.rl.rotation.x = -.22; b.ll.rotation.x = .20; b.head.rotation.y = .3; },
+  venedor: b => { b.la.rotation.set(-2.6, 0, -.30); b.lf.rotation.x = -.12; b.ra.rotation.set(-.50, 0, -.12); b.rf.rotation.x = -1.35; b.head.rotation.y = -.25; },
+  bici0: b => ped(b, 0), bici1: b => ped(b, 1), bici2: b => ped(b, 2), bici3: b => ped(b, 3),
   music: b => { b.ra.rotation.set(-.65, 0, .15); b.rf.rotation.set(-1.45, 0, -.5); b.la.rotation.set(-.75, 0, -.5); b.lf.rotation.set(-1.25, 0, .3); b.head.rotation.set(.22, -.2, 0); },
 };
 const posed = {}; let pMat = null;
-function poseGeo(kd, lod, pose) {
+export function poseGeo(kd, lod, pose) {
   const key = kd + lod + pose; if (posed[key]) return posed[key]; const base = walkGeo(kd, lod), src = PK[kd + lod], J = src.userData.at('j'), W = src.userData.at('w'), p0 = src.attributes.position, n0 = src.attributes.normal, B = {}, g = new THREE.Group(), bn = (k, p, x, y, z) => { const b = new THREE.Bone(); b.position.set(x, y, z); p.add(b); return B[k] = b; };
   const hip = bn('hip', g, 0, .88, 0), tor = bn('torso', hip, 0, .02, 0); bn('head', tor, 0, .53, 0); for (const [k, s] of [['r', 1], ['l', -1]]) { const a = bn(k + 'a', tor, s * .165, .45, 0); bn(k + 'f', a, 0, -.26, 0); const l = bn(k + 'l', hip, s * .09, -.02, 0); bn(k + 'n', l, s * .01, -.41, 0); a.rotation.z = s * .62; }
   const L = [B.hip, B.torso, B.head, B.ra, B.rf, B.la, B.lf, B.rl, B.rn, B.ll, B.ln]; g.updateMatrixWorld(true); const inv = L.map(b => b.matrixWorld.clone().invert()); B.ra.rotation.z = B.la.rotation.z = 0; POSE[pose](B); g.updateMatrixWorld(true); const M = L.map((b, i) => b.matrixWorld.clone().multiply(inv[i])), v = new THREE.Vector3(), a = new THREE.Vector3(), N = new Float32Array(p0.count * 3), Q = new Float32Array(p0.count * 3);
