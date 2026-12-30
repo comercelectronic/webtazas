@@ -302,3 +302,4 @@ body.av.dedo #guia { visibility: hidden; }
   body:is(.enc, .cav) #hud #dalt:has(#poli.si) #guia, #dalt:has(#poli.si) #guia.feina { padding-block: 6px; } #dalt:has(#poli.si) #guia.feina :is(span, .barra) { display: none; } #dalt:has(#poli.si) #guia.feina #gA { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #pops { left: 8px; top: calc(var(--dal) + 172px); } #pops b, #pops b.gros { left: 0; font-size: 16px; } #pops b.gros { font-size: 21px; }
 }
+@media (orientation: portrait) and (max-width: 700px) { #tPan > * { order: 3; } #tPan > h2 { order: 0; } #tPan > .mej { order: 1; } #tPan > p { display: none; } #tPan > .b:is([data-go], [data-use], [data-buy]) { order: 9; } }
