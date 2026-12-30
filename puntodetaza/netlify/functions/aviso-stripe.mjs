@@ -8,9 +8,9 @@ const eur = (c) => `${((c || 0) / 100).toFixed(2).replace('.', ',')} €`;
 export function ficha(s, lineas) {
   const e = s.collected_information?.shipping_details, d = e?.address || {};
   return {
-    'form-name': 'pedido', subject: `Pedido pagado: ${eur(s.amount_total)}`, pedido: lineas.map((l) => `${l.quantity} × ${l.description}`).join('\n'),
+    'form-name': 'pedido', subject: `Pedido pagado: ${eur(s.amount_total)}${s.metadata?.nota ? ' (con notita)' : ''}`, pedido: lineas.map((l) => `${l.quantity} × ${l.description}`).join('\n'),
     total: eur(s.amount_total), nombre: e?.name || s.customer_details?.name || '', email: s.customer_details?.email || '', telefono: s.customer_details?.phone || '',
-    direccion: [d.line1, d.line2, [d.postal_code, d.city].filter(Boolean).join(' '), d.state].filter(Boolean).join('\n'), referencia: s.id,
+    direccion: [d.line1, d.line2, [d.postal_code, d.city].filter(Boolean).join(' '), d.state].filter(Boolean).join('\n'), nota: s.metadata?.nota || '', referencia: s.id,
   };
 }
 

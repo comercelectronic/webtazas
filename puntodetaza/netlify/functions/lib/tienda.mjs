@@ -28,17 +28,25 @@ export function cuentas(arts, C = catalogo) {
   return { sin, menos, productos, envio, total: productos + envio };
 }
 
+// La notita de regalo: texto corto que escribe quien compra. Viaja en los datos del pago y llega a la tienda con el pedido.
+export const LARGO_NOTA = 180;
+export function notita(x, C = catalogo) {
+  if (!C.notita || x == null || x === '') return ''; if (typeof x !== 'string') throw new PedidoMal('La notita no se entiende. Prueba a escribirla otra vez.');
+  const n = x.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u2028\u2029]/g, ' ').trim();
+  if (n.length > LARGO_NOTA) throw new PedidoMal(`La notita es un poco larga. Caben ${LARGO_NOTA} letras.`); return n;
+}
+
 /** @returns {import('stripe').Stripe.Checkout.SessionCreateParams} */
-export function sesion(lineas, origen, C = catalogo) {
-  const arts = articulos(lineas, C), { envio, menos } = cuentas(arts, C), dia = (value) => ({ unit: /** @type {const} */ ('business_day'), value });
+export function sesion(lineas, origen, C = catalogo, nota = '') {
+  const n = notita(nota, C), arts = articulos(lineas, C), { envio, menos } = cuentas(arts, C), dia = (value) => ({ unit: /** @type {const} */ ('business_day'), value });
   return {
-    mode: 'payment', locale: 'es', integration_identifier: 'puntodetaza_qmvhzkte',
+    mode: 'payment', locale: 'es', integration_identifier: 'puntodetaza_qmvhzkte', ...(n ? { metadata: { nota: n } } : {}),
     line_items: arts.map((a) => ({ quantity: a.n, price_data: { currency: 'eur', unit_amount: rebaja(a.cent, menos), product_data: { name: a.nombre, ...(menos ? { description: `Precio de pack: ${menos} % menos` } : {}), images: [`${origen}/${a.foto}`] } } })),
     shipping_address_collection: { allowed_countries: ['ES'] }, phone_number_collection: { enabled: true },
     shipping_options: [{ shipping_rate_data: { type: 'fixed_amount', display_name: envio ? 'Envío a casa' : 'Envío gratis', fixed_amount: { amount: envio, currency: 'eur' }, delivery_estimate: { minimum: dia(C.envio.diasMin), maximum: dia(C.envio.diasMax) } } }],
     // La página de pago sigue siendo la de Stripe, pero con el mantel de la primera taza, el granate de los botones y una letra redondita.
     branding_settings: { display_name: C.marca, background_color: arts.find((a) => a.color)?.color || '#fdeee0', button_color: '#b3224f', border_style: 'rounded', font_family: 'nunito', icon: { type: 'url', url: `${origen}/assets/icono.png` } },
-    custom_text: { shipping_address: { message: '¿A qué casa mandamos la merienda?' }, submit: { message: `Al pagar aceptas las condiciones de compra: ${origen}/condiciones.html` } },
+    custom_text: { shipping_address: { message: n ? '¿A quién se lo mandamos? Pon la dirección de quien lo va a recibir.' : '¿A qué casa mandamos la merienda?' }, submit: { message: `Al pagar aceptas las condiciones de compra: ${origen}/condiciones.html` } },
     success_url: `${origen}/gracias.html?sesion={CHECKOUT_SESSION_ID}`, cancel_url: `${origen}/index.html#cesta`,
   };
 }

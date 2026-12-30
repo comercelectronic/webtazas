@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Stripe from 'stripe';
 import { catalogo as C } from '../netlify/functions/lib/catalogo.mjs';
-import { PedidoMal, articulos, cuentas, menosDe, puedeCobrar, rebaja, sesion } from '../netlify/functions/lib/tienda.mjs';
+import { LARGO_NOTA, PedidoMal, articulos, cuentas, menosDe, notita, puedeCobrar, rebaja, sesion } from '../netlify/functions/lib/tienda.mjs';
 import { atiende, ficha } from '../netlify/functions/aviso-stripe.mjs';
 import avisoStripe from '../netlify/functions/aviso-stripe.mjs';
 import pagar from '../netlify/functions/pagar.mjs';
@@ -34,6 +34,11 @@ test('la sesión solo envía a España, en euros y sin fijar métodos de pago', 
   const s = sesion([{ t: 'queso', p: 'pina', n: 1 }], 'https://tienda.test'); assert.match(s.line_items[0].price_data.product_data.description, /5 % menos/); assert.deepEqual(s.shipping_address_collection.allowed_countries, ['ES']); assert.equal(s.payment_method_types, undefined); assert.equal(s.mode, 'payment');
   assert.ok(s.line_items.every((l) => l.price_data.currency === 'eur')); assert.equal(s.shipping_options[0].shipping_rate_data.fixed_amount.amount, C.envio.precioCent); assert.equal(s.branding_settings.background_color, C.tazas.find((x) => x.slug === 'queso').color); assert.equal(s.branding_settings.display_name, C.marca); assert.match(s.success_url, /\{CHECKOUT_SESSION_ID\}$/);
 });
+test('la notita viaja con el pago, limpia y sin pasarse de larga', () => {
+  const s = (n, D = C) => sesion([{ t: 'queso', n: 1 }], 'https://tienda.test', { ...D, notita: true }, n); assert.equal(s('  Un abrazo\r\ncon asa \u0000 ').metadata.nota, 'Un abrazo\ncon asa'); assert.match(s('Hola').custom_text.shipping_address.message, /quien lo va a recibir/);
+  for (const n of [undefined, null, '', '   ']) assert.equal(s(n).metadata, undefined); assert.equal(s('ñ'.repeat(LARGO_NOTA)).metadata.nota.length, LARGO_NOTA); for (const n of ['a'.repeat(LARGO_NOTA + 1), 7, {}, ['a']]) assert.throws(() => s(n), PedidoMal); assert.equal(notita('Hola', { ...C, notita: false }), '');
+});
+test('la notita llega con el aviso del pedido', () => { assert.equal(ficha({ ...S, metadata: { nota: 'Un abrazo con asa' } }, []).nota, 'Un abrazo con asa'); assert.match(ficha({ ...S, metadata: { nota: 'x' } }, []).subject, /con notita/); assert.equal(ficha(S, []).nota, ''); });
 test('con claves reales solo cobra si está abierta y completa', () => { assert.ok(puedeCobrar('rk_test_x', { ...C, abierta: false })); assert.ok(!puedeCobrar('rk_live_x', { ...C, abierta: false, falta: [] })); assert.ok(!puedeCobrar('rk_live_x', { ...C, abierta: true, falta: ['x'] })); assert.ok(puedeCobrar('rk_live_x', { ...C, abierta: true, falta: [] })); });
 test('pagar responde bien sin clave, con clave real cerrada y con cestas malas', async () => {
   env({}); assert.equal((await pagar(pide({ lineas: [{ t: 'queso', n: 1 }] }))).status, 503); if (!C.abierta) { env({ STRIPE_SECRET_KEY: 'rk_live_x' }); assert.equal((await pagar(pide({ lineas: [{ t: 'queso', n: 1 }] }))).status, 503); }

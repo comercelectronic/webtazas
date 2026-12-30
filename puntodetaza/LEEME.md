@@ -5,8 +5,10 @@ Tienda online de tazas con juegos de palabras de amor y ganchillo: posavasos y u
 ## Qué se toca
 
 - `datos/sitio.json`: nombre, dirección de la web, correo, Instagram, quién vende, precio de la taza, envío y plazos. También los descuentos de pack (`packs`: con cuántas cosas y qué tanto por ciento) y las tres mesas ya puestas (`propuestas`). El envío gratis se mira con el descuento ya restado.
-- `datos/tazas.json`: frases, textos, posavasos con el que sale cada taza y los dos colores del mantel. `dice` es lo que suelta Punto cuando la eliges.
+- `datos/tazas.json`: frases, textos, posavasos con el que sale cada taza y los dos colores del mantel. `dice` es lo que suelta Punto cuando la eliges y `decir`, en qué grupo sale en el buscador «¿Qué le quieres decir?» (`quiero`, `nadie`, `conmigo` o `feliz`).
 - `datos/ganchillo.json`: las piezas de ganchillo. El precio va en céntimos (`600` son 6 €). Con `"agotado": true` deja de venderse. Los precios del ganchillo que hay ahora son de ejemplo.
+
+La notita de regalo: en la cesta se puede escribir un mensaje de hasta 180 letras. Llega en el correo del pedido, en el campo `notita`, y **hay que copiarlo en una tarjeta y meterlo en el paquete**. Si no se quiere ofrecer, `"notita": false` en `datos/sitio.json` y desaparece de toda la web.
 
 Después: `npm run build`. Los HTML de `web/` y `netlify/functions/lib/catalogo.mjs` se generan solos; no hay que editarlos.
 
@@ -43,9 +45,17 @@ La cesta vive en el navegador y solo manda qué se compra y cuántas unidades. `
 
 1. `python3 taller/disenos.py original.jpg nombre-corto` limpia el dibujo y deja el archivo de imprenta en `imprenta/` (20 cm a 327 ppp). Esa carpeta no se sube al repositorio.
 2. Añadirla en `datos/tazas.json`.
-3. `npm run fotos -- nombre-corto` hace sus fotos (necesita Playwright).
+3. `python taller/estudio.py nombre-corto` hace sus fotos: por delante, por detrás y la de compartir (unos 4 minutos).
 4. `npm run build`.
 
-Si se cambian las `propuestas`, sus fotos se rehacen con `npm run fotos -- packs`.
+Si se cambian las `propuestas`, sus fotos se rehacen con `python taller/estudio.py packs`.
+
+## Las fotos
+
+Las hace `taller/estudio.py`, un estudio de fotos por ordenador: calcula cómo rebota la luz en la loza, la tela y el hilo con Blender Cycles. No hace falta instalar Blender; basta Python 3.13 y `pip install bpy==5.2.6 pillow opencv-python-headless`. El ganchillo sale de las fotos de las piezas de verdad.
+
+- `taller/cafe.py` dibuja la espuma del café.
+- La tela (`gingham_check`) y la luz del porche (`veranda`) son de Poly Haven, con licencia CC0: se pueden usar en una tienda sin pagar ni citar. Están en `taller/material/`, y en ligero en `web/img/` para la mesa en 3D.
+- Son imágenes hechas por ordenador: antes de abrir, conviene sumar alguna foto de una taza ya impresa.
 
 `npm run 3d` solo hace falta si se cambia `taller/src/mesa.js`.

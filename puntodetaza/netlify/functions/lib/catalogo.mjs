@@ -27,6 +27,7 @@ export const catalogo = {
    "menos": 15
   }
  ],
+ "notita": true,
  "marca": "Punto de taza",
  "tazas": [
   {
