@@ -37,6 +37,12 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# Punto de taza: mostra d'una altra botiga, a elglopet.com/puntodetaza/. No ha de sortir als cercadors.
+[[headers]]
+  for = "/puntodetaza/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/instagram/*"
   [headers.values]
