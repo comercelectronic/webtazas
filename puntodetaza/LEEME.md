@@ -31,7 +31,7 @@ Cada desistimiento que llegue hay que contestarlo por correo confirmando que se 
 
 Punto es el ovillo con ojitos: el punto final de la marca y quien acompaña la visita. Teje el posavasos al entrar, saluda, comenta lo que se elige, pone la funda, ata el lazo del paquete y da las gracias al final. Su dibujo es `web/assets/punto.svg`; el de 3D está en `taller/src/mesa.js`.
 
-- La entrada se ve una vez por visita. Al tocar o bajar, se acelera.
+- La entrada se ve una vez por visita. Al tocar o bajar, se acelera. Mientras la web es una muestra, sale cada vez que se abre la portada.
 - «Pon tú la mesa» es el montador de packs: hasta 4 tazas, 4 posavasos y 2 fundas. La cuenta es la misma que hace el servidor al cobrar.
 - Si el aparato no tiene 3D o la persona ha pedido menos movimiento, la web se ve con fotos o quieta, y se compra igual.
 
