@@ -1,0 +1,15 @@
+# Punto de taza. En Netlify: sitio nuevo con este repositorio y «Base directory» = puntodetaza.
+[build]
+  publish = "web"
+  command = "node taller/web.js && npm test"
+  functions = "netlify/functions"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

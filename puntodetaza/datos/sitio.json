@@ -1,0 +1,20 @@
+{
+ "_nota": "Todo lo que cambia de la tienda está aquí. Después de tocarlo: npm run build. Con «abierta» en false la web es una muestra y no cobra con claves reales. «vendedor» es { \"nombre\", \"nif\", \"direccion\" }. El envío gratis se mira con el descuento de pack ya restado. En «packs», «desde» son las cosas que hay en la cesta y «menos» el tanto por ciento de descuento.",
+ "marca": "Punto de taza",
+ "url": null,
+ "abierta": false,
+ "email": null,
+ "instagram": null,
+ "vendedor": null,
+ "precioTazaCent": 1195,
+ "envio": { "precioCent": 495, "gratisDesdeCent": 2000, "diasMin": 3, "diasMax": 7 },
+ "packs": [{ "desde": 2, "menos": 5 }, { "desde": 3, "menos": 10 }, { "desde": 4, "menos": 15 }],
+ "propuestas": [
+  { "nombre": "La parejita", "texto": "Una taza y su cojín de ganchillo. No se separan ni para fregar.", "lineas": [{ "t": "queso", "p": "volante" }] },
+  { "nombre": "La friolera", "texto": "Taza, posavasos y funda de trenzas. Lista para el invierno y para el sofá.", "lineas": [{ "t": "pinguina", "p": "pina" }, { "t": null, "p": "trenza" }] },
+  { "nombre": "La merienda", "texto": "Dos tazas y dos posavasos. Una para ti y otra para quien trae las galletas.", "lineas": [{ "t": "churro", "p": "pina" }, { "t": "cafeliz", "p": "salmon" }] }
+ ],
+ "pagos": "con tarjeta o Bizum",
+ "avisoMuestra": "Web de muestra: no cobra nada. Los precios del ganchillo son de ejemplo.",
+ "portada": "queso"
+}

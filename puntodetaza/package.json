@@ -1,0 +1,8 @@
+{ "name": "punto-de-taza", "private": true, "version": "1.0.0",
+  "scripts": {
+    "build": "node taller/web.js",
+    "test": "node --test pruebas/*.test.mjs",
+    "fotos": "node taller/fotos.js",
+    "3d": "npx --yes -p esbuild@0.24.2 -p three@0.170.0 -c 'esbuild taller/src/mesa.js --bundle --minify --format=iife --target=es2020 --outfile=web/assets/mesa.js \"--alias:three=$(dirname $(dirname $(command -v esbuild)))/three/build/three.module.js\"'"
+  },
+  "dependencies": { "@netlify/blobs": "^10.0.0", "stripe": "23.4.0" } }

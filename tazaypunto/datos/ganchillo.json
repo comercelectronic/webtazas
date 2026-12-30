@@ -1,7 +1,0 @@
-[
- { "slug": "volante", "tipo": "posavasos", "nombre": "Flor de volantes", "precioCent": 600, "agotado": false, "texto": "Centro blanco y borde rizado en granate, mostaza y gris. El hilo cambia de color solo, así que cada flor sale distinta.", "mantel": ["#f6dc93", "#dea22b"] },
- { "slug": "salmon", "tipo": "posavasos", "nombre": "Flor salmón", "precioCent": 600, "agotado": false, "texto": "Una estrella de colores por dentro y ondas salmón por fuera.", "mantel": ["#c4e2e1", "#4fa5b0"] },
- { "slug": "trapillo", "tipo": "posavasos", "nombre": "Redondo de trapillo", "precioCent": 600, "agotado": false, "texto": "Punto gordo en color crudo. El más sencillo y el más grueso.", "mantel": ["#f3c6da", "#cc5f94"] },
- { "slug": "pina", "tipo": "posavasos", "nombre": "Puntilla tostada", "precioCent": 600, "agotado": false, "texto": "Pétalos en relieve y una puntilla que da toda la vuelta.", "mantel": ["#dde8bd", "#86ab5a"] },
- { "slug": "trenza", "tipo": "banda", "nombre": "Banda de trenzas", "precioCent": 1200, "agotado": false, "texto": "De punto, en tostado, con dos trenzas que la recorren entera." }
-]
