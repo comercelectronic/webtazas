@@ -5,7 +5,7 @@ Tienda online de tazas con juegos de palabras de amor y ganchillo: posavasos y u
 ## Qué se toca
 
 - `datos/sitio.json`: nombre, dirección de la web, correo, Instagram, quién vende, precio de la taza, envío y plazos. También los descuentos de pack (`packs`: con cuántas cosas y qué tanto por ciento) y las tres mesas ya puestas (`propuestas`). El envío gratis se mira con el descuento ya restado.
-- `datos/tazas.json`: frases, textos, posavasos con el que sale cada taza y los dos colores del mantel. `dice` es lo que suelta Punto cuando la eliges y `decir`, en qué grupo sale en el buscador «¿Qué le quieres decir?» (`quiero`, `nadie`, `conmigo` o `feliz`).
+- `datos/tazas.json`: frases, textos, posavasos con el que sale cada taza y los colores del mantel (cuadro claro, cuadro fuerte y tono de los textos). `osea` es lo que quiere decir la frase; `doble`, la palabra trampa en la frase y en `osea`, que salen marcadas; `quien`, el personaje del titular («Cosas bonitas dichas por un queso»). `dice` es lo que suelta Punto cuando la eliges y `decir`, en qué grupo sale en el buscador «¿Qué le quieres decir?» (`quiero`, `nadie`, `conmigo` o `feliz`).
 - `datos/ganchillo.json`: las piezas de ganchillo. El precio va en céntimos (`600` son 6 €). Con `"agotado": true` deja de venderse. Los precios del ganchillo que hay ahora son de ejemplo.
 
 La notita de regalo: en la cesta se puede escribir un mensaje de hasta 180 letras. Llega en el correo del pedido, en el campo `notita`, y **hay que copiarlo en una tarjeta y meterlo en el paquete**. Si no se quiere ofrecer, `"notita": false` en `datos/sitio.json` y desaparece de toda la web.
