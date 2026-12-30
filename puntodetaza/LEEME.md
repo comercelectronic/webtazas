@@ -59,3 +59,7 @@ Las hace `taller/estudio.py`, un estudio de fotos por ordenador: calcula cómo r
 - Son imágenes hechas por ordenador: antes de abrir, conviene sumar alguna foto de una taza ya impresa.
 
 `npm run 3d` solo hace falta si se cambia `taller/src/mesa.js`.
+
+## La muestra pública
+
+Mientras la tienda no está abierta, hay una copia para enseñarla en `elglopet.com/puntodetaza/` y en `comercelectronic.github.io/webtazas/puntodetaza/`. No cobra y no sale en los buscadores. En `main` solo está la web ya montada, en `puntodetaza/`: para ponerla al día se borra esa carpeta de `main` y se copia ahí el contenido de `puntodetaza/web/`. Cuando la tienda tenga su dominio, hay que quitarla.
