@@ -26,18 +26,18 @@ export class Normes {
       this.lh = h; this.lr = rem;
       if (s === 'via' && e.one && dot < -.6 && v > 4 && e.cls < 5) { tag = 'contra'; bad = true; this.ct = (this.ct || 0) + D; if (pol && this.w && this.ct > 1.3) this.fault('contra'); } else this.ct = 0;
     }
-    if (s === 'vorera' && v > 2.9) { bad = true; if (pol && this.w && this.dur > 1.1) this.fault('vorera'); }
+    if (s === 'vorera' && v > 2.9) { bad = true; if (pol && this.dur > 1.1) { if (this.w) this.fault('vorera'); else if (v > 4.5 && !heat.chase) heat.t += D * .06; } }
     if (s === 'ronda') { bad = true; if (this.dur > 1) { if (!S.k.ronda) { S.k.ronda = 1; this.G.hint(t('rondaH'), 6); } if (pol) { if (this.w) this.fault('ronda'); else heat.t += D * .04; } this.rk = (this.rk || 0) + v * D; if (this.rk > 250) { this.rk = 0; this.G.earn(30); ui.pop(`${t('rondaP')} +${eur(30)}`, 'azul'); S.st.ronda = (S.st.ronda || 0) + 250; } } }
     if (pol && this.w && s === 'via' && k > lim * 1.5 + 9) { this.sp = (this.sp || 0) + D; if (this.sp > 1) this.fault('velocitat'); } else this.sp = 0;
     if (pol && v > 5) for (const r of C.sig.radars) { if (r.cd > 0) { r.cd -= D; continue; } if (Math.abs(r.x - P.x) > 16 || Math.abs(r.z - P.z) > 16) continue; if (k > r.lim + 7) { r.cd = 14; ui.flash(); this.G.snd.radar(); this.fault('radar', `${Math.round(k)} km/h`); } }
-    ui.via({ k: tag, lim, over: lim > 0 && k > lim * 1.15 + 3 && s !== 'mar', bad, eye: pol && this.w });
+    this.mal = bad; ui.via({ k: tag, lim, over: lim > 0 && k > lim * 1.15 + 3 && s !== 'mar', bad, eye: pol && this.w });
   }
   /** Adelantar rozando o por la derecha con la patrulla delante. */
   pass(c) { const { P, S, heat } = this.G; if (!S.k.pol || heat.g > 0 || !this.w || c.v < 2.5 || this.sup === 'bici') return; const lat = -(P.x - c.x) * Math.cos(c.a) + (P.z - c.z) * Math.sin(c.a); if (Math.abs(wrap(P.phi - c.a)) < 1 && (lat > 0 || Math.abs(lat) < c.hw + .8)) this.fault('avanc'); }
-  knocked() { const { S, heat } = this.G; if (!S.k.pol || heat.g > 0) return; if (this.w) this.fault('atropell'); else heat.t += .45; }
+  knocked() { const { S, heat } = this.G; if (!S.k.pol || heat.g > 0) return; if (this.w) this.fault('atropell'); else heat.t = heat.chase ? Math.min(5, heat.lv + .35) : heat.t + .5; }
   fault(k, extra = '') {
     const { S, ui, snd, heat, story } = this.G, [eu, h, cd] = FALTES[k]; if ((this.cd[k] || 0) > 0 || this.g > 0) return; this.cd[k] = cd; this.g = 2.2; S.st.falt = (S.st.falt || 0) + 1; const n = S.st['f_' + k] = (S.st['f_' + k] || 0) + 1;
-    if (heat.chase) { heat.t = Math.min(5, heat.lv + h * .7); heat.lv = Math.max(heat.lv, heat.t); ui.pop(t('f_' + k), 'rojo'); return; }
+    if (heat.chase) { heat.t = Math.min(5, heat.lv + h * .7); heat.lv = Math.max(heat.lv, heat.t); ui.pop(`★ ${t('f_' + k)}`, 'rojo'); return; }
     if (n === 1) { ui.ticket(t('warn'), t('f_' + k), t('w_' + k)); snd.whistle(); return; }        // la primera vez, solo aviso
     const v = Math.max(5, Math.round(Math.min(eu * (1 + Math.min(1, S.ses * .1)), S.eur * .07) * (story.h.pap ? PAY.papersCut : 1))); if (S.eur >= v) S.eur -= v; else S.eur = 0; S.st.mult = (S.st.mult || 0) + v; story.h.mu += v; if (n % 4 === 2) story.fine(0); heat.t = Math.min(1.05, heat.t + h); ui.ticket(t('fineT'), t('f_' + k) + (extra ? ` · ${extra}` : ''), '−' + eur(v)); snd.whistle();
   }

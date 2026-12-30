@@ -39,11 +39,12 @@ export const PAY = {
   first: 100,            // premio del primer derrape y del primer caballito
   order: 160, tipSec: 3, mission: 260,       // pedido, propina por segundo que sobra, otros trabajos
   caravana: 3000, papers: 2500, papersCut: .5,
-  escape: 200, escDia: 1500, bustCut: .2,      // escapar; la primera huida del día, además, es reto diario
+  escape: 200, escDia: 2000, escT: [20, 2.5],      // escapar, por estrella; la primera huida del día es reto diario; segundos sin que te cojan con una estrella y cada una más
+  bustCut: .15, bustMax: [250, 150],      // si te pillan: parte de lo que llevas encima, con tope fijo y por estrella
   event: 2000, daily: [1000, 2500, 5000, 7500, 10000, 25000, 50000], dailyVeh: { 4: 'gavina' },      // el cuarto día, patinete exclusivo; si ya lo tienes, el dinero
   level: 100,            // € por número de nivel al subir
   prova: 300,            // segundos de prueba de un patinete que aún no es tuyo, una al día
-  junts: 1.25, rang: [10000, 5000, 2500, 1000], graceSec: [45, 20, 10],      // segundos sin policía al empezar la 1.ª, 2.ª y siguientes sesiones
+  junts: 1.25, rang: [10000, 5000, 2500, 1000], graceSec: [10, 12, 8],      // segundos sin policía al empezar cada sesión; en la primera la trae el tutorial
 };
 
 // Lugares: destinos de entregas y de turistas, y rótulos del mapa. mir = mirador

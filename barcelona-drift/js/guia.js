@@ -18,10 +18,10 @@ export class Guia {
   L() {
     const G = this.G, { S, P, I, T, jobs, ev, prog, festa, week, goals } = G, m = I.touch, k = S.k, o = S.own[S.cur], rosa = t('gRosa'); return [
       ['up', () => { if (!o || o.try || form(o) > 2) return; const evo = S.eur >= evolveCost(S.cur, o), c = Math.min(...UPS.filter(u => (o[u] || 0) < 3).map(u => upCost(S.cur, o[u] || 0))); if (!evo && S.eur < c * (k.g ? 1.1 : 1)) return; const n = levels(o); return { a: t(evo ? 'gEvo' : 'gUp'), b: t(m ? 'gUpM' : 'gUpB'), go: 'garage', sel: m && !k.g ? '#bTaller' : '', ok: () => levels(S.own[S.cur]) > n, cd: 60 }; }],
-      ['job', () => { const j = [...jobs.L].sort((a, b) => D(a.x, a.z, P.x, P.z) - D(b.x, b.z, P.x, P.z))[0], n = S.st.jobs | 0; return j && { a: t('gJ_' + j.k), b: rosa, to: [j.x, j.z], n: '+' + eur(j.k === 'd' ? PAY.order : j.k === 'r' ? PAY.caravana : PAY.mission), val: () => jobs.L.includes(j), ok: () => (S.st.jobs | 0) > n, cd: 50 }; }],
+      ['job', () => { if (!jobs.L.length && !S.st.jobs && !jobs.cur) jobs.offer(); const j = [...jobs.L].sort((a, b) => D(a.x, a.z, P.x, P.z) - D(b.x, b.z, P.x, P.z))[0], n = S.st.jobs | 0; return j && { a: t('gJ_' + j.k), b: rosa, to: [j.x, j.z], n: '+' + eur(j.k === 'd' ? PAY.order : j.k === 'r' ? PAY.caravana : PAY.mission), val: () => jobs.L.includes(j), ok: () => (S.st.jobs | 0) > n, cd: 50 }; }],
       ['trick', () => k.trick ? null : { a: t('gTr'), b: t(m ? 'm9' : 't9'), ok: () => k.trick }],
       ['parc', () => { const p = G.parcs.prop(P); if (!p || Math.hypot(p.x - P.x, p.z - P.z) > 1500 && !G.parcs.cur) return; return { a: t('gPa', p.n), b: () => G.parcs.cur === p ? t('gPaB', G.parcs.n) : rosa, to: () => G.parcs.cur === p ? null : [p.x, p.z], p: () => G.parcs.cur === p ? G.parcs.n / 5 : 0, n: '+' + eur(1000), ok: () => S.pa >> p.i & 1, cd: 240 }; }],
-      ['pol', () => S.esd === dayNo() || !k.pol ? null : { a: t('gPol'), b: t('gPolB'), to: () => { let b = null, d = 260; for (const c of T.cars) if (c.k === 'poli' && c.x < 1e8) { const q = D(c.x, c.z, P.x, P.z); if (q < d) { d = q; b = [c.x, c.z]; } } return b; }, n: '+' + eur(PAY.escape + PAY.escDia), ok: () => S.esd === dayNo() }],
+      ['pol', () => S.esd === dayNo() || !k.pol ? null : { a: t('gPol'), b: t('gPolB'), to: () => { let b = null, d = 260; for (const c of T.cars) if ((c.k === 'poli' || c.k === 'gu') && c.x < 1e8) { const q = D(c.x, c.z, P.x, P.z); if (q < d) { d = q; b = [c.x, c.z]; } } return b; }, n: '+' + eur(PAY.escape + PAY.escDia), ok: () => S.esd === dayNo() }],
       ['mi', () => { const q = prog.active; if (!q) return; const p = q.k === 'zona' ? prog.B[q.z] : q.k === 'panot' ? prog.L[0] : q.k === 'job' ? jobs.L[0] : null; return { a: prog.mtxt(q), b: t('how_' + q.k), to: p ? [p.x, p.z] : null, p: () => q.p / q.v, n: '+' + eur(q.pay), ok: () => q.p >= q.v, val: () => prog.p.mi.L.includes(q), cd: 1 }; }],
       ['ev', () => ev.done || ev.run ? null : { a: ev.text(), b: () => ev.inZone() ? t('gEvZ') : rosa, to: () => ev.inZone() ? null : ev.spot(), p: () => ev.e.kind === 'd' ? ev.p / ev.e.goal : null, n: '+' + eur(PAY.event), ok: () => ev.done }],
       ['te', () => { const f = festa.L.filter(q => !festa.has(q.i)).sort((a, b) => D(a.x, a.z, P.x, P.z) - D(b.x, b.z, P.x, P.z))[0], n = festa.n; return f && { a: t('teG', festa.L.length, festa.cosa.toLowerCase()), b: rosa, to: [f.x, f.z], p: () => festa.n / festa.L.length, n: '+' + eur(PREMI[0]), ok: () => festa.n > n }; }],
@@ -32,19 +32,21 @@ export class Guia {
     ];
   }
   tria(tm) { let q = null; for (const [id, f] of this.L()) if (!(this.cd[id] > tm)) { const c = f(); if (c) { q = { id, ...c }; break; } } if (!q) for (const k in this.cd) delete this.cd[k]; return q; }
-  posa(c) { this.c = c; this.rt = 0; if (this.G.routeBy === 'guia') this.G.clearRoute(); }
+  posa(c) { this.c = c; this.rt = 0; if (c) { this.G.ui.nova(); this.G.snd.coin?.(1); } if (this.G.routeBy === 'guia') this.G.clearRoute(); }
   /** Otra propuesta. En el tutorial, saltarlo. */
   altra(tm) { if (!this.G.S.k.tut) return this.acaba(false); if (!this.c || this.fet > 0) return; this.cd[this.c.id] = tm + 90; this.posa(null); this.G.snd.click(); }
+  /** Cómo se llega: media vuelta, ya estás o la línea rosa. */
+  nav(d, dir, txt) { return dir != null && Math.abs(dir) > 2.1 && d > 20 ? t('gVolta') : d < 38 ? t('gCer') : txt || t('gRosa'); }
   toca(tm) { const c = this.c; if (c?.go) this.G.action(c.go); else this.altra(tm); }
   step(dt, tm) {
     const G = this.G, { S, P, ui, jobs, ev, I } = G; this.to = null; if (!S.k.tut) { ui.ma(''); const q = P.on && this.tut(dt); if (q) { ui.ma(!G.cav.on && !P.dr && q.sel); return ui.guia({ ...q, s: t('gPas', q.tut) }); } }
     if (this.fet > 0) { if ((this.fet -= dt) <= 0) this.posa(null); return; }
     const c = this.c; if (c?.ok()) { this.cd[c.id] = tm + (c.cd || 40); this.fet = 1.5; ui.ma(''); ui.guia({ a: typeof c.a === 'function' ? c.a() : c.a, b: any('yay', tm * 10 | 0), n: c.n, fet: 1, s: t('gOk'), p: 1 }); return; }
-    if (ui.jb) { const j = ui.jb, r = jobs.cur || ev.run; ui.ma(''); this.to = r?.to; return ui.guia({ s: j.b, a: j.a, b: '', n: j.t, p: j.heat, dir: j.dir, hurry: j.hurry, feina: 1 }); }
-    if (G.off()) { ui.ma(''); return ui.guia(null); } if (!P.on) { const v = G.veh(); this.to = v; return ui.guia({ s: t('gNow'), a: t('gPuja'), b: t(I.touch ? 'gPujaM' : 'gPujaB') }); }
+    if (ui.jb) { const j = ui.jb, r = jobs.cur || ev.run; ui.ma(''); this.to = r?.to; return ui.guia({ s: j.b ? `${t('gMis')} · ${j.b}` : t('gMis'), a: j.a, b: j.c || (j.h && j.heat < .45 && j.heat % .1 > .04 ? j.h : this.nav(j.d, j.dir)), n: j.t, p: j.heat, dir: j.dir, d: j.d, hurry: j.hurry, feina: 1 }); }
+    if (G.off()) { ui.ma(''); return ui.guia(null); } if (!P.on) { const v = G.veh(); this.to = v; return ui.guia({ s: t('gMis'), a: t('gPuja'), b: t(I.touch ? 'gPujaM' : 'gPujaB') }); }
     if (!c || c.val && !c.val()) { if ((this.w -= dt) > 0 && !c) return; this.w = .5; const q = this.tria(tm); if (!q) return ui.guia(null); this.posa(q); }
     else if (c.id !== 'up' && !(this.cd.up > tm) && (this.wu = (this.wu || 0) - dt) <= 0) { this.wu = 1; const u = this.L()[0][1](); if (u && !(c.p?.() > .3)) this.posa({ id: 'up', ...u }); }
     const q = this.c, to = typeof q.to === 'function' ? q.to() : q.to, own = !G.routeBy || G.routeBy === 'guia'; this.to = to; if (to && own && (this.rt -= dt) <= 0 && D(...to, P.x, P.z) > 25) { this.rt = typeof q.to === 'function' ? 5 : 1e9; G.route(...to); G.routeBy = 'guia'; } if (!to && G.routeBy === 'guia') G.clearRoute();
-    ui.ma(q.sel || ''); ui.guia({ s: to ? `${t('gNow')} · ${Math.round(D(...to, P.x, P.z))} m` : t('gNow'), a: q.a, b: typeof q.b === 'function' ? q.b() : q.b, n: q.n || '', p: q.p?.(), dir: to ? G.dir(to) : null, go: q.go, x: q.go ? '' : '↻' });
+    const d = to ? D(...to, P.x, P.z) : null, dir = to ? G.dir(to) : null, b = typeof q.b === 'function' ? q.b() : q.b; ui.ma(q.sel || ''); ui.guia({ s: t('gMis'), a: q.a, b: to && b === t('gRosa') ? this.nav(d, dir, b) : b, n: q.n || '', p: q.p?.(), dir, d, go: q.go, x: q.go ? '' : t('gOtra') });
   }
 }

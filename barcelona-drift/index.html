@@ -13,6 +13,7 @@
 <body class="carga">
 <canvas id="c" tabindex="0" aria-label="Barcelona Drift"></canvas>
 
+<div id="caza"></div>
 <div id="hud">
   <div id="izq">
     <button id="miniB" class="desnudo"><canvas id="mini" width="184" height="184"></canvas><kbd>M</kbd></button>
@@ -27,14 +28,15 @@
       <button id="bReset" data-k="R"><svg viewBox="0 0 24 24"><path d="M12 4V0L5.500 5.500 12 11V7a5.500 5.500 0 1 1-5.500 5.500H3.500A8.500 8.500 0 1 0 12 4z"/></svg></button>
       <button id="bPausa" data-k="Esc"><svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zm7.500 0H18v16h-4.500z"/></svg></button>
     </nav>
-    <div id="guia"><i id="gI"><svg viewBox="0 0 24 24"><path d="M12 2 21 21l-9-5-9 5z"/></svg><b></b></i><small></small><b id="gA"></b><span></span><em></em><i class="barra"><i></i></i><button id="gX"></button></div>
-    <div id="poli"><span id="estr"></span><i class="barra"><i></i></i><small></small></div>
+    <div id="guia"><div id="gC"><i id="gI"><svg viewBox="0 0 24 24"><path d="M12 2 21 21l-9-5-9 5z"/></svg><b></b></i><u id="gD"></u></div><small></small><b id="gA"></b><span></span><em></em><i class="barra"><i></i></i><button id="gX"></button></div>
+    <div id="poli"><b></b><span id="estr"></span><i class="barra"><i></i></i><small></small></div>
   </div>
   <div id="der">
     <div id="din">0 €</div>
-    <div id="niv"><b id="nivN">1</b><i class="barra"><i></i></i></div><div id="rush"></div><div id="prova"></div><div id="bat"></div>
+    <div id="niv"><b id="nivN">1</b><i class="barra"><i></i></i></div>
+    <div id="xips"><div id="rush"></div><div id="prova"></div><div id="bat"></div>
     <div id="evo"><img alt=""><i class="barra"><i></i></i><img alt=""></div>
-    <button id="reptes"><b></b><ul></ul></button>
+    <button id="reptes"><b></b><ul></ul></button></div>
   </div>
   <div id="combo"><b id="cEur"></b><span id="cMul"></span><i class="barra"><i></i></i><small id="cTxt"></small></div>
   <div id="risc"></div>
