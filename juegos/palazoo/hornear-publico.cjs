@@ -1,0 +1,6 @@
+/* Hace publico.webp (o caras.webp) con el navegador: node hornear-publico.cjs <retratos.js ya empaquetado con esbuild> <salida.webp> [caras] */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'); const [js, out, que] = process.argv.slice(2);
+(async () => {
+  const sv = http.createServer((q, r) => { const f = q.url === '/r.js' ? js : q.url === '/animales.json' ? path.join(__dirname, 'animales.json') : null; if (!f) { r.setHeader('content-type', 'text/html'); r.end('<!doctype html><script src="r.js"></script>'); } else { r.setHeader('content-type', f.endsWith('js') ? 'text/javascript' : 'application/json'); fs.createReadStream(f).pipe(r); } }).listen(0); await new Promise((r) => sv.on('listening', r));
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', (e) => console.error(e.message)); await p.goto(`http://localhost:${sv.address().port}/`); const u = await p.evaluate((q) => window[q || 'retratar'](), que); fs.writeFileSync(out, Buffer.from(u.split(',')[1], 'base64')); console.log(out, (fs.statSync(out).size / 1024 | 0) + ' KB'); await b.close(); sv.close();
+})();
