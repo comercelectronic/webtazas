@@ -1,0 +1,13 @@
+{
+    "platforms": {},
+    "advertisement": {
+        "interstitial": {
+            "placementFallback": "between_matches",
+            "placements": [{ "id": "between_matches" }]
+        },
+        "rewarded": {
+            "placementFallback": "double_coins",
+            "placements": [{ "id": "double_coins" }]
+        }
+    }
+}

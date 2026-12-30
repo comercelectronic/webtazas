@@ -1,0 +1,11 @@
+Recorded sound effects used in the Playgama build of Palazoo. All of them are CC0 1.0 (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+nota.mp3                 confirmation_001 from "Interface Sounds" by Kenney (www.kenney.nl)
+                         https://opengameart.org/content/interface-sounds
+pala, cristal, bombo,    wooden_01, glass_02, slam_02, metal_08 and spring_01 from "100 CC0 SFX" by rubberduck
+grave, muelle            https://opengameart.org/content/100-cc0-sfx
+ruido.mp3                noise_02 from "30 CC0 SFX loops" by rubberduck
+                         https://opengameart.org/content/30-cc0-sfx-loops
+
+They were trimmed, levelled and saved as MP3 for this game.

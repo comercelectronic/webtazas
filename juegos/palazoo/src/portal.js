@@ -1,7 +1,8 @@
-/* Dónde se está jugando: la web propia, una página de Claude o CrazyGames. Idioma, enlaces, anuncios y guardado de cada sitio. */
-const cg = () => (window.CrazyGames && window.CrazyGames.SDK) || null, wait = (p, ms) => Promise.race([p, new Promise((r, j) => setTimeout(() => j(new Error('tarda')), ms))]);
+/* Dónde se está jugando: la web propia, una página de Claude, CrazyGames o Playgama. Idioma, enlaces, anuncios y guardado de cada sitio. */
+import * as PU from './puente.js';
+const cg = () => (PU.hay ? PU.sdk() : window.CrazyGames && window.CrazyGames.SDK) || null, wait = (p, ms) => Promise.race([p, new Promise((r, j) => setTimeout(() => j(new Error('tarda')), ms))]);
 export const inFrame = !!(window.claude && window.claude.use) || /(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
-export const portal = { sdk: null, lang: '', name: '', pic: '', mute: false, chat: true, touch: null, video: !!document.querySelector('meta[name="palazoo:video"]'), board: null, api: inFrame ? '' : (document.querySelector('meta[name="palazoo:api"]') || {}).content || '' };
+export const portal = { sdk: null, playgama: PU.hay, /* sin servidores de fuera ni tecla Esc, que allí no se admiten */ sinRed: PU.hay, sinEsc: PU.hay, lang: PU.hay ? PU.idioma() : '', name: '', pic: '', mute: false, chat: true, touch: null, video: PU.hay ? PU.conPremio() : !!document.querySelector('meta[name="palazoo:video"]'), board: null, api: inFrame || PU.hay ? '' : (document.querySelector('meta[name="palazoo:api"]') || {}).content || '' };
 const quiet = (fn) => { try { const r = fn(); if (r && r.catch) r.catch(() => { /* da igual */ }); return r; } catch (e) { return undefined; } };
 /** Quién ha entrado en el portal: su nombre y su foto. */
 const perfil = (me) => { portal.name = me && me.username ? String(me.username) : ''; portal.pic = me && /^https:\/\//.test(me.profilePictureUrl) ? String(me.profilePictureUrl) : ''; };
@@ -15,6 +16,12 @@ export async function boot(onMute, onBoard, onUser) {
 }
 export const loaded = () => { if (portal.sdk) quiet(() => portal.sdk.game.loadingStop()); };
 let on = false; export function playing(v) { if (!portal.sdk || on === v) return; on = v; quiet(() => (v ? portal.sdk.game.gameplayStart() : portal.sdk.game.gameplayStop())); }
+/** Ha acabado un partido. Solo lo pide Playgama. */
+export const acaba = (gana) => { if (portal.sdk && portal.sdk.game.acaba) { on = false; quiet(() => portal.sdk.game.acaba(gana)); } };
+export const { alParar, progreso } = PU;
+/** La partida guardada en este navegador. En Playgama está prohibido: se usa solo su almacén. */
+export const lee = () => { if (PU.hay) return PU.lee(); try { return localStorage.getItem('palazoo') || ''; } catch (e) { return ''; } };
+export const pon = (t) => { if (PU.hay) return PU.pon(t); try { localStorage.setItem('palazoo', t); return localStorage.getItem('palazoo') === t; } catch (e) { return false; } };
 export const party = () => { if (portal.sdk) quiet(() => portal.sdk.game.happytime()); };
 /** Anuncio entre partidos. El portal decide si toca; el juego sigue pase lo que pase.
     on(true) al empezar y on(false) al acabar, aunque llegue cuando ya se está jugando. */
@@ -28,7 +35,7 @@ let inRoom = ''; export function room(code, free) { const g = portal.sdk && port
 /** Lo que trae el enlace con el que se ha entrado: a (ficha de un amigo), l (liga) y s (sala). */
 export function arrival() { const o = {}; for (const [, k, v] of (location.hash || '').matchAll(/[#&]([als])=([A-Za-z0-9_-]{4,400})/g)) o[k] = v; const g = portal.sdk && portal.sdk.game; if (g && g.getInviteParam) { const s = quiet(() => g.getInviteParam('s')); if (s) o.s = String(s); } if (location.hash) quiet(() => history.replaceState(null, '', location.pathname + location.search)); return o; }
 /** Enlace para compartir, o '' si aquí solo valen los códigos. En CrazyGames el enlace es solo para salas. */
-export async function link(o) { if (inFrame || !/^http/.test(location.protocol)) return ''; if (portal.sdk) { if (!o.s) return ''; try { return (await wait(Promise.resolve(portal.sdk.game.inviteLink({ s: o.s })), 3000)) || ''; } catch (e) { return ''; } } return `${location.origin}${location.pathname}#${Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`; }
+export async function link(o) { if (inFrame || PU.hay || !/^http/.test(location.protocol)) return ''; if (portal.sdk) { if (!o.s) return ''; try { return (await wait(Promise.resolve(portal.sdk.game.inviteLink({ s: o.s })), 3000)) || ''; } catch (e) { return ''; } } return `${location.origin}${location.pathname}#${Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`; }
 /** Comparte con la hoja del móvil o copia. Devuelve 'ok', 'copia', 'nada' (cancelado) o 'no'. */
 export async function send(text, touch) { if (touch && !inFrame && navigator.share) { try { await navigator.share({ text }); return 'ok'; } catch (e) { if (e && e.name === 'AbortError') return 'nada'; } } try { await navigator.clipboard.writeText(text); return 'copia'; } catch (e) { return 'no'; } }
 /** Avisa cuando alguien se une a un amigo desde el portal con el juego ya abierto. */

@@ -4,7 +4,7 @@
 import * as secp from '@noble/secp256k1';
 import { RELAYS } from './cita.js';
 import { persona } from './mundo.mjs';
-export const KIND = 30078; const TEMA = () => window.PZ_TEMA || 'palazoo-liga-1', VIDA = 60 * 864e2, te = new TextEncoder(), hex = (u) => [...u].map((v) => v.toString(16).padStart(2, '0')).join(''), bin = (h) => Uint8Array.from(h.match(/../g) || [], (v) => parseInt(v, 16)), urls = () => window.PZ_CITAS || RELAYS;
+export const KIND = 30078; const TEMA = () => window.PZ_TEMA || 'palazoo-liga-1', VIDA = 60 * 864e2, te = new TextEncoder(), hex = (u) => [...u].map((v) => v.toString(16).padStart(2, '0')).join(''), bin = (h) => Uint8Array.from(h.match(/../g) || [], (v) => parseInt(v, 16)), urls = () => (window.PUENTE ? [] /* Playgama no deja hablar con servidores de fuera */ : window.PZ_CITAS || RELAYS);
 /** Una clave nueva al azar. No dice nada de quien juega: solo sirve para cambiar o borrar su propia ficha. */
 export const clave = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 /** Abre cada servidor, hace algo con él y lo cierra. fn(s, fin) recibe el servidor abierto; m, lo que llega. */

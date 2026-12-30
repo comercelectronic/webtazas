@@ -6,7 +6,7 @@ export async function api(a, o = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error), { code: j.error }); return j;
 }
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
-export const canLive = () => (inFrame ? !!portal.board : typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function' && !!(window.crypto && crypto.subtle));
+export const canLive = () => (portal.sinRed ? false : inFrame ? !!portal.board : typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function' && !!(window.crypto && crypto.subtle));
 /** Espera a tener las direcciones del navegador: 1,6 s si ya hay una que sirva desde fuera de casa, y hasta 3,6 s si la red va lenta. Sin ella solo conectan dos en la misma wifi. */
 const gather = (pc) => new Promise((r) => { if (pc.iceGatheringState === 'complete') return r(); const t0 = performance.now(), fin = () => { clearInterval(t); r(); }, t = setInterval(() => { const s = performance.now() - t0; if (pc.iceGatheringState === 'complete' || s > 3600 || (s > 1600 && /typ (srflx|relay)/.test((pc.localDescription || {}).sdp || ''))) fin(); }, 60); });
 

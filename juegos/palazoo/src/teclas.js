@@ -13,8 +13,8 @@ const frase = (s) => s.replace(/\bW A S D\b|\bQ\b|\bY(?=:)/g, (m) => m.split(' '
 /** Los textos de un idioma con las letras de este teclado: mismas claves, y las funciones siguen siendo funciones. */
 export function conTeclas(o) { if (plano === 'qwerty') return o; if (typeof o === 'string') return frase(o); if (typeof o === 'function') return (...a) => { const r = o(...a); return typeof r === 'string' ? frase(r) : r; }; if (Array.isArray(o)) return o.map(conTeclas); if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, conTeclas(v)])); return o; }
 /** Averigua el teclado: por el idioma, luego preguntando al navegador y al final por lo que se pulsa. alCambiar se llama si cambia. */
-export function mira(alCambiar) {
-  const prueba = (p) => { if (pon(p)) alCambiar(); }; let seguro = false; pon(planoDe(navigator.language || ''));
+export function mira(alCambiar, idioma = '') {
+  const prueba = (p) => { if (pon(p)) alCambiar(); }; let seguro = false; pon(planoDe(idioma || navigator.language || ''));
   try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then((m) => { const q = (m.get('KeyQ') || '').toLowerCase(), y = (m.get('KeyY') || '').toLowerCase(); if (!q) return; seguro = true; prueba(q === 'a' ? 'azerty' : y === 'z' ? 'qwertz' : 'qwerty'); }).catch(() => {}); } catch (e) { /* dentro del portal puede no dejar: se mira lo que se pulsa */ }
   addEventListener('keydown', (e) => { if (seguro || e.ctrlKey || e.altKey || e.metaKey) return; const r = planoPor(e.code, e.key); if (!r) return; if (r === 'noazerty') { if (plano === 'azerty') prueba('qwerty'); } else if (r === 'noqwertz') { if (plano === 'qwertz') prueba('qwerty'); } else prueba(r); }, true);
 }
