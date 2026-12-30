@@ -135,7 +135,9 @@ def funda(u, donde):
 
 # --- mesa y luz
 def mantel(claro, fuerte):
-    m, p, n, l = material('mantel', Roughness=.95, Sheen_Weight=.18, Sheen_Roughness=.5); p.inputs['Specular IOR Level'].default_value = .2; t = foto(n, f'{MAT}/vichy.jpg', True); x = n.new('ShaderNodeMix'); x.data_type = 'RGBA'; a, b = lineal(claro), lineal(fuerte); x.inputs[6].default_value = (*(a * .5 + .43), 1); x.inputs[7].default_value = (*(b * .96), 1); l.new(t.outputs['Color'], x.inputs[0]); l.new(x.outputs[2], p.inputs['Base Color'])
+    m, p, n, l = material('mantel', Roughness=.95, Sheen_Weight=.18, Sheen_Roughness=.5); p.inputs['Specular IOR Level'].default_value = .2; t = foto(n, f'{MAT}/vichy.jpg', True); x = n.new('ShaderNodeMix'); x.data_type = 'RGBA'; a, b = lineal(claro), lineal(fuerte); x.inputs[6].default_value = (*(a * .5 + .43), 1); x.inputs[7].default_value = (*(b * .96), 1); l.new(t.outputs['Color'], x.inputs[0])
+    # Balance de blancos: la luz que rebota del mantel a la loza va casi sin color, para que la taza se vea blanca, como es. En los reflejos, el mantel sigue con sus colores.
+    g = n.new('ShaderNodeHueSaturation'); g.inputs['Saturation'].default_value = float(os.environ.get('REBOTE', .15)); lp = n.new('ShaderNodeLightPath'); y = n.new('ShaderNodeMix'); y.data_type = 'RGBA'; l.new(x.outputs[2], g.inputs['Color']); l.new(lp.outputs['Is Diffuse Ray'], y.inputs[0]); l.new(x.outputs[2], y.inputs[6]); l.new(g.outputs[0], y.inputs[7]); l.new(y.outputs[2], p.inputs['Base Color'])
     nm = n.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.3; l.new(foto(n, f'{MAT}/vichy-normal.jpg', True).outputs['Color'], nm.inputs['Color']); l.new(nm.outputs[0], p.inputs['Normal'])
     N, LADO, CUADRO = 900, 220, 4.6; q = np.linspace(-LADO / 2, LADO / 2, N); X, Y = np.meshgrid(q, q); r = np.hypot(X, Y); k = np.clip((r - 9) / 14, 0, 1); k = k * k * (3 - 2 * k); s = np.sin
     Z = k * (.16 * s(X * .17 + Y * .1) + .11 * s(Y * .24 - X * .07 + 1.7) + .06 * s(X * .55 + Y * .36) + .05 * s(Y * .7 - X * .28 + .6)); pl = lambda d: .16 * np.exp(-(d / .55) ** 2) - .05 * np.exp(-(d / 1.7) ** 2)   # y las dos dobleces de haber estado en el cajón
