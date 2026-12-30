@@ -37,16 +37,17 @@ export class Guia {
   tria(tm) { let q = null; for (const [id, f] of this.L()) if (!(this.cd[id] > tm)) { const c = f(); if (c) { q = { id, ...c }; break; } } if (!q) for (const k in this.cd) delete this.cd[k]; return q; }
   posa(c) { this.c = c; this.rt = 0; if (c) { this.G.ui.nova(); this.G.snd.coin?.(1); } if (this.G.routeBy === 'guia') this.G.clearRoute(); }
   /** Otra propuesta. En el tutorial, saltarlo. */
-  altra(tm) { if (!this.G.S.k.tut) return this.acaba(false); if (!this.c || this.fet > 0) return; this.cd[this.c.id] = tm + 90; this.posa(null); this.G.snd.click(); }
+  altra(tm) { if (!this.G.S.k.tut) return this.acaba(false); if (this.am) { this.am = 0; this.G.snd.click(); return this.G.deixa(); } if (!this.c || this.fet > 0) return; this.cd[this.c.id] = tm + 90; this.posa(null); this.G.snd.click(); }
   /** Cómo se llega: media vuelta, ya estás o la línea rosa. */
   nav(d, dir, txt) { return dir != null && Math.abs(dir) > 2.1 && d > 20 ? t('gVolta') : d < 38 ? t('gCer') : txt || t('gRosa'); }
-  toca(tm) { const c = this.c; if (c?.go) this.G.action(c.go); else this.altra(tm); }
+  toca(tm) { const c = this.c; if (!this.am && c?.go) this.G.action(c.go); else this.altra(tm); }
   step(dt, tm) {
     const G = this.G, { S, P, ui, jobs, ev, I } = G; this.to = null; if (!S.k.tut) { ui.ma(''); const q = P.on && this.tut(dt); if (q) { ui.ma(!G.cav.on && !P.dr && q.sel); return ui.guia({ ...q, s: t('gPas', q.tut) }); } }
     if (this.fet > 0) { if ((this.fet -= dt) <= 0) this.posa(null); return; }
     const c = this.c; if (c?.ok()) { this.cd[c.id] = tm + (c.cd || 40); this.fet = 1.5; ui.ma(''); ui.guia({ a: typeof c.a === 'function' ? c.a() : c.a, b: any('yay', tm * 10 | 0), n: c.n, fet: 1, s: t('gOk'), p: 1 }); return; }
     if (ui.jb) { const j = ui.jb, r = jobs.cur || ev.run; ui.ma(''); this.to = r?.to; return ui.guia({ s: j.b ? `${t('gMis')} · ${j.b}` : t('gMis'), a: j.a, b: j.c || (j.h && j.heat < .45 && j.heat % .1 > .04 ? j.h : this.nav(j.d, j.dir)), n: j.t, p: j.heat, dir: j.dir, d: j.d, hurry: j.hurry, feina: 1 }); }
     if (G.off()) { ui.ma(''); return ui.guia(null); } if (!P.on) { const v = G.veh(); this.to = v; return ui.guia({ s: t('gMis'), a: t('gPuja'), b: t(I.touch ? 'gPujaM' : 'gPujaB') }); }
+    const am = G.amic(dt); this.am = am ? 1 : 0; if (am) { const d = D(...am.to, P.x, P.z), dir = G.dir(am.to); this.to = am.to; ui.ma(''); return ui.guia({ s: t('segT'), a: t('segA', am.n), b: this.nav(d, dir), dir, d, x: t('segX') }); }
     if (!c || c.val && !c.val()) { if ((this.w -= dt) > 0 && !c) return; this.w = .5; const q = this.tria(tm); if (!q) return ui.guia(null); this.posa(q); }
     else if (c.id !== 'up' && !(this.cd.up > tm) && (this.wu = (this.wu || 0) - dt) <= 0) { this.wu = 1; const u = this.L()[0][1](); if (u && !(c.p?.() > .3)) this.posa({ id: 'up', ...u }); }
     const q = this.c, to = typeof q.to === 'function' ? q.to() : q.to, own = !G.routeBy || G.routeBy === 'guia'; this.to = to; if (to && own && (this.rt -= dt) <= 0 && D(...to, P.x, P.z) > 25) { this.rt = typeof q.to === 'function' ? 5 : 1e9; G.route(...to); G.routeBy = 'guia'; } if (!to && G.routeBy === 'guia') G.clearRoute();

@@ -12,7 +12,7 @@ export const TIERS = [2500, 5000, 10000], WDEF = { n: -1, p: 0, t: 0, got: [], e
 export const weekNo = (d = dayNo()) => Math.floor((d - 4) / 7), weekOf = n => WEEKS[((n - 2973) % WEEKS.length + WEEKS.length) % WEEKS.length];
 export class Week {
   constructor(G) { this.G = G; const S = G.S; this.s = S.wk = { ...WDEF, ...(S.wk || {}) }; this.refresh(); }
-  refresh() { const n = weekNo(); if (this.s.n !== n) { if (this.s.n >= 0 && this.s.e > 0) this.s.last = { n: this.s.n, e: this.s.e }; this.s.n = n; this.s.p = 0; this.s.t = 0; this.s.e = 0; } this.e = weekOf(n); }
+  refresh() { const n = weekNo(); if (this.s.n !== n) { if (this.s.n >= 0 && this.s.e > 0) this.s.last = { n: this.s.n, e: this.s.e, b: this.s.b || 0 }; this.s.n = n; this.s.p = 0; this.s.t = 0; this.s.e = 0; this.s.b = 0; } this.e = weekOf(n); }
   get left() { const d = new Date(); return (7 - ((dayNo(d) - 4) % 7)) * 86400 - (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()); }
   get frac() { return Math.min(1, this.s.p / this.e.goal); }
   get name() { return t('w_' + this.e.k); }
@@ -21,6 +21,8 @@ export class Week {
   leftTxt() { const s = this.left, d = s / 86400 | 0, h = (s / 3600 | 0) % 24; return d ? `${d} d ${h} h` : `${h} h ${(s / 60 | 0) % 60} min`; }
   /** Euros ganados en la calle esta semana: son los que cuentan en la clasificación de la colla. */
   money(v) { this.s.e = (this.s.e || 0) + v; }
+  /** El mejor caballito de la semana, en segundos: es el del tablero Top Wheelie. */
+  whee(s) { if (s > (this.s.b || 0)) this.s.b = Math.round(s * 10) / 10; }
   mult(k) { return this.e.k === k ? 1.25 : 1; }
   /** Suma a la semana. Tres premios por el camino; el último trae la pintura. */
   add(k, v) {

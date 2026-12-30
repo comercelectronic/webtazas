@@ -1,5 +1,5 @@
-// La gente que rueda contigo: jugadores de verdad (llegan por xarxa.js) y, cuando no hay bastantes, la colla que pone el juego.
-// La colla se distingue siempre: etiqueta lila y sin punto verde. Nunca se hace pasar por nadie real.
+// La gente que rueda por la ciudad: jugadores de verdad (llegan por xarxa.js) y repartidores que pone el juego para que las calles no estén vacías.
+// Los repartidores son parte del decorado: sin nombre, sin gestos, fuera del mapa y de los rankings. Solo un jugador real lleva nombre encima.
 import * as THREE from 'three';
 import { VEH, PAINTS } from './datos.js';
 import { RARE } from './progres.js';
@@ -8,7 +8,7 @@ import { poseGeo } from './vida.js';
 import { CHARS, toon, outlineMat } from './gente.js';
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; };
 export const EMO = ['👋', '😂', '🔥', '👏', '😱', '❤️', '🤘', '🛴'];
-const NOMS = ['Laia', 'Pau', 'Nour', 'Biel', 'Aya', 'Marc', 'Ona', 'Izan', 'Júlia', 'Omar', 'Mei', 'Arnau', 'Irene', 'Yusuf'], PNJ = [['gat', 1, 0, 'julia'], ['gat', 2, 3, 'samir'], ['cotorra', 1, 0, 'vera'], ['colom', 1, 5, 'nil'], ['tauro', 1, 0, 'samir'], ['cotorra', 2, 0, 'julia'], ['gat', 3, 0, 'vera'], ['senglar', 1, 0, 'nil'], ['gat', 1, 8, 'samir'], ['tauro', 2, 0, 'vera'], ['senglar', 2, 0, 'julia'], ['gat', 2, 6, 'nil'], ['colom', 1, 0, 'vera'], ['colom', 2, 4, 'samir']];
+const PNJ = [['gat', 1, 0, 'julia'], ['colom', 1, 0, 'samir'], ['gat', 1, 0, 'nil'], ['gat', 1, 0, 'vera'], ['colom', 1, 0, 'nil'], ['gat', 1, 0, 'samir'], ['colom', 1, 0, 'julia'], ['gat', 1, 0, 'vera']];      // el patinete de serie y la mochila de la empresa: se ve que están currando
 // ---------- modelo ligero: patinete y piloto fundidos en una sola malla de color por vértice ----------
 const GEO = {}, C0 = new THREE.Color(), V = new THREE.Vector3(), Nn = new THREE.Matrix3();
 export function lite(id, f, col = 0, ch = 'nil') {
@@ -36,32 +36,24 @@ class Avatar {
   hide() { this.g.visible = this.s.visible = false; this.k = null; this.who = null; }
   look(j) { const k = j.lk.join(); if (this.k === k) return; if (!hasBeast(j.lk[0])) { need(j.lk[0]).catch(() => { }); if (this.k) return; } const lk = hasBeast(j.lk[0]) ? j.lk : [algun(), 1, j.lk[2], j.lk[3]], g = lite(...lk), [y, z] = g.userData.rear; this.k = lk === j.lk ? k : 'x'; this.m.geometry = g; if (this.o) this.o.geometry = g; this.t.position.set(0, y, z); this.m.position.set(0, -y, -z); this.o?.position.set(0, -y, -z); }
   put(j, y, cam, sl) {
-    this.look(j); const g = this.g, d = Math.hypot(j.x - cam.x, j.z - cam.z); g.visible = d > 2.4 || j.real; g.position.set(j.x, y + (j.up || 0), j.z); g.rotation.set(sl || 0, j.a, -(j.l || 0)); this.t.rotation.x = -(j.wh || 0); this.s.visible = !Avatar.mut && d < 95 && d > 2.4; if (this.s.visible) { const m = tag(j.n, j.real); if (this.s.material.map !== m) { this.s.material.map = m; this.s.material.needsUpdate = true; } const q = clamp(d * .030, .20, 1.3); this.s.scale.set(q * m.userData.a, q, 1); this.s.position.set(j.x, g.position.y + 2.02 + (j.wh || 0) * .35, j.z); this.s.material.opacity = clamp((95 - d) / 25, 0, 1); }
+    this.look(j); const g = this.g, d = Math.hypot(j.x - cam.x, j.z - cam.z); g.visible = d > 2.4 || j.real; g.position.set(j.x, y + (j.up || 0), j.z); g.rotation.set(sl || 0, j.a, -(j.l || 0)); this.t.rotation.x = -(j.wh || 0); this.s.visible = !!j.real && !Avatar.mut && d < 95 && d > 2.4; if (this.s.visible) { const m = tag(j.n, j.real); if (this.s.material.map !== m) { this.s.material.map = m; this.s.material.needsUpdate = true; } const q = clamp(d * .040, .24, 2); this.s.scale.set(q * m.userData.a, q, 1); this.s.position.set(j.x, g.position.y + 2.02 + (j.wh || 0) * .35, j.z); this.s.material.opacity = clamp((95 - d) / 25, 0, 1); }
   }
 }
-// ---------- la colla ----------
+// ---------- jugadores y repartidores ----------
 export class Colla {
-  constructor(G, q, ring) { this.PNJ = NOMS.map((n, i) => ({ n, lk: PNJ[i] })); this.G = G; this.q = q; this.ring = ring; this.max = [10, 16, 20][q]; this.nb = [6, 10, 14][q]; this.A = Array.from({ length: this.max }, () => new Avatar(G.scene, q)); this.B = Array.from({ length: this.nb }, (_, i) => ({ id: 'b' + i, n: NOMS[i], lk: PNJ[i], x: 1e9, z: 0, a: 0, v: 0, wh: 0, w: 0, l: 0, t: i * 1.7, ph: i / this.nb * TAU, em: 4 + i * 3, pl: i < 3 })); this.rt = 0; this.near = []; this.real = 0; this.slow = 0; }
-  /** Va cargando los demás patinetes cuando la partida ya está en marcha: no cuentan para empezar a jugar. */
-  warm(t) { if (this.wm || t < 25) return; this.wm = 1; const L = this.q ? ['cotorra', 'tauro', 'senglar'] : ['cotorra']; (async () => { for (const id of L) { try { await need(id); } catch { return; } await new Promise(r => setTimeout(r, 2500)); } })(); }
+  constructor(G, q) { this.G = G; this.q = q; this.max = [10, 16, 20][q]; this.nb = [4, 6, 8][q]; this.A = Array.from({ length: this.max }, () => new Avatar(G.scene, q)); this.B = Array.from({ length: this.nb }, (_, i) => ({ id: 'b' + i, n: '', lk: PNJ[i % PNJ.length], x: 1e9, z: 0, a: 0, v: 0, wh: 0, l: 0 })); this.rt = 0; this.near = []; this.real = 0; this.slow = 0; }
   route(b) { const { C, P } = this.G, q = this.G.road(P.x, P.z, 45, 170); if (!q) return; const e = this.G.road(q.x, q.z, 300, 700); if (!e) return; const p = C.route(q.x, q.z, e.x, e.z); if (!p || p.length < 2) return; b.p = p; b.i = 0; b.s = 0; [b.x, b.z] = p[0]; b.a = Math.atan2(p[1][0] - p[0][0], p[1][1] - p[0][1]); b.v = 9; b.vm = 9.5 + Math.random() * 4.5; }
   drive(b, dt, tm) {
-    const { P, T, C } = this.G, R = this.ring, dR = Math.hypot(P.x - R[0], P.z - R[1]);
-    if (b.pl && dR < 230) { const r = 6.2 + +b.id[1] * 1.7; b.ph += dt * .52; b.x = R[0] + Math.sin(b.ph) * r; b.z = R[1] + Math.cos(b.ph) * r; b.a = b.ph + Math.PI / 2; b.v = Math.max(3.4, r * .52); b.l = -.16; b.p = null; }      // en la plaza dan vueltas a la estrella
-    else {
+    const { P, T } = this.G; {
       b.l = 0; if (!b.p || Math.hypot(b.x - P.x, b.z - P.z) > 260 || b.i >= b.p.length - 1) { b.p = null; b.x = 1e9; if (this.rt <= 0) { this.rt = .9; this.route(b); } return; }
       let v = b.vm; const fx = Math.sin(b.a), fz = Math.cos(b.a); for (const c of T.cars) { const dx = c.x - b.x, dz = c.z - b.z; if (Math.abs(dx) > 11 || Math.abs(dz) > 11) continue; const f = dx * fx + dz * fz; if (f > 0 && f < 9 && Math.abs(dx * fz - dz * fx) < 1.4) v = Math.min(v, Math.max(0, c.v)); } b.v += clamp(v - b.v, -9 * dt, 5 * dt); b.s += b.v * dt; let a = b.p[b.i], e = b.p[b.i + 1], l = Math.hypot(e[0] - a[0], e[1] - a[1]); while (b.s > l) { b.s -= l; if (++b.i >= b.p.length - 1) return; a = b.p[b.i]; e = b.p[b.i + 1]; l = Math.hypot(e[0] - a[0], e[1] - a[1]) || .01; }
       const an = Math.atan2(e[0] - a[0], e[1] - a[1]), k = b.s / l, tx = a[0] + (e[0] - a[0]) * k - Math.cos(an) * 1.9, tz = a[1] + (e[1] - a[1]) * k + Math.sin(an) * 1.9, u = Math.min(1, dt * 5); if (Math.hypot(tx - b.x, tz - b.z) > 9) { b.x = tx; b.z = tz; } else { b.x += (tx - b.x) * u; b.z += (tz - b.z) * u; } const da = wrap(an - b.a); b.a += da * Math.min(1, dt * 6); b.l = clamp(-da * .5, -.4, .4);
     }
-    b.t -= dt; const me = this.G.whee(); if (b.t <= 0) { b.on = !b.on; b.t = b.on ? 2.5 + Math.random() * 5 : 2 + Math.random() * 5; } const dP = Math.hypot(b.x - P.x, b.z - P.z); if (me && dP < 16) { b.on = true; b.t = Math.max(b.t, 1); } b.wh += ((b.on && b.v > 3 ? .72 + Math.sin(tm * 3 + b.ph * 5) * .12 : 0) - b.wh) * Math.min(1, dt * 5);      // si haces un caballito cerca, se apuntan
-    b.em -= dt; if (b.em <= 0) { b.em = 9 + Math.random() * 14; if (dP < 26) this.G.emote(b, Math.random() < .5 ? 0 : 2 + (Math.random() * 3 | 0)); }
   }
-  /** Contestan a tu bocina o a tu gesto. */
-  hola() { for (const b of this.B) if (Math.hypot(b.x - this.G.P.x, b.z - this.G.P.z) < 28) b.em = Math.min(b.em, .3 + Math.random() * .9); }
-  /** ¿Hay alguien haciendo caballitos contigo? */
-  junts() { return this.near.some(j => (j.wh > .3 || j.dr) && Math.hypot(j.x - this.G.P.x, j.z - this.G.P.z) < 17); }
+  /** ¿Hay otro jugador haciendo caballitos contigo? */
+  junts() { return this.near.some(j => j.real && (j.wh > .3 || j.dr) && Math.hypot(j.x - this.G.P.x, j.z - this.G.P.z) < 17); }
   step(dt, tm, J, hid, mut) {
-    Avatar.mut = mut;     const { P, cam } = this.G; this.rt -= dt; const R = J.filter(j => j.x < 1e8 && Math.hypot(j.x - P.x, j.z - P.z) < 400), nR = R.filter(j => Math.hypot(j.x - P.x, j.z - P.z) < 200).length, nb = Math.max(0, this.nb - nR); this.real = nR;      // cuantos más jugadores reales, menos colla
+    Avatar.mut = mut;     const { P, cam } = this.G; this.rt -= dt; const R = J.filter(j => j.x < 1e8 && Math.hypot(j.x - P.x, j.z - P.z) < 400), nR = R.filter(j => Math.hypot(j.x - P.x, j.z - P.z) < 200).length, nb = Math.max(0, this.nb - nR); this.real = nR;      // cuantos más jugadores reales, menos repartidores
     const L = [...R]; this.B.forEach((b, i) => { if (i >= nb) { b.x = 1e9; b.p = null; return; } this.drive(b, dt, tm); if (b.x < 1e8) L.push(b); }); for (const j of L) j.d = Math.hypot(j.x - P.x, j.z - P.z) - (j.real ? 40 : 0); L.sort((a, b) => a.d - b.d); this.near = hid ? [] : L.slice(0, this.max);
     const N = new Set(this.near); for (const a of this.A) if (a.who && !N.has(a.who)) a.hide(); let nou = 0; for (const j of this.near) { let a = this.A.find(a => a.who === j); if (!a) { if (nou++) continue; a = this.A.find(a => !a.who); if (!a) continue; a.who = j; } const h = this.G.ground, e = .55, s = Math.sin(j.a), c = Math.cos(j.a), y = h(j.x, j.z), up = Math.atan2(h(j.x + s * e, j.z + c * e) - h(j.x - s * e, j.z - c * e), 2 * e); j.my = y + (j.up || 0) + .2; a.put(j, y, cam.position, j.up > .3 ? 0 : -up); }
   }

@@ -1,6 +1,9 @@
 // Vehículos, economía, zonas, trabajos y eventos. Todo lo que se ajusta para equilibrar el juego está aquí.
 export const LAT = 41.402, LON = 2.155, KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 111132;
 export const ll = (lon, lat) => [(lon - LON) * KX, (LAT - lat) * KY];
+export const ESTRELLA = [1255, 1665], INICI = [1263, 1677], MIRA = [1241, 1642];       // centro de la estrella, dónde apareces y hacia dónde miras
+/** ¿Está en el pasillo de salida? 85 m en línea recta desde donde apareces: ahí no se pone ni público ni peatones. */
+export const sortida = (x, z, m = 0) => { const dx = MIRA[0] - INICI[0], dz = MIRA[1] - INICI[1], l = Math.hypot(dx, dz), f = ((x - INICI[0]) * dx + (z - INICI[1]) * dz) / l, r = ((x - INICI[0]) * dz - (z - INICI[1]) * dx) / l; return f > -8 && f < 85 && Math.abs(r) < 9 + m; };
 
 // Los siete tipos de patinete (la gaviota no se vende: se gana el cuarto día). v = velocidad punta (m/s), a = aceleración, g = giro, d = facilidad de derrape, m = peso (empujones), j = salto, w = velocidad en el agua
 export const VEH = {
