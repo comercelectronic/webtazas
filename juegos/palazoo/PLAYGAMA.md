@@ -20,6 +20,15 @@ Paquete: `npm run build && node empaquetar-playgama.mjs <carpeta vacía>`, y se 
 
 Su herramienta de pruebas, en modo agente: 59 de 59 (30 de diciembre de 2026). Fue en un navegador sin tarjeta gráfica, con los archivos servidos en local y anuncios simulados. Falta probarlo en un móvil de verdad.
 
+## Segunda versión: lo que salió en dos horas de prueba (30 de diciembre)
+
+- **Teclado tras un anuncio.** Al cerrarlo, el juego recupera el teclado e insiste tres segundos. Si el portal no lo suelta, el partido se queda en pausa. Espacio, flechas y Av Pág nunca mueven la página del portal (`src/mandos.js`).
+- **Monedas x2.** El botón sale en la primera pantalla del resumen, sobre Reclamar, y sigue ahí después (`#eJa`).
+- **Puntos sin fin.** Venían de aparatos lentos: el juego iba a cámara lenta. Ahora sigue el reloj. Si nadie toca la bola, los que lleva el ordenador se cansan entre los 7 y los 16 segundos; en cualquier peloteo largo, entre los 28 y los 50 (`SOLO` y `LARGO` en `src/sim.mjs`). La bola bomba enseña la cuenta atrás.
+- **Anuncios entre partidos.** Ninguno antes del primero de la visita, nunca en dos partidos seguidos y ninguno tras un vídeo voluntario. Cada cuánto sale lo decide Bridge. La medida de Playgama (0,71) coincide con anuncios por visita (17 en 24), no por partido: vigilarla al publicar.
+- **Reiniciar partido** en la pausa. En la Liga cuenta como derrota y lo avisa. No sale en la Copa, en línea ni en el tutorial.
+- **Textos cortados.** Revisadas unas 40 pantallas en nueve tamaños (de 320×568 a 1280×720) y tres idiomas. Lo que no cabe se desplaza, y una flecha lo avisa (`masAbajo` en `src/main.js`).
+
 ## Dudas para su revisión
 
 - **3.3.2, música**: las canciones van en MP3, pero se hicieron con un programa propio (`musica/canciones.py`). Pueden considerarla música hecha por código.

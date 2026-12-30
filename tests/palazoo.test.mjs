@@ -638,3 +638,17 @@ test('primer partido: quien no ha jugado nunca casi no lo puede perder, y con la
   assert.ok(G.levelOf(2 * G.earn(true, {})) < 3 && G.levelOf(G.earn(true, { hits: 5 }) + G.earn(true, { hits: 5 })) >= 3, 'dos victorias, primera evolución'); assert.deepEqual(G.result(20, false, { mine: 0, theirs: 5 }), { cup: 20, d: 0, up: 0 }, 'en Barrio no se pierden trofeos'); assert.ok(G.result(180, false).d < 0);
 });
 test('elegir personaje después del primer partido no pierde la experiencia ganada', () => { const xp = { zorro: 48, gorila: 24 }; Q.pasa(xp, 'zorro', 'rana'); assert.deepEqual(xp, { zorro: 0, gorila: 24, rana: 48 }); Q.pasa(xp, 'rana', 'rana'); assert.equal(xp.rana, 48); });
+test('ningún punto es eterno: si la persona no toca la bola, el ordenador falla antes de 25 segundos, y con la bola bomba también', () => {
+  for (const [mut, seed] of [['', 5], ['bomb', 6], ['', 7], ['bomb', 8]]) {
+    const m = new S.Match({ cast: FOUR, rng: seeded(seed), rule: { type: 'points', to: 4 }, mut, items: [] }), bots = m.men.map((b) => (b.id ? new Bot(b.id, b.team ? .4 : .7, seeded(seed + b.id)) : null)); let t = 0, ini = 0, peor = 0, n = 0;
+    while (m.phase !== 'end' && t < 400) { const f = m.phase; m.step(H, m.men.map((b, k) => (k ? bots[k].think(m, H) : { mx: 0, mz: 0, hit: m.phase === 'serve' && m.serverId === 0 && Math.floor(t * 1.6) % 2 === 0 }))); t += H; if (f !== 'play' && m.phase === 'play') ini = t; if (m.phase === 'play') peor = Math.max(peor, t - ini); for (const e of m.events.splice(0)) if (e.type === 'point') n++; }
+    assert.equal(m.phase, 'end', `${mut || 'normal'} no acaba en ${t.toFixed(0)} s`); assert.ok(n >= 4); assert.ok(peor < 25, `un punto ha durado ${peor.toFixed(1)} s`);
+  }
+});
+test('el cansancio va con el reloj de verdad: en un aparato lento, que juega a cámara lenta, llega en los mismos segundos', () => {
+  const [a, b] = [1, 4].map((ritmo) => { const m = live(); m.ritmo = ritmo; for (let i = 0; i < 12 * 120 / ritmo; i++) { m.ball.p = [0, 4, 0]; m.ball.v = [0, 0, 0]; m.hitAt = m.t; m.step(H, []); } return m.cans; }); assert.ok(a > .4 && a < .7); assert.ok(Math.abs(a - b) < .02);
+  const m = live(); for (let i = 0; i < 3 * 120; i++) { m.ball.p = [0, 4, 0]; m.ball.v = [0, 0, 0]; m.hitAt = m.t; m.step(H, []); } assert.equal(m.cans, 0); /* un punto normal ni se entera */
+});
+test('si solo hay personas y el peloteo no acaba, la bola se enciende, avisa y explota', () => {
+  const m = live(); m.ritmo = 4; let av = 0, bum = 0, t = 0; while (m.phase === 'play' && t < 100) { m.ball.p = [0, 4, 3]; m.ball.v = [0, 0, 0]; m.hitAt = m.t; m.step(H, []); t += H * 4; for (const e of m.events.splice(0)) { if (e.type === 'mecha') av = t; if (e.type === 'boom') bum = t; } } assert.ok(av > S.FIN - 1 && av < S.FIN + 1); assert.ok(bum - av > S.MECHA - 1 && bum - av < S.MECHA + 1); assert.deepEqual(m.pts, [0, 1]);
+});

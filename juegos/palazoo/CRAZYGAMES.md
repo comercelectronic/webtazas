@@ -174,3 +174,5 @@ Sale del embudo del primer día. Solo se puede pulsar Restart Basic Launch una v
 - Al perder un punto, en los primeros partidos, se dice por qué y qué hacer.
 
 Con jugadores simulados, el primer partido empieza a los 0,4 minutos (antes, entre 1,3 y 2) y la primera evolución llega hacia los 3 (antes, 5,4). Una persona torpe gana el primer partido el 89 % de las veces (antes, el 73 %) y el tercero, el 88 % (antes, el 57 %). Son simulaciones: lo que cuenta es el panel.
+
+Lleva también los arreglos de la prueba de Playgama (30 de diciembre): puntos que no se eternizan en aparatos lentos, Reiniciar partido, monedas x2 a la vista, y pantallas sin textos cortados ni solapados. Ver `PLAYGAMA.md`.
