@@ -9,9 +9,12 @@ export class Guia {
   constructor(G) { this.G = G; this.c = null; this.cd = {}; this.fet = 0; this.w = 0; this.rt = 0; this.pas = 0; }
   // ---------- los tres primeros pasos ----------
   tut(dt) {
-    const { S, I, cav } = this.G, k = S.k, m = I.touch; if (k.w && k.w1 && k.d1) { this.acaba(true); return null; } if (k.w) this.pas += dt;
-    const n = !k.w ? 1 : cav.on ? 2 : !k.w1 && (k.d1 || this.pas % 46 < 28) ? 2 : 3; if (cav.on) return { tut: n, a: t('g2h'), b: t(m ? 'g2hm' : 'g2hb') };
-    return { tut: n, a: t('g' + n), b: t('g' + n + (m ? 'm' : 'b')), x: t('gSkip'), sel: m ? ['#tG', '#tW', '#tD'][n - 1] : '', n: n > 1 ? '+' + eur(PAY.first) : '' };
+    const { S, P, I, cav, der } = this.G, k = S.k, m = I.touch; if (k.w && k.w1 && k.d1) { this.acaba(true); return null; } if (this.G.fuig()) return null; if (k.w) this.pas += dt;
+    // paso 2 hasta que sale; si a los 45 s no ha salido, se pasa al derrape y luego se vuelve
+    const n = !k.w ? 1 : cav.on ? 2 : !k.w1 && (k.d1 || this.pas < 45) ? 2 : 3, prem = '+' + eur(PAY.first); if (cav.on) return { tut: n, a: t('g2h'), b: t(m ? 'g2hm' : 'g2hb'), p: k.w1 ? null : cav.t / .7, n: k.w1 ? '' : prem };
+    if (P.dr && n === 3) return { tut: 3, a: t('g3h'), b: der.a > 1 ? t(m ? 'g3om' : 'g3ob', der.dd > 0 ? 'D' : 'A') : t('g3hb'), p: this.G.dtut(), n: prem };
+    if (n > 1 && P.v < 5.6) return { tut: n, a: t('g' + n), b: t(m ? 'gGasM' : 'gGasB'), x: t('gSkip'), sel: m ? '#tG' : '', n: prem, p: n === 3 ? this.G.dtut() : null };
+    return { p: n === 3 ? this.G.dtut() : null, tut: n, a: t('g' + n), b: t('g' + n + (m ? 'm' : 'b')), x: t('gSkip'), sel: m ? ['#tG', '#tW', '#tD'][n - 1] : '', n: n > 1 ? '+' + eur(PAY.first) : '' };
   }
   acaba(ok) { const k = this.G.S.k; k.tut = k.w = k.w1 = k.d1 = k.jobs = k.goals = k.mis = k.ev = 1; this.G.tutOk(ok); }
   // ---------- propuestas, por orden ----------

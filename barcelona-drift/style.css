@@ -260,7 +260,7 @@ body.av.dedo #guia { visibility: hidden; }
   #aviso, body.dedo #aviso { left: 6px; right: 6px; top: calc(var(--dal) + 78px); bottom: auto; } #aviso b { font-size: 29px; max-width: 100%; line-height: 1.02; } #aviso span { max-width: 92vw; font-size: 15px; } #hud:has(#movil.si) #aviso { top: calc(var(--dal) + 104px); }
   body:is(.enc, .cav) #aviso { top: calc(var(--dal) + 136px); right: 30vw; } body:is(.enc, .cav) #aviso b { font-size: 21px; } body:is(.enc, .cav) #aviso span { font-size: 12px; max-width: 64vw; padding: 3px 8px; } body.av #aviso { top: calc(var(--dal) + 150px); }
   #equi, body.dedo #equi { left: 79% !important; top: calc(var(--dal) + 74px); height: min(150px, 100vh - var(--dal) - var(--b) * 2.3 - 150px); } #equi em { left: auto; right: calc(100% + 12px); }
-  #pops { top: calc(var(--dal) + 190px); } #nomina { top: 50%; width: 220px; } body.dedo #postal { left: 8px; right: 8px; top: var(--dal); width: auto; margin: 0; }
+  #pops { top: 61%; } #nomina { top: 50%; width: 220px; } body.dedo #postal { left: 8px; right: 8px; top: var(--dal); width: auto; margin: 0; }
   /* mandos */
   #stick { left: calc(10px + var(--sl)); bottom: calc(14px + var(--sb)); width: calc(var(--b) * 1.6); height: calc(var(--b) * 1.6); }
   #tacto #tG { right: calc(10px + var(--sr)); bottom: calc(14px + var(--sb)); width: calc(var(--b) * 1.12); height: calc(var(--b) * 1.12); } #tacto #tD { right: calc(18px + var(--b) * 1.12 + var(--sr)); bottom: calc(14px + var(--sb)); width: calc(var(--b) * 1.02) !important; height: calc(var(--b) * 1.02) !important; }
@@ -300,6 +300,13 @@ body.av.dedo #guia { visibility: hidden; }
 @media (max-height: 520px) and (orientation: landscape) { body.dedo #dalt { width: calc(var(--u) * 31); } body.dedo:not(.cav) #aviso { top: max(40%, calc(var(--hy, 0px) + 4px)); } body.dedo:not(.cav) #aviso b { font-size: 25px; } body.dedo #movil { top: max(calc(var(--u) * 14.5), calc(var(--hy, 0px) - 4px)); } }
 @media (orientation: portrait) and (max-width: 700px) {
   body:is(.enc, .cav) #hud #dalt:has(#poli.si) #guia, #dalt:has(#poli.si) #guia.feina { padding-block: 6px; } #dalt:has(#poli.si) #guia.feina :is(span, .barra) { display: none; } #dalt:has(#poli.si) #guia.feina #gA { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #pops { left: 8px; top: calc(var(--dal) + 172px); } #pops b, #pops b.gros { left: 0; font-size: 16px; } #pops b.gros { font-size: 21px; }
+  #pops { left: 8px; top: 62%; } #pops b, #pops b.gros { left: 0; font-size: 16px; } #pops b.gros { font-size: 21px; }
 }
 @media (orientation: portrait) and (max-width: 700px) { #tPan > * { order: 3; } #tPan > h2 { order: 0; } #tPan > .mej { order: 1; } #tPan > p { display: none; } #tPan > .b:is([data-go], [data-use], [data-buy]) { order: 9; } }
+/* derrape: el mismo medidor, tumbado; el rojo queda hacia el lado al que giras */
+#equi.hor, body.dedo #equi.hor { left: 50%; top: 68%; width: calc(var(--u) * 19); height: calc(var(--u) * 1.8); transform: translateX(-50%); background: linear-gradient(270deg, #ff4a3a 0 17%, #ffc21a 19%, #2fe08a 21% 45%, #ffe9a8 49%, #cfc6dd 60%); } #equi.hor.esq { background: linear-gradient(90deg, #ff4a3a 0 17%, #ffc21a 19%, #2fe08a 21% 45%, #ffe9a8 49%, #cfc6dd 60%); }
+#equi.hor .n { left: 0; right: auto; top: calc(var(--u) * -.8); bottom: calc(var(--u) * -.8); width: calc(var(--u) * 1); height: auto; margin: 0 0 0 calc(var(--u) * -.5); }
+#equi.hor .k:first-child, #equi.hor .k:nth-child(4) { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translate(0, -50%); } #equi.hor .k:nth-child(4), #equi.hor.esq .k:first-child { left: auto; right: calc(100% + 10px); } #equi.hor.esq .k:nth-child(4) { right: auto; left: calc(100% + 10px); }
+#equi.hor em { left: auto; right: calc(100% + var(--u) * 3.4 + 12px); top: 50%; transform: translateY(-50%); } body.dedo #equi.hor em { right: calc(100% + var(--u) * 1.6 + 8px); }
+body.dedo #equi.hor .k { border: calc(var(--u) * .9) solid transparent; } body.dedo #equi.hor:not(.esq) .k:first-child, body.dedo #equi.hor.esq .k:nth-child(4) { border-left-color: #fff; border-right: 0; } body.dedo #equi.hor:not(.esq) .k:nth-child(4), body.dedo #equi.hor.esq .k:first-child { border-right-color: #fff; border-left: 0; }
+@media (orientation: portrait) and (max-width: 700px) { #equi.hor, body.dedo #equi.hor { left: 50% !important; top: calc(var(--dal) + 138px); width: min(56vw, 250px); height: 18px; } body.cav:has(#equi.hor.si) #aviso { top: calc(var(--dal) + 172px); } }

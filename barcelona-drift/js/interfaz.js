@@ -50,8 +50,8 @@ export const ui = {
   dark(on) { put($('#negre'), 'si', on); },
   metro(o) { const el = E.carrer; put(el, 'met', !!o); if (!o) { el.style.background = ''; el._n = null; return; } const s = `L${o.l} · ${o.n}`; if (el._n === s) return; el._n = s; put(el, 'si', true); el.style.background = o.col; put(el.firstElementChild, 'txt', s); el.classList.toggle('l', s.length > 26); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; },
   flash() { const e = $('#flaix'); e.className = ''; void e.offsetWidth; e.className = 'si'; },
-  /** Aguja del equilibrio mientras dura el caballito. */
-  equi(c) { const e = $('#equi'); put(e, 'si', !!c); put(document.body, 'cav', !!c); if (!c) return; e.children[2].style.top = `${(1 - clamp(c.a / 1.24, 0, 1)) * 100}%`; put(e, 'be', c.sweet); put(e, 'mal', c.a > 1.0); put(e, 'puja', c.inp > .3); put(e, 'baixa', c.inp < -.3); put(e.children[4], 'txt', c.t.toFixed(1)); },
+  /** Aguja del equilibrio: de pie en el caballito; tumbada en el derrape, con el rojo hacia el lado al que giras. */
+  equi(c) { const e = $('#equi'); put(e, 'si', !!c); put(document.body, 'cav', !!c); if (!c) return; const q = clamp(c.a / 1.24, 0, 1) * 100, h = !!c.hor, esq = h && c.dd > 0, n = e.children[2].style; put(e, 'hor', h); put(e, 'esq', esq); n.top = h ? '' : `${100 - q}%`; n.left = h ? `${esq ? 100 - q : q}%` : ''; put(e.children[0], 'txt', h ? esq ? 'A' : 'D' : 'W'); put(e.children[3], 'txt', h ? esq ? 'D' : 'A' : 'S'); put(e, 'be', c.sweet); put(e, 'mal', c.a > 1.0); put(e, 'puja', c.inp > .3); put(e, 'baixa', c.inp < -.3); put(e.children[4], 'txt', c.t.toFixed(1)); },
   /** Zona de riesgo: cuánto multiplica y por qué. */
   risc(k) { const e = $('#risc'); put(e, 'si', !!k); if (k) put(e, 'txt', `×${String(k[0]).replace('.', ',')} ${t(k[1])}`); },
   /** Tiempo que queda de un patinete prestado. */

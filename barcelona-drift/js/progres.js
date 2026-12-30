@@ -5,8 +5,8 @@ import { BARRIOS, dayNo, PAY } from './datos.js';
 import { barrioAt } from './retos.js';
 import { PETS } from './cries.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = n => { let x = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); x = Math.imul(x ^ x >>> 12, 0x297a2d39); return ((x ^ x >>> 15) >>> 0) / 4294967296; };
-/** XP acumulada para estar en el nivel n. Nivel 2 en el primer derrape, el 10 en media hora, el 30 en unas tres horas, el 60 en unas quince. */
-export const xpFor = n => n <= 1 ? 0 : Math.round(45 * (n - 1) ** 2.25), MAXL = 60;
+/** XP acumulada para estar en el nivel n. Nivel 2 en dos minutos, el 5 en un cuarto de hora, el 10 en una hora y el 60 en unas quince o veinte. */
+export const xpFor = n => n <= 1 ? 0 : Math.round(110 * (n - 1) ** 2), MAXL = 60;
 export const TRAILS = { foc: [1, .30, .05], gel: [.35, .9, 1], acid: [.65, 1, .10], xiclet: [1, .25, .70], senyera: 'S', or: [1, .72, .12], arc: 'A', fantasma: [.75, .6, 1] };
 export const HORNS = ['campana', 'vaixell', 'vuit', 'grall', 'sirena', 'gavina'];
 /** Pinturas especiales: van detrás de las normales en el taller. */
@@ -17,7 +17,8 @@ export const RARE = { nit: { c: 0x14121f, e: 0x5a1fd0, m: .5, r: .25 }, crom: { 
   f_reis: { c: 0x4a1a8a, m: .2, r: .3 }, f_carnaval: { c: 0xff5fa8, m: .1, r: .3 }, f_mona: { c: 0x5a3118, m: .1, r: .3 }, f_santjordi: { c: 0xd01a36, m: .1, r: .3 }, f_musica: { c: 0x8a5bff, m: .3, r: .25 }, f_santjoan: { c: 0xff7a1a, m: .2, r: .3 }, f_estiu: { c: 0x3fd8ff, m: .1, r: .25 }, f_merce: { c: 0xffd23a, m: .3, r: .25 }, f_castanyada: { c: 0xff8a2a, m: .1, r: .4 }, f_tio: { c: 0xb02632, m: .1, r: .5 } };
 // qué se desbloquea en cada nivel; los múltiplos de 5 dan rango y un 2 % más de dinero; el resto, dinero
 const G = { 2: ['tr', 'foc'], 3: ['h', 'gat'], 6: ['b', 'campana'], 7: ['h', 'barretina'], 8: ['tr', 'gel'], 9: ['p', 'nit'], 11: ['h', 'cotorra'], 12: ['b', 'vaixell'], 13: ['tr', 'acid'], 16: ['h', 'senglar'], 17: ['p', 'crom'], 18: ['b', 'vuit'], 19: ['tr', 'xiclet'], 21: ['h', 'tauro'], 23: ['b', 'grall'], 24: ['tr', 'senyera'], 26: ['h', 'ratpenat'], 27: ['p', 'perla'], 29: ['b', 'sirena'], 31: ['h', 'panot'], 32: ['tr', 'or'], 34: ['p', 'camaleo'], 36: ['b', 'gavina'], 39: ['h', 'drac'], 42: ['tr', 'arc'], 46: ['p', 'gold'], 51: ['tr', 'fantasma'], 58: ['h', 'corona'] };
-export const gift = n => G[n] || (n % 5 === 0 ? ['r', Math.min(11, n / 5 - 1)] : ['e', n * PAY.level]);
+export const lvPay = n => (PAY.level[0] + PAY.level[1] * Math.min(n, 30)) * (n % 5 ? 1 : 2);
+export const gift = n => G[n] || (n % 5 === 0 ? ['r', Math.min(11, n / 5 - 1)] : ['e', lvPay(n)]);
 export const giftTxt = g => g[0] === 'e' ? '+' + eur(g[1]) : g[0] === 'r' ? `${t('rk' + (g[1] + 1))} · ${t('perk')}` : `${t('u_' + g[0])}: ${t(`${g[0]}_${g[1]}`)}`;
 export const rank = lv => t('rk' + Math.min(12, Math.floor(lv / 5)));
 export const has = (lv, k, id) => { for (const n in G) if (G[n][0] === k && G[n][1] === id) return lv >= +n; return false; };
@@ -26,9 +27,9 @@ export const owned = (lv, k) => Object.entries(G).filter(([, g]) => g[0] === k).
 export const PDEF = { xp: 0, lv: 1, days: 0, bz: {}, mi: null, egg: null, pets: [], pet: '', hat: '', tr: '', horn: '', bat: 0, seen: 0 };
 // barrios de tierra firme: los de mar no se conquistan
 const SEA = new Set(['Mediterrani', 'Port']); export const LAND = [...new Set(BARRIOS.map(b => b.n))].filter(n => !SEA.has(n));
-export const CROWN = { drift: 350, jobs: 2, panots: 3 };
+export const CROWN = { drift: 1200, jobs: 2, panots: 3 };
 // misiones del día: una fácil, una de recorrer la ciudad y una difícil
-const EASY = [['wsec', l => 60 + l * 2], ['metres', l => 1200 + l * 30], ['trick', l => 14 + (l / 3 | 0)], ['smash', l => 40 + l], ['close', l => 14 + (l / 2 | 0)]], MID = [['job', l => 3 + (l > 12)], ['panot', () => 3], ['bici', () => 1600], ['zona', l => 220 + l * 10]], HARD = [['combo', l => 400 + l * 25, 1], ['crown', () => 1], ['mult', l => l < 12 ? 1.6 : 1.8, 1], ['wbest', l => 10 + Math.min(20, l / 2 | 0), 1]];
+const EASY = [['wsec', l => 60 + l * 2], ['metres', l => 1200 + l * 30], ['trick', l => 14 + (l / 3 | 0)], ['smash', l => 40 + l], ['close', l => 14 + (l / 2 | 0)]], MID = [['job', l => 3 + (l > 12)], ['panot', () => 3], ['bici', () => 1600], ['zona', l => 220 + l * 10]], HARD = [['combo', l => 400 + l * 25, 1], ['crown', () => 2], ['mult', l => l < 12 ? 1.4 : 1.5, 1], ['wbest', l => 10 + Math.min(20, l / 2 | 0), 1]];
 const NEED = [1, 2, 3, 3, 4, 4, 5];
 
 export class Progres {
@@ -36,11 +37,11 @@ export class Progres {
   // ---------- XP ----------
   xp(v) { const p = this.p; p.xp += v * (p.pet === 'drac' ? 1.05 : 1); while (p.xp >= xpFor(p.lv + 1)) this.up(); }
   up() {
-    const p = this.p, G = this.G, n = ++p.lv, g = gift(n), e = Math.min(n, 30) * PAY.level * (n % 5 ? 1 : 3); G.S.eur += e; if (g[0] === 'e') { } else if (g[0] === 'h') { if (!p.pk?.h) p.hat = g[1]; } else if (g[0] === 'tr') { if (!p.pk?.tr) p.tr = g[1]; } else if (g[0] === 'b' && !p.pk?.b) p.horn = g[1];   // si lo elegiste tú, no se cambia solo
+    const p = this.p, G = this.G, n = ++p.lv, g = gift(n), e = lvPay(n); G.S.eur += e; if (g[0] === 'e') { } else if (g[0] === 'h') { if (!p.pk?.h) p.hat = g[1]; } else if (g[0] === 'tr') { if (!p.pk?.tr) p.tr = g[1]; } else if (g[0] === 'b' && !p.pk?.b) p.horn = g[1];   // si lo elegiste tú, no se cambia solo
     if (g[0] === 'h' || g[0] === 'tr') G.wear(); p.seen = 0;
     this.q.push([t('lvUp', n), `+${eur(e)}${g[0] === 'e' ? '' : ' · ' + giftTxt(g)}`]); G.snd.win(); G.happy(n % 5 ? .4 : 1); G.keep();
   }
-  get frac() { const p = this.p, a = xpFor(p.lv), b = xpFor(p.lv + 1); return (p.xp - a) / (b - a); }
+  get frac() { const p = this.p, a = xpFor(p.lv), b = xpFor(p.lv + 1); return clamp((p.xp - a) / (b - a), 0, 1); }
   /** Multiplicador de lo que pagan derrapes y trucos: rango, barrios completos, cría y batería cargada. */
   mult(kind) { const p = this.p, night = this.G.night() > .5; return 1 + Math.min(12, p.lv / 5 | 0) * .02 + this.full * .01 + (p.pet === 'gat' && kind === 'd' ? .05 : p.pet === 'cotorra' && kind === 't' ? .10 : p.pet === 'tauro' && this.G.P.water ? .15 : p.pet === 'ratpenat' && night ? .10 : p.pet === 'senglar' && kind === 's' ? .5 : 0) + (p.bat > 0 ? .5 : 0); }
   // ---------- barrios y panots ----------
@@ -54,7 +55,7 @@ export class Progres {
   crowns(n) { const b = this.p.bz[n]; return b ? (b[3] & 1) + (b[3] >> 1 & 1) + (b[3] >> 2 & 1) : 0; }
   count0() { this.tot = 0; this.full = 0; for (const n of this.names) { const c = this.crowns(n); this.tot += c; if (c === 3) this.full++; } }
   check(n) {
-    const b = this.bz(n), G = this.G, ok = [b[0] >= CROWN.drift, b[1] >= CROWN.jobs, b[2] === 7]; for (let i = 0; i < 3; i++) if (ok[i] && !(b[3] & 1 << i)) { b[3] |= 1 << i; const c = this.crowns(n); G.S.k.bz = 1; this.count0(); if (c === 3) { G.earn(3000); this.xp(400); this.q.push([t('bzFull', n), `+${eur(3000)} · +1 %`]); G.happy(1); } else { G.earn(500); this.xp(120); this.q.push([t('bzC', c), `${n} · ${t('bz' + i)}`]); } G.snd.coin(9); this.count('crown', 1); G.keep(); }
+    const b = this.bz(n), G = this.G, ok = [b[0] >= CROWN.drift, b[1] >= CROWN.jobs, b[2] === 7]; for (let i = 0; i < 3; i++) if (ok[i] && !(b[3] & 1 << i)) { b[3] |= 1 << i; const c = this.crowns(n); G.S.k.bz = 1; this.count0(); if (c === 3) { G.earn(3000); this.xp(400); this.q.push([t('bzFull', n), `+${eur(3000)} · +1 %`]); G.happy(1); } else { G.earn(300); this.xp(120); this.q.push([t('bzC', c), `${n} · ${t('bz' + i)}`]); } G.snd.coin(9); this.count('crown', 1); G.keep(); }
   }
   drift(v) { this.acc += v; }                              // se vuelca al barrio dos veces por segundo
   job([x, z]) { const n = barrioAt(x, z); if (!this.B[n]) return; this.bz(n)[1]++; this.check(n); }
