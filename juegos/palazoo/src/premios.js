@@ -10,6 +10,8 @@ import { SKINS } from './arcilla.js';
 import { palaIcon } from './palas.js';
 import { RETOS, pickDay } from './retos.mjs';
 import { hazBote, tiraBote, TONO } from './bote.js';
+/* en Playgama no hay juego en línea: fuera su insignia */
+const sinRed = typeof window !== 'undefined' && !!window.PUENTE;
 
 /** Color de cada rareza. */
 export const RC = ['#b9c0e6', '#19c8ff', '#b660ff', '#ffc21f'];
@@ -132,7 +134,7 @@ export function premios(G) {
   }
   function hRetos() { const s = S(); G.dia(); const l = el('div', 'dl'); l.append(...pickDay(s.day.d).map((id, i) => G.rowDay({ id, n: s.day.n[i], goal: RETOS[id], done: s.day.n[i] >= RETOS[id] }))); const m = el('div', 'mn'); m.append(el('h3', '', L().man.t), ...G.manana().map((q) => el('span', '', q[0].toUpperCase() + q.slice(1)))); return [el('h2', '', L().day), l, el('p', 'sub', s.day.run ? L().run(s.day.run) : L().dayT), m]; }
   function hLogros() {
-    const T = L().log, s = S(), h = el('div', 'lh'); h.append(html(el('i'), medalla(3)), el('b', '', T.t(LO.medallas(s.log), LO.TOTAL))); return [h, ...LO.lista(s.log, valores()).map((q) => { const d = el('div', 'lo' + (q.fin ? ' fin' : '')), t = el('div'), bar = el('span', 'bar'), i = el('i'), p = LO.PAGO[Math.min(2, q.t)]; i.style.width = Math.max(q.n ? 4 : 0, q.u * 100) + '%'; bar.append(i); t.append(el('b', '', T.id[q.id][0]), el('span', '', T.id[q.id][1](q.goal)), bar); const w = el('span', 'pa'); if (q.fin) w.append(el('em', '', T.all)); else { w.append(el('em', '', `${q.n}/${q.goal}`), el('small', 'coin', p.coins)); if (p.bote) w.append(html(el('i'), lata(p.bote))); w.title = T.pay(p.coins, p.bote && L().pre.bote[p.bote]); } d.append(html(el('i'), medalla(q.t)), t, w); return d; })];
+    const T = L().log, s = S(), h = el('div', 'lh'); h.append(html(el('i'), medalla(3)), el('b', '', T.t(LO.medallas(s.log), LO.TOTAL - (sinRed ? 3 : 0)))); return [h, ...LO.lista(s.log, valores()).filter((q) => !sinRed || q.id !== 'linea').map((q) => { const d = el('div', 'lo' + (q.fin ? ' fin' : '')), t = el('div'), bar = el('span', 'bar'), i = el('i'), p = LO.PAGO[Math.min(2, q.t)]; i.style.width = Math.max(q.n ? 4 : 0, q.u * 100) + '%'; bar.append(i); t.append(el('b', '', T.id[q.id][0]), el('span', '', T.id[q.id][1](q.goal)), bar); const w = el('span', 'pa'); if (q.fin) w.append(el('em', '', T.all)); else { w.append(el('em', '', `${q.n}/${q.goal}`), el('small', 'coin', p.coins)); if (p.bote) w.append(html(el('i'), lata(p.bote))); w.title = T.pay(p.coins, p.bote && L().pre.bote[p.bote]); } d.append(html(el('i'), medalla(q.t)), t, w); return d; })];
   }
   function hBotes() {
     const s = S(), P = L().pre, n = BO.cuantos(s.cof), t = tengo(), c = BO.COSAS.filter((k) => t.has(`${k.t}:${k.id}`)).length, a = el('div', 'bo3'); a.append(...BO.TIPOS.map((k, i) => { const d = el('div', s.cof.c[i] ? '' : 'no'); d.style.setProperty('--c', TONO[k][3]); d.append(html(el('span'), lata(k)), el('b', '', '×' + s.cof.c[i]), el('small', '', P.bote[k])); return d; })); const b = el('button', 'go', n ? P.open : P.in(BO.CADA - s.cof.w)); b.id = 'rO'; b.disabled = !n; b.onclick = () => { click(); G.wipe(() => abrir(() => pantalla(3))); }; const wr = el('div', 'pg'); wr.append(b);

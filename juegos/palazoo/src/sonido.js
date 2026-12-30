@@ -15,15 +15,17 @@ export function wake() {
     if (grab) trae(); else { buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; bucles(); }
     setInterval(sched, 90); if (song) { mus.gain.value = 1; ponDisco(); }
   }
-  if (ac.state !== 'running') ac.resume().catch(() => {}); // en iPhone puede quedar «interrupted» al volver de otra aplicación
+  if (ac.state !== 'running' && !dormido) ac.resume().catch(() => {}); // en iPhone puede quedar «interrupted» al volver de otra aplicación
 }
 /** El murmullo del público y el viento, siempre de fondo. */
 function bucles() {
     const loop = (f, q) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(); return g; }; n.c1 = loop(560, .6); n.c2 = loop(1350, 1.1); n.wind = loop(420, .5);
 }
-export function setMute(v) { audio.mute = v; if (ac) n.master.gain.setTargetAtTime(v ? 0 : .9, ac.currentTime, .02); }
-/** Calla todo mientras la página no se ve. */
-export function sleep(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => {}); }
+/** Callar es al momento; volver, poco a poco. */
+export function setMute(v) { audio.mute = v; if (!ac) return; const g = n.master.gain; g.cancelScheduledValues(ac.currentTime); if (v) g.setValueAtTime(0, ac.currentTime); else g.setTargetAtTime(.9, ac.currentTime, .02); }
+let dormido = false;
+/** Calla todo mientras la página no se ve o el portal ha pedido parar. Una tecla no lo despierta. */
+export function sleep(v) { dormido = !!v; if (ac) (v ? ac.suspend() : ac.resume()).catch(() => {}); }
 export function crowd(h, wind) { if (!ac || !n.c1) return; const t = ac.currentTime; n.c1.gain.setTargetAtTime(.012 + h * .085, t, .14); n.c2.gain.setTargetAtTime(.003 + h * .035, t, .1); n.wind.gain.setTargetAtTime(wind ? .3 : 0, t, .1); }
 export function tone(f, d, type = 'square', v = .08, to = 0, at = 0, dst) { if (!ac) return; if (grab) { toca(f >= 400 ? 'nota' : type === 'sawtooth' ? 'grave' : to > f ? 'muelle' : 'bombo', f, d, Math.min(1, v * 1.6), to, ac.currentTime + at, out); return; } const o = ac.createOscillator(), g = ac.createGain(), t = (dst ? 0 : ac.currentTime) + at; o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(dst || out); o.start(t); o.stop(t + d); }
 export function noise(d, v, f = 900, type = 'bandpass', to = 0, at = 0, dst) { if (!ac || !buf) return; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), t = (dst ? 0 : ac.currentTime) + at; s.buffer = buf; s.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(dst || out); s.start(t, Math.random()); s.stop(t + d); }
