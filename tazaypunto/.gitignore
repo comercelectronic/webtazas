@@ -1,0 +1,3 @@
+node_modules/
+# Dibujos a tamaño de imprenta: no van al repositorio mientras sea público. Se rehacen con taller/disenos.py.
+imprenta/

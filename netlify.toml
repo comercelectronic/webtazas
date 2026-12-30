@@ -52,3 +52,15 @@
   for = "/assets/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Taza y punto és un altre projecte a part, encara sense obrir: tampoc s'ha de veure a elglopet.com.
+[[redirects]]
+  from = "/tazaypunto/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/tazaypunto/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
