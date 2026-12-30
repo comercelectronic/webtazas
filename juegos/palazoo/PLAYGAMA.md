@@ -34,3 +34,14 @@ Su herramienta de pruebas, en modo agente: 59 de 59 (30 de diciembre de 2026). F
 - **3.3.2, música**: las canciones van en MP3, pero se hicieron con un programa propio (`musica/canciones.py`). Pueden considerarla música hecha por código.
 - **4.1.11, botes de premio**: dan cosas al azar. Se ganan jugando, nunca con dinero, y enseñan las probabilidades, pero la decisión es suya.
 - **Juego en línea**: se puede recuperar con el módulo multijugador de Bridge. Necesita la clave pública de la ficha del juego.
+
+## Versiones publicadas
+
+| Fecha (UTC) | Paquete | Qué cambia |
+|---|---|---|
+| 30-12-2026 09:05 | palazoo-playgama-1.0.1 | Primera publicación |
+| 30-12-2026 22:29 | palazoo-playgama-1.1.0 | Los seis fallos de la prueba larga. Control de calidad de Playgama: 59 de 59 |
+
+Al publicar otra versión, el enlace y las partidas guardadas se mantienen. Las metas de la consola se calculan con las últimas 200 partidas válidas del juego, sin separar por versión, y se ponen al día una vez cada noche. El juego no manda número de versión, así que la telemetría tampoco se separa.
+
+Antes de publicar la 1.1.0 (30-12, 22:26): 1.516 eventos, 48 sesiones, 39 jugadores, 57 partidos empezados, 13 anuncios entre partidos y 4 con premio.
