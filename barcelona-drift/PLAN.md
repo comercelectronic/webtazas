@@ -10,20 +10,20 @@ La prueba acaba cuando el juego lleva **7 días y 500 partidas**, o a los 21 dí
 
 | Métrica | Lo que ellos llaman un buen resultado | Con qué contamos |
 |---|---|---|
-| Tiempo medio por partida | Más de 10 min | Primera mejora en el primer minuto, primer estilo como meta de ahorro, historia por turnos |
+| Tiempo medio por partida | Más de 10 min | Policía en el primer minuto, primera mejora a los pocos minutos, estilos caros como meta de ahorro, historia por turnos |
 | Vuelven al día siguiente | 10–15 % | Recompensa de 7 días con patinete exclusivo el cuarto, retos, huevo que madura de noche, pantalla «Mañana» |
-| Conversión (juegan al menos 1 min) | Más del 80 %, carga en menos de 10 s y menos de 20 MB | Naces montado, sin menú; 6,2 MB hasta jugar |
+| Conversión (juegan al menos 1 min) | Más del 80 %, carga en menos de 10 s y menos de 20 MB | Naces montado, sin menú; 5,9 MB hasta jugar y 15,9 MB en total |
 | Clics en la portada | Entre el 20 % mejor de su categoría | Tres portadas y vídeo |
 
 ## Fase 0 · Antes de subirlo (1–2 semanas)
 
 Bloquea la publicación. Los plazos son para una persona a media jornada.
 
-1. **Probar en aparatos reales.** Un Android de gama media, un iPhone y un Chromebook de 4 GB. CrazyGames quita del Chromebook los juegos que no van finos ([requisitos técnicos](https://docs.crazygames.com/requirements/technical/)). Si no llega a 60 fps en la Rambla, se recorta gente y distancia en la calidad móvil.
+1. **Probar en aparatos reales.** Un Android de gama media, un iPhone y un Chromebook de 4 GB, con **Pausa → Ver FPS** encendido: enseña FPS, peor fotograma, segundos de carga y calidad. CrazyGames quita del Chromebook los juegos que no van finos ([requisitos técnicos](https://docs.crazygames.com/requirements/technical/)). Si no llega a 60 fps en la Rambla, se recorta gente y distancia en la calidad móvil.
 2. **Ver jugar a 5–8 adolescentes** sin explicarles nada. Mirar dónde se paran en los 3 primeros minutos y si entienden derrapar, evolucionar y esquivar a la policía. Con eso se ajustan los pagos: hoy están medidos con un bot.
 3. **Revisión legal** de nombres y edificios (abajo).
 4. **Arreglar** lo que salga de las pruebas en móviles reales.
-5. **Decidir el servidor.** La ciudad pública necesita alojar `servidor/` (instrucciones en su `LEEME.md`). Se puede publicar sin él: cada uno juega con la colla del juego y las salas de amigos funcionan igual.
+5. **Decidir el servidor.** La ciudad pública necesita alojar `servidor/` (instrucciones en su `LEEME.md`). Se puede publicar sin él: los demás patinetes son repartidores del juego, sin nombre, y las salas de amigos funcionan igual.
 6. **Subir el ZIP** al portal y pasar su herramienta de control de calidad.
 
 ## Fase 1 · Basic Launch (1–3 semanas en público)
@@ -36,9 +36,9 @@ Bloquea la publicación. Los plazos son para una persona a media jornada.
 - Encargos, 14 retos diarios, misiones, tema semanal, temporada y recompensa de 7 días.
 - Guàrdia Urbana y Mossos con cinco niveles, y las normas del patinete.
 - La historia completa, 60 niveles, 37 barrios, 23 locales y 32 postales.
-- Salas de amigos con código, gestos, ranking en la plaza y colles.
+- Salas de amigos con código, lista de jugadores con ruta, gestos, dos rankings en la plaza y colles.
 - Español, catalán e inglés; teclado y táctil; guardado en el navegador.
-- El SDK conectado. En esta fase es opcional, pero así cuenta la descarga hasta jugar (6,2 MB) y no el total (22,9 MB), que pasaría de los 20 MB que piden para la portada móvil.
+- El SDK conectado. En esta fase es opcional: con 15,9 MB en total, el juego cabe en los 20 MB que piden para la portada móvil.
 
 **No entra:** anuncios, compras ni cuentas obligatorias. El anuncio de la prueba de 5 minutos está programado y apagado (`ANUNCIS` en `js/cg.js`).
 
@@ -84,7 +84,7 @@ Una actualización cada una o dos semanas: es lo que devuelve el juego a los lis
 
 | Pieza | Estado |
 |---|---|
-| Juego (22,9 MB, 199 archivos) | Listo |
+| Juego (15,9 MB, 200 archivos) | Listo |
 | Portadas 1920×1080, 800×1200 y 800×800 | Listas, en `portadas/` |
 | Vídeos 16:9 (1920×1080) y 2:3 (1080×1620), 15,6 s, sin sonido | Listos, en `portadas/` |
 | Descripción y controles en inglés | Abajo |

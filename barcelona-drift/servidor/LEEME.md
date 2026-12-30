@@ -1,6 +1,6 @@
 # Servidor de la ciudad pública
 
-Reparte posiciones, gestos y rankings entre los jugadores. Es un solo archivo, gasta muy poco y no guarda datos personales. **El juego funciona sin él**: entonces cada uno rueda con la colla del juego y las salas de amigos van directas entre navegadores.
+Reparte posiciones, gestos y rankings entre los jugadores. Es un solo archivo, gasta muy poco y no guarda datos personales. **El juego funciona sin él**: entonces los demás patinetes son repartidores del juego, sin nombre, y las salas de amigos van directas entre navegadores.
 
 ## Probarlo en tu ordenador
 

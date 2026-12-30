@@ -64,7 +64,7 @@ export class City {
     o.x = x0 + (x1 - x0) * t; o.z = z0 + (z1 - z0) * t; o.dx = (x1 - x0) / d; o.dz = (z1 - z0) / d; return o;
   }
   near(x, z, max = 40, maxCls = 8) {        // tramo de calle más cercano
-    let best = null, bd = max; const c = this.cellsAt(x, z, 1);
+    let best = null, bd = max; const c = max > CH ? this.cellsAt(x, z, 1) : this.cellsR(x, z, max);
     for (const g of c) for (const e of g.e) {
       if (e.cls > maxCls) continue; const p = e.p, B = e.bb; if (x < B[0] - bd || x > B[2] + bd || z < B[1] - bd || z > B[3] + bd) continue;
       for (let k = 2; k < p.length; k += 2) {
@@ -114,6 +114,8 @@ export class City {
   // ---------- rejillas ----------
   box(p) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); b = Math.min(b, p[i + 1]); d = Math.max(d, p[i + 1]); } return [a, b, c, d]; }
   cell(x, z) { return clamp((z - ORG) / CH | 0, 0, NC - 1) * NC + clamp((x - ORG) / CH | 0, 0, NC - 1); }
+  /** Celdas que toca un cuadrado de medio lado r metros. */
+  cellsR(x, z, r) { const o = [], i0 = Math.max(0, Math.floor((x - r - ORG) / CH)), i1 = Math.min(NC - 1, Math.floor((x + r - ORG) / CH)), j0 = Math.max(0, Math.floor((z - r - ORG) / CH)), j1 = Math.min(NC - 1, Math.floor((z + r - ORG) / CH)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) o.push(this.cells[j * NC + i]); return o; }
   cellsAt(x, z, r) { const o = [], i = Math.floor((x - ORG) / CH), j = Math.floor((z - ORG) / CH); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const u = i + a, v = j + b; if (u >= 0 && v >= 0 && u < NC && v < NC) o.push(this.cells[v * NC + u]); } return o; }
   gridPaint() {
     this.cells = Array.from({ length: NC * NC }, () => ({ e: [], p: [], a: [], b: [] }));
@@ -197,7 +199,9 @@ export class City {
       for (const q of [1, -1]) if (rnd(e.id * 5 + i * 3 + q) < .4) at(s + 4, q * (h - .26), () => { c.fillStyle = '#2b2930'; c.fillRect(-.38, -.18, .76, .36); c.fillStyle = '#75727a'; for (let a = -.32; a < .34; a += .11) c.fillRect(a, -.15, .05, .3); });
     }
   }
-  paint(c, X, Z, k, D, lod, map) {
+  paint(...a) { for (const _ of this.pinta(...a)); }
+  /** Pinta el suelo por partes: entre una y otra se puede dejar pasar un fotograma. */
+  *pinta(c, X, Z, k, D, lod, map) {
     const line = p => { c.beginPath(); c.moveTo((p[0] - X) * k, (p[1] - Z) * k); for (let i = 2; i < p.length; i += 2) c.lineTo((p[i] - X) * k, (p[i + 1] - Z) * k); };
     const poly = rs => { c.beginPath(); for (const p of rs) { c.moveTo((p[0] - X) * k, (p[1] - Z) * k); for (let i = 2; i < p.length; i += 2) c.lineTo((p[i] - X) * k, (p[i + 1] - Z) * k); c.closePath(); } };
     // contorno sin los lados que caen en el borde de un trozo: las áreas vienen recortadas y ahí se vería una raya
@@ -210,19 +214,19 @@ export class City {
       if (a.t === 9) { if (map) { c.fillStyle = '#1d6f93'; c.fill('evenodd'); } else { if (lod) { rim(a.r); c.strokeStyle = '#8d877d'; c.lineWidth = 1.2 * k; c.stroke(); poly(a.r); } c.globalCompositeOperation = 'destination-out'; c.fill('evenodd'); c.globalCompositeOperation = 'source-over'; rim(a.r); c.strokeStyle = 'rgba(150,140,120,.3)'; c.lineWidth = 5 * k; c.stroke(); } }
       else { c.fillStyle = C[a.t] || C[0]; c.fill('evenodd'); if (lod) rim(a.r); if (lod && a.t < 7 && a.t !== 4 && a.r[0].length < 400) { c.strokeStyle = 'rgba(214,206,190,.8)'; c.lineWidth = .25 * k; c.stroke(); } if (lod && a.t === 5) { c.strokeStyle = '#fff9'; c.lineWidth = .12 * k; c.stroke(); } }
     }
-    c.lineCap = 'round';
+    yield; c.lineCap = 'round';
     if (!map) for (const p of D.p) if (p.t === 4) { line(p.p); c.strokeStyle = '#bdb09a'; c.lineWidth = 2.2 * k; c.stroke(); }
     for (const e of D.e) if (e.cls === 8) { line(e.p); c.strokeStyle = map ? '#8a7a63' : '#a88c66'; c.lineWidth = Math.max(map ? 2 : 0, e.w * k); c.stroke(); if (lod) { c.strokeStyle = 'rgba(90,74,48,.35)'; c.lineWidth = .9 * k; c.stroke(); } }
     for (const e of D.e) if (e.cls === 7) { line(e.p); c.strokeStyle = map ? '#6b6488' : '#c4bbab'; c.lineWidth = e.w * k; c.stroke(); }
     if (lod) for (const e of D.e) if (e.cls < 7) { line(e.p); c.strokeStyle = '#d9d5cb'; c.lineWidth = (e.w + .55) * k; c.stroke(); }
     if (lod) for (const e of D.e) if (e.cls === 7 && this.names[e.nm] === 'La Rambla') { const o = {}; line(e.p); c.lineCap = 'butt'; c.strokeStyle = '#d3c9b8'; c.lineWidth = 12 * k; c.stroke(); c.strokeStyle = 'rgba(112,104,104,.62)'; c.lineWidth = .32 * k; for (let s = 0; s < e.len; s += 1.05) { this.at(e, s, o); c.beginPath(); for (let q = -6; q <= 6; q += .5) { const w = Math.sin(q * 1.6) * .42, x = (o.x - o.dz * q + o.dx * w - X) * k, z = (o.z + o.dx * q + o.dz * w - Z) * k; q > -6 ? c.lineTo(x, z) : c.moveTo(x, z); } c.stroke(); } c.lineCap = 'round'; }
     if (lod === 2) for (const e of D.e) if (e.cls < 6) { line(e.p); c.strokeStyle = '#7d7972'; c.lineWidth = (e.w + .22) * k; c.stroke(); } if (lod === 2) for (const e of D.e) if (e.cls < 6) { line(e.p); c.strokeStyle = '#3b393e'; c.lineWidth = (e.w + .1) * k; c.stroke(); }
-    for (let q = 6; q >= 0; q--) { if (q === 4) for (const a of D.a) if (a.t === 11) { poly(a.r); if (lod) { c.strokeStyle = '#d9d5cb'; c.lineWidth = .6 * k; c.stroke(); } c.fillStyle = map ? '#b9b0cf' : '#5f5d5e'; c.fill(); }
+    yield; for (let q = 6; q >= 0; q--) { if (q === 4) for (const a of D.a) if (a.t === 11) { poly(a.r); if (lod) { c.strokeStyle = '#d9d5cb'; c.lineWidth = .6 * k; c.stroke(); } c.fillStyle = map ? '#b9b0cf' : '#5f5d5e'; c.fill(); }
     for (const e of D.e) if (e.cls === q) {
       line(e.p); c.strokeStyle = map ? (q < 3 ? '#f2e6d0' : q < 5 ? '#b9b0cf' : '#857da3') : q === 5 ? '#938d86' : '#5f5d5e'; c.lineWidth = Math.max(map ? 2.2 : 0, e.w * k); c.stroke();
     } }
     if (map) { for (const p of D.p) if (p.t === 1) { line(p.p); c.strokeStyle = '#2fe08a'; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = '#2a2540'; for (const b of D.b) { poly([b.p]); c.fill(); } c.lineCap = 'butt'; for (const e of D.t || []) { line(e.p); c.setLineDash([Math.max(3, 8 * k), Math.max(2, 6 * k)]); c.strokeStyle = '#ffd98a'; c.lineWidth = Math.max(1.2, 3.2 * k); c.stroke(); } c.setLineDash([]); return; }
-    c.lineCap = 'butt';
+    yield; c.lineCap = 'butt';
     if (lod === 2) for (const e of D.e) if (e.cls < 5 && e.len > 16) this.trastos(c, e, X, Z, k);
     if (lod) for (const O of this.octs) {                              // chaflán: carga y descarga en amarillo y sitio para contenedores
       if (O.x < X - 30 || O.z < Z - 30 || O.x > X + CH + 30 || O.z > Z + CH + 30) continue; O.ch.forEach((q, i) => { const T = this.chT(O, i), L = q.l / 2 - .6, f = (u, d) => [(q.x + q.dx * u + q.nx * d - X) * k, (q.z + q.dz * u + q.nz * d - Z) * k]; c.strokeStyle = T === 1 ? 'rgba(244,196,20,.95)' : 'rgba(240,236,226,.8)'; c.lineWidth = .16 * k; c.beginPath(); c.moveTo(...f(-L, .1)); c.lineTo(...f(-L, 2.3)); c.lineTo(...f(L, 2.3)); c.lineTo(...f(L, .1)); c.stroke(); if (T === 1) { c.beginPath(); for (let u = -L, s = 0; u <= L + .01; u += L / 5, s ^= 1) c[u === -L ? 'moveTo' : 'lineTo'](...f(u, s ? 2.3 : .15)); c.stroke(); } });
@@ -241,7 +245,7 @@ export class City {
         if (t1 && !g1 && e.cls < 5) { const o = this.at(e, e.len - t1 + 1), w = e.w / 2 - .3, u = e.one ? -w : 0; c.beginPath(); c.moveTo((o.x - o.dz * u - X) * k, (o.z + o.dx * u - Z) * k); c.lineTo((o.x - o.dz * w - X) * k, (o.z + o.dx * w - Z) * k); c.lineWidth = .4 * k; c.stroke(); }
       }
     }
-    if (lod) for (const e of D.e) for (const h of e.sg || []) {       // línea de detención y, delante, la zona avanzada de las motos
+    yield; if (lod) for (const e of D.e) for (const h of e.sg || []) {       // línea de detención y, delante, la zona avanzada de las motos
       if (!h) continue; const o = {}, dir = h.end ? 1 : -1, ln = (s, u, w, th, dash) => { this.at(e, h.end ? e.len - s : s, o); const f = q => [(o.x - o.dz * dir * q - X) * k, (o.z + o.dx * dir * q - Z) * k]; c.beginPath(); c.moveTo(...f(u)); c.lineTo(...f(w)); c.strokeStyle = 'rgba(243,241,234,.92)'; c.lineWidth = th * k; c.setLineDash(dash || []); c.stroke(); }, w1 = e.w / 2 - .3, w0 = e.one ? -w1 : .1; ln(h.sb, w0, w1, .42);
       if (h.box) { ln(h.sb + h.box, w0, w1, .32); const n = Math.max(1, Math.round((w1 - w0) / 3.1)); for (let i = 0; i < n; i++) { const u = w0 + (i + .5) / n * (w1 - w0); this.at(e, h.end ? e.len - h.sb - h.box / 2 : h.sb + h.box / 2, o); c.save(); c.translate((o.x - o.dz * dir * u - X) * k, (o.z + o.dx * dir * u - Z) * k); c.rotate(Math.atan2(o.dz * dir, o.dx * dir) + Math.PI / 2); c.scale(k, k); c.strokeStyle = c.fillStyle = 'rgba(243,241,234,.85)'; c.lineWidth = .16; for (const q of [-.55, .55]) { c.beginPath(); c.arc(q, .35, .3, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.55, .3); c.lineTo(-.15, -.2); c.lineTo(.35, -.2); c.lineTo(.55, .3); c.moveTo(.35, -.2); c.lineTo(.3, -.6); c.lineTo(.1, -.65); c.lineWidth = .24; c.stroke(); c.restore(); } }
     } c.setLineDash([]);
@@ -249,7 +253,7 @@ export class City {
       line(p.p); if (lod) { c.strokeStyle = 'rgba(240,236,226,.9)'; c.lineWidth = 2.75 * k; c.stroke(); } c.strokeStyle = '#97473a'; c.lineWidth = (lod ? 2.5 : 2.6) * k; c.stroke(); if (!lod) continue; c.strokeStyle = 'rgba(243,238,226,.9)'; c.lineWidth = .1 * k; c.setLineDash([1 * k, 1.4 * k]); c.stroke(); c.setLineDash([]);
       let acc = 9; for (let i = 2; i < p.p.length; i += 2) { const ax = p.p[i - 2], az = p.p[i - 1], dx = p.p[i] - ax, dz = p.p[i + 1] - az, l = Math.hypot(dx, dz) || 1; let s = acc; for (; s < l; s += 24) for (const q of [1, -1]) { const x = ax + dx / l * s - dz / l * .62 * q, z = az + dz / l * s + dx / l * .62 * q; c.save(); c.translate((x - X) * k, (z - Z) * k); c.rotate(Math.atan2(dz * q, dx * q) + Math.PI / 2); c.scale(k * .86, k * 1.25); c.strokeStyle = c.fillStyle = 'rgba(248,245,236,.95)'; c.lineWidth = .075; for (const w of [-.27, .27]) { c.beginPath(); c.arc(w, .2, .2, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.27, .2); c.lineTo(-.10, -.12); c.lineTo(.17, -.12); c.lineTo(.02, .2); c.closePath(); c.moveTo(.27, .2); c.lineTo(.15, -.24); c.lineTo(.28, -.26); c.moveTo(-.17, -.2); c.lineTo(-.03, -.2); c.stroke(); c.beginPath(); c.moveTo(0, -1.5); c.lineTo(.2, -1.12); c.lineTo(.06, -1.12); c.lineTo(.06, -.65); c.lineTo(-.06, -.65); c.lineTo(-.06, -1.12); c.lineTo(-.2, -1.12); c.fill(); c.restore(); } acc = s - l; }
     }
-    for (const p of D.p) if (p.t === 2 || p.t === 3) { if (p.t === 2) { line(p.p); c.strokeStyle = '#6d8a4a'; c.lineWidth = 2.8 * k; c.stroke(); } if (lod) { line(p.p); c.strokeStyle = '#3a3733'; c.lineWidth = 1.6 * k; c.stroke(); c.strokeStyle = p.t === 2 ? '#6d8a4a' : '#7c746b'; c.lineWidth = 1.4 * k; c.stroke(); } }
+    yield; for (const p of D.p) if (p.t === 2 || p.t === 3) { if (p.t === 2) { line(p.p); c.strokeStyle = '#6d8a4a'; c.lineWidth = 2.8 * k; c.stroke(); } if (lod) { line(p.p); c.strokeStyle = '#3a3733'; c.lineWidth = 1.6 * k; c.stroke(); c.strokeStyle = p.t === 2 ? '#6d8a4a' : '#7c746b'; c.lineWidth = 1.4 * k; c.stroke(); } }
     if (lod) {
       for (const p of D.p) if (p.t === 0) { line(p.p); c.strokeStyle = 'rgba(243,241,234,.93)'; c.lineWidth = 3.4 * k; c.setLineDash([.5 * k, .5 * k]); c.stroke(); } c.setLineDash([]);
       for (const [w, a] of [[5, .10], [2.6, .13], [1, .2]]) { c.strokeStyle = `rgba(30,24,34,${a})`; c.lineWidth = w * k; for (const b of D.b) if (b.mn < 3) { poly([b.p]); c.stroke(); } }
@@ -270,7 +274,7 @@ export class City {
     this.hi = low ? 512 : 1024; this.maxHi = low ? 14 : 30; this.hiList = []; this.xlList = []; this.maxXl = 0; this.fi = low ? this.q ? 768 : 512 : 1024; this.fiL = new Map(); this.fiT = []; this.Rg = low ? 420 : 640; this.uP = { value: new THREE.Vector3(0, 0, this.Rg - 100) };
     const nz = this.canvas(256), nc = nz.getContext('2d'), im = nc.createImageData(256, 256);
     for (let i = 0; i < 65536; i++) { const v = 128 + (rnd(i * 7 + 1) - .5) * 90 + (rnd((i >> 2) * 13 + 5) - .5) * 40; im.data.set([v, v, v, 255], i * 4); } nc.putImageData(im, 0, 0);
-    this.noise = new THREE.CanvasTexture(nz); this.noise.wrapS = this.noise.wrapT = THREE.RepeatWrapping; this.noise.anisotropy = 4; this.det = groundDetail(this.aniso || 8);
+    this.noise = new THREE.CanvasTexture(nz); this.noise.wrapS = this.noise.wrapT = THREE.RepeatWrapping; this.noise.anisotropy = 4; this.det = City.det || groundDetail(8); this.det.anisotropy = this.aniso || 8;
     this.gMat = this.groundMat(this.lowTex); this.gm = new Map();
     this.low = low; const fc = this.q < 2 ? 128 : 64, g = this.patch(ORG, ORG, fc, S / fc, true), m = new THREE.Mesh(g, this.fMat = this.groundMat(this.lowTex, true)); m.position.y = -.7; m.frustumCulled = false; this.group.add(m);
     // mar de fuera del mapa: un marco, sin triángulos enormes bajo la ciudad (sus aristas asomaban como rayas de puntos)
@@ -300,11 +304,13 @@ export class City {
     this.uP.value.x = x; this.uP.value.y = z;
   }
   /** Suelo de alrededor del jugador en losas de 32 m muy finas (3 cm por píxel): bordillos, marcas y tapas nítidos justo donde se mira. Van encima del trozo grande, con su mismo relieve. */
-  fine(x, z) {
-    const F = 32, R = 62, L = this.fiL, i0 = Math.floor((x - ORG) / F), j0 = Math.floor((z - ORG) / F); let best = null, bd = R; for (const [k, m] of L) { const u = m.userData; u.d = Math.hypot(Math.max(u.X - x, 0, x - u.X - F), Math.max(u.Z - z, 0, z - u.Z - F)); if (u.d > R) { this.group.remove(m); m.geometry.dispose(); this.fiT.push(m.material); L.delete(k); } }
-    for (let j = j0 - 2; j <= j0 + 2; j++) for (let i = i0 - 2; i <= i0 + 2; i++) { const X = ORG + i * F, Z = ORG + j * F, d = Math.hypot(Math.max(X - x, 0, x - X - F), Math.max(Z - z, 0, z - Z - F)); if (d < bd - .01 && d < 44 && i >= 0 && j >= 0 && i < NC * CH / F && j < NC * CH / F && !L.has(j * 1000 + i) && this.zat(X + 1, Z + 1).st > 1) { bd = d; best = [i, j, X, Z]; } } if (!best) return false;
-    const [i, j, X, Z] = best, D = this.cells[((Z - ORG) / CH | 0) * NC + ((X - ORG) / CH | 0)], c = this.fiC ||= this.canvas(this.fi); this.paint(c.getContext('2d'), X, Z, this.fi / F, D, 2); let mt = this.fiT.pop(); if (!mt) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.aniso || 8; mt = this.groundMat(t); mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -1; }
-    mt.map.needsUpdate = true; this.r.initTexture(mt.map); const m = new THREE.Mesh(this.patch(X, Z, CELL, F / CELL, true), mt); m.geometry.setAttribute('uv', m.geometry.userData.hi); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; m.userData = { X, Z, d: bd }; this.group.add(m); L.set(j * 1000 + i, m); return true;
+  fine(x, z, net) {
+    const F = 32, R = 62, L = this.fiL, i0 = Math.floor((x - ORG) / F), j0 = Math.floor((z - ORG) / F); let best = null, bd = R; for (const [k, m] of L) { const u = m.userData; u.d = Math.hypot(Math.max(u.X - x, 0, x - u.X - F), Math.max(u.Z - z, 0, z - u.Z - F)); if (u.d > R) { this.group.remove(m); m.geometry.dispose(); this.fiT.push(m.material); L.delete(k); } } if (net) return null;
+    for (let j = j0 - 2; j <= j0 + 2; j++) for (let i = i0 - 2; i <= i0 + 2; i++) { const X = ORG + i * F, Z = ORG + j * F, d = Math.hypot(Math.max(X - x, 0, x - X - F), Math.max(Z - z, 0, z - Z - F)); if (d < bd - .01 && d < 44 && i >= 0 && j >= 0 && i < NC * CH / F && j < NC * CH / F && !L.has(j * 1000 + i) && this.zat(X + 1, Z + 1).st > 1) { bd = d; best = [i, j, X, Z]; } } return best && this.losa(...best, bd);
+  }
+  *losa(i, j, X, Z, bd) {
+    const F = 32, L = this.fiL, D = this.cells[((Z - ORG) / CH | 0) * NC + ((X - ORG) / CH | 0)], c = this.fiC ||= this.canvas(this.fi); yield* this.pinta(c.getContext('2d'), X, Z, this.fi / F, D, 2); yield 1; let mt = this.fiT.pop(); if (!mt) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.aniso || 8; mt = this.groundMat(t); mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -1; }
+    mt.map.needsUpdate = true; this.r.initTexture(mt.map); yield 1; const m = new THREE.Mesh(this.patch(X, Z, CELL, F / CELL, true), mt); m.geometry.setAttribute('uv', m.geometry.userData.hi); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; m.userData = { X, Z, d: bd }; this.group.add(m); L.set(j * 1000 + i, m);
   }
   tile(i, j) {            // mosaico de minimapa: 256 m a 1 px/m
     const T = this.tiles ||= new Map(), k = j * 100 + i; let t = T.get(k); if (t) return t; if (i < 0 || j < 0 || i >= NC / 2 || j >= NC / 2) return null;
@@ -542,16 +548,22 @@ export class City {
       else if (d > far + 700) { c.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh || o.isPoints) o.geometry.dispose(); }); this.group.remove(c.g); c.done = false; }
       else { c.g.visible = d < far + 150; c.near.visible = d < this.Rn; c.det.visible = d < this.Rd; const sh = d < 181 + (this.q < 2 ? 50 : 88); if (sh !== c.sh) { c.sh = sh; for (const o of c.cs) o.castShadow = sh; } if (c.pool) c.pool.visible = this.night && d < 420; }
     }
-    if (best) this.makeChunk(best); const fi = this.fine(x, z);
-    let tex = null, td = 1e9; for (const m of this.gm.values()) { const u = m.userData; if (!u.hi && u.d < (this.maxHi < 20 ? 230 : 340) && u.d < td && this.zat(u.cx, u.cz).st > 1) { td = u.d; tex = m; } }
-    if (tex && (performance.now() - t < budget || td < 130)) this.hiTile(tex); else if (!tex && this.maxXl) { let x = null, xd = 118; for (const m of this.gm.values()) { const u = m.userData; if (!u.xl && u.d < xd) { xd = u.d; x = m; } } if (x) this.hiTile(x, true); }
-    this.pend = best ? bd : zs && this.zat(x, z).st < 4 ? 0 : 1e9; return Math.min(this.pend, tex ? td : 1e9, fi ? 20 : 1e9);
+    if (best) this.makeChunk(best); if (!this.job) this.fine(x, z, true);
+    // el suelo se pinta a trozos: cada fotograma avanza lo que cabe en su tiempo, lo de más cerca va primero y subir la imagen a la gráfica tiene un fotograma para ella sola
+    let td = 1e9; do { if (!this.job) { const [j, d] = this.feina(x, z); td = d; if (!j) break; this.job = j; } const r = this.job.next(); if (r.done) { this.job = null; if (r.value === false) break; } else if (r.value && budget < 20) break; } while (performance.now() - t < budget);
+    this.pend = best ? bd : zs && this.zat(x, z).st < 4 ? 0 : 1e9; return Math.min(this.pend, this.job ? Math.min(td, 20) : td);
   }
-  hiTile(m, xl) {          // pinta un trozo a alta resolución (una sola lona compartida: la imagen vive solo en la GPU)
+  /** Qué trozo de suelo toca pintar ahora: [trabajo, distancia]. */
+  feina(x, z) {
+    let tex = null, td = 1e9; for (const m of this.gm.values()) { const u = m.userData; if (!u.hi && u.d < (this.maxHi < 20 ? 230 : 340) && u.d < td && this.zat(u.cx, u.cz).st > 1) { td = u.d; tex = m; } }
+    if (tex && td < 40) return [this.hiTile(tex), td]; const f = this.fine(x, z); if (f) return [f, 20]; if (tex) return [this.hiTile(tex), td];
+    if (this.maxXl) { let m0 = null, xd = 118; for (const m of this.gm.values()) { const u = m.userData; if (!u.xl && u.d < xd) { xd = u.d; m0 = m; } } if (m0) return [this.hiTile(m0, true), 1e9]; } return [null, 1e9];
+  }
+  *hiTile(m, xl) {          // pinta un trozo a alta resolución (una sola lona compartida: la imagen vive solo en la GPU)
     const L = xl ? this.xlList : this.hiList, max = xl ? this.maxXl : this.maxHi, px = xl ? this.hi * 2 : this.hi, key = xl ? 'xl' : 'hi'; let s;
     if (L.length < max) { const c = this[key + 'C'] ||= this.canvas(px), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.aniso || 8; s = { t, mat: this.groundMat(t) }; L.push(s); }
-    else if (!(s = L.find(q => !q.m))) { s = L.reduce((a, b) => a.m.userData.d > b.m.userData.d ? a : b); if (s.m.userData.d < m.userData.d + (xl ? 25 : 60)) return; const o = s.m; o.userData[key] = null; this.dress(o); }
-    const u = m.userData; this.paint(this[key + 'C'].getContext('2d'), u.X, u.Z, px / CH, this.cells[u.j * NC + u.i], true); s.t.needsUpdate = true; this.r.initTexture(s.t); s.m = m; u[key] = s; this.dress(m);
+    else if (!(s = L.find(q => !q.m))) { s = L.reduce((a, b) => a.m.userData.d > b.m.userData.d ? a : b); if (s.m.userData.d < m.userData.d + (xl ? 25 : 60)) return false; const o = s.m; o.userData[key] = null; s.m = null; this.dress(o); }
+    const u = m.userData; yield* this.pinta(this[key + 'C'].getContext('2d'), u.X, u.Z, px / CH, this.cells[u.j * NC + u.i], true); yield 1; s.t.needsUpdate = true; this.r.initTexture(s.t); s.m = m; u[key] = s; this.dress(m);
   }
   dress(m) { const s = m.userData.xl || m.userData.hi; m.material = s ? s.mat : this.gMat; m.geometry.setAttribute('uv', s ? m.geometry.userData.hi : m.geometry.userData.lo); }
 }
