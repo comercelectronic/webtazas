@@ -1,4 +1,4 @@
-/* Los botes de premio: un bote de bolas que se abre y suelta cartas. Se ganan solo jugando, nunca se pagan, y las probabilidades están a la vista.
+/* Los botes de premio: un bote de bolas que se abre y suelta cartas. Se ganan jugando y nunca se pagan (en Playgama, además, hay tres al día por ver un vídeo), y las probabilidades están a la vista.
    Lo que sale no se repite, y todo lo que hay dentro se puede comprar también con las monedas del juego. Sin dibujo. */
 export const TIPOS = ['bronce', 'plata', 'oro'], RAR = ['comun', 'raro', 'epico', 'leyenda'], CADA = 3;
 /** Todo lo que se colecciona: qué es, cuál y lo raro que es. n: lo nuevo, con su precio. */

@@ -3,11 +3,21 @@
     "advertisement": {
         "interstitial": {
             "placementFallback": "between_matches",
-            "placements": [{ "id": "between_matches" }]
+            "placements": [
+                { "id": "between_matches" },
+                { "id": "match_end" },
+                { "id": "menu" }
+            ]
         },
         "rewarded": {
             "placementFallback": "double_coins",
-            "placements": [{ "id": "double_coins" }]
+            "placements": [
+                { "id": "double_coins" },
+                { "id": "daily_gift" },
+                { "id": "free_can" },
+                { "id": "more_coins" },
+                { "id": "skip_level" }
+            ]
         }
     }
 }

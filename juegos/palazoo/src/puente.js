@@ -17,10 +17,10 @@ export const alParar = (fn) => { if (b) quiet(() => b.platform.on(b.EVENT_NAME.P
 const di = (m) => { if (b) quiet(() => { const r = b.platform.sendMessage(m); if (r && r.catch) r.catch(() => { /* no todos lo escuchan */ }); }); };
 
 /** Un anuncio a pantalla completa. El del premio solo vale si se ha visto entero. */
-function anuncio(tipo, cb) {
+function anuncio(tipo, cb, sitio) {
   const a = b.advertisement, pre = tipo === 'rewarded', ev = b.EVENT_NAME[pre ? 'REWARDED_STATE_CHANGED' : 'INTERSTITIAL_STATE_CHANGED']; let visto = false, fin = false;
   const oye = (s) => { if (fin) return; if (s === 'opened') cb.adStarted(); else if (s === 'rewarded') visto = true; else if (s === 'closed' || s === 'failed') { fin = true; quiet(() => a.off(ev, oye)); if (s === 'closed' && (!pre || visto)) cb.adFinished(); else cb.adError(); } };
-  a.on(ev, oye); if (pre) a.showRewarded('double_coins'); else a.showInterstitial('between_matches');
+  a.on(ev, oye); if (pre) a.showRewarded(sitio || 'double_coins'); else a.showInterstitial(sitio || 'between_matches');
 }
 export const conPremio = () => !!(b && quiet(() => b.advertisement.isRewardedSupported));
 /** Lo mismo que window.CrazyGames.SDK, con lo que Playgama tiene. Sin salas ni invitaciones. */
@@ -36,7 +36,7 @@ export const sdk = () => {
       /** Fin de un partido. */
       acaba: (gana) => { jugado = false; di(gana ? 'level_completed' : 'level_failed'); vuelca(); },
     },
-    ad: { requestAd: (tipo, cb) => { try { anuncio(tipo, cb); } catch (e) { cb.adError(); } } },
+    ad: { requestAd: (tipo, cb, sitio) => { try { anuncio(tipo, cb, sitio); } catch (e) { cb.adError(); } } },
     data: { getItem: lee, setItem: (k, t) => { if (!pon(t)) throw new Error('sin guardar'); } },
   };
 };
