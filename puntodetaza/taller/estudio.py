@@ -193,18 +193,19 @@ def guarda(n, r, w, h):
 
 
 CAM = dict(x=.475, y=.565, ancho=.9, alto=.78)
+PERA = CAM | dict(x=.43)   # el rabito del posavasos de pera sale por la derecha
 
 
 def trabajos():
     orden = {}   # las tres tazas de cada fruta se hacen en tres rincones distintos de su campo
     for s, t in TAZAS.items():
-        p, k = t['posavasos'], orden.setdefault(t['fruta'], []); k.append(s); sitio = (t['fruta'], (0, 43, -37)[(len(k) - 1) % 3]); pieza = lambda u: [(s, p, u, 0, 0, False)]
-        yield s, (s, 1000, 1000, pieza(FRENTE), sitio, CAM); yield s, (f'{s}-detras', 1000, 1000, pieza(DETRAS), sitio, CAM); yield s, (f'{s}-red', 1200, 630, pieza(FRENTE), sitio, dict(y=.58, ancho=.6, alto=.66))
+        p, k = t['posavasos'], orden.setdefault(t['fruta'], []); k.append(s); sitio = (t['fruta'], (0, 43, -37)[(len(k) - 1) % 3]); pieza = lambda u: [(s, p, u, 0, 0, False)]; cam = PERA if p == 'pera' else CAM
+        yield s, (s, 1000, 1000, pieza(FRENTE), sitio, cam); yield s, (f'{s}-detras', 1000, 1000, pieza(DETRAS), sitio, cam); yield s, (f'{s}-red', 1200, 630, pieza(FRENTE), sitio, dict(y=.58, ancho=.6, alto=.66))
         for n, q in (('portada', SITIO['portada']), ('gracias', SITIO.get('final', 'nata'))):
             if s == q: yield 'portada', (n, 1600, 900, pieza(FRENTE), (t['fruta'], 0), dict(x=.7, y=.59, ancho=.46, alto=.65)); yield 'portada', (f'{n}-alta', 800, 1400, pieza(FRENTE), (t['fruta'], 0), dict(x=.54, y=.52, ancho=.84, alto=.4))
     for i, x in enumerate(SITIO['propuestas']):
         ls = [l for l in x['lineas'] if l['t']]; conf = any(l['p'] and GAN[l['p']]['tipo'] == 'funda' for l in x['lineas']); dos = len(ls) > 1; ps = [(ls[0]['t'], ls[0]['p'], FRENTE - (.03 if dos else 0), -8.8 if dos else 0, 3.6 if dos else 0, conf)] + ([(ls[1]['t'], ls[1]['p'], FRENTE, 8.4, -3.4, False)] if dos else [])
-        yield 'packs', (f'pack-{i + 1}', 1000, 1000, ps, (TAZAS[ls[0]['t']]['fruta'], 20), dict(x=.465, y=.61, ancho=.88, alto=.66, cabe=(31, 17.5), elev=22) if dos else CAM)
+        yield 'packs', (f'pack-{i + 1}', 1000, 1000, ps, (TAZAS[ls[0]['t']]['fruta'], 20), dict(x=.465, y=.61, ancho=.88, alto=.66, cabe=(31, 17.5), elev=22) if dos else PERA if ps[0][1] == 'pera' else CAM)
 
 
 if __name__ == '__main__':

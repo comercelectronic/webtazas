@@ -287,11 +287,12 @@ def campo(fruta, corre=0):
 
 # --- el fondo de la película: lo que se ve desde la cámara, desenfocado como en una foto
 LARGO, BAJA, SUBE, PPG = 115, -90, 35, 11    # grados a cada lado, hacia abajo y hacia arriba; píxeles por grado
+MIRA = {'fresa': 20}    # grados hacia la derecha: así queda en medio un caballón con sus fresas y no el pasillo
 
 
 def panorama(fruta, mostras=12, ppg=PPG):
     import cv2, estudio as E
-    E.limpia(); E.luces(); campo(fruta); bpy.data.objects.remove(bpy.data.objects['mesa']); s = bpy.context.scene; c = bpy.data.cameras.new('pano'); o = bpy.data.objects.new('pano', c); s.collection.objects.link(o); s.camera = o; o.location = (0, -55, 23); o.rotation_euler = (math.pi / 2, 0, 0); c.type = 'PANO'; c.clip_end = 1e5; c.clip_start = 20
+    E.limpia(); E.luces(); campo(fruta); bpy.data.objects.remove(bpy.data.objects['mesa']); s = bpy.context.scene; c = bpy.data.cameras.new('pano'); o = bpy.data.objects.new('pano', c); s.collection.objects.link(o); s.camera = o; o.location = (0, -55, 23); o.rotation_euler = (math.pi / 2, 0, -math.radians(MIRA.get(fruta, 0))); c.type = 'PANO'; c.clip_end = 1e5; c.clip_start = 20
     c.panorama_type = 'EQUIRECTANGULAR'; c.longitude_min, c.longitude_max = math.radians(-LARGO), math.radians(LARGO); c.latitude_min, c.latitude_max = math.radians(BAJA), math.radians(SUBE); s.render.resolution_x, s.render.resolution_y = 2 * LARGO * ppg, (SUBE - BAJA) * ppg
     r = f'{E.TMP}/pano-{fruta}.png'; E.dispara(r, mostras); a = (cv2.imread(r).astype(np.float32) / 255) ** 2.2; k = int(.3 * ppg) * 2 + 1; y, x = np.mgrid[-1:1:k * 1j, -1:1:k * 1j]; d = (np.hypot(x, y) <= 1).astype(np.float32); d /= d.sum(); luz = a + 3 * np.clip(a - .75, 0, 1); b = np.clip(cv2.filter2D(luz, -1, d, borderType=cv2.BORDER_REPLICATE), 0, 1)
     os.makedirs(f'{AQUI}/../web/img/campo', exist_ok=True); im = (b ** (1 / 2.2) * 255).astype(np.uint8); f = f'{AQUI}/../web/img/campo/{fruta}.webp'; cv2.imwrite(f, im, [cv2.IMWRITE_WEBP_QUALITY, 74]); cv2.imwrite(f.replace('.webp', '-p.webp'), cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 74]); print(fruta, im.shape, os.path.getsize(f) // 1024, 'KB', flush=True)
