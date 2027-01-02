@@ -10,12 +10,12 @@
  "envio": { "precioCent": 495, "gratisDesdeCent": 2000, "diasMin": 3, "diasMax": 7 },
  "packs": [{ "desde": 2, "menos": 5 }, { "desde": 3, "menos": 10 }, { "desde": 4, "menos": 15 }],
  "propuestas": [
-  { "nombre": "La parejita", "texto": "Una taza y su cojín de ganchillo. No se separan ni para fregar.", "lineas": [{ "t": "queso", "p": "volante" }] },
-  { "nombre": "La friolera", "texto": "Taza, posavasos y funda de trenzas. Lista para el invierno y para el sofá.", "lineas": [{ "t": "pinguina", "p": "pina" }, { "t": null, "p": "trenza" }] },
-  { "nombre": "La merienda", "texto": "Dos tazas y dos posavasos. Una para ti y otra para quien trae las galletas.", "lineas": [{ "t": "churro", "p": "pina" }, { "t": "cafeliz", "p": "salmon" }] }
+  { "nombre": "La perita en dulce", "texto": "La taza para tu madre y su posavasos de pera. Ya tienes el regalo.", "lineas": [{ "t": "mama", "p": "pera" }] },
+  { "nombre": "Las medias sandías", "texto": "Dos tazas y dos tajadas. Una para ti y otra para tu otra mitad.", "lineas": [{ "t": "media", "p": "sandia" }, { "t": "cada", "p": "sandia" }] },
+  { "nombre": "La macedonia", "texto": "Una pera, una fresa y sitio para dos en la mesa. Para merendar de todo un poco.", "lineas": [{ "t": "olmo", "p": "pera" }, { "t": "nata", "p": "fresa" }] }
  ],
  "pagos": "con tarjeta o Bizum",
  "notita": true,
- "avisoMuestra": "Web de muestra: no cobra nada. Los precios del ganchillo son de ejemplo.",
- "portada": "queso"
+ "avisoMuestra": "Web de muestra: no cobra nada. Los posavasos están dibujados y su precio es de ejemplo.",
+ "portada": "mama"
 }

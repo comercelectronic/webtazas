@@ -7,7 +7,7 @@ const dice = (error, status) => Response.json({ error }, { status, headers: { 'C
 export default async (req) => {
   const clave = Netlify.env.get('STRIPE_SECRET_KEY');
   if (!clave || !puedeCobrar(clave)) return dice('La tienda todavía tiene la persiana bajada.', 503);
-  let lineas, nota; try { ({ lineas, nota } = await req.json()); } catch { return dice('Uy, la cesta nos ha llegado hecha un ovillo. Prueba otra vez.', 400); }
+  let lineas, nota; try { ({ lineas, nota } = await req.json()); } catch { return dice('Uy, la cesta nos ha llegado hecha un puré. Prueba otra vez.', 400); }
   try {
     const s = await new Stripe(clave).checkout.sessions.create(sesion(lineas, new URL(req.url).origin, undefined, nota));
     return Response.json({ url: s.url }, { headers: { 'Cache-Control': 'no-store' } });

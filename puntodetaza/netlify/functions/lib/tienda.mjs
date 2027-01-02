@@ -4,7 +4,7 @@ import { catalogo } from './catalogo.mjs';
 export class PedidoMal extends Error {}
 const MAX = 20;
 
-// lineas: [{ t: slug de taza o null, p: slug de ganchillo o null, n: unidades }]
+// lineas: [{ t: slug de taza o null, o: edad o año si la taza los tiene, p: slug de ganchillo o null, n: unidades }]
 export function articulos(lineas, C = catalogo) {
   if (!Array.isArray(lineas) || !lineas.length || lineas.length > 40) throw new PedidoMal('La cesta está vacía.');
   const suma = new Map();
@@ -12,7 +12,12 @@ export function articulos(lineas, C = catalogo) {
   for (const l of lineas) {
     const n = l?.n; if (!Number.isInteger(n) || n < 1 || n > MAX) throw new PedidoMal('Hay una cantidad que no vale.');
     if (!l.t && !l.p) throw new PedidoMal('Hay una línea vacía en la cesta.');
-    if (l.t) { const t = C.tazas.find((x) => x.slug === l.t); if (!t) throw new PedidoMal('Una de las tazas ya no está a la venta.'); mete(`t:${t.slug}`, { nombre: `Taza «${t.frase}»`, cent: C.precioTazaCent, color: t.color, foto: `img/tazas/${t.slug}.webp` }, n); }
+    if (l.t) {
+      const t = C.tazas.find((x) => x.slug === l.t); if (!t) throw new PedidoMal('Una de las tazas ya no está a la venta.');
+      // La taza que viene con edades o años tiene que decir cuál, para que no salga del taller la que no es.
+      const ops = t.opciones || [], o = ops.find((x) => x.v === l.o); if (ops.length ? !o : l.o != null) throw new PedidoMal(ops.length ? `Falta elegir una cosa en la taza «${t.frase}»: la edad o el año.` : 'Esa taza no viene con números.');
+      mete(`t:${t.slug}:${o?.v || ''}`, { nombre: `Taza «${t.frase}»${o ? ` (${o.n.toLowerCase()})` : ''}`, cent: C.precioTazaCent, color: t.color, foto: !o || o === ops[0] ? `img/tazas/${t.slug}.webp` : `img/disenos/${t.slug}-${o.v}.webp` }, n);
+    }
     if (l.p) { const g = C.ganchillo.find((x) => x.slug === l.p); if (!g || g.agotado || !Number.isInteger(g.precioCent)) throw new PedidoMal(g ? `«${g.nombre}» está agotado.` : 'Una pieza de ganchillo ya no está a la venta.'); mete(`g:${g.slug}`, { nombre: g.tipo === 'posavasos' ? `Posavasos «${g.nombre}»` : g.nombre, cent: g.precioCent, foto: `img/ganchillo/${g.slug}.webp` }, n); }
   }
   return [...suma.values()];

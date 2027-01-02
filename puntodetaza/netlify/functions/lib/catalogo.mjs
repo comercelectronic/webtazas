@@ -31,120 +31,105 @@ export const catalogo = {
  "marca": "Punto de taza",
  "tazas": [
   {
-   "slug": "queso",
-   "frase": "Creo queso es amor",
-   "color": "#f6dc93"
+   "slug": "mama",
+   "frase": "Mamá, eres la pera",
+   "color": "#fde3da"
   },
   {
-   "slug": "delfin",
-   "frase": "Juntos hasta delfín",
-   "color": "#c4e2e1"
+   "slug": "olmo",
+   "frase": "Yo sí le pido peras al olmo",
+   "color": "#dfeef8"
   },
   {
-   "slug": "cebrarlo",
-   "frase": "Lo nuestro hay que cebrarlo",
-   "color": "#f3c6da"
+   "slug": "ano",
+   "frase": "Del año de la pera",
+   "color": "#ebe3f8",
+   "opciones": [
+    {
+     "v": "40",
+     "n": "40 años"
+    },
+    {
+     "v": "30",
+     "n": "30 años"
+    },
+    {
+     "v": "50",
+     "n": "50 años"
+    },
+    {
+     "v": "60",
+     "n": "60 años"
+    },
+    {
+     "v": "1967",
+     "n": "Cosecha de 1967"
+    },
+    {
+     "v": "1977",
+     "n": "Cosecha de 1977"
+    },
+    {
+     "v": "1987",
+     "n": "Cosecha de 1987"
+    },
+    {
+     "v": "1997",
+     "n": "Cosecha de 1997"
+    }
+   ]
   },
   {
-   "slug": "sandias",
-   "frase": "Buenos sandías, amor",
-   "color": "#dde8bd"
+   "slug": "cada",
+   "frase": "Te quiero cada san-día",
+   "color": "#daf0e7"
   },
   {
-   "slug": "osombroso",
-   "frase": "Eres osombroso",
-   "color": "#f5c8bf"
+   "slug": "media",
+   "frase": "Eres mi media sandía",
+   "color": "#fdf0c8"
   },
   {
-   "slug": "sepia",
-   "frase": "Que se sepia que te quiero",
-   "color": "#d3d5ea"
-  },
-  {
-   "slug": "mejillones",
-   "frase": "Una entre mejillones",
-   "color": "#fbdcb8"
+   "slug": "fresca",
+   "frase": "Más fresca que una sandía",
+   "color": "#d8f0f3"
   },
   {
    "slug": "nata",
-   "frase": "Sin ti no soy nata",
-   "color": "#d5ebdc"
+   "frase": "Tú y yo, fresas con nata",
+   "color": "#fde2ea"
   },
   {
-   "slug": "hipo",
-   "frase": "Me quitas el hipo",
-   "color": "#e4d3ea"
+   "slug": "pastel",
+   "frase": "Eres la fresa del pastel",
+   "color": "#fde6d0"
   },
   {
-   "slug": "churro",
-   "frase": "Churro que te quiero",
-   "color": "#f2d9b8"
-  },
-  {
-   "slug": "colgado",
-   "frase": "Estoy colgado de ti",
-   "color": "#cfe4f1"
-  },
-  {
-   "slug": "tornillo",
-   "frase": "Me falta un tornillo y lo tienes tú",
-   "color": "#fbd3c2"
-  },
-  {
-   "slug": "ovejate",
-   "frase": "Ovéjate querer",
-   "color": "#e3ecc0"
-  },
-  {
-   "slug": "pinguina",
-   "frase": "Sin pingüina duda, eres tú",
-   "color": "#d3dcec"
-  },
-  {
-   "slug": "cafeliz",
-   "frase": "Café-liz me haces",
-   "color": "#ecd6c2"
-  },
-  {
-   "slug": "topo",
-   "frase": "Te quiero a topo",
-   "color": "#ece4b2"
+   "slug": "vida",
+   "frase": "Que la vida te sepa a fresas",
+   "color": "#e4f2d8"
   }
  ],
  "ganchillo": [
   {
-   "slug": "volante",
+   "slug": "pera",
    "tipo": "posavasos",
-   "nombre": "Flor de volantes",
+   "nombre": "Media pera",
    "precioCent": 600,
    "agotado": false
   },
   {
-   "slug": "salmon",
+   "slug": "sandia",
    "tipo": "posavasos",
-   "nombre": "Flor salmón",
+   "nombre": "Tajada de sandía",
    "precioCent": 600,
    "agotado": false
   },
   {
-   "slug": "trapillo",
+   "slug": "fresa",
    "tipo": "posavasos",
-   "nombre": "Redondo de trapillo",
+   "nombre": "Fresón",
    "precioCent": 600,
-   "agotado": false
-  },
-  {
-   "slug": "pina",
-   "tipo": "posavasos",
-   "nombre": "Puntilla tostada",
-   "precioCent": 600,
-   "agotado": false
-  },
-  {
-   "slug": "trenza",
-   "tipo": "funda",
-   "nombre": "Funda de trenzas",
-   "precioCent": 1200,
    "agotado": false
   }
  ]

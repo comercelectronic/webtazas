@@ -1,23 +1,27 @@
-"""Estudio de fotos: las tazas de la web, con loza, tela, ganchillo y luz calculados como en una cámara de verdad (Blender Cycles).
+"""Estudio de fotos: las tazas de la web, con loza, ganchillo, campo y luz calculados como en una cámara de verdad (Blender Cycles).
 
 Hace falta Python 3.13 y: pip install bpy==5.2.6 pillow opencv-python-headless
   python taller/estudio.py                 todas las tazas y los packs (unos 50 segundos por foto)
-  python taller/estudio.py queso delfin    solo esas
+  python taller/estudio.py mama cada       solo esas
   python taller/estudio.py packs           solo los packs de datos/sitio.json
+  python taller/estudio.py portada         las fotos grandes de la portada y de la página de gracias
 Si la foto ya existe y es más nueva que su diseño, se salta; con --otra se repite.
-Material de Poly Haven (CC0): gingham_check (tela) y veranda (luz). Unidades: centímetros.
+El campo de cada fruta lo monta campo.py. Material de Poly Haven (CC0): veranda (luz). Unidades: centímetros.
 """
 import bpy, cv2, json, math, os, sys, time
 import numpy as np
+import campo
 from mathutils import Vector
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); WEB = f'{AQUI}/../web'; MAT = f'{AQUI}/material'; TMP = os.environ.get('TMP_ESTUDIO', '/tmp/estudio'); os.makedirs(TMP, exist_ok=True)
 lee = lambda f: json.load(open(f'{AQUI}/../datos/{f}', encoding='utf8'))
-TAZAS, SITIO = {t['slug']: t for t in lee('tazas.json')}, lee('sitio.json')
+TAZAS, SITIO, GAN = {t['slug']: t for t in lee('tazas.json')}, lee('sitio.json'), {g['slug']: g for g in lee('ganchillo.json')}
 R, H, PH = 4.1, 9.5, 9.05; ANG = 20 / R; GR = .5
 giro = lambda u: math.pi / 2 + ANG / 2 - u * ANG           # el mismo giro que taller/src/mesa.js
-FORMA = {'volante': (13.6, .55, 7), 'salmon': (13.4, .16, 9), 'trapillo': (12.6, 0, 0), 'pina': (13.6, .1, 13)}
+# Posavasos: lado de la foto (cm), dónde se sienta la taza medido desde el centro de la foto y cuánto va girado en la mesa. Lo mismo está en taller/src/mesa.js
+FORMA = {'pera': (19.4, 0, -3.7, -122), 'sandia': (18.6, 0, .1, -9), 'fresa': (17.8, 0, -1.65, -122)}
+FRENTE, DETRAS = .78, .23   # qué punto del dibujo (0-1) mira a la cámara por cada lado
 rng = np.random.default_rng(7)
 
 
@@ -93,7 +97,7 @@ def taza(slug, u, donde=(0, 0, 0)):
     o = malla('taza', vs, fs, uv, [m]); o.rotation_euler[2] = giro(u); o.location = donde
     # Café con leche: un corazón de espuma, burbujitas en el borde y el líquido que sube un poco por la pared.
     mc, pc, n, l = material('cafe', Roughness=.24, IOR=1.36, Coat_Weight=.25, Coat_Roughness=.08); t = foto(n, f'{MAT}/latte.png', extiende='EXTEND'); l.new(t.outputs['Color'], pc.inputs['Base Color']); v = n.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 9; c = n.new('ShaderNodeTexCoord'); b = n.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .1; b.inputs['Distance'].default_value = .03; l.new(c.outputs['Object'], v.inputs['Vector']); l.new(v.outputs['Distance'], b.inputs['Height']); l.new(b.outputs[0], pc.inputs['Normal'])
-    A, B, RC = 128, 60, 3.745; rr = np.linspace(.001, 1, B) ** .8 * RC; an = np.arange(A + 1) / A * 2 * math.pi; X = np.outer(rr, np.cos(an)); Y = np.outer(rr, np.sin(an)); Z = np.outer(.07 * np.exp(-(RC - rr) / .1), np.ones(A + 1)); g0 = giro(.2); f = rejilla(A + 1, B); qx = (X * math.cos(g0) - Y * math.sin(g0)) / 7.52 + .5; qy = (X * math.sin(g0) + Y * math.cos(g0)) / 7.52 + .5
+    A, B, RC = 128, 60, 3.745; rr = np.linspace(.001, 1, B) ** .8 * RC; an = np.arange(A + 1) / A * 2 * math.pi; X = np.outer(rr, np.cos(an)); Y = np.outer(rr, np.sin(an)); Z = np.outer(.07 * np.exp(-(RC - rr) / .1), np.ones(A + 1)); g0 = giro(FRENTE); f = rejilla(A + 1, B); qx = (X * math.cos(g0) - Y * math.sin(g0)) / 7.52 + .5; qy = (X * math.sin(g0) + Y * math.cos(g0)) / 7.52 + .5
     k = malla('cafe', np.stack([X, Y, Z], 2).reshape(-1, 3), f, np.stack([qx, qy], 2).reshape(-1, 2)[f.ravel()], [mc]); k.rotation_euler[2] = giro(u); k.location = (donde[0], donde[1], donde[2] + 8.45); return o
 
 
@@ -115,13 +119,19 @@ def relieve(L, cm):
 
 
 def posavasos(nombre, gira=0, donde=(0, 0)):
-    d, onda, pet = FORMA[nombre]; im = np.asarray(Image.open(f'{WEB}/img/ganchillo/{nombre}.webp').convert('RGBA')); a = im[..., 3]; rgb = im[..., :3].copy(); tam = im.shape[0]; cm = tam / d
+    """Si la pieza es provisional, se teje en 3D con taller/frutas.py. Si ya tiene foto, la foto recortada hace de tejido."""
+    d, cx, cy, g0 = FORMA[nombre]; gira = gira + math.radians(g0)
+    if GAN[nombre].get('provisional'):
+        import frutas; antes = set(bpy.data.objects); M = frutas.Madeja(); getattr(frutas, 'posa_' + nombre)(M); o = M.cose(nombre, .2, 30000); alto = frutas.LADO[nombre][1]; co, si = math.cos(gira), math.sin(gira)
+        for x in set(bpy.data.objects) - antes: x.location = (donde[0] - (cx * co - (alto + cy) * si), donde[1] - (cx * si + (alto + cy) * co), .1); x.rotation_euler[2] = gira
+        return o
+    im = np.asarray(Image.open(f'{WEB}/img/ganchillo/{nombre}.webp').convert('RGBA')); a = im[..., 3]; rgb = im[..., :3].copy(); tam = im.shape[0]; cm = tam / d
     mal = (cv2.erode(a, np.ones((13, 13), np.uint8)) < 250).astype(np.uint8); rgb = cv2.inpaint(rgb, cv2.dilate(mal, np.ones((3, 3), np.uint8)) & (cv2.dilate(a, np.ones((17, 17), np.uint8)) > 0).astype(np.uint8), 4, cv2.INPAINT_TELEA); ruta = f'{TMP}/{nombre}.png'; Image.fromarray(rgb).save(ruta)
-    N = 720; g = cv2.resize(cv2.GaussianBlur(a, (0, 0), 1.1), (N, N), interpolation=cv2.INTER_AREA); dentro = g > 120; dist = cv2.distanceTransform(dentro.astype(np.uint8), cv2.DIST_L2, 5) * d / N; k = np.clip(dist / .36, 0, 1); canto = np.sqrt(1 - (1 - k) ** 2)
-    re = cv2.resize(relieve(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY) / 255, cm), (N, N), interpolation=cv2.INTER_AREA); q = (np.arange(N) + .5) / N - .5; X, Y = np.meshgrid(q * d, -q * d); r = np.hypot(X, Y) / (d / 2); ola = onda * (.5 + .5 * np.sin(np.arctan2(Y, X) * pet)) * np.maximum(0, r - .55) / .45
-    alto = ola + GR * .5 + canto * (GR * .42 + .1 * re); bajo = ola + GR * .5 - canto * GR * .48; f = rejilla(N, N); f = f[dentro.ravel()[f].all(1)][:, ::-1]; uv = np.stack([q[None].repeat(N, 0) + .5, .5 - q[:, None].repeat(N, 1)], 2).reshape(-1, 2); arr = np.stack([X, Y, alto], 2).reshape(-1, 3); aba = np.stack([X, Y, bajo], 2).reshape(-1, 3)
+    N = 900; g = cv2.resize(cv2.GaussianBlur(a, (0, 0), 1.1), (N, N), interpolation=cv2.INTER_AREA); dentro = g > 120; dist = cv2.distanceTransform(dentro.astype(np.uint8), cv2.DIST_L2, 5) * d / N; k = np.clip(dist / .36, 0, 1); canto = np.sqrt(1 - (1 - k) ** 2); gy, gx = np.gradient(cv2.GaussianBlur(dist.astype(np.float32), (0, 0), 3))
+    re = cv2.resize(relieve(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY) / 255, cm), (N, N), interpolation=cv2.INTER_AREA); q = (np.arange(N) + .5) / N - .5; X, Y = np.meshgrid(q * d - cx, -q * d - cy)
+    alto = GR * .5 + canto * (GR * .42 + .1 * re); bajo = GR * .5 - canto * GR * .48; f = rejilla(N, N); f = f[dentro.ravel()[f].all(1)][:, ::-1]; uv = np.stack([q[None].repeat(N, 0) + .5, .5 - q[:, None].repeat(N, 1)], 2).reshape(-1, 2); arr = np.stack([X, Y, alto], 2).reshape(-1, 3); aba = np.stack([X, Y, bajo], 2).reshape(-1, 3)
     fs = np.r_[f, f[:, ::-1] + N * N]; o = malla(nombre, np.r_[arr, aba], fs, np.r_[uv, uv][fs.ravel()], [lana(nombre, ruta)]); o.location = (*donde, .02); o.rotation_euler[2] = gira
-    ok = np.flatnonzero(dentro.ravel()); borde = np.flatnonzero((dentro & (dist < .3)).ravel()); el = np.r_[rng.choice(ok, 15000), rng.choice(borde, 15000)]; nor = np.c_[np.zeros((len(el), 2)), np.ones(len(el))]; fu = canto.ravel()[el] < .8; ra = arr[el, :2] / (np.linalg.norm(arr[el, :2], axis=1, keepdims=True) + 1e-6); nor[fu, :2] = ra[fu] * .9; nor[fu, 2] = .35
+    ok = np.flatnonzero(dentro.ravel()); borde = np.flatnonzero((dentro & (dist < .3)).ravel()); el = np.r_[rng.choice(ok, 15000), rng.choice(borde, 15000)]; nor = np.c_[np.zeros((len(el), 2)), np.ones(len(el))]; fu = canto.ravel()[el] < .8; ra = -np.stack([gx, -gy], 2).reshape(-1, 2)[el]; ra /= np.linalg.norm(ra, axis=1, keepdims=True) + 1e-6; nor[fu, :2] = ra[fu] * .9; nor[fu, 2] = .35
     c = cv2.resize(rgb, (N, N), interpolation=cv2.INTER_AREA).reshape(-1, 3)[el] / 255.; h = pelusa(nombre + '-pelusa', arr[el] - [0, 0, .02], nor, np.clip(c ** 2.2 * 1.15, 0, 1), .34, .0035); h.location = o.location; h.rotation_euler = o.rotation_euler; return o
 
 
@@ -133,17 +143,7 @@ def funda(u, donde):
     for x in (o, h): x.location = donde; x.rotation_euler[2] = giro(u)
 
 
-# --- mesa y luz
-def mantel(claro, fuerte):
-    m, p, n, l = material('mantel', Roughness=.95, Sheen_Weight=.18, Sheen_Roughness=.5); p.inputs['Specular IOR Level'].default_value = .2; t = foto(n, f'{MAT}/vichy.jpg', True); x = n.new('ShaderNodeMix'); x.data_type = 'RGBA'; a, b = lineal(claro), lineal(fuerte); x.inputs[6].default_value = (*(a * .5 + .43), 1); x.inputs[7].default_value = (*(b * .96), 1); l.new(t.outputs['Color'], x.inputs[0])
-    # Balance de blancos: la luz que rebota del mantel a la loza va casi sin color, para que la taza se vea blanca, como es. En los reflejos, el mantel sigue con sus colores.
-    g = n.new('ShaderNodeHueSaturation'); g.inputs['Saturation'].default_value = float(os.environ.get('REBOTE', .15)); lp = n.new('ShaderNodeLightPath'); y = n.new('ShaderNodeMix'); y.data_type = 'RGBA'; l.new(x.outputs[2], g.inputs['Color']); l.new(lp.outputs['Is Diffuse Ray'], y.inputs[0]); l.new(x.outputs[2], y.inputs[6]); l.new(g.outputs[0], y.inputs[7]); l.new(y.outputs[2], p.inputs['Base Color'])
-    nm = n.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.3; l.new(foto(n, f'{MAT}/vichy-normal.jpg', True).outputs['Color'], nm.inputs['Color']); l.new(nm.outputs[0], p.inputs['Normal'])
-    N, LADO, CUADRO = 900, 220, 4.6; q = np.linspace(-LADO / 2, LADO / 2, N); X, Y = np.meshgrid(q, q); r = np.hypot(X, Y); k = np.clip((r - 9) / 14, 0, 1); k = k * k * (3 - 2 * k); s = np.sin
-    Z = k * (.16 * s(X * .17 + Y * .1) + .11 * s(Y * .24 - X * .07 + 1.7) + .06 * s(X * .55 + Y * .36) + .05 * s(Y * .7 - X * .28 + .6)); pl = lambda d: .16 * np.exp(-(d / .55) ** 2) - .05 * np.exp(-(d / 1.7) ** 2)   # y las dos dobleces de haber estado en el cajón
-    Z += pl(X + 17 + .3 * s(Y * .09)) * np.clip((r - 10) / 9, 0, 1) + pl(Y - 19 + .3 * s(X * .08)) * np.clip((r - 10) / 9, 0, 1); f = rejilla(N, N); T = CUADRO * 2; uv = np.stack([X / T, Y / T], 2).reshape(-1, 2); malla('mantel', np.stack([X, Y, Z], 2).reshape(-1, 3), f, uv[f.ravel()], [m])
-
-
+# --- luz
 def luces():
     s = bpy.context.scene; w = bpy.data.worlds.new('veranda'); s.world = w; w.use_nodes = True; n, l = w.node_tree.nodes, w.node_tree.links; e = n.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(f'{MAT}/veranda.hdr'); mp = n.new('ShaderNodeMapping'); tc = n.new('ShaderNodeTexCoord'); mp.inputs['Rotation'].default_value[2] = math.radians(float(os.environ.get('GIRO', 150)))
     l.new(tc.outputs['Generated'], mp.inputs['Vector']); l.new(mp.outputs[0], e.inputs['Vector']); bg = next(x for x in n if x.type == 'BACKGROUND'); bg.inputs['Strength'].default_value = float(os.environ.get('CIELO', 1.0)); l.new(e.outputs['Color'], bg.inputs['Color'])
@@ -153,7 +153,7 @@ def luces():
     q = 150; h = malla('hojas', [(-q, -q, 0), (q, -q, 0), (q, q, 0), (-q, q, 0)], [(0, 1, 2, 3)], [(u * 4 + .13, v * 4 + .31) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))], [m]); h.location = d * 62; h.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); h.visible_camera = h.visible_glossy = h.visible_diffuse = h.visible_transmission = False
 
 
-def camara(w, h, x=.5, y=.5, ancho=.84, alto=.86, cabe=(14.6, 15.2), elev=34):
+def camara(w, h, x=.5, y=.5, ancho=.84, alto=.86, cabe=(17.4, 15.2), elev=19):
     s = bpy.context.scene; f = math.tan(math.radians(12)); D = max(cabe[1] / (alto * 2 * f), cabe[0] / (ancho * 2 * f * w / h)) + 5; e = math.radians(elev); c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(o); s.camera = o
     o.location = (0, -math.cos(e) * D, 3.6 + math.sin(e) * D); o.rotation_euler = (Vector((0, 0, 3.6)) - o.location).to_track_quat('-Z', 'Y').to_euler(); c.sensor_fit = 'VERTICAL'; c.angle = math.radians(24); c.clip_end = 2000; c.shift_x = (.5 - x) * w / h; c.shift_y = (y - .5)
     c.dof.use_dof = True; c.dof.focus_distance = D - 3.6; c.dof.aperture_fstop = c.lens * 1e-3 * .5 / .4; s.render.resolution_x, s.render.resolution_y = w, h
@@ -170,8 +170,15 @@ def dispara(ruta, mostras):
     r.image_settings.file_format = 'PNG'; s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.exposure = float(os.environ.get('EXPO', 0)); r.filepath = ruta; bpy.ops.render.render(write_still=True)
 
 
-def monta(trabajo, mostras=40, escala=1):
-    n, w, h, piezas, col, cam = trabajo; t0 = time.time(); limpia(); luces(); mantel(*col)
+HECHO = {}   # el campo ya montado: si la foto siguiente es en el mismo rincón, solo se cambian la taza y la cámara
+
+
+def monta(trabajo, mostras=18, escala=1):
+    n, w, h, piezas, sitio, cam = trabajo; t0 = time.time()
+    if HECHO.get('sitio') != sitio: limpia(); luces(); campo.campo(*sitio); HECHO.update(sitio=sitio, suyo={o.name for o in bpy.data.objects})
+    else:
+        for o in [o for o in bpy.data.objects if o.name not in HECHO['suyo']]: bpy.data.objects.remove(o)
+    bpy.context.scene.render.use_persistent_data = True
     for t, p, u, x, y, conf in piezas:
         posavasos(p, donde=(x, y)); taza(t, u, (x, y, GR + .06))
         if conf: funda(u, (x, y, GR + .06))
@@ -182,20 +189,27 @@ def guarda(n, r, w, h):
     im = Image.open(r).convert('RGB')
     if n.endswith('-red'): im.resize((w, h), Image.LANCZOS).save(f'{WEB}/img/tazas/{n}.jpg', quality=88, optimize=True, progressive=True); return
     im.resize((w, h), Image.LANCZOS).save(f'{WEB}/img/tazas/{n}.webp', quality=86, method=6)
-    if not n.startswith('pack'): im.resize((560, 560), Image.LANCZOS).save(f'{WEB}/img/tazas/{n}-m.webp', quality=84, method=6)
+    if not n.startswith(('pack', 'portada', 'gracias')): im.resize((560, 560), Image.LANCZOS).save(f'{WEB}/img/tazas/{n}-m.webp', quality=84, method=6)
+
+
+CAM = dict(x=.475, y=.565, ancho=.9, alto=.78)
 
 
 def trabajos():
+    orden = {}   # las tres tazas de cada fruta se hacen en tres rincones distintos de su campo
     for s, t in TAZAS.items():
-        p = t['posavasos']; yield s, (s, 1000, 1000, [(s, p, .2, 0, 0, False)], t['mantel'], {}); yield s, (f'{s}-detras', 1000, 1000, [(s, p, .68, 0, 0, False)], t['mantel'], {}); yield s, (f'{s}-red', 1200, 630, [(s, p, .2, 0, 0, False)], t['mantel'], dict(y=.51, ancho=.6, alto=.9))
+        p, k = t['posavasos'], orden.setdefault(t['fruta'], []); k.append(s); sitio = (t['fruta'], (0, 43, -37)[(len(k) - 1) % 3]); pieza = lambda u: [(s, p, u, 0, 0, False)]
+        yield s, (s, 1000, 1000, pieza(FRENTE), sitio, CAM); yield s, (f'{s}-detras', 1000, 1000, pieza(DETRAS), sitio, CAM); yield s, (f'{s}-red', 1200, 630, pieza(FRENTE), sitio, dict(y=.58, ancho=.6, alto=.66))
+        for n, q in (('portada', SITIO['portada']), ('gracias', SITIO.get('final', 'nata'))):
+            if s == q: yield 'portada', (n, 1600, 900, pieza(FRENTE), (t['fruta'], 0), dict(x=.7, y=.59, ancho=.46, alto=.65)); yield 'portada', (f'{n}-alta', 800, 1400, pieza(FRENTE), (t['fruta'], 0), dict(x=.54, y=.52, ancho=.84, alto=.4))
     for i, x in enumerate(SITIO['propuestas']):
-        ls = [l for l in x['lineas'] if l['t']]; conf = any(not l['t'] for l in x['lineas']); dos = len(ls) > 1; ps = [(ls[0]['t'], ls[0]['p'], .17 if dos else .2, -7.4 if dos else 0, 2.6 if dos else 0, conf)] + ([(ls[1]['t'], ls[1]['p'], .2, 7, -2.4, False)] if dos else [])
-        yield 'packs', (f'pack-{i + 1}', 1000, 1000, ps, TAZAS[ls[0]['t']]['mantel'], dict(ancho=.86, alto=.86, **(dict(x=.485, cabe=(25.5, 19)) if dos else {})))
+        ls = [l for l in x['lineas'] if l['t']]; conf = any(l['p'] and GAN[l['p']]['tipo'] == 'funda' for l in x['lineas']); dos = len(ls) > 1; ps = [(ls[0]['t'], ls[0]['p'], FRENTE - (.03 if dos else 0), -8.8 if dos else 0, 3.6 if dos else 0, conf)] + ([(ls[1]['t'], ls[1]['p'], FRENTE, 8.4, -3.4, False)] if dos else [])
+        yield 'packs', (f'pack-{i + 1}', 1000, 1000, ps, (TAZAS[ls[0]['t']]['fruta'], 20), dict(x=.465, y=.61, ancho=.88, alto=.66, cabe=(31, 17.5), elev=22) if dos else CAM)
 
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); pide = [a for a in sys.argv[1:] if not a.startswith('--')]; otra = '--otra' in sys.argv
-    for s, t in trabajos():
+    for s, t in sorted(trabajos(), key=lambda x: str(x[1][4])):
         n, w, h = t[:3]; f = f'{WEB}/img/tazas/{n}.' + ('jpg' if n.endswith('-red') else 'webp')
         if pide and s not in pide and n not in pide: continue
         if not otra and not pide and os.path.exists(f) and os.path.getmtime(f) > os.path.getmtime(__file__): continue
