@@ -10,6 +10,7 @@ const FALTA = [!S.url && 'la dirección de la web (url)', !S.email && 'el correo
 const V = require('crypto').createHash('md5').update(['app.js', 'estilos.css', 'mesa.js'].map((f) => fs.readFileSync(path.join(W, 'assets', f))).join('')).digest('hex').slice(0, 8);
 const escribe = (f, s) => { fs.mkdirSync(path.dirname(path.join(W, f)), { recursive: true }); fs.writeFileSync(path.join(W, f), s); };
 
+const desliza = (a, t) => `<a class="desliza" href="${a}" data-desliza><span>${t}</span><i>${flecha('M12 4v15M5.5 12.5L12 19l6.5-6.5')}</i></a>`;
 const flecha = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const pagina = ({ f, titulo, desc, cuerpo, r = '', mesa, img = `img/tazas/${S.portada}-red.jpg`, clase = '', indexa = true, datos, pre = [], fruta = 'pera' }) => escribe(f, `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(titulo)}</title><meta name="description" content="${e(desc)}">
@@ -49,13 +50,13 @@ pagina({ f: 'index.html', titulo: `Tazas con juegos de palabras y posavasos de g
 <fieldset class="fila"><legend>¿Quién te lo dice? <span data-quien>${mayus(h.quien)}</span></legend><div class="tira">${T.map((t) => `<label><input type="radio" name="taza" value="${t.slug}"${t === h ? ' checked' : ''}><img src="img/mini/${t.slug}.webp" width="72" height="72" alt="${e(t.frase)}"></label>`).join('')}</div></fieldset>
 ${elige('', h.posavasos)}
 <div class="pie"><button class="boton" data-pide>A la cesta</button><button class="boton claro" data-gira>Dale la vuelta</button></div><p class="nota">${NOTA}</p></div>
-<div class="pista"><button data-va="-1" aria-label="Taza anterior">${flecha('M15 5l-7 7 7 7')}</button><button data-va="1" aria-label="Taza siguiente">${flecha('M9 5l7 7-7 7')}</button></div></div>
-<div class="actos"><div class="tabla">
+<div class="pista"><button data-va="-1" aria-label="Taza anterior">${flecha('M15 5l-7 7 7 7')}</button><button data-va="1" aria-label="Taza siguiente">${flecha('M9 5l7 7-7 7')}</button></div>${desliza('#mas', 'Desliza<b class="ancha">, que hay más</b><b class="corta"> y verás</b>')}</div>
+<div class="actos" id="mas"><div class="tabla">
 ${acto(1, 'der', 'Por delante, un chiste. Por detrás, una fiesta.', 'El dibujo le da toda la vuelta a la taza. Tú das un sorbito y ves los dibujitos, y a quien tienes enfrente le toca pillar el chiste.')}
 ${acto(2, '', 'Y debajo, más fruta. Pero de ganchillo.', 'Media pera, una tajada de sandía o un fresón para que la taza se siente a gusto. Se tejen a mano, puntito a puntito, y no gotean.', '<a class="boton claro" href="#ganchillo">Ver los posavasos</a>')}
 ${acto(3, 'der', 'Te presento a mis amigas', 'Perita, Sandi y Fresi. Cada una tiene tres tazas con su chiste y un posavasos a juego. Llévate a tu favorita o no las separes, que lloran.', FR.map((f) => `<a class="boton claro" href="#tazas" data-filtra="${f}">${DE[f]}</a>`).join(''))}
 ${acto(4, 'centro', 'Y ahora, la macedonia entera', `${NUMERO} tazas: peras, sandías y fresas. Y cada una te quiere con su propio juego de palabras.`, '<a class="boton claro" href="#tazas">Conocerlas una a una</a>')}
-</div></div></section>
+${desliza('#tazas', 'Sigue deslizando')}</div></div></section>
 
 <section id="tazas" class="asoma"><div class="titular"><h2>${NUMERO} juegos de palabras para tu juego de café</h2><div class="busca"><p id="que-decir">¿Qué fruta te apetece?</p><div class="filtro" role="group" aria-labelledby="que-decir">${[['', 'Macedonia'], ...FR.map((f) => [f, DE[f]])].map(([k, n], i) => `<button data-fruta="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div><button class="suerte" data-suerte hidden>${FRUTA('', h.fruta)}<span>No me decido: que elija ${NOMBRE[h.fruta]}</span></button><p class="oculto" data-elegida aria-live="polite"></p></div></div><ul class="colcha">${T.map((t) => tesela(t, '')).join('\n')}</ul></section>
 
