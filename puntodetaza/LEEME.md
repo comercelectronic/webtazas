@@ -33,7 +33,8 @@ Perita, Sandi y Fresi son las tres frutas de ganchillo que acompañan la visita:
 
 Detrás de la mesa está el sitio donde crece cada fruta: un huerto de perales, un sandiar y un fresal. Los monta `taller/campo.py` hoja a hoja y los guarda en `web/img/campo/`. En la película (`taller/src/mesa.js`) se pasa de un campo a otro con una ráfaga de hojas.
 
-- La entrada se ve una vez por visita. Al tocar o bajar, se acelera. Mientras la web es una muestra, sale cada vez que se abre la portada.
+- La entrada dura unos diez segundos: Perita cuelga de su rama, se suelta, rebota en la mesa, teje el posavasos, cae la taza y una ráfaga se lleva las hojas. Los tiempos están en `GUION`, en `taller/src/mesa.js`. La rama la hace `taller/rama.py`.
+- La entrada se ve una vez por visita. Al tocar o bajar, se acelera, y hay un botón para saltarla. Mientras la web es una muestra, sale cada vez que se abre la portada.
 - «Pon tú la mesa» es el montador de packs: hasta 4 tazas y 4 posavasos. La cuenta es la misma que hace el servidor al cobrar.
 - Si el aparato no tiene 3D o la persona ha pedido menos movimiento, la web se ve con fotos o quieta, y se compra igual.
 
